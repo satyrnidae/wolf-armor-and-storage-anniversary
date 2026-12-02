@@ -1,0 +1,127 @@
+# Wolf personalities
+
+Status: deferred. Do not implement without direction. Scope: server code, and a way for the player to set the personality.
+
+## Goal
+
+A tamed wolf has a personality. The personality changes when the wolf fights, flees or protects its owner. There are
+5 personalities: timid, cautious, normal, gallant and aggressive.
+
+## Rules
+
+- The mod registers nothing in a game registry. A client without the mod must join.
+- The personality is part of `WolfData`. It is saved with the wolf. The default is normal.
+- A wild wolf and a pup behave as in vanilla. The personality applies to an adult tamed wolf.
+- No wolf ever attacks a Creeper, for any personality, by any trigger, and by command.
+- Vanilla has `Wolf.wantsToAttack(target, owner)`. It refuses a Creeper, a Ghast, an armor stand, a wolf of the same
+  owner, a tamed horse or pet, and a player that the owner cannot harm. Only `OwnerHurtByTargetGoal` and
+  `OwnerHurtTargetGoal` call it. `HurtByTargetGoal` and the scan goals do not, so a Creeper can still become a target
+  by them. This spec closes that gap: the Creeper check applies to every way a wolf gets a target.
+- The new goals must call `wantsToAttack` and the Creeper check before they set a target.
+
+## Personalities
+
+The words "hostile" and "passive" use the vanilla mob category: a hostile mob is a `Monster`, or a mob that is
+angry at the owner or at the wolf. A passive mob is any other mob that is not a player.
+
+| Personality | Starts a fight | Attacks on command                | Protects the owner | Reaches                     |
+|-------------|----------------|-----------------------------------|--------------------|-----------------------------|
+| timid       | never          | passive mobs only                 | no, flees          | none                        |
+| cautious    | never          | passive mobs only                 | yes, if attacked   | the attacker                |
+| normal      | as vanilla     | as vanilla                        | as vanilla         | as vanilla                  |
+| gallant     | on hostiles    | as vanilla                        | yes                | 16 blocks                   |
+| aggressive  | on hostiles    | as vanilla                        | yes                | 16 blocks                   |
+
+### Timid
+
+- It avoids fights. It runs away from a mob that targets the wolf or the owner, unless the wolf has no other option.
+- It has no other option when it is cornered, when it cannot find a path away, or when it is leashed or sitting.
+  A cornered wolf fights back as a normal wolf does.
+- It does not protect the owner. It does not retaliate when it is hurt, unless it has no other option.
+- It does not chase skeletons. It drops the vanilla skeleton goal, as the cautious wolf does.
+- A command to attack a passive mob works. A command to attack a hostile mob does not work.
+- The flight uses an avoid goal with the safe ground check of `WolfSpearGoal` (no drops).
+
+### Cautious
+
+- It never starts a fight. It does not pick a target by itself, with 2 exceptions below.
+- It does not attack on command, except a passive mob.
+- It protects the owner. If a mob attacks the owner, or hurts the owner, the wolf attacks that mob.
+- It fights back when a mob hurts it.
+- It does not chase skeletons. Vanilla wolves target any skeleton on sight (`NearestAttackableTargetGoal` for
+  `AbstractSkeleton`, so also strays, bogged and wither skeletons). A cautious wolf drops this goal. Skeletons keep
+  their distance and shoot, so a chase leads the wolf away from the owner.
+
+### Normal
+
+The vanilla behavior. The mod changes nothing.
+
+### Gallant
+
+- It attacks any hostile mob that targets the owner, or targets an ally of the owner, within about 16 blocks.
+- An ally is another tamed wolf of the same owner, or a player that the owner can harm no more than the owner (use
+  the team and the trust rules of vanilla, see the design). Decide the exact definition in the design.
+- It does not start a fight with a hostile mob that targets nobody.
+- It does not target a tiny slime (size 1), because it cannot do damage. This holds even if the tiny slime targets
+  the owner. A magma cube of size 1 can do damage, so the rule does not apply to it.
+- Other rules are as vanilla.
+
+### Aggressive
+
+- It attacks any hostile mob within about 16 blocks, also a mob that does not target the owner or an ally. This is the
+  difference from gallant, which attacks only a hostile mob that targets the owner or an ally.
+- It attacks a tiny slime too. This is the difference from gallant.
+- It keeps the rules of the owner command, as vanilla.
+- It does not attack a mob that a player has made peaceful, and it does not attack a passive mob by itself.
+
+## Target selection
+
+The wolf has target goals in `targetSelector`. The personality changes which goals run. Do this with 1 goal that
+wraps the vanilla goal, or with a filter on `Wolf.setTarget`. Decide in the design. Mixins stay thin: the rules live
+in a plain class `WolfPersonality`.
+
+- A filter on the target is the simplest: one rule, `allows(wolf, target, reason)`. The reason is one of `OWNER_HURT`,
+  `OWNER_HURT_BY`, `COMMAND`, `HURT_BY`, `PROXIMITY`. A filter on `Wolf.setTarget` covers all vanilla goals, so the
+  Creeper rule holds for `HurtByTargetGoal` too.
+- The tiny slime rule belongs to the gallant check of `allows`: refuse a size 1 slime for gallant. A magma cube is a
+  subclass of the slime class, so the check must exclude it. Aggressive
+  and the other personalities do not refuse it.
+- The Creeper rule is the first check of `allows`. The vanilla `wantsToAttack` is the second.
+- The vanilla reasons map to the owner command (`OwnerHurtTargetGoal`) and to owner protection (`OwnerHurtByTargetGoal`).
+- New goals (gallant and aggressive scan, timid flight) need a goal each. Use a 20 tick scan.
+
+## How the player sets it
+
+Open question. The options:
+
+- A button in the wolf screen (a client with the mod) and a row in the plain menu (a client without the mod). The
+  plain menu has fixed slots, so the row needs a slot design.
+- An item that the wolf takes, as the chest does.
+- A command `/wolfarmor personality <value>` for the looked-at wolf, with the owner as the only user.
+- Appended as a status to the inventory title (e.g. "Lobo (Timid)")
+
+## Display
+
+- The name of the wolf for a client without the mod may show the personality. Decide in the design.
+- A client with the mod shows the personality in the stats panel.
+
+## Open questions
+
+- Does the cautious wolf fight a skeleton that hurts the owner, or only a skeleton that stands within reach? This
+  spec assumes the wolf never targets a skeleton, so it stays with the owner. The timid wolf never targets one.
+- Amendment: timid and cautious wolves can be commanded to fight passive mobs. Is a command against a hostile mob
+  refused for both? This spec assumes yes. Confirm.
+- The meaning of "ally" for the gallant wolf.
+- Does the personality change with the wolf hunger or with the level of damage?
+- Does the wolf with a spear (see `WolfSpearGoal`) keep its distance for every personality? This spec assumes yes.
+- The way to set the personality (see above).
+- A config value to turn the feature off.
+
+## Tests
+
+- `WolfPersonality.allows`: every personality and every reason, against a Creeper (always refused), a hostile mob, a
+  passive mob, a player, a tiny slime (refused for gallant only) and a tiny magma cube (not refused).
+- Save and load of the personality in `WolfData`.
+- In game: a timid wolf runs from a zombie and fights when cornered. A cautious wolf stands by until the owner is hit.
+  A gallant wolf attacks a skeleton that shoots the owner at 16 blocks. An aggressive wolf attacks a zombie at 16
+  blocks. No wolf attacks a creeper.
