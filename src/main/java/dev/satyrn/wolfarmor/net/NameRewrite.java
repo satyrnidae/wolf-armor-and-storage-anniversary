@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.IntFunction;
 
+import dev.satyrn.wolfarmor.config.WolfConfig;
 import dev.satyrn.wolfarmor.mixin.EntityAccessor;
 import dev.satyrn.wolfarmor.storage.WolfStorage;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -69,10 +70,15 @@ public final class NameRewrite {
 	/** The name for a client without the mod, or empty if the wolf carries nothing. */
 	public static Optional<Component> composed(Wolf wolf) {
 		Component base = wolf.getCustomName() != null ? wolf.getCustomName() : wolf.getType().getDescription();
-		return WolfName.compose(base, WolfStorage.of(wolf).chest, weaponId(wolf));
+		return WolfName.compose(base, WolfStorage.of(wolf).chest, weaponId(wolf), hungerValue(wolf));
 	}
 
-	/** The item id of the item in the main hand of the wolf. Null if the hand is empty. */
+	/** The food level of the wolf in drumsticks. Null if the server has no hunger or the wolf is not tamed. */
+	public static Integer hungerValue(Wolf wolf) {
+		return WolfConfig.hunger && wolf.isTame() ? WolfStorage.of(wolf).hunger.drumsticks() : null;
+	}
+
+	/** The item id of the item in the main hand of the wolf, which is the food while the wolf eats. Null if none. */
 	public static Identifier weaponId(Wolf wolf) {
 		ItemStack held = wolf.getMainHandItem();
 		return held.isEmpty() ? null : BuiltInRegistries.ITEM.getKey(held.getItem());

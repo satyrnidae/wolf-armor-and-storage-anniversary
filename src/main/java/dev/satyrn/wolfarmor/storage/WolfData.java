@@ -17,6 +17,17 @@ public final class WolfData {
 	public boolean sentChest;
 	public net.minecraft.resources.Identifier sentWeapon;
 	public boolean sentKnown;
+	/** The drumsticks the name data showed when it was last sent. Null if the name showed no hunger. */
+	public Integer sentHunger;
+
+	public final WolfHunger hunger = new WolfHunger();
+	/** Auto eat state: the item the wolf eats now, the ticks left, and the ticks before it may eat again. */
+	public net.minecraft.world.item.Item eatItem;
+	public int eatTime;
+	public int eatCooldown;
+	/** While the wolf eats, the food is in its main hand and its own main hand item waits here. */
+	public ItemStack stash = ItemStack.EMPTY;
+	public boolean swapped;
 
 	public WolfData(Wolf wolf) {
 		this.inventory = new WolfInventory(wolf);

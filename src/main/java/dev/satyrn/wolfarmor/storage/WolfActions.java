@@ -4,7 +4,10 @@
 // sneaking opens the chest, or takes the weapon if the wolf has no chest.
 package dev.satyrn.wolfarmor.storage;
 
+import dev.satyrn.wolfarmor.config.WolfConfig;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.world.food.FoodProperties;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -13,6 +16,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.item.Item;
@@ -38,12 +42,19 @@ public final class WolfActions {
 
 	/** Runs the action for a use of the main hand on a wolf. PASS means the game continues as in vanilla. */
 	public static InteractionResult use(ServerPlayer player, Wolf wolf) {
+		if (feed(player, wolf)) {
+			return InteractionResult.SUCCESS_SERVER;
+		}
 		if (!mayUse(player, wolf)) {
 			return InteractionResult.PASS;
 		}
 		WolfData data = WolfStorage.of(wolf);
 		ItemStack held = player.getMainHandItem();
 		boolean sneaking = player.isSecondaryUseActive();
+		if (sneaking) {
+			// The weapon actions must see the real main hand item, not the food of a meal.
+			WolfAutoEat.cancel(wolf);
+		}
 
 		if (!data.chest && held.is(WOLF_CHESTS)) {
 			attachChest(player, wolf, data, held);
@@ -59,6 +70,53 @@ public final class WolfActions {
 			return InteractionResult.PASS;
 		}
 		return InteractionResult.SUCCESS_SERVER;
+	}
+
+	/**
+	 * Food in the hand of any player fills the hunger of a tamed wolf that needs food or health. The saturation then
+	 * heals the wolf, and this replaces the vanilla heal. With hunger off, the vanilla heal from eating applies.
+	 * A wolf that needs nothing gets the vanilla handling, so breeding food still works.
+	 */
+	private static boolean feed(ServerPlayer player, Wolf wolf) {
+		ItemStack held = player.getMainHandItem();
+		FoodProperties food = held.get(DataComponents.FOOD);
+		if (!WolfConfig.hunger || !wolf.isTame() || food == null || !wolf.isFood(held)) {
+			return false;
+		}
+		if (!WolfStorage.of(wolf).hunger.needFood() && !food.canAlwaysEat()) {
+			// A full wolf refuses food, as a player does. A hurt wolf must not get the vanilla heal from it, so the
+			// breed handling of Animal runs here. An unhurt wolf gets the vanilla handling.
+			return wolf.getHealth() < wolf.getMaxHealth() && breed(player, wolf, held);
+		}
+		WolfStorage.of(wolf).hunger.addStats(food.nutrition(), food.saturation());
+		if (!player.isCreative()) {
+			held.shrink(1);
+		}
+		wolf.playSound(SoundEvents.GENERIC_EAT.value(), 0.5F, 1.0F);
+		return true;
+	}
+
+	/**
+	 * The breed handling of Animal.mobInteract, without the vanilla heal that comes before it for a hurt wolf.
+	 * An adult in love mode or a pup that grows consumes the food. Otherwise the food is refused and kept.
+	 * Always true, because the use of the food is handled here.
+	 */
+	private static boolean breed(ServerPlayer player, Wolf wolf, ItemStack held) {
+		int age = wolf.getAge();
+		if (age == 0 && wolf.canFallInLove()) {
+			if (!player.isCreative()) {
+				held.shrink(1);
+			}
+			wolf.setInLove(player);
+			wolf.playSound(SoundEvents.GENERIC_EAT.value(), 0.5F, 1.0F);
+		} else if (wolf.isBaby()) {
+			if (!player.isCreative()) {
+				held.shrink(1);
+			}
+			wolf.ageUp(AgeableMob.getSpeedUpSecondsWhenFeeding(-age), true);
+			wolf.playSound(SoundEvents.GENERIC_EAT.value(), 0.5F, 1.0F);
+		}
+		return true;
 	}
 
 	private static void attachChest(ServerPlayer player, Wolf wolf, WolfData data, ItemStack held) {

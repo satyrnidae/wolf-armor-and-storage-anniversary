@@ -13,6 +13,9 @@ public final class WolfName {
 	private static final Identifier ITEMS_ATLAS = Identifier.withDefaultNamespace("items");
 	private static final Identifier CHEST_SPRITE = Identifier.withDefaultNamespace("item/chest_minecart");
 
+	private static final Identifier GUI_ATLAS = Identifier.withDefaultNamespace("gui");
+	private static final Identifier HUNGER_SPRITE = Identifier.withDefaultNamespace("hud/food_full");
+
 	private WolfName() {
 	}
 
@@ -22,9 +25,10 @@ public final class WolfName {
 	 * @param base   the custom name of the wolf, or the name of the wolf type
 	 * @param chest  true if the wolf has a chest
 	 * @param weapon the item id of the weapon, or null if the wolf holds none
+	 * @param hunger the food level in drumsticks, or null if the wolf has no hunger
 	 */
-	public static Optional<Component> compose(Component base, boolean chest, Identifier weapon) {
-		if (!chest && weapon == null) {
+	public static Optional<Component> compose(Component base, boolean chest, Identifier weapon, Integer hunger) {
+		if (!chest && weapon == null && hunger == null) {
 			return Optional.empty();
 		}
 		MutableComponent name = base.copy();
@@ -33,6 +37,9 @@ public final class WolfName {
 		}
 		if (weapon != null) {
 			name.append(" ").append(sprite(weaponSprite(weapon)));
+		}
+		if (hunger != null) {
+			name.append(" " + hunger + "x").append(Component.object(new AtlasSprite(GUI_ATLAS, HUNGER_SPRITE)));
 		}
 		return Optional.of(name);
 	}

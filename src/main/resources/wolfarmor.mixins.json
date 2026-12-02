@@ -5,7 +5,9 @@
 	"mixins": [
 		"EntityAccessor",
 		"LivingEntityMixin",
+		"MobMixin",
 		"ServerCommonPacketListenerImplMixin",
+		"WolfAccessor",
 		"WolfMixin"
 	],
 	"injectors": {

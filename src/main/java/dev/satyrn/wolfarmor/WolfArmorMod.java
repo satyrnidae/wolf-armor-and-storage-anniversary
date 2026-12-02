@@ -12,6 +12,7 @@ import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import dev.satyrn.wolfarmor.config.WolfConfig;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import org.slf4j.Logger;
@@ -23,6 +24,7 @@ public final class WolfArmorMod implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		WolfConfig.load();
 		PayloadTypeRegistry.clientboundPlay().register(OpenWolfGuiPayload.TYPE, OpenWolfGuiPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(WolfChestPayload.TYPE, WolfChestPayload.CODEC);
 		EntityTrackingEvents.START_TRACKING.register((tracked, player) -> {

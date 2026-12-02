@@ -27,9 +27,15 @@ public class WolfInventory extends SimpleContainer {
 		return this.wolf.isAlive() && this.wolf.distanceToSqr(player) <= MAX_DISTANCE_SQR;
 	}
 
+	public boolean isOpen() {
+		return this.openers > 0;
+	}
+
 	@Override
 	public void startOpen(ContainerUser user) {
 		if (this.openers++ == 0) {
+			// The menu must show the real weapon, not the food of a meal.
+			WolfAutoEat.cancel(this.wolf);
 			this.sittingBefore = this.wolf.isOrderedToSit();
 			this.wolf.setOrderedToSit(true);
 			this.wolf.setInSittingPose(true);

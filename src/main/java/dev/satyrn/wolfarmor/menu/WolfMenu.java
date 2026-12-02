@@ -48,7 +48,7 @@ public class WolfMenu extends AbstractContainerMenu {
 		this.addSlot(new Slot(gear, GEAR_WEAPON, 26, 36) {
 			@Override
 			public boolean mayPlace(ItemStack stack) {
-				return stack.is(ItemTags.SWORDS);
+				return true;
 			}
 
 			@Override

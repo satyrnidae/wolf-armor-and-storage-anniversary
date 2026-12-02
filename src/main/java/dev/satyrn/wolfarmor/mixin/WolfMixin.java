@@ -2,11 +2,15 @@
 // The drop on death is in LivingEntityMixin, because Wolf does not override dropCustomDeathLoot.
 package dev.satyrn.wolfarmor.mixin;
 
+import dev.satyrn.wolfarmor.config.WolfConfig;
 import dev.satyrn.wolfarmor.net.NameSync;
+import dev.satyrn.wolfarmor.storage.WolfAutoEat;
 import dev.satyrn.wolfarmor.storage.WolfData;
+import dev.satyrn.wolfarmor.storage.WolfHungerTick;
 import dev.satyrn.wolfarmor.storage.WolfInventoryIO;
 import dev.satyrn.wolfarmor.storage.WolfStorage;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -39,6 +43,12 @@ public abstract class WolfMixin implements WolfStorage {
 		WolfInventoryIO.load(input, this.wolfarmor$data());
 	}
 
+	/** A wolf that dies in a meal gets its own main hand item back first, so the food does not drop in its place. */
+	@Inject(method = "die", at = @At("HEAD"))
+	private void wolfarmor$endMeal(DamageSource source, CallbackInfo ci) {
+		WolfAutoEat.cancel((Wolf) (Object) this);
+	}
+
 	@Inject(method = "aiStep", at = @At("HEAD"))
 	private void wolfarmor$flushOverflow(CallbackInfo ci) {
 		Wolf wolf = (Wolf) (Object) this;
@@ -47,6 +57,13 @@ public abstract class WolfMixin implements WolfStorage {
 			WolfStorage.dropOverflow(wolf, level);
 		}
 		if (wolf.level() instanceof ServerLevel level) {
+			if (wolf.isTame()) {
+				WolfData data = this.wolfarmor$data();
+				if (WolfConfig.hunger) {
+					WolfHungerTick.tick(wolf, level, data);
+				}
+				WolfAutoEat.tick(wolf, level, data);
+			}
 			NameSync.tick(wolf, level);
 		}
 	}

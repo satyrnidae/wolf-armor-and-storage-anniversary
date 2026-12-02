@@ -53,8 +53,8 @@ Slots 9 to 26 of an old chest drop at the wolf.
 3. Attach, remove, death drop, weapon, old data migration. Done.
 4. Name rewrite. Done.
 5. Datapack and asset move, standalone pack. Built, not committed.
-6. Client screen and render layers, from `wolfarmor-dp/client`.
-7. Wolf hunger and improved auto eat.
+6. Client screen and render layers, from `wolfarmor-dp/client`. Done.
+7. Wolf hunger and improved auto eat. Built, not committed, not run in game.
 8. Replace mc-build and the Node scripts with data generation inside Minecraft.
 9. Off hand items: totem of undying and shield.
 10. Port the legacy wolf menu.
@@ -143,12 +143,45 @@ Phase 7 ports both from the legacy mod, `wolf-armor-and-storage-legacy`.
   saves it with the other wolf state, and adds exhaustion for actions.
 - Auto eat: the prototype heals a wolf from the first `#wolfarmor:wolf_food` stack in the chest. Phase 7 reads the
   inventory directly and feeds the hunger data, with the eat sound and the item particles at the mouth.
-- Config: a server option turns hunger on or off. It is on by default. When it is off, a wolf has no hunger state,
-  does not eat on its own, and its name has no hunger part.
-- Name: the vanilla client name ends with `<number>x` and the hunger sprite, after the chest and weapon sprites.
-  The server resends the name data when the number changes. The number is the food level; the unit of that
-  number is open, see below.
-- Open: the unit of the name number, drumsticks or food points. Also the legacy rules for when a wolf eats and what hunger does to health and speed. The legacy code decides.
+- Config: `config/wolfarmor.json` has `hunger` (default true), `auto_eat` (default true) and `starvation` (default
+  false). When `hunger` is off, a wolf has no hunger state, food heals the wolf directly, and its name has no hunger
+  part. When `auto_eat` is off, a wolf does not eat from the chest.
+- Name: the vanilla client name ends with `<number>x` and the hunger sprite `hud/food_full` from the `gui` atlas,
+  after the chest and weapon sprites. The number is the food level in drumsticks, rounded up (food level 0 to 20 gives
+  0 to 10). The server resends the name data when the number changes. A tamed wolf always shows the hunger part.
+- Built: `WolfHunger` (port of `CreatureFoodStats`), `WolfHungerTick`, `WolfAutoEat`, `WolfConfig`. Exhaustion comes
+  from damage, jumps, sprinting, swimming, and the hunger effect. The saturation effect adds food. A starved wolf
+  loses 1 health every 80 ticks, down to 4 hearts, or to 0 if `starvation` is true. Any player can feed food to a
+  tamed wolf that needs food. The vanilla heal handles a wolf that does not need food.
+- Healing: with hunger on, a wolf heals as a player does. With a food level of 20 and saturation, it heals every
+  10 ticks and spends saturation. With a food level of 18 or more, it heals 1 health every 80 ticks. Eating and hand
+  feeding add food and saturation and do not heal directly. A hurt wolf with a full food level still eats and gets
+  saturation. With hunger off, eating heals the wolf by the nutrition value, and hand feeding uses the vanilla heal.
+- Auto eat choice, hunger on: the wolf eats if it misses 2 or more food points, or if it is hurt and has less than
+  1 saturation. No food is too big, because extra nutrition only caps at 20. The wolf picks the food closest to the
+  missing food points. With hunger off, the wolf skips food that heals more than its damage.
+- Full wolf, hunger on: a wolf with food level 20 refuses food unless the `minecraft:food` component has
+  `can_always_eat`, as a player does. This holds for auto eat and for hand feeding. A full wolf that is hurt gets no
+  vanilla heal from hand feeding. `WolfActions.breed` runs the breed and pup growth handling of `Animal` for it. A
+  full wolf that is not hurt gets the vanilla handling.
+- Eat display: while a wolf eats, the food is in its real main hand, so every client shows it. The main hand item
+  waits in `WolfData.stash`, and the wolf saves the stash and a `swapped` flag. The meal ends in 5 ways: the meal
+  finishes, auto eat or the chest goes away, a player opens the menu or takes the weapon, the wolf dies, or the wolf
+  loads with `swapped` set. Each of them gives the main hand item back. The weapon slot of the menu accepts any item.
+  A wolf with an open menu does not start a meal.
+- Danger: a wolf does not start a meal, and it ends a meal without eating, if it has an attack target, a mob hurt it in
+  the last 5 seconds, or a hostile mob (`Enemy`) is within 8 blocks. The food stays in the chest. The wolf waits 2
+  seconds before it tries again. The check runs every 10 ticks before a meal and every 4 ticks during a meal.
+- Eat name: the weapon sprite of the name is the main hand item, so it is the food sprite while the wolf eats.
+  `NameSync` resends the name at the start and the end of each meal. A client with the mod never gets a rewritten name,
+  so it shows no name tag or sprites. An unnamed wolf shows the type name "Wolf" with the sprites to a client without
+  the mod.
+- Eat particles: `WolfAutoEat.particle` uses the position and velocity code of the 1.12.2 `WolfEatMessage`.
+- Whine: a tamed wolf with food level 6 or less plays the whine sound of its sound set, with a 1 in 200 chance per tick.
+- Attack: a successful attack of a tamed wolf adds 0.1 exhaustion (`MobMixin`).
+- Not ported: the `heal` level of the legacy option (hunger on or off replaces the three levels).
+- Open: the unit of the name number. Drumsticks is the current choice. Food points is a one line change in
+  `WolfHunger.drumsticks`.
 
 ## Not verified
 

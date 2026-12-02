@@ -4,11 +4,13 @@ import dev.satyrn.wolfarmor.client.ClientChestStore;
 import dev.satyrn.wolfarmor.client.WolfExtras;
 import net.fabricmc.fabric.api.client.rendering.v1.FabricRenderState;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.client.renderer.entity.WolfRenderer;
 import net.minecraft.client.renderer.entity.state.WolfRenderState;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -25,8 +27,11 @@ public class WolfRendererMixin {
 		boolean hasChest = ClientChestStore.has(entity.getId());
 
 		ItemStackRenderState held = new ItemStackRenderState();
-		Minecraft.getInstance().getItemModelResolver().updateForLiving(held, entity.getMainHandItem(), ItemDisplayContext.GROUND, entity);
+		// While the wolf eats, the server swaps the food into the main hand, so this shows the food too.
+		ItemStack shown = entity.getMainHandItem();
+		Minecraft.getInstance().getItemModelResolver().updateForLiving(held, shown, ItemDisplayContext.GROUND, entity);
+		boolean tool = shown.has(DataComponents.TOOL) || shown.has(DataComponents.WEAPON);
 
-		((FabricRenderState) state).setData(WolfExtras.KEY, new WolfExtras(hasChest, held));
+		((FabricRenderState) state).setData(WolfExtras.KEY, new WolfExtras(hasChest, held, tool));
 	}
 }

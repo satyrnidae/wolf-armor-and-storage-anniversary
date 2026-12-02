@@ -7,6 +7,7 @@ import java.util.List;
 
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.ItemStackWithSlot;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
@@ -22,6 +23,9 @@ public final class WolfInventoryIO {
 		ValueOutput child = output.child(KEY);
 		child.putBoolean(CHEST, data.chest);
 		ContainerHelper.saveAllItems(child, data.inventory.getItems(), true);
+		data.hunger.save(child.child("hunger"));
+		child.putBoolean("swapped", data.swapped);
+		child.store("stash", ItemStack.OPTIONAL_CODEC, data.stash);
 	}
 
 	public static void load(ValueInput input, WolfData data) {
@@ -31,6 +35,9 @@ public final class WolfInventoryIO {
 			ValueInput child = input.childOrEmpty(KEY);
 			data.chest = child.getBooleanOr(CHEST, false);
 			ContainerHelper.loadAllItems(child, data.inventory.getItems());
+			data.hunger.load(child.childOrEmpty("hunger"));
+			data.swapped = child.getBooleanOr("swapped", false);
+			data.stash = child.read("stash", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
 			return;
 		}
 		data.chest = false;

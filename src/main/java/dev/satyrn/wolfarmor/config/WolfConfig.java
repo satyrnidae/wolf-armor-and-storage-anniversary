@@ -1,0 +1,56 @@
+// Server options of the mod, read from config/wolfarmor.json. The file is written with the default values if it is
+// missing, and it is written again after a read, so new options appear in an old file.
+package dev.satyrn.wolfarmor.config;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import dev.satyrn.wolfarmor.WolfArmorMod;
+import java.io.IOException;
+import java.io.Reader;
+import java.io.Writer;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import net.fabricmc.loader.api.FabricLoader;
+
+public final class WolfConfig {
+	/** Tamed wolves have hunger. The name of a wolf for a client without the mod shows the hunger. */
+	public static boolean hunger = true;
+	/** A wolf with a chest eats food from the chest when it is hurt or hungry. */
+	public static boolean autoEat = true;
+	/** A starving wolf can die. If false, starvation stops at 4 hearts. */
+	public static boolean starvation = false;
+
+	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+
+	private WolfConfig() {
+	}
+
+	public static void load() {
+		Path path = FabricLoader.getInstance().getConfigDir().resolve("wolfarmor.json");
+		if (Files.exists(path)) {
+			try (Reader reader = Files.newBufferedReader(path)) {
+				JsonObject json = JsonParser.parseReader(reader).getAsJsonObject();
+				hunger = bool(json, "hunger", hunger);
+				autoEat = bool(json, "auto_eat", autoEat);
+				starvation = bool(json, "starvation", starvation);
+			} catch (IOException | RuntimeException e) {
+				WolfArmorMod.LOGGER.warn("The file {} is not valid. The default options apply.", path, e);
+			}
+		}
+		JsonObject out = new JsonObject();
+		out.addProperty("hunger", hunger);
+		out.addProperty("auto_eat", autoEat);
+		out.addProperty("starvation", starvation);
+		try (Writer writer = Files.newBufferedWriter(path)) {
+			GSON.toJson(out, writer);
+		} catch (IOException e) {
+			WolfArmorMod.LOGGER.warn("The file {} was not written.", path, e);
+		}
+	}
+
+	private static boolean bool(JsonObject json, String key, boolean fallback) {
+		return json.has(key) ? json.get(key).getAsBoolean() : fallback;
+	}
+}

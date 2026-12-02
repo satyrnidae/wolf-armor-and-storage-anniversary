@@ -27,6 +27,8 @@ public class WolfMouthItemLayer extends RenderLayer<WolfRenderState, WolfModel> 
 	private static final float MOUTH_Z = -0.4F;
 	// Turn about the head's up axis, positive is clockwise seen from above.
 	private static final float MOUTH_YAW = 45.0F;
+	// Extra turn of an item that is not a tool, in degrees, about the axis that points out of the face of the item.
+	private static final float FOOD_ROLL = 135.0F;
 
 	public WolfMouthItemLayer(final RenderLayerParent<WolfRenderState, WolfModel> renderer) {
 		super(renderer);
@@ -56,13 +58,18 @@ public class WolfMouthItemLayer extends RenderLayer<WolfRenderState, WolfModel> 
 		if (state.isBaby) {
 			poseStack.scale(0.75F, 0.75F, 0.75F);
 		}
-		// the wolf's head tilts with the head roll and the body's shake, see AdultWolfModel.shakeOffWater
-		poseStack.rotate(Axis.ZP, state.headRollAngle + state.getBodyRollAngle(0.0F));
+		// The head part turns by yaw and pitch. Its child real_head, which holds the snout, turns by the head roll and
+		// the body shake inside that, see AdultWolfModel.shakeOffWater. The roll comes last for the same reason.
 		poseStack.rotateDegrees(Axis.YP, yRot);
 		poseStack.rotateDegrees(Axis.XP, xRot);
+		poseStack.rotate(Axis.ZP, state.headRollAngle + state.getBodyRollAngle(0.0F));
 		poseStack.translate(MOUTH_X, MOUTH_Y, MOUTH_Z);
 		poseStack.rotateDegrees(Axis.YP, MOUTH_YAW);
 		poseStack.rotateDegrees(Axis.XP, 90.0F);
+		if (!extras.tool()) {
+			// Anything but a tool uses the tool transform, turned 135 degrees in the plane of the item.
+			poseStack.rotateDegrees(Axis.ZP, FOOD_ROLL);
+		}
 		item.submit(poseStack, submitNodeCollector, lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
 		poseStack.popPose();
 	}

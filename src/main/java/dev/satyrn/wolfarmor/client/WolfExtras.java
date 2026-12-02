@@ -8,8 +8,9 @@ import net.minecraft.client.renderer.item.ItemStackRenderState;
  * the render state, never the entity.
  *
  * @param hasChest whether the wolf has a chest, from the chest payload of the server, see ClientChestStore
- * @param heldItem the wolf's main hand item, drawn at its mouth
+ * @param heldItem the wolf's main hand item, or the food it eats, drawn at its mouth
+ * @param tool true if the item is a tool or a weapon. The mouth layer holds those by the blade, not as the fox does
  */
-public record WolfExtras(boolean hasChest, ItemStackRenderState heldItem) {
+public record WolfExtras(boolean hasChest, ItemStackRenderState heldItem, boolean tool) {
 	public static final RenderStateDataKey<WolfExtras> KEY = RenderStateDataKey.create(() -> "wolfarmor:extras");
 }
