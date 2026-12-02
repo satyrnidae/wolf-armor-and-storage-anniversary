@@ -1,15 +1,15 @@
-# Battlement enchantment: a rider that shoots from the wolf
+# Mangudai enchantment: a rider that shoots from the wolf
 
 Status: draft. Scope: datagen (enchantment, tags, lang), server code, client code, resource pack.
 
 ## Goal
 
-A bow, a crossbow or a trident with the Battlement enchantment gives the wolf a rider. The rider is a small skeleton
+A bow, a crossbow or a trident with the Mangudai enchantment gives the wolf a rider. The rider is a small skeleton
 on the back of the wolf. It shoots at the targets of the wolf. It is not a real entity.
 
 ## Rules
 
-- The mod registers nothing in a game registry. Battlement is a data-driven enchantment from datagen. A client
+- The mod registers nothing in a game registry. Mangudai is a data-driven enchantment from datagen. A client
   without the mod must join. The enchantment name uses a `translate` component with a `fallback` text.
 - The rider has no entity id on the server, no AI and no save data. It is state of the wolf, as the display rig is.
 - Only 1 rider for each wolf.
@@ -18,7 +18,7 @@ on the back of the wolf. It shoots at the targets of the wolf. It is not a real 
 ## Main hand rule
 
 A wolf cannot hold a bow or a crossbow in the main hand. This applies to all bows and crossbows, not only to
-Battlement items.
+Mangudai items.
 
 - A bow and a crossbow can live only in the chest. The main hand slot and the off hand slot of both menus
   (`WolfMenu`, `PlainWolfMenu`) refuse them in `mayPlace`.
@@ -31,9 +31,9 @@ Battlement items.
 
 ## The enchantment
 
-- Id: `wolfarmor:battlement`. Max level 1. It has no effect on a player. It works only in a wolf.
-- Items: tag `wolfarmor:battlement_items` = bow, crossbow, trident. Datagen writes the tag and the enchantment.
-- Exclusive set: Loyalty and Riptide. Both conflict with Battlement, because the rider throws the trident and the
+- Id: `wolfarmor:mangudai`. Max level 1. It has no effect on a player. It works only in a wolf.
+- Items: tag `wolfarmor:mangudai_items` = bow, crossbow, trident. Datagen writes the tag and the enchantment.
+- Exclusive set: Loyalty and Riptide. Both conflict with Mangudai, because the rider throws the trident and the
   trident must stay in the hand of the rider. Datagen writes the exclusive set tag.
 - It appears only in an enchanting table with full power (15 bookshelves). The top slot costs 30 levels. The
   enchantment has a minimum cost of 30, so no lower slot offers it. The enchanting table adds a random change to
@@ -44,10 +44,11 @@ Battlement items.
 
 ## When the rider appears
 
-The source item is the first item with Battlement. The search order is the main hand (a trident only), then the
+The source item is the first item with Mangudai. The search order is the main hand (a trident only), then the
 chest slots. A bow or a crossbow is always in the chest. The order is the order of `WolfDisplay.of`.
 
-- The rider appears if the wolf has a source item, no shield, no real passenger, and the wolf stands, and the wolf is an adult.
+- The rider appears if the wolf has a source item and no shield, and no real passenger rides it.
+  The wolf must stand, and it must be an adult.
 - The rider uses the ammo rules below. If the wolf has no ammo, the rider does not appear.
 - A source item in the chest or in a hand does not matter for the rule. The first one wins.
 - The source item does not show as the slung item or the mouth item while the rider exists. The rider holds it.
@@ -115,8 +116,8 @@ the design.
 
 ## The rider on a client with the mod
 
-- A render layer on the wolf draws a baby skeleton model with `battlement_rider.png`. The model is
-  `battlement_enchant_model.jem` (OptiFine JEM, easier to parse; the `.bbmodel` holds the same boxes). Parts: head
+- A render layer on the wolf draws a baby skeleton model with `mangudai_rider.png`. The model is
+  `mangudai_enchant_model.jem` (OptiFine JEM, easier to parse; the `.bbmodel` holds the same boxes). Parts: head
   with a hat box, body, 2 arms, 2 legs. The texture is 64 x 64.
 - The rider sits on the back, behind the shoulders, and it turns its head and aims with the wolf.
 - The rider has a humanoid sitting pose: the body is upright, the legs point forward and bend at the hips, and
@@ -130,8 +131,8 @@ the design.
 ## The rider on a client without the mod
 
 - The rider is an item display approximation. It uses a custom item model, as the chest pack does: a chest item
-  with `item_model` `wolfarmor:battlement_rider`, `tooltip_display` hidden. Datagen writes the model with the
-  boxes of the bbmodel, and the texture is `battlement_rider.png`.
+  with `item_model` `wolfarmor:mangudai_rider`, `tooltip_display` hidden. Datagen writes the model with the
+  boxes of the bbmodel, and the texture is `mangudai_rider.png`.
 - The item model has the boxes of the JEM, with the legs fixed in the sitting pose.
 - The rider can only swivel. The entity changes its yaw to the aim of the wolf. It has no arm animation.
 - The held item shows as a second item display in the hand place of the rider (bow, crossbow or trident), with
@@ -144,7 +145,7 @@ the design.
 
 ## Server logic
 
-- A class `Battlement` holds the state of the rider for a wolf: the source stack, the pose, the cooldown. It is
+- A class `Mangudai` holds the state of the rider for a wolf: the source stack, the pose, the cooldown. It is
   transient and the wolf data does not save it.
 - A tick hook checks the rules above once each second, and runs the shot logic each tick while a target exists.
 - The shot cooldown follows the rules of the item: bow draw time, crossbow load time with Quick Charge, trident
@@ -170,7 +171,7 @@ the design.
 ## Tests
 
 - Datagen: the enchantment, the item tag and the exclusive set exist. Loyalty and Riptide are in the exclusive set.
-- `Battlement`: source choice by the search order; dismissal on shield, no ammo, break and removal.
+- `Mangudai`: source choice by the search order; dismissal on shield, no ammo, break and removal.
 - Ammo: a bow with Infinity takes no arrow. A crossbow with Multishot takes 1 arrow and fires 3. An infinite trident
   stays in the hand.
 - Rig: slot list with a rider, with a rider and a shield (no rider), and with no source (no rider).
