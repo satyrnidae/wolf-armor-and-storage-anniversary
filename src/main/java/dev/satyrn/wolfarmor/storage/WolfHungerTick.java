@@ -13,6 +13,14 @@ public final class WolfHungerTick {
 	}
 
 	public static void tick(Wolf wolf, ServerLevel level, WolfData data) {
+		if (!wolf.isTame()) {
+			// A wild wolf gets a random food level once, on its first tick. It is full when a player tames it.
+			if (!data.hunger.wildRolled()) {
+				data.hunger.rollWild(wolf.getRandom());
+			}
+		} else if (data.hunger.wildRolled()) {
+			data.hunger.fillOnTame();
+		}
 		double dx = wolf.getX() - wolf.xo;
 		double dz = wolf.getZ() - wolf.zo;
 		float distance = (float) Math.sqrt(dx * dx + dz * dz);
@@ -32,7 +40,9 @@ public final class WolfHungerTick {
 			data.hunger.addStats(saturationEffect.getAmplifier() + 1, 1.0F);
 		}
 		data.hunger.tick(wolf, level);
-		whine(wolf);
+		if (wolf.isTame()) {
+			whine(wolf);
+		}
 	}
 
 	/** A hungry wolf whines at random, about once per 10 seconds. A sitting wolf whines too. */

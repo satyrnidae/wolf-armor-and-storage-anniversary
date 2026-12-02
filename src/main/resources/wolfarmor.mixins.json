@@ -5,7 +5,9 @@
 	"mixins": [
 		"EntityAccessor",
 		"LivingEntityMixin",
+		"MobAccessor",
 		"MobMixin",
+		"NonTameRandomTargetGoalMixin",
 		"ServerCommonPacketListenerImplMixin",
 		"SmithingMenuMixin",
 		"WolfAccessor",

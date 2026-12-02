@@ -30,6 +30,14 @@ public class WolfChestModel extends EntityModel<WolfRenderState> {
 	private static final float SIT_DY = ATTACH_Y * (float) Math.cos(SIT_TIP_OLD) - ATTACH_Z * (float) Math.sin(SIT_TIP_OLD) - ATTACH_Y;
 	private static final float SIT_DZ = ATTACH_Y * (float) Math.sin(SIT_TIP_OLD) + ATTACH_Z * (float) Math.cos(SIT_TIP_OLD) - ATTACH_Z;
 
+	// Leg cycle of the vanilla wolf model, in radians per unit of walk position.
+	private static final float LEG_FREQUENCY = 0.6662F;
+	// The packs lag the legs by this phase in radians. More inertia than the totem, so a longer lag and a smaller swing.
+	private static final float SWAY_LAG = 1.0F;
+	// Swing at full walk speed in radians. Pitch is back and forth, roll is in and out.
+	private static final float SWAY_PITCH = 0.12F;
+	private static final float SWAY_ROLL = 0.07F;
+
 	private final ModelPart rightTop;
 	private final ModelPart rightBottom;
 	private final ModelPart leftTop;
@@ -63,14 +71,19 @@ public class WolfChestModel extends EntityModel<WolfRenderState> {
 		float z = state.isSitting ? SIT_Z + SIT_DZ : STAND_Z;
 		float tip = 0.0F;
 		float roll = state.getBodyRollAngle(-0.16F);
-		float sway = state.walkAnimationSpeed * 0.15F;
-		float rightRoll = -TILT + roll + Mth.cos(state.walkAnimationPos * 1.2F) * sway;
-		float leftRoll = TILT + roll + Mth.sin(state.walkAnimationPos * 1.2F) * sway;
+		// The packs are heavy, so they follow the stride of the legs late and with a small swing. The phase is the leg phase
+		// of the vanilla wolf model. A damped load has a phase lag and a lower swing than the legs.
+		float phase = state.walkAnimationPos * LEG_FREQUENCY - SWAY_LAG;
+		float amount = state.walkAnimationSpeed;
+		float rightRoll = -TILT + roll + Mth.cos(phase) * amount * SWAY_ROLL;
+		float leftRoll = TILT + roll - Mth.cos(phase) * amount * SWAY_ROLL;
+		float rightPitch = tip + Mth.sin(phase) * amount * SWAY_PITCH;
+		float leftPitch = tip - Mth.sin(phase) * amount * SWAY_PITCH;
 
-		pose(this.rightTop, y, z, tip, rightRoll);
-		pose(this.rightBottom, y, z, tip, rightRoll);
-		pose(this.leftTop, y, z, tip, leftRoll);
-		pose(this.leftBottom, y, z, tip, leftRoll);
+		pose(this.rightTop, y, z, rightPitch, rightRoll);
+		pose(this.rightBottom, y, z, rightPitch, rightRoll);
+		pose(this.leftTop, y, z, leftPitch, leftRoll);
+		pose(this.leftBottom, y, z, leftPitch, leftRoll);
 	}
 
 	private static void pose(final ModelPart part, final float y, final float z, final float xRot, final float zRot) {

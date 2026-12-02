@@ -53,17 +53,29 @@ public class WolfScreen extends AbstractContainerScreen<WolfMenu> {
 		return entity instanceof Wolf wolf ? wolf : null;
 	}
 
-	/** Strips of stats below the menu. The first strip overlaps the last 10 rows of the background. */
-	private int strips() {
+	/** Height in pixels of the stats below the menu. The first 10 rows overlap the background. 0 if no wolf is loaded. */
+	private int statsHeight() {
 		Wolf wolf = this.wolf();
-		return wolf == null ? 0 : WolfStatsPanel.strips(wolf, this.menu.foodLevel());
+		return wolf == null ? 0 : WolfStatsPanel.height(wolf, this.menu.foodLevel(), this.menu.absorption());
+	}
+
+	/** The height of the whole screen: the menu, the stats and the bottom edge. */
+	private int totalHeight() {
+		int stats = this.statsHeight();
+		return stats > 0 ? WolfStatsPanel.FIRST_ROW_Y - 1 + stats + 4 : HEIGHT;
+	}
+
+	@Override
+	protected void init() {
+		// The screen is centered by its full height when it opens. The stats are known at this time, because the open
+		// payload carries them. The screen does not move when the stats change later.
+		super.init();
+		this.topPos = (this.height - this.totalHeight()) / 2;
 	}
 
 	@Override
 	protected boolean hasClickedOutside(double mx, double my, int xo, int yo) {
-		int height = this.strips() > 0 ? WolfStatsPanel.FIRST_ROW_Y - 1 + this.strips() * WolfStatsPanel.ROW_HEIGHT + 4
-			: HEIGHT;
-		return mx < xo || my < yo || mx >= xo + WIDTH || my >= yo + height;
+		return mx < xo || my < yo || mx >= xo + WIDTH || my >= yo + this.totalHeight();
 	}
 
 	private boolean hasChest() {
@@ -87,13 +99,15 @@ public class WolfScreen extends AbstractContainerScreen<WolfMenu> {
 		}
 		if (this.hasChest()) {
 			for (int row = 0; row < 3; row++) {
-				for (int col = 0; col < 3; col++) {
-					this.slotFrame(graphics, left + 97 + col * 18, top + 17 + row * 18);
+				for (int col = 0; col < 4; col++) {
+					this.slotFrame(graphics, left + 79 + col * 18, top + 17 + row * 18);
 				}
 			}
 		} else {
-			// An empty outline of the chest area. The 54 by 54 part of the sprite from 18, 18 is the outline.
-			graphics.blit(RenderPipelines.GUI_TEXTURED, CHEST_BACKGROUND, left + 97, top + 17, 18.0F, 18.0F, 54, 54, 72, 72);
+			// An empty outline of the chest area, 72 by 54. The sprite has a 54 by 54 outline from 18, 18. The left part
+			// has the left border and 18 pixels of cell. The right part is the rest of the outline without its left border.
+			graphics.blit(RenderPipelines.GUI_TEXTURED, CHEST_BACKGROUND, left + 79, top + 17, 18.0F, 18.0F, 19, 54, 72, 72);
+			graphics.blit(RenderPipelines.GUI_TEXTURED, CHEST_BACKGROUND, left + 98, top + 17, 19.0F, 18.0F, 53, 54, 72, 72);
 		}
 		if (this.hasChest()) {
 			Identifier sprite = this.buttonDown ? BUTTON_SELECTED
@@ -101,21 +115,25 @@ public class WolfScreen extends AbstractContainerScreen<WolfMenu> {
 			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, left + BUTTON_X, top + BUTTON_Y, BUTTON_SIZE,
 				BUTTON_SIZE);
 		}
+		WolfEffectsPanel.draw(graphics, this.font, this.wolfId, left + WIDTH, top, this.width);
 		Wolf wolf = this.wolf();
 		if (wolf != null) {
-			this.statsBackground(graphics, left, top, this.strips());
-			WolfStatsPanel.draw(graphics, wolf, this.menu.foodLevel(), left, top);
+			this.statsBackground(graphics, left, top, this.statsHeight());
+			WolfStatsPanel.draw(graphics, wolf, this.menu.foodLevel(), this.menu.saturationTenths(),
+				this.menu.absorption(), left, top);
 			InventoryScreen.extractEntityInInventoryFollowsMouse(graphics, left + 26, top + 18, left + 80, top + 72, 30,
 				0.0625F, mouseX, mouseY, wolf);
 		}
 	}
 
 	/** The strips of the stats and then the bottom edge, as the legacy screen draws them. */
-	private void statsBackground(GuiGraphicsExtractor graphics, int left, int top, int strips) {
+	private void statsBackground(GuiGraphicsExtractor graphics, int left, int top, int height) {
 		int y = top + WolfStatsPanel.FIRST_ROW_Y - 1;
-		for (int i = 0; i < strips; i++) {
-			graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, left, y, 0.0F, 169.0F, WIDTH, 10, 256, 256);
-			y += 10;
+		// Full strips of 10 pixels, then one short strip, so the height is exact.
+		for (int rest = height; rest > 0; rest -= 10) {
+			int strip = Math.min(rest, 10);
+			graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, left, y, 0.0F, 169.0F, WIDTH, strip, 256, 256);
+			y += strip;
 		}
 		graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, left, y, 0.0F, 165.0F, WIDTH, 4, 256, 256);
 	}

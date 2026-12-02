@@ -23,6 +23,15 @@ class WolfShieldTest {
 	}
 
 	@Test
+	void blockChanceByDirection() {
+		assertEquals(1.0F, WolfShield.blockChance(0.0));
+		assertEquals(1.0F, WolfShield.blockChance(WolfShield.BACK_ANGLE));
+		assertEquals(0.25F, WolfShield.blockChance(Math.PI / 2.0));
+		assertEquals(0.05F, WolfShield.blockChance(Math.toRadians(120.0)));
+		assertEquals(0.05F, WolfShield.blockChance(Math.PI));
+	}
+
+	@Test
 	void turnedWolfHasTurnedBack() {
 		// Yaw 90 faces -x, so the back is +x.
 		assertEquals(0.0, WolfShield.angleFromBack(90.0F, 5.0, 0.0), 1.0E-6);

@@ -3,7 +3,9 @@
 package dev.satyrn.wolfarmor.mixin;
 
 import dev.satyrn.wolfarmor.config.WolfConfig;
+import dev.satyrn.wolfarmor.net.DisplaySync;
 import dev.satyrn.wolfarmor.net.NameSync;
+import dev.satyrn.wolfarmor.storage.WildWolfFoodGoal;
 import dev.satyrn.wolfarmor.storage.WolfAutoEat;
 import dev.satyrn.wolfarmor.storage.WolfData;
 import dev.satyrn.wolfarmor.storage.WolfHowl;
@@ -50,6 +52,12 @@ public abstract class WolfMixin implements WolfStorage {
 		WolfAutoEat.cancel((Wolf) (Object) this);
 	}
 
+	/** A hungry wolf walks to food on the ground and eats it. */
+	@Inject(method = "registerGoals", at = @At("TAIL"))
+	private void wolfarmor$foodGoal(CallbackInfo ci) {
+		((MobAccessor) this).wolfarmor$goalSelector().addGoal(5, new WildWolfFoodGoal((Wolf) (Object) this));
+	}
+
 	@Inject(method = "aiStep", at = @At("HEAD"))
 	private void wolfarmor$flushOverflow(CallbackInfo ci) {
 		Wolf wolf = (Wolf) (Object) this;
@@ -60,13 +68,14 @@ public abstract class WolfMixin implements WolfStorage {
 		if (wolf.level() instanceof ServerLevel level) {
 			WolfData data = this.wolfarmor$data();
 			WolfHowl.tick(wolf, level, data);
+			if (WolfConfig.hunger) {
+				WolfHungerTick.tick(wolf, level, data);
+			}
 			if (wolf.isTame()) {
-				if (WolfConfig.hunger) {
-					WolfHungerTick.tick(wolf, level, data);
-				}
 				WolfAutoEat.tick(wolf, level, data);
 			}
 			NameSync.tick(wolf, level);
+			DisplaySync.tick(wolf);
 		}
 	}
 }

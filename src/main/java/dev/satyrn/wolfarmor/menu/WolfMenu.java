@@ -1,7 +1,7 @@
-// Menu of a wolf for a player with the mod. The layout follows the wolf screen texture. The chest is 3 by 3 and its
-// slots work only while the wolf has a chest. The server and the client build the same class with the same slot order, so
-// the slot packets of the server fit the client. Slots 0 to 8 are the chest, 9 to 44 are the player, 45 is the body armor,
-// 46 is the weapon and 47 is the off hand. A player without the mod gets the plain chest menu, which has no gear slots.
+// Menu of a wolf for a player with the mod. The layout follows the wolf screen texture. The chest has 12 slots in 4
+// columns and 3 rows, numbered row by row from the top left. The slots work only while the wolf has a chest. The server and the client
+// build the same class with the same slot order, so the slot packets of the server fit the client. Slots 0 to 11 are the
+// chest, 12 to 47 are the player, 48 is the body armor, 49 is the weapon and 50 is the off hand. A player without the mod gets the plain chest menu, which has no gear slots.
 package dev.satyrn.wolfarmor.menu;
 
 import java.util.function.BooleanSupplier;
@@ -11,6 +11,7 @@ import dev.satyrn.wolfarmor.storage.WolfGear;
 import dev.satyrn.wolfarmor.storage.WolfInventory;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -30,11 +31,14 @@ public class WolfMenu extends AbstractContainerMenu {
 	public static final int GEAR_START = CHEST_SLOTS + 36;
 
 	private static final Identifier ARMOR_ICON = Identifier.fromNamespaceAndPath("wolfarmor", "container/slot/wolf_armor");
+	private static final Identifier WEAPON_ICON = Identifier.withDefaultNamespace("container/slot/sword");
 	private static final Identifier OFFHAND_ICON = Identifier.withDefaultNamespace("container/slot/shield");
 
 	private final Container chest;
 	private final BooleanSupplier hasChest;
 	private final ContainerData stats;
+	private Runnable effectSync;
+	private int syncTicks;
 
 	public WolfMenu(MenuType<?> type, int containerId, Inventory inventory, Container chest, Container gear,
 		BooleanSupplier hasChest, ContainerData stats) {
@@ -47,7 +51,10 @@ public class WolfMenu extends AbstractContainerMenu {
 		this.addDataSlots(stats);
 		chest.startOpen(inventory.player);
 		for (int i = 0; i < CHEST_SLOTS; i++) {
-			this.addSlot(new Slot(chest, i, 98 + i % 3 * 18, 18 + i / 3 * 18) {
+			// 4 columns and 3 rows, numbered from the left to the right and from the top to the bottom.
+			int slotX = 80 + i % 4 * 18;
+			int slotY = 18 + i / 4 * 18;
+			this.addSlot(new Slot(chest, i, slotX, slotY) {
 				@Override
 				public boolean mayPlace(ItemStack stack) {
 					return hasChest.getAsBoolean();
@@ -83,8 +90,13 @@ public class WolfMenu extends AbstractContainerMenu {
 		});
 		this.addSlot(new Slot(gear, GEAR_WEAPON, 8, 36) {
 			@Override
+			public Identifier getNoItemIcon() {
+				return WEAPON_ICON;
+			}
+
+			@Override
 			public boolean mayPlace(ItemStack stack) {
-				return true;
+				return fitsMainHand(stack);
 			}
 
 			@Override
@@ -110,6 +122,11 @@ public class WolfMenu extends AbstractContainerMenu {
 		});
 	}
 
+	/** True if the stack is wolf food, a weapon or an axe, found by tag and component. The main hand takes only these. */
+	public static boolean fitsMainHand(ItemStack stack) {
+		return stack.is(ItemTags.WOLF_FOOD) || stack.has(DataComponents.WEAPON) || stack.is(ItemTags.AXES);
+	}
+
 	/** True if the stack is a totem or a shield, found by component. A modded item with the component also fits. */
 	public static boolean fitsOffhand(ItemStack stack) {
 		return WolfGear.isBackItem(stack) || stack.has(DataComponents.DEATH_PROTECTION);
@@ -118,6 +135,16 @@ public class WolfMenu extends AbstractContainerMenu {
 	/** The food level of the wolf, 0 to 20, or -1 if the wolf has no hunger. The server syncs it to the screen. */
 	public int foodLevel() {
 		return this.stats.get(0);
+	}
+
+	/** The saturation of the wolf in tenths. The server syncs it to the screen. */
+	public int saturationTenths() {
+		return this.stats.get(1);
+	}
+
+	/** The absorption of the wolf in half hearts, rounded up. The server syncs it, because vanilla does not. */
+	public int absorption() {
+		return this.stats.get(2);
 	}
 
 	/** The chest inventory. The server uses it to check that a menu belongs to a wolf. */
@@ -150,8 +177,8 @@ public class WolfMenu extends AbstractContainerMenu {
 			}
 		} else if (fitsOffhand(stack) && this.moveToGear(stack, GEAR_OFFHAND, GEAR_WEAPON)) {
 			// a shield or a totem went to the off hand slot or the main hand slot
-		} else if ((stack.has(DataComponents.TOOL) || stack.has(DataComponents.WEAPON)) && this.moveToGear(stack, GEAR_WEAPON)) {
-			// a tool or a weapon went to the main hand slot
+		} else if (fitsMainHand(stack) && this.moveToGear(stack, GEAR_WEAPON)) {
+			// wolf food or a weapon went to the main hand slot
 		} else if (!this.moveItemStackTo(stack, 0, CHEST_SLOTS, false)) {
 			return ItemStack.EMPTY;
 		}
@@ -172,6 +199,19 @@ public class WolfMenu extends AbstractContainerMenu {
 			}
 		}
 		return false;
+	}
+
+	/** The server sets a task that sends the effects of the wolf to the viewer. It runs once each second. */
+	public void setEffectSync(Runnable sync) {
+		this.effectSync = sync;
+	}
+
+	@Override
+	public void broadcastChanges() {
+		super.broadcastChanges();
+		if (this.effectSync != null && this.syncTicks++ % 20 == 0) {
+			this.effectSync.run();
+		}
 	}
 
 	@Override

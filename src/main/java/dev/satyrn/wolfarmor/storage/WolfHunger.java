@@ -18,10 +18,17 @@ public final class WolfHunger {
 	/** Food level at or below which a wolf whines. 6 is 3 drumsticks. */
 	public static final int WHINE_LEVEL = 6;
 
+	/** A wild wolf hunts only if its food level is below this value, which is 50% of the maximum. */
+	public static final int HUNT_BELOW = MAX / 2;
+	/** A wild wolf eats food from the ground if its food level is below this value. */
+	public static final int EAT_BELOW = 16;
+
 	private int level = MAX;
 	private float saturation = 5.0F;
 	private float exhaustion;
 	private int timer;
+	/** True after the first roll of a wild wolf, until a player tames it. */
+	private boolean wildRolled;
 
 	public int level() {
 		return this.level;
@@ -38,6 +45,31 @@ public final class WolfHunger {
 	/** The food level in drumsticks, rounded up. A wolf with 1 food point shows 1 drumstick. */
 	public int drumsticks() {
 		return (this.level + 1) / 2;
+	}
+
+	public boolean wildRolled() {
+		return this.wildRolled;
+	}
+
+	/** The first food level of a wild wolf, from 4 to 20, with a small random saturation. */
+	public void rollWild(net.minecraft.util.RandomSource random) {
+		this.level = 4 + random.nextInt(MAX - 3);
+		this.saturation = random.nextInt(Math.min(this.level, 5) + 1);
+		this.exhaustion = 0.0F;
+		this.wildRolled = true;
+	}
+
+	/** A player tamed the wolf. The wolf gets a full food level. */
+	public void fillOnTame() {
+		this.level = MAX;
+		this.saturation = 5.0F;
+		this.exhaustion = 0.0F;
+		this.wildRolled = false;
+	}
+
+	/** True if the wolf is hungry enough to hunt. Without the hunger option, a wolf always hunts. */
+	public static boolean wantsPrey(Wolf wolf) {
+		return !WolfConfig.hunger || WolfStorage.of(wolf).hunger.level() < HUNT_BELOW;
 	}
 
 	public void addStats(int nutrition, float saturationValue) {
@@ -77,7 +109,8 @@ public final class WolfHunger {
 				this.addExhaustion(6.0F);
 				this.timer = 0;
 			}
-		} else if (this.level <= 0) {
+		} else if (this.level <= 0 && wolf.isTame()) {
+			// A wild wolf never starves.
 			if (++this.timer > 80) {
 				float floor = WolfConfig.starvation ? 0.0F : SAFE_HEALTH;
 				if (wolf.getHealth() > floor) {
@@ -95,6 +128,7 @@ public final class WolfHunger {
 		output.putFloat("saturation", this.saturation);
 		output.putFloat("exhaustion", this.exhaustion);
 		output.putInt("timer", this.timer);
+		output.putBoolean("wild_rolled", this.wildRolled);
 	}
 
 	public void load(ValueInput input) {
@@ -102,5 +136,6 @@ public final class WolfHunger {
 		this.saturation = input.getFloatOr("saturation", 5.0F);
 		this.exhaustion = input.getFloatOr("exhaustion", 0.0F);
 		this.timer = input.getIntOr("timer", 0);
+		this.wildRolled = input.getBooleanOr("wild_rolled", false);
 	}
 }

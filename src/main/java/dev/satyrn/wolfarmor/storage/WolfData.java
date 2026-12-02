@@ -21,6 +21,9 @@ public final class WolfData {
 	/** The drumsticks the name data showed when it was last sent. Null if the name showed no hunger. */
 	public Integer sentHunger;
 
+	/** The display items that were last sent to the clients. Null before the first send. */
+	public WolfDisplay sentDisplay;
+
 	public final WolfHunger hunger = new WolfHunger();
 	/** Seconds until a wild wolf howls on a full moon night. Negative if no timer runs. */
 	public int howlTimer = -1;
@@ -28,6 +31,8 @@ public final class WolfData {
 	public net.minecraft.world.item.Item eatItem;
 	public int eatTime;
 	public int eatCooldown;
+	/** The danger check of the last 10 tick step. A meal does not start or continue while it is true. */
+	public boolean danger;
 	/** While the wolf eats, the food is in its main hand and its own main hand item waits here. */
 	public ItemStack stash = ItemStack.EMPTY;
 	public boolean swapped;

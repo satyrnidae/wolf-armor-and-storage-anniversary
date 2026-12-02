@@ -16,6 +16,9 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.item.component.Consumable;
+import net.minecraft.world.item.consume_effects.ConsumeEffect;
 import net.minecraft.world.phys.Vec3;
 
 public final class WolfAutoEat {
@@ -40,8 +43,13 @@ public final class WolfAutoEat {
 		if (data.eatCooldown > 0) {
 			--data.eatCooldown;
 		}
+		// One danger check each 10 ticks. A meal starts and stops by this same value. If a start used a newer value
+		// than the stop, the wolf would start a meal and stop it again and again.
+		if (wolf.tickCount % 10 == 0) {
+			data.danger = inDanger(wolf, level);
+		}
 		if (data.eatItem != null) {
-			if (wolf.tickCount % 4 == 0 && inDanger(wolf, level)) {
+			if (data.danger) {
 				// The wolf leaves the food and keeps it. It may try again after 2 seconds.
 				cancel(wolf);
 				data.eatCooldown = DANGER_COOLDOWN;
@@ -51,7 +59,7 @@ public final class WolfAutoEat {
 			return;
 		}
 		if (data.eatCooldown > 0 || wolf.hurtTime > 0 || data.inventory.isOpen()
-			|| (wolf.tickCount % 10 == 0 && inDanger(wolf, level))) {
+			|| data.danger) {
 			return;
 		}
 		ItemStack food = pick(wolf, data);
@@ -86,6 +94,7 @@ public final class WolfAutoEat {
 			FoodProperties food = stack.get(DataComponents.FOOD);
 			if (stack.is(item) && food != null) {
 				apply(wolf, data, food);
+				applyConsumeEffects(wolf, level, stack);
 				stack.shrink(1);
 				data.inventory.setChanged();
 				return;
@@ -125,7 +134,7 @@ public final class WolfAutoEat {
 	 * Spawns 1 item particle. This is the position and velocity code of the 1.12.2 mod (WolfEatMessage), which is also
 	 * the code of the vanilla player eat particles: a random point in front of the eyes, turned by the pitch and yaw.
 	 */
-	private static void particle(Wolf wolf, ServerLevel level, Item item) {
+	static void particle(Wolf wolf, ServerLevel level, Item item) {
 		RandomSource random = wolf.getRandom();
 		float pitch = -wolf.getXRot() * (float) (Math.PI / 180.0);
 		// The head turns in relation to the body, and the snout follows the head.
@@ -140,6 +149,19 @@ public final class WolfAutoEat {
 			velocity.x, velocity.y, velocity.z, 1.0D);
 	}
 
+	/**
+	 * Applies the consume effects of the food, such as the hunger of rotten flesh or the regeneration of a golden apple.
+	 * Each effect rolls its own chance, as in vanilla. The effects apply to the wolf in the same way as to a player.
+	 */
+	public static void applyConsumeEffects(Wolf wolf, Level level, ItemStack stack) {
+		Consumable consumable = stack.get(DataComponents.CONSUMABLE);
+		if (consumable != null) {
+			for (ConsumeEffect effect : consumable.onConsumeEffects()) {
+				effect.apply(level, stack, wolf);
+			}
+		}
+	}
+
 	/** Adds the food value. Without hunger the food heals the wolf directly. */
 	public static void apply(Wolf wolf, WolfData data, FoodProperties food) {
 		if (WolfConfig.hunger) {
@@ -147,6 +169,18 @@ public final class WolfAutoEat {
 		} else {
 			wolf.heal(food.nutrition());
 		}
+	}
+
+	/**
+	 * True if a tamed wolf needs food: with hunger, it misses 2 or more food points or it is hurt and has no saturation.
+	 * Without hunger, it is hurt.
+	 */
+	static boolean needsFood(Wolf wolf, WolfData data) {
+		float damage = wolf.getMaxHealth() - wolf.getHealth();
+		if (!WolfConfig.hunger) {
+			return damage >= 1.0F;
+		}
+		return WolfHunger.MAX - data.hunger.level() >= 2 || (damage >= 1.0F && data.hunger.saturation() < 1.0F);
 	}
 
 	/** The chest food with a heal value closest to the damage of the wolf, or an empty stack if none fits. */

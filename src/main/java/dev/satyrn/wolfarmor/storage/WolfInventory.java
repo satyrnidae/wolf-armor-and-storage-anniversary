@@ -8,8 +8,8 @@ import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.player.Player;
 
 public class WolfInventory extends SimpleContainer {
-	/** Slots of the chest. The vanilla chest menu generic_9x1 shows exactly this many. */
-	public static final int SIZE = 9;
+	/** Slots of the chest. The slots are numbered row by row, 4 for each row. */
+	public static final int SIZE = 12;
 	/** Squared distance in blocks at which the menu closes. */
 	private static final double MAX_DISTANCE_SQR = 8.0 * 8.0;
 

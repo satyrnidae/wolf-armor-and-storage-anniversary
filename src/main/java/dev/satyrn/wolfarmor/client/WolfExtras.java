@@ -14,9 +14,18 @@ import net.minecraft.client.renderer.item.ItemStackRenderState;
  * @param swingPitch pitch of the hanging totem in radians, positive to the front
  * @param swingRoll roll of the hanging totem in radians, positive to the left
  * @param tool true if the item is a tool or a weapon. The mouth layer holds those by the blade, not as the fox does
+ * @param spear true if the item is a spear. It uses the model of the player hand, held flat and choked up
+ * @param trident true if the item is a trident. It uses the model of the player hand, held choked up
+ * @param axe true if the item is an axe. It is held larger, flipped, and nearer to the middle of the haft
+ * @param hung a pickaxe, a shovel or a hoe. The wolf cannot use it, so it hangs from the side of the mane
+ * @param hung2 the second hung tool, on the other side of the mane than the first
+ * @param leftHanded true if the wolf is left handed. Items in the mouth and the hung tool use the mirror side
+ * @param slung a bow or a crossbow. It lies on the back of the wolf
+ * @param crossbow true if the slung item is a crossbow. It has its own turn on the back
  */
 public record WolfExtras(boolean hasChest, ItemStackRenderState heldItem, ItemStackRenderState shield,
 	ItemStackRenderState totem, float swingPitch, float swingRoll,
-	boolean tool) {
+	boolean tool, boolean spear, boolean trident, boolean axe, ItemStackRenderState hung, ItemStackRenderState hung2, boolean leftHanded,
+	ItemStackRenderState slung, boolean crossbow) {
 	public static final RenderStateDataKey<WolfExtras> KEY = RenderStateDataKey.create(() -> "wolfarmor:extras");
 }

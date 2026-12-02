@@ -64,10 +64,8 @@ public final class WolfActions {
 			removeChest(player, wolf, data);
 		} else if (sneaking && held.is(ItemTags.SWORDS) && wolf.getMainHandItem().isEmpty()) {
 			giveWeapon(player, wolf, held);
-		} else if (sneaking && held.isEmpty() && (data.chest || ClientSupport.hasMod(player))) {
+		} else if (sneaking && held.isEmpty()) {
 			WolfChest.open(player, wolf);
-		} else if (sneaking && held.isEmpty() && !wolf.getMainHandItem().isEmpty()) {
-			takeWeapon(player, wolf);
 		} else {
 			return InteractionResult.PASS;
 		}
@@ -91,6 +89,8 @@ public final class WolfActions {
 			return wolf.getHealth() < wolf.getMaxHealth() && breed(player, wolf, held);
 		}
 		WolfStorage.of(wolf).hunger.addStats(food.nutrition(), food.saturation());
+		// The effects apply before the stack shrinks, because an effect may read the stack.
+		WolfAutoEat.applyConsumeEffects(wolf, player.level(), held);
 		if (!player.isCreative()) {
 			held.shrink(1);
 		}
@@ -147,6 +147,25 @@ public final class WolfActions {
 		player.closeContainer();
 	}
 
+	/** A chest item put in the chest slot of the plain menu. The item is already used up. */
+	static void attachChestFromMenu(ServerPlayer player, Wolf wolf) {
+		WolfData data = WolfStorage.of(wolf);
+		if (!data.chest && mayUse(player, wolf)) {
+			data.chest = true;
+			WolfAdvancements.onChest(wolf);
+			wolf.level().playSound(null, wolf.blockPosition(), SoundEvents.CHEST_CLOSE, SoundSource.NEUTRAL, 1.0F, 1.0F);
+		}
+	}
+
+	/** The chest slot of the plain menu. The menu closes after the chest is removed. */
+	static void removeChestFromMenu(ServerPlayer player, Wolf wolf) {
+		WolfData data = WolfStorage.of(wolf);
+		if (data.chest && mayUse(player, wolf)) {
+			removeChest(player, wolf, data);
+			player.closeContainer();
+		}
+	}
+
 	/** Drops the contents and one chest item. The prototype drops the contents only. */
 	private static void removeChest(ServerPlayer player, Wolf wolf, WolfData data) {
 		ServerLevel level = (ServerLevel) wolf.level();
@@ -164,11 +183,5 @@ public final class WolfActions {
 		}
 		wolf.setOrderedToSit(true);
 		wolf.setInSittingPose(true);
-	}
-
-	private static void takeWeapon(ServerPlayer player, Wolf wolf) {
-		ItemStack weapon = wolf.getMainHandItem().copy();
-		wolf.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
-		player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, weapon);
 	}
 }

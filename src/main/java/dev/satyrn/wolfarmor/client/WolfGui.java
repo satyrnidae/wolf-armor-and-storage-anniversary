@@ -16,13 +16,20 @@ public final class WolfGui {
 	private WolfGui() {
 	}
 
-	private static SimpleContainerData clientStats() {
-		SimpleContainerData stats = new SimpleContainerData(1);
-		stats.set(0, -1);
+	private static int pendingFood = -1;
+	private static int pendingAbsorption;
+
+	private static SimpleContainerData clientStats(int food, int absorption) {
+		SimpleContainerData stats = new SimpleContainerData(3);
+		stats.set(0, food);
+		stats.set(1, 0);
+		stats.set(2, absorption);
 		return stats;
 	}
 
-	public static void expect(int containerId, int wolfId) {
+	public static void expect(int containerId, int wolfId, int food, int absorption) {
+		pendingFood = food;
+		pendingAbsorption = absorption;
 		pendingContainerId = containerId;
 		pendingWolfId = wolfId;
 	}
@@ -36,7 +43,7 @@ public final class WolfGui {
 		int wolfId = pendingWolfId;
 		WolfMenu menu = new WolfMenu(type, containerId, minecraft.player.getInventory(),
 			new SimpleContainer(WolfMenu.CHEST_SLOTS), new SimpleContainer(WolfMenu.GEAR_SLOTS),
-			() -> ClientChestStore.has(wolfId), clientStats());
+			() -> ClientChestStore.has(wolfId), clientStats(pendingFood, pendingAbsorption));
 		WolfScreen screen = new WolfScreen(menu, minecraft.player.getInventory(), title, wolfId);
 		minecraft.player.containerMenu = menu;
 		minecraft.gui.setScreen(screen);

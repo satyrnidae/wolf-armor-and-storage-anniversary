@@ -1,0 +1,26 @@
+// The display items of the wolves, by entity id, as the server sent them. The render code reads them here.
+package dev.satyrn.wolfarmor.client;
+
+import dev.satyrn.wolfarmor.storage.WolfDisplay;
+import java.util.HashMap;
+import java.util.Map;
+
+public final class ClientWolfDisplay {
+	private static final Map<Integer, WolfDisplay> WOLVES = new HashMap<>();
+
+	private ClientWolfDisplay() {
+	}
+
+	public static WolfDisplay get(int wolfId) {
+		return WOLVES.getOrDefault(wolfId, WolfDisplay.EMPTY);
+	}
+
+	public static void set(int wolfId, WolfDisplay display) {
+		WOLVES.put(wolfId, display);
+	}
+
+	/** Called when the client leaves a world. Entity ids are only unique inside one world. */
+	public static void clear() {
+		WOLVES.clear();
+	}
+}

@@ -1,6 +1,8 @@
 package dev.satyrn.wolfarmor.client.mixin;
 
 import dev.satyrn.wolfarmor.client.ClientChestStore;
+import dev.satyrn.wolfarmor.client.ClientWolfDisplay;
+import dev.satyrn.wolfarmor.storage.WolfDisplay;
 import dev.satyrn.wolfarmor.client.TotemSwing;
 import dev.satyrn.wolfarmor.client.WolfExtras;
 import net.fabricmc.fabric.api.client.rendering.v1.FabricRenderState;
@@ -14,6 +16,8 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.tags.ItemTags;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -33,8 +37,25 @@ public class WolfRendererMixin {
 		ItemStackRenderState held = new ItemStackRenderState();
 		// While the wolf eats, the server swaps the food into the main hand, so this shows the food too.
 		// A shield or a totem in the main hand is drawn on the back or at the collar instead, as in the off hand.
-		ItemStack shown = WolfGear.isBackItem(entity.getMainHandItem()) ? ItemStack.EMPTY : entity.getMainHandItem();
-		resolver.updateForLiving(held, shown, ItemDisplayContext.GROUND, entity);
+		ItemStack mainHand = entity.getMainHandItem();
+		// The server found the bow, the side tools and the charm in all slots of the wolf, the chest too.
+		WolfDisplay display = ClientWolfDisplay.get(entity.getId());
+		// A pickaxe, a shovel or a hoe is not a weapon of a wolf. It hangs from the side of the mane.
+		boolean hangs = mainHand.is(ItemTags.PICKAXES) || mainHand.is(ItemTags.SHOVELS) || mainHand.is(ItemTags.HOES);
+		// A bow or a crossbow lies on the back.
+		boolean slings = mainHand.is(Items.BOW) || mainHand.is(Items.CROSSBOW);
+		ItemStack shown = WolfGear.isBackItem(mainHand) || hangs || slings ? ItemStack.EMPTY : mainHand;
+		ItemStackRenderState slung = new ItemStackRenderState();
+		resolver.updateForLiving(slung, display.slung(), ItemDisplayContext.GROUND, entity);
+		ItemStackRenderState hung = new ItemStackRenderState();
+		resolver.updateForLiving(hung, display.side1(), ItemDisplayContext.GROUND, entity);
+		ItemStackRenderState hung2 = new ItemStackRenderState();
+		resolver.updateForLiving(hung2, display.side2(), ItemDisplayContext.GROUND, entity);
+		boolean trident = shown.is(Items.TRIDENT);
+		boolean spear = !trident && shown.is(ItemTags.SPEARS);
+		// A spear or a trident uses the model of the player hand, which has the pose that points the tip forward.
+		resolver.updateForLiving(held, shown,
+			spear || trident ? ItemDisplayContext.THIRD_PERSON_RIGHT_HAND : ItemDisplayContext.GROUND, entity);
 		boolean tool = shown.has(DataComponents.TOOL) || shown.has(DataComponents.WEAPON);
 
 		ItemStackRenderState shield = new ItemStackRenderState();
@@ -43,12 +64,12 @@ public class WolfRendererMixin {
 			ItemDisplayContext.GROUND, entity);
 
 		ItemStackRenderState totem = new ItemStackRenderState();
-		EquipmentSlot totemSlot = WolfGear.totemSlot(entity);
-		resolver.updateForLiving(totem, totemSlot == null ? ItemStack.EMPTY : entity.getItemBySlot(totemSlot),
-			ItemDisplayContext.GROUND, entity);
-		float[] swing = totemSlot != null ? TotemSwing.get(entity, partialTicks) : new float[2];
+		resolver.updateForLiving(totem, display.charm(), ItemDisplayContext.GROUND, entity);
+		float[] swing = !display.charm().isEmpty() ? TotemSwing.get(entity, partialTicks) : new float[2];
 
 		((FabricRenderState) state).setData(WolfExtras.KEY,
-			new WolfExtras(hasChest, held, shield, totem, swing[0], swing[1], tool));
+			new WolfExtras(hasChest, held, shield, totem, swing[0], swing[1], tool, spear, trident,
+				shown.is(ItemTags.AXES) || shown.is(Items.MACE), hung, hung2, entity.isLeftHanded(), slung,
+				display.slung().is(Items.CROSSBOW)));
 	}
 }

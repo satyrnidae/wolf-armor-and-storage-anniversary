@@ -6,6 +6,8 @@ import dev.satyrn.wolfarmor.client.layer.WolfChestLayer;
 import dev.satyrn.wolfarmor.client.layer.WolfMouthItemLayer;
 import dev.satyrn.wolfarmor.net.OpenWolfGuiPayload;
 import dev.satyrn.wolfarmor.net.WolfChestPayload;
+import dev.satyrn.wolfarmor.net.WolfDisplayPayload;
+import dev.satyrn.wolfarmor.net.WolfEffectsPayload;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -25,10 +27,18 @@ public final class WolfArmorClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(WolfChestPayload.TYPE,
 			(payload, context) -> ClientChestStore.set(payload.wolfId(), payload.chest()));
 		ClientPlayNetworking.registerGlobalReceiver(OpenWolfGuiPayload.TYPE,
-			(payload, context) -> WolfGui.expect(payload.containerId(), payload.wolfId()));
+			(payload, context) -> WolfGui.expect(payload.containerId(), payload.wolfId(), payload.foodLevel(),
+				payload.absorption()));
+		ClientPlayNetworking.registerGlobalReceiver(WolfDisplayPayload.TYPE,
+			(payload, context) -> ClientWolfDisplay.set(payload.wolfId(), payload.display()));
+		ClientPlayNetworking.registerGlobalReceiver(WolfEffectsPayload.TYPE,
+			(payload, context) -> ClientWolfEffects.set(payload.wolfId(), payload.effects(),
+				context.client().level == null ? 0L : context.client().level.getGameTime()));
 		WolfCreativeTabs.register();
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			ClientChestStore.clear();
+			ClientWolfEffects.clear();
+			ClientWolfDisplay.clear();
 			TotemSwing.clear();
 		});
 	}

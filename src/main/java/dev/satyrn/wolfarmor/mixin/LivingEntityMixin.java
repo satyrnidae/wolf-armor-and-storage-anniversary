@@ -3,6 +3,8 @@ package dev.satyrn.wolfarmor.mixin;
 
 import dev.satyrn.wolfarmor.config.WolfConfig;
 import dev.satyrn.wolfarmor.storage.WolfAdvancements;
+import dev.satyrn.wolfarmor.storage.WolfDisplay;
+import net.minecraft.tags.DamageTypeTags;
 import dev.satyrn.wolfarmor.storage.WolfShield;
 import dev.satyrn.wolfarmor.storage.WolfStorage;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
@@ -53,6 +55,15 @@ public abstract class LivingEntityMixin {
 			if (blocked > 0.0F) {
 				cir.setReturnValue(blocked);
 			}
+		}
+	}
+
+	/** A totem that a wolf shows as its charm saves the wolf from any slot, the chest too. Vanilla checks the hands only. */
+	@Inject(method = "checkTotemDeathProtection", at = @At("HEAD"), cancellable = true)
+	private void wolfarmor$charmTotem(DamageSource source, CallbackInfoReturnable<Boolean> cir) {
+		if ((Object) this instanceof Wolf wolf && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)
+			&& WolfDisplay.useCharmTotem(wolf)) {
+			cir.setReturnValue(true);
 		}
 	}
 
