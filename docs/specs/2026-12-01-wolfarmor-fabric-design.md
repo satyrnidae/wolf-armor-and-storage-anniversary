@@ -32,6 +32,8 @@ Slots 9 to 26 of an old chest drop at the wolf.
   The rewrite applies only to a player without the mod.
 - The name ends with the chest sprite and then the weapon sprite. Both are text objects from the items atlas.
 - The server resends the name data when the chest or the weapon changes.
+- If hunger is enabled, phase 7 adds a third part at the end: `<number>x` and the hunger sprite from the gui atlas.
+  A client with the mod does not get it. It reads the hunger of the wolf from a payload.
 - A wolf that carries something shows its name tag, as the prototype does.
 
 ## Packaging
@@ -43,11 +45,27 @@ Slots 9 to 26 of an old chest drop at the wolf.
 ## Phases
 
 1. Skeleton, payload, `WolfInventory`. Done.
-2. `Wolf` mixin and persistence, menu and container.
-3. Attach, remove, death drop, weapon, old data migration.
+2. `Wolf` mixin and persistence, menu and container. Done.
+3. Attach, remove, death drop, weapon, old data migration. Built, not committed.
 4. Name rewrite.
 5. Datapack and asset move, standalone pack.
 6. Client screen and render layers, from `wolfarmor-dp/client`.
+7. Wolf hunger and improved auto eat.
+
+## Hunger and auto eat
+
+Phase 7 ports both from the legacy mod, `wolf-armor-and-storage-legacy`.
+
+- Hunger: `EntityFoodData` of the legacy mod holds food level, saturation and exhaustion. A mixin on `Wolf` holds it,
+  saves it with the other wolf state, and adds exhaustion for actions.
+- Auto eat: the prototype heals a wolf from the first `#wolfarmor:wolf_food` stack in the chest. Phase 7 reads the
+  inventory directly and feeds the hunger data, with the eat sound and the item particles at the mouth.
+- Config: a server option turns hunger on or off. It is on by default. When it is off, a wolf has no hunger state,
+  does not eat on its own, and its name has no hunger part.
+- Name: the vanilla client name ends with `<number>x` and the hunger sprite, after the chest and weapon sprites.
+  The server resends the name data when the number changes. The number is the food level; the unit of that
+  number is open, see below.
+- Open: the unit of the name number, drumsticks or food points. Also the legacy rules for when a wolf eats and what hunger does to health and speed. The legacy code decides.
 
 ## Not verified
 

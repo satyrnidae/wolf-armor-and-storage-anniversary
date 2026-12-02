@@ -1,4 +1,4 @@
-// Duck interface that the Wolf mixin implements. Code outside the mixin reads the storage of a wolf through it.
+// Duck interface that the Wolf mixin implements. Code outside the mixin reads the state of a wolf through it.
 package dev.satyrn.wolfarmor.storage;
 
 import net.minecraft.server.level.ServerLevel;
@@ -6,21 +6,34 @@ import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.item.ItemStack;
 
 public interface WolfStorage {
-	/** The inventory of the wolf. It is created on first use. */
-	WolfInventory wolfarmor$inventory();
+	/** The mod state of the wolf. It is created on first use. */
+	WolfData wolfarmor$data();
 
-	static WolfInventory of(Wolf wolf) {
-		return ((WolfStorage) wolf).wolfarmor$inventory();
+	static WolfData of(Wolf wolf) {
+		return ((WolfStorage) wolf).wolfarmor$data();
 	}
 
-	/** Drops every stack of the wolf inventory at the wolf and empties the inventory. */
+	/** Drops the overflow of a data migration at the wolf. */
+	static void dropOverflow(Wolf wolf, ServerLevel level) {
+		WolfData data = of(wolf);
+		for (ItemStack stack : data.overflow) {
+			wolf.spawnAtLocation(level, stack.copy());
+		}
+		data.overflow.clear();
+	}
+
+	/** Drops every stack of the chest inventory and the overflow at the wolf, and empties both. */
 	static void dropAll(Wolf wolf, ServerLevel level) {
-		WolfInventory inventory = of(wolf);
-		for (ItemStack stack : inventory.getItems()) {
+		WolfData data = of(wolf);
+		for (ItemStack stack : data.inventory.getItems()) {
 			if (!stack.isEmpty()) {
 				wolf.spawnAtLocation(level, stack.copy());
 			}
 		}
-		inventory.getItems().clear();
+		for (ItemStack stack : data.overflow) {
+			wolf.spawnAtLocation(level, stack.copy());
+		}
+		data.inventory.getItems().clear();
+		data.overflow.clear();
 	}
 }

@@ -12,13 +12,8 @@ public final class WolfChest {
 	private WolfChest() {
 	}
 
-	/** True if the player may open the chest of the wolf. Only the owner may, and a pup has no chest. */
-	public static boolean canOpen(ServerPlayer player, Wolf wolf) {
-		return wolf.isTame() && !wolf.isBaby() && wolf.isOwnedBy(player) && player.isSecondaryUseActive();
-	}
-
 	public static void open(ServerPlayer player, Wolf wolf) {
-		WolfInventory inventory = WolfStorage.of(wolf);
+		WolfInventory inventory = WolfStorage.of(wolf).inventory;
 		player.openMenu(new SimpleMenuProvider(
 			(containerId, playerInventory, ignored) ->
 				new ChestMenu(MenuType.GENERIC_9x1, containerId, playerInventory, inventory, 1),

@@ -1,23 +1,59 @@
-// Saves and loads a wolf inventory in the save data of the wolf. Slot numbers are kept, so empty slots stay empty.
+// Saves and loads the state of a wolf in its save data. Slot numbers are kept, so empty slots stay empty.
+// A wolf from the datapack prototype has no "wolfarmor" compound. Its chest is in data.wolfarmor.inventory, in the item
+// format of a chest minecart. That list is read once. Slots 0 to 8 go to the inventory, the rest go to the overflow.
 package dev.satyrn.wolfarmor.storage;
 
+import java.util.List;
+
 import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.ItemStackWithSlot;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 public final class WolfInventoryIO {
 	/** Key of the compound in the wolf save data. */
 	public static final String KEY = "wolfarmor";
+	private static final String CHEST = "chest";
 
 	private WolfInventoryIO() {
 	}
 
-	public static void save(ValueOutput output, WolfInventory inventory) {
-		ContainerHelper.saveAllItems(output.child(KEY), inventory.getItems(), true);
+	public static void save(ValueOutput output, WolfData data) {
+		ValueOutput child = output.child(KEY);
+		child.putBoolean(CHEST, data.chest);
+		ContainerHelper.saveAllItems(child, data.inventory.getItems(), true);
 	}
 
-	public static void load(ValueInput input, WolfInventory inventory) {
-		inventory.getItems().clear();
-		ContainerHelper.loadAllItems(input.childOrEmpty(KEY), inventory.getItems());
+	public static void load(ValueInput input, WolfData data) {
+		data.inventory.getItems().clear();
+		data.overflow.clear();
+		if (input.child(KEY).isPresent()) {
+			ValueInput child = input.childOrEmpty(KEY);
+			data.chest = child.getBooleanOr(CHEST, false);
+			ContainerHelper.loadAllItems(child, data.inventory.getItems());
+			return;
+		}
+		data.chest = false;
+		List<ItemStackWithSlot> legacy = readLegacy(input);
+		if (legacy == null) {
+			return;
+		}
+		data.chest = true;
+		for (ItemStackWithSlot entry : legacy) {
+			if (entry.isValidInContainer(WolfInventory.SIZE)) {
+				data.inventory.getItems().set(entry.slot(), entry.stack());
+			} else if (!entry.stack().isEmpty()) {
+				data.overflow.add(entry.stack());
+			}
+		}
+	}
+
+	/** The old chest list, or null if the wolf never had one. An empty list is a chest with nothing in it. */
+	private static List<ItemStackWithSlot> readLegacy(ValueInput input) {
+		return input.child("data")
+			.flatMap(data -> data.child("wolfarmor"))
+			.flatMap(mod -> mod.list("inventory", ItemStackWithSlot.CODEC))
+			.map(list -> list.stream().toList())
+			.orElse(null);
 	}
 }
