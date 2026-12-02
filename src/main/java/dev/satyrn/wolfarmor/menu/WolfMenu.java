@@ -1,0 +1,104 @@
+// Menu of a wolf for a player with the mod. The server and the client build the same class with the same slot order, so
+// the slot packets of the server fit the client. Slots 0 to 8 are the chest, 9 to 44 are the player, 45 is the body armor
+// and 46 is the weapon. A player without the mod gets the plain chest menu, which has no gear slots.
+package dev.satyrn.wolfarmor.menu;
+
+import dev.satyrn.wolfarmor.storage.WolfActions;
+import dev.satyrn.wolfarmor.storage.WolfInventory;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.Container;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+
+public class WolfMenu extends AbstractContainerMenu {
+	public static final int CHEST_SLOTS = WolfInventory.SIZE;
+	public static final int GEAR_ARMOR = 0;
+	public static final int GEAR_WEAPON = 1;
+	public static final int GEAR_SLOTS = 2;
+	/** Slot index of the first gear slot, after the chest and the player inventory. */
+	public static final int GEAR_START = CHEST_SLOTS + 36;
+
+	private final Container chest;
+
+	public WolfMenu(MenuType<?> type, int containerId, Inventory inventory, Container chest, Container gear) {
+		super(type, containerId);
+		checkContainerSize(chest, CHEST_SLOTS);
+		checkContainerSize(gear, GEAR_SLOTS);
+		this.chest = chest;
+		chest.startOpen(inventory.player);
+		for (int i = 0; i < CHEST_SLOTS; i++) {
+			this.addSlot(new Slot(chest, i, 8 + i * 18, 18));
+		}
+		this.addStandardInventorySlots(inventory, 8, 67);
+		this.addSlot(new Slot(gear, GEAR_ARMOR, 8, 36) {
+			@Override
+			public boolean mayPlace(ItemStack stack) {
+				return stack.is(WolfActions.WOLF_ARMOR);
+			}
+
+			@Override
+			public int getMaxStackSize() {
+				return 1;
+			}
+		});
+		this.addSlot(new Slot(gear, GEAR_WEAPON, 26, 36) {
+			@Override
+			public boolean mayPlace(ItemStack stack) {
+				return stack.is(ItemTags.SWORDS);
+			}
+
+			@Override
+			public int getMaxStackSize() {
+				return 1;
+			}
+		});
+	}
+
+	@Override
+	public boolean stillValid(Player player) {
+		return this.chest.stillValid(player);
+	}
+
+	@Override
+	public ItemStack quickMoveStack(Player player, int slotIndex) {
+		ItemStack moved = ItemStack.EMPTY;
+		Slot slot = this.slots.get(slotIndex);
+		if (slot == null || !slot.hasItem()) {
+			return moved;
+		}
+		ItemStack stack = slot.getItem();
+		moved = stack.copy();
+		if (slotIndex < CHEST_SLOTS || slotIndex >= GEAR_START) {
+			// out of the chest or a gear slot, into the player inventory
+			if (!this.moveItemStackTo(stack, CHEST_SLOTS, GEAR_START, true)) {
+				return ItemStack.EMPTY;
+			}
+		} else if (stack.is(WolfActions.WOLF_ARMOR) && !this.slots.get(GEAR_START).hasItem()) {
+			if (!this.moveItemStackTo(stack, GEAR_START, GEAR_START + 1, false)) {
+				return ItemStack.EMPTY;
+			}
+		} else if (stack.is(ItemTags.SWORDS) && !this.slots.get(GEAR_START + 1).hasItem()) {
+			if (!this.moveItemStackTo(stack, GEAR_START + 1, GEAR_START + 2, false)) {
+				return ItemStack.EMPTY;
+			}
+		} else if (!this.moveItemStackTo(stack, 0, CHEST_SLOTS, false)) {
+			return ItemStack.EMPTY;
+		}
+		if (stack.isEmpty()) {
+			slot.setByPlayer(ItemStack.EMPTY);
+		} else {
+			slot.setChanged();
+		}
+		return moved;
+	}
+
+	@Override
+	public void removed(Player player) {
+		super.removed(player);
+		this.chest.stopOpen(player);
+	}
+}

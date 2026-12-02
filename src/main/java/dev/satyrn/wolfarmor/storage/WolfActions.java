@@ -24,6 +24,10 @@ public final class WolfActions {
 	public static final TagKey<Item> WOLF_CHESTS =
 		TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("wolfarmor", "wolf_chests"));
 
+	/** Items that fit the body armor slot of the wolf menu. The datapack of the mod defines the tag. */
+	public static final TagKey<Item> WOLF_ARMOR =
+		TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("wolfarmor", "wolf_armor"));
+
 	private WolfActions() {
 	}
 

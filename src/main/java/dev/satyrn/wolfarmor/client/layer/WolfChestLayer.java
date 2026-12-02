@@ -1,0 +1,40 @@
+package dev.satyrn.wolfarmor.client.layer;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import dev.satyrn.wolfarmor.client.WolfExtras;
+import dev.satyrn.wolfarmor.client.model.WolfChestModel;
+import net.fabricmc.fabric.api.client.rendering.v1.FabricRenderState;
+import net.minecraft.client.model.animal.wolf.WolfModel;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.RenderLayerParent;
+import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.entity.state.WolfRenderState;
+import net.minecraft.resources.Identifier;
+
+/** Draws the chest on the wolf's flanks. Grown wolves only, the pack was never scaled for pups. */
+public class WolfChestLayer extends RenderLayer<WolfRenderState, WolfModel> {
+	private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath("wolfarmor", "textures/entity/wolf/chest.png");
+
+	private final WolfChestModel model = new WolfChestModel(WolfChestModel.createLayer().bakeRoot());
+
+	public WolfChestLayer(final RenderLayerParent<WolfRenderState, WolfModel> renderer) {
+		super(renderer);
+	}
+
+	@Override
+	public void submit(
+		final PoseStack poseStack,
+		final SubmitNodeCollector submitNodeCollector,
+		final int lightCoords,
+		final WolfRenderState state,
+		final float yRot,
+		final float xRot
+	) {
+		WolfExtras extras = ((FabricRenderState) state).getData(WolfExtras.KEY);
+		if (extras == null || !extras.hasChest() || state.isBaby) {
+			return;
+		}
+		this.model.setupAnim(state);
+		coloredCutoutModelCopyLayerRender(this.model, TEXTURE, poseStack, submitNodeCollector, lightCoords, state, -1, 1);
+	}
+}

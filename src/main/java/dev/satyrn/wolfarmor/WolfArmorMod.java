@@ -2,7 +2,10 @@
 // The mod registers no block, item, entity or menu type, so a vanilla client can join.
 package dev.satyrn.wolfarmor;
 
+import dev.satyrn.wolfarmor.net.ChestSync;
 import dev.satyrn.wolfarmor.net.OpenWolfGuiPayload;
+import dev.satyrn.wolfarmor.net.WolfChestPayload;
+import net.fabricmc.fabric.api.networking.v1.EntityTrackingEvents;
 import net.fabricmc.api.ModInitializer;
 import dev.satyrn.wolfarmor.storage.WolfActions;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
@@ -21,6 +24,12 @@ public final class WolfArmorMod implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		PayloadTypeRegistry.clientboundPlay().register(OpenWolfGuiPayload.TYPE, OpenWolfGuiPayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(WolfChestPayload.TYPE, WolfChestPayload.CODEC);
+		EntityTrackingEvents.START_TRACKING.register((tracked, player) -> {
+			if (tracked instanceof Wolf wolf) {
+				ChestSync.send(player, wolf);
+			}
+		});
 		UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
 			if (hand != InteractionHand.MAIN_HAND || !(entity instanceof Wolf wolf)
 				|| !(player instanceof ServerPlayer serverPlayer)) {

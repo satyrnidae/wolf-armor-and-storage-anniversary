@@ -2,6 +2,10 @@
 // The wolf name is the title. The menu is created per player, so a player with the mod can get a custom menu.
 package dev.satyrn.wolfarmor.storage;
 
+import dev.satyrn.wolfarmor.menu.WolfMenu;
+import dev.satyrn.wolfarmor.net.ClientSupport;
+import dev.satyrn.wolfarmor.net.OpenWolfGuiPayload;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.animal.wolf.Wolf;
@@ -14,9 +18,15 @@ public final class WolfChest {
 
 	public static void open(ServerPlayer player, Wolf wolf) {
 		WolfInventory inventory = WolfStorage.of(wolf).inventory;
-		player.openMenu(new SimpleMenuProvider(
-			(containerId, playerInventory, ignored) ->
-				new ChestMenu(MenuType.GENERIC_9x1, containerId, playerInventory, inventory, 1),
-			wolf.getDisplayName()));
+		boolean custom = ClientSupport.hasMod(player);
+		player.openMenu(new SimpleMenuProvider((containerId, playerInventory, ignored) -> {
+			if (!custom) {
+				return new ChestMenu(MenuType.GENERIC_9x1, containerId, playerInventory, inventory, 1);
+			}
+			// The payload goes first on the same connection. The client uses it to replace the plain chest screen.
+			ServerPlayNetworking.send(player, new OpenWolfGuiPayload(containerId, wolf.getId()));
+			return new WolfMenu(MenuType.GENERIC_9x1, containerId, playerInventory, inventory,
+				new WolfGearContainer(wolf));
+		}, wolf.getDisplayName()));
 	}
 }

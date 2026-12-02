@@ -11,6 +11,9 @@
 		"main": [ "dev.satyrn.wolfarmor.WolfArmorMod" ],
 		"client": [ "dev.satyrn.wolfarmor.client.WolfArmorClient" ]
 	},
-	"mixins": [ "wolfarmor.mixins.json" ],
+	"mixins": [
+		"wolfarmor.mixins.json",
+		{ "config": "wolfarmor.client.mixins.json", "environment": "client" }
+	],
 	"depends": { "fabricloader": ">=0.20.1", "minecraft": "~26.3", "java": ">=25", "fabric-api": "*" }
 }

@@ -56,6 +56,67 @@ Slots 9 to 26 of an old chest drop at the wolf.
 6. Client screen and render layers, from `wolfarmor-dp/client`.
 7. Wolf hunger and improved auto eat.
 8. Replace mc-build and the Node scripts with data generation inside Minecraft.
+9. Off hand items: totem of undying and shield.
+10. Port the legacy wolf menu.
+
+## Legacy menu
+
+Phase 10 replaces the stand-in art of `WolfScreen` with the menu of the 1.12.2 mod. The source is the `1.12.2` branch
+of `D:\satyrnidae\minecraft\mods\wolf-armor-and-storage-1.12.2`. The files to read are `GuiWolfInventory.java` and
+`ContainerWolfInventory.java`.
+
+- Art: copy `wolf.png` from `src/main/resources/assets/wolfarmor/textures/gui/` of that repo into `src/main/resources/assets/wolfarmor/textures/gui/`. The files are hand made, not generated. The texture
+  is 256x256. `WolfScreen` draws it with the 26.3 `GuiGraphicsExtractor`.
+- Regions of `wolf.png` (x, y, width, height):
+  - Background: 0, 0, 176, 169.
+  - Empty slot lining: 176, 72, 18, 18. Draw it under the armor slot when the wolf wears armor, and under each chest
+    slot when the wolf has a chest.
+  - Empty chest background tiles: 3 by 3 tiles of 18 by 18 from 176, 0. A tile depends on the position of a slot in
+    the grid (corner, edge, middle). Draw them when the wolf has no chest.
+  - Remove chest button: 194, 72, 18, 18, and the hover state 212, 72, 18, 18. It sits at 7, 35. A click sends the
+    remove chest request and closes the screen.
+  - Stats strip, 0, 169, 176, 10, and bottom edge, 0, 165, 176, 4. See "Stats" below.
+- Slots, in pixels from the top left of the background:
+  - Body armor: 8, 18. The legacy armor slot accepts armor only.
+  - Chest: the 1.12.2 grid has 5 columns and 3 rows at most. The first slot is at
+    `(79 + (5 - columns) * 9 + 1, 17 + (3 - rows) * 9 + 1)`, and slots are 18 pixels apart. This mod has 9 slots, so
+    it uses 3 columns and 3 rows. The first slot is at 98, 18.
+  - Player inventory at 8, 84 and the hotbar at 8, 142. Inventory label at 8, 73. Title at 8, 6.
+  - Weapon and off hand (phase 9): the 1.12.2 art has no slot for them. Draw 2 new slots into the art below the armor
+    slot, at 8, 36 and 8, 54. The remove chest button is at 7, 35, so move it to the right edge of the armor column,
+    or move it to 26, 18. Open: the final positions. The new texture regions go in the new `wolf.png`.
+- Wolf view: `GuiInventory.drawEntityOnScreen` with the wolf at 52, 62 and scale 30. The render area is 31, 28,
+  54 by 54. The wolf looks at the mouse. In 26.3 use `InventoryScreen.extractEntityInInventoryFollowsMouse`, or the
+  current equivalent. The code of 26.3 decides.
+- Stats: when the server option is on, the screen shows health and armor below the menu, and hunger at the right
+  edge when phase 7 hunger is on. The 1.12.2 mod draws these with `WolfRenderHelper`. Port the draw code. The sprites
+  are the vanilla gui sprites. Open: whether the stats option stays, or the stats are always on.
+- Not ported: the ender chest, `wolf_ender_chest.png` and its code. The ender chest is out of scope. Also not
+  ported: the 1.12.2 `ContainerWolfInventory` logic, the 5 by 3 chest sizes, and the config class. This mod keeps
+  `WolfMenu`.
+
+## Off hand items
+
+Phase 9 adds an off hand slot. The slot holds a totem of undying or a shield. The slot is the off hand of the wolf.
+
+- Slot: `WolfGearContainer` gets a third slot over `EquipmentSlot.OFFHAND`. `WolfMenu` and `WolfScreen` get a slot
+  for it. The slot accepts a stack with the `minecraft:death_protection` component or the `minecraft:blocks_attacks`
+  component. The server checks the components, not item ids, so a modded item with the same component also works.
+- Drop: the death drop and the chest removal return the off hand item. The drop chance is 1.0, as for the weapon.
+- Render: a layer draws the off hand item on the back of the wolf. A shield lies flat on the back. A totem sits on the
+  back. Players with the mod see it. Vanilla clients see no model, but see a name sprite (see below).
+- Name: the vanilla client name gets the sprite of the off hand item after the weapon sprite. Same rule as the weapon:
+  `<namespace>:item/<path>` from the `minecraft:items` atlas. `NameSync` resends the name data when the item changes.
+- Shield: damage that comes from behind the wolf is blocked. "Behind" is the half plane that is opposite to the body
+  direction of the wolf (the attack angle to the body yaw is more than 90 degrees). The shield uses the
+  `minecraft:blocks_attacks` data of the stack: damage reduction, item damage and block sound. A shield does not block
+  damage from the front. The back position is the reason.
+- Totem: a mixin on `LivingEntity` reads the `minecraft:death_protection` component of the off hand stack of a wolf
+  before the wolf dies. The mixin uses the vanilla totem logic: the wolf survives with 1 health, the stack is
+  consumed, and the effects of the component apply. The vanilla totem gives regeneration, absorption and fire
+  resistance. The wolf gets the same effects as a player. The totem sound and particles play for all clients.
+- Open: whether a shield item loses durability for the wolf, and whether the disable-by-axe rule applies. The vanilla
+  `blocks_attacks` rules decide first. Also open: the exact back pose of each item, found by the dev client.
 
 ## Data generation
 

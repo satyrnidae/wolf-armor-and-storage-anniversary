@@ -1,10 +1,30 @@
-// Client entrypoint. Phase 6 moves the chest layer, the mouth item layer and the wolf screen in here.
+// Client entrypoint. Registers the chest layer and the mouth item layer of the wolf, and receives the chest flag.
 package dev.satyrn.wolfarmor.client;
 
+import dev.satyrn.wolfarmor.client.layer.WolfChestLayer;
+import dev.satyrn.wolfarmor.client.layer.WolfMouthItemLayer;
+import dev.satyrn.wolfarmor.net.OpenWolfGuiPayload;
+import dev.satyrn.wolfarmor.net.WolfChestPayload;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
+import net.minecraft.client.renderer.entity.WolfRenderer;
 
 public final class WolfArmorClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
+		LivingEntityRenderLayerRegistrationCallback.EVENT.register((entityType, renderer, helper, context) -> {
+			if (renderer instanceof WolfRenderer wolfRenderer) {
+				helper.register(new WolfChestLayer(wolfRenderer));
+				helper.register(new WolfMouthItemLayer(wolfRenderer));
+			}
+		});
+		ClientPlayNetworking.registerGlobalReceiver(WolfChestPayload.TYPE,
+			(payload, context) -> ClientChestStore.set(payload.wolfId(), payload.chest()));
+		ClientPlayNetworking.registerGlobalReceiver(OpenWolfGuiPayload.TYPE,
+			(payload, context) -> WolfGui.expect(payload.containerId()));
+		WolfCreativeTabs.register();
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ClientChestStore.clear());
 	}
 }

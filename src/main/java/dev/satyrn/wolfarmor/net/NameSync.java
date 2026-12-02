@@ -22,9 +22,13 @@ public final class NameSync {
 		if (!first && data.sentChest == data.chest && Objects.equals(data.sentWeapon, weapon)) {
 			return;
 		}
+		boolean chestChanged = !first && data.sentChest != data.chest;
 		data.sentKnown = true;
 		data.sentChest = data.chest;
 		data.sentWeapon = weapon;
+		if (chestChanged) {
+			ChestSync.broadcast(wolf);
+		}
 		if (first && !data.chest && weapon == null) {
 			return;
 		}
