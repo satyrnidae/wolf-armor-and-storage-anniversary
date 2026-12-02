@@ -55,12 +55,13 @@ Slots 9 to 26 of an old chest drop at the wolf.
 6. Client screen and render layers, from `wolfarmor-dp/client`. Done.
 7. Wolf hunger and improved auto eat. Done.
 8. Replace mc-build and the Node scripts with data generation inside Minecraft. Built, not run in game.
-9. Off hand items: totem of undying and shield.
-10. Port the legacy wolf menu.
+9. Off hand items: totem of undying and shield. Built, not run in game.
+10. Grant the advancements by action, not by a timer. Built, not run in game.
+11. Port the legacy wolf menu.
 
 ## Legacy menu
 
-Phase 10 replaces the stand-in art of `WolfScreen` with the menu of the 1.12.2 mod. The source is the `1.12.2` branch
+Phase 11 replaces the stand-in art of `WolfScreen` with the menu of the 1.12.2 mod. The source is the `1.12.2` branch
 of `D:\satyrnidae\minecraft\mods\wolf-armor-and-storage-1.12.2`. The files to read are `GuiWolfInventory.java` and
 `ContainerWolfInventory.java`.
 
@@ -106,16 +107,31 @@ Phase 9 adds an off hand slot. The slot holds a totem of undying or a shield. Th
   back. Players with the mod see it. Vanilla clients see no model, but see a name sprite (see below).
 - Name: the vanilla client name gets the sprite of the off hand item after the weapon sprite. Same rule as the weapon:
   `<namespace>:item/<path>` from the `minecraft:items` atlas. `NameSync` resends the name data when the item changes.
+  A shield has no sprite in that atlas, so an item with `blocks_attacks` shows `mob_effect/resistance` from the `gui` atlas.
 - Shield: damage that comes from behind the wolf is blocked. "Behind" is the half plane that is opposite to the body
   direction of the wolf (the attack angle to the body yaw is more than 90 degrees). The shield uses the
   `minecraft:blocks_attacks` data of the stack: damage reduction, item damage and block sound. A shield does not block
   damage from the front. The back position is the reason.
-- Totem: a mixin on `LivingEntity` reads the `minecraft:death_protection` component of the off hand stack of a wolf
-  before the wolf dies. The mixin uses the vanilla totem logic: the wolf survives with 1 health, the stack is
-  consumed, and the effects of the component apply. The vanilla totem gives regeneration, absorption and fire
-  resistance. The wolf gets the same effects as a player. The totem sound and particles play for all clients.
-- Open: whether a shield item loses durability for the wolf, and whether the disable-by-axe rule applies. The vanilla
-  `blocks_attacks` rules decide first. Also open: the exact back pose of each item, found by the dev client.
+- Totem: no mixin is needed. The vanilla totem check of `LivingEntity` reads both hands, and the off hand of the wolf
+  is one of them. The wolf survives with 1 health, the stack is consumed, and the effects of the component apply. The
+  wolf gets the same effects as a player. A totem in the main hand also works. The sound and particles play for all
+  clients.
+- Shield: `LivingEntityMixin` injects into `applyItemBlocking`. `WolfShield` does the work. The shield loses
+  durability by the `item_damage` rule, and it plays its block sound. The disable-by-axe rule does not apply.
+- Drop chance: the slots use 2.0, which marks the item as kept, so it drops on every death. A chance of 1.0 drops
+  the item only if a player kills the wolf. The weapon slot uses 2.0 as well.
+- Open: the exact back pose of each item, found by the dev client. The menu positions of the new slot are a stand-in.
+
+## Advancements by action
+
+Phase 8 granted `armor_up` and `wolf_pack` from a once per second check. Phase 10 grants them at the action instead.
+
+- `armor_up`: `LivingEntityMixin` injects into `onEquipItem`. If a wolf gets a stack with the `wolfarmor_item` custom
+  data key in the body slot, `WolfAdvancements.onEquip` awards the owner. The menu slot, a vanilla equip and a command
+  all reach this method.
+- `wolf_pack`: `WolfActions.attachChest` calls `WolfAdvancements.onChest`.
+- The timer check is removed. A wolf that is already armed or has a chest from before gets no award until it is armed or
+  chested again. The owner must be online.
 
 ## Data generation
 
@@ -132,7 +148,7 @@ Phase 8 removed `datapack/`. The Fabric data generation API writes the data and 
 - Netherite upgrade: `SmithingMenuMixin` calls `NetheriteUpgrade` after the menu computes the result. It replaces the
   fix-up advancement, function and item modifier.
 - Loot: `DungeonLoot` adds a pool to `chests/simple_dungeon` with a loot table event. The raycast is gone.
-- Howl and advancements: `WolfHowl` and `WolfAdvancements` run from the wolf tick, once per second.
+- Howl: `WolfHowl` runs from the wolf tick, once per second. The advancements are in phase 10.
 - The `give/<tier>` functions are still generated as `.mcfunction`, because commands need them.
 - Standalone resource pack: the zip task reads `src/generated/resources/assets` and `src/main/resources/assets`.
 - Open: the provider still emits the netherite smithing override. Java may handle the vanilla result instead.

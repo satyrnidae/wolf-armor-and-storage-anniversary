@@ -1,5 +1,5 @@
 // Mod state of one wolf: the chest flag, the chest inventory, and stacks that wait to drop after a data migration.
-// The weapon is not here. It is the real main hand item of the wolf.
+// The weapon and the off hand item are not here. They are the real equipment of the wolf.
 package dev.satyrn.wolfarmor.storage;
 
 import java.util.ArrayList;
@@ -16,6 +16,7 @@ public final class WolfData {
 	/** What the name data of this wolf showed when it was last sent. A change sends the name data again. */
 	public boolean sentChest;
 	public net.minecraft.resources.Identifier sentWeapon;
+	public net.minecraft.resources.Identifier sentOffhand;
 	public boolean sentKnown;
 	/** The drumsticks the name data showed when it was last sent. Null if the name showed no hunger. */
 	public Integer sentHunger;

@@ -9,8 +9,14 @@ import net.minecraft.client.renderer.item.ItemStackRenderState;
  *
  * @param hasChest whether the wolf has a chest, from the chest payload of the server, see ClientChestStore
  * @param heldItem the wolf's main hand item, or the food it eats, drawn at its mouth
+ * @param offhand the wolf's off hand item, a shield or a totem, drawn on its back
+ * @param shield true if the off hand item is a shield. A shield lies flat, a totem stands
+ * @param swingPitch pitch of the hanging totem in radians, positive to the front
+ * @param swingRoll roll of the hanging totem in radians, positive to the left
  * @param tool true if the item is a tool or a weapon. The mouth layer holds those by the blade, not as the fox does
  */
-public record WolfExtras(boolean hasChest, ItemStackRenderState heldItem, boolean tool) {
+public record WolfExtras(boolean hasChest, ItemStackRenderState heldItem, ItemStackRenderState offhand,
+	boolean shield, float swingPitch, float swingRoll,
+	boolean tool) {
 	public static final RenderStateDataKey<WolfExtras> KEY = RenderStateDataKey.create(() -> "wolfarmor:extras");
 }

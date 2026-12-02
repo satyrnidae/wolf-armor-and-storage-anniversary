@@ -5,7 +5,6 @@ package dev.satyrn.wolfarmor.mixin;
 import dev.satyrn.wolfarmor.config.WolfConfig;
 import dev.satyrn.wolfarmor.net.NameSync;
 import dev.satyrn.wolfarmor.storage.WolfAutoEat;
-import dev.satyrn.wolfarmor.storage.WolfAdvancements;
 import dev.satyrn.wolfarmor.storage.WolfData;
 import dev.satyrn.wolfarmor.storage.WolfHowl;
 import dev.satyrn.wolfarmor.storage.WolfHungerTick;
@@ -62,7 +61,6 @@ public abstract class WolfMixin implements WolfStorage {
 			WolfData data = this.wolfarmor$data();
 			WolfHowl.tick(wolf, level, data);
 			if (wolf.isTame()) {
-				WolfAdvancements.tick(wolf, level, data);
 				if (WolfConfig.hunger) {
 					WolfHungerTick.tick(wolf, level, data);
 				}

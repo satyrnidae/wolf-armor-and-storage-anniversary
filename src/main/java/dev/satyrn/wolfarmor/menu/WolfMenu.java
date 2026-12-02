@@ -1,10 +1,11 @@
 // Menu of a wolf for a player with the mod. The server and the client build the same class with the same slot order, so
-// the slot packets of the server fit the client. Slots 0 to 8 are the chest, 9 to 44 are the player, 45 is the body armor
-// and 46 is the weapon. A player without the mod gets the plain chest menu, which has no gear slots.
+// the slot packets of the server fit the client. Slots 0 to 8 are the chest, 9 to 44 are the player, 45 is the body armor,
+// 46 is the weapon and 47 is the off hand. A player without the mod gets the plain chest menu, which has no gear slots.
 package dev.satyrn.wolfarmor.menu;
 
 import dev.satyrn.wolfarmor.storage.WolfActions;
 import dev.satyrn.wolfarmor.storage.WolfInventory;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
@@ -18,7 +19,8 @@ public class WolfMenu extends AbstractContainerMenu {
 	public static final int CHEST_SLOTS = WolfInventory.SIZE;
 	public static final int GEAR_ARMOR = 0;
 	public static final int GEAR_WEAPON = 1;
-	public static final int GEAR_SLOTS = 2;
+	public static final int GEAR_OFFHAND = 2;
+	public static final int GEAR_SLOTS = 3;
 	/** Slot index of the first gear slot, after the chest and the player inventory. */
 	public static final int GEAR_START = CHEST_SLOTS + 36;
 
@@ -56,6 +58,22 @@ public class WolfMenu extends AbstractContainerMenu {
 				return 1;
 			}
 		});
+		this.addSlot(new Slot(gear, GEAR_OFFHAND, 44, 36) {
+			@Override
+			public boolean mayPlace(ItemStack stack) {
+				return fitsOffhand(stack);
+			}
+
+			@Override
+			public int getMaxStackSize() {
+				return 1;
+			}
+		});
+	}
+
+	/** True if the stack is a totem or a shield, found by component. A modded item with the component also fits. */
+	public static boolean fitsOffhand(ItemStack stack) {
+		return stack.has(DataComponents.DEATH_PROTECTION) || stack.has(DataComponents.BLOCKS_ATTACKS);
 	}
 
 	@Override
@@ -83,6 +101,10 @@ public class WolfMenu extends AbstractContainerMenu {
 			}
 		} else if (stack.is(ItemTags.SWORDS) && !this.slots.get(GEAR_START + 1).hasItem()) {
 			if (!this.moveItemStackTo(stack, GEAR_START + 1, GEAR_START + 2, false)) {
+				return ItemStack.EMPTY;
+			}
+		} else if (fitsOffhand(stack) && !this.slots.get(GEAR_START + 2).hasItem()) {
+			if (!this.moveItemStackTo(stack, GEAR_START + 2, GEAR_START + 3, false)) {
 				return ItemStack.EMPTY;
 			}
 		} else if (!this.moveItemStackTo(stack, 0, CHEST_SLOTS, false)) {

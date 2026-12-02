@@ -1,4 +1,5 @@
-// The gear of a wolf as a container, for the slots of the wolf menu: slot 0 is the body armor, slot 1 is the main hand.
+// The gear of a wolf as a container, for the slots of the wolf menu: slot 0 is the body armor, slot 1 is the main hand,
+// slot 2 is the off hand.
 // It reads and writes the real equipment of the wolf, so nothing is stored twice.
 package dev.satyrn.wolfarmor.storage;
 
@@ -9,7 +10,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 public class WolfGearContainer implements Container {
-	private static final EquipmentSlot[] SLOTS = {EquipmentSlot.BODY, EquipmentSlot.MAINHAND};
+	private static final EquipmentSlot[] SLOTS = {EquipmentSlot.BODY, EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND};
+
+	/** A drop chance above 1.0 marks the item as kept. A kept item drops on every death, not only a player kill. */
+	public static final float PRESERVED = 2.0F;
 
 	private final Wolf wolf;
 
@@ -24,7 +28,7 @@ public class WolfGearContainer implements Container {
 
 	@Override
 	public boolean isEmpty() {
-		return this.getItem(0).isEmpty() && this.getItem(1).isEmpty();
+		return this.getItem(0).isEmpty() && this.getItem(1).isEmpty() && this.getItem(2).isEmpty();
 	}
 
 	@Override
@@ -55,9 +59,9 @@ public class WolfGearContainer implements Container {
 	@Override
 	public void setItem(int slot, ItemStack stack) {
 		this.wolf.setItemSlot(SLOTS[slot], stack);
-		if (SLOTS[slot] == EquipmentSlot.MAINHAND) {
-			// a mob drops a held item 8.5% of the time by default, so make sure the weapon is not lost with the wolf
-			this.wolf.setDropChance(EquipmentSlot.MAINHAND, 1.0F);
+		if (SLOTS[slot] != EquipmentSlot.BODY) {
+			// a mob drops a held item 8.5% of the time by default, so make sure the item is not lost with the wolf
+			this.wolf.setDropChance(SLOTS[slot], PRESERVED);
 		}
 	}
 
@@ -74,5 +78,6 @@ public class WolfGearContainer implements Container {
 	public void clearContent() {
 		this.setItem(0, ItemStack.EMPTY);
 		this.setItem(1, ItemStack.EMPTY);
+		this.setItem(2, ItemStack.EMPTY);
 	}
 }

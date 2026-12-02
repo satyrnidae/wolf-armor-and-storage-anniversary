@@ -10,6 +10,7 @@ import java.util.function.IntFunction;
 import dev.satyrn.wolfarmor.config.WolfConfig;
 import dev.satyrn.wolfarmor.mixin.EntityAccessor;
 import dev.satyrn.wolfarmor.storage.WolfStorage;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
@@ -70,7 +71,8 @@ public final class NameRewrite {
 	/** The name for a client without the mod, or empty if the wolf carries nothing. */
 	public static Optional<Component> composed(Wolf wolf) {
 		Component base = wolf.getCustomName() != null ? wolf.getCustomName() : wolf.getType().getDescription();
-		return WolfName.compose(base, WolfStorage.of(wolf).chest, weaponId(wolf), hungerValue(wolf));
+		return WolfName.compose(base, WolfStorage.of(wolf).chest, weaponId(wolf), offhandId(wolf),
+			hungerValue(wolf));
 	}
 
 	/** The food level of the wolf in drumsticks. Null if the server has no hunger or the wolf is not tamed. */
@@ -82,6 +84,15 @@ public final class NameRewrite {
 	public static Identifier weaponId(Wolf wolf) {
 		ItemStack held = wolf.getMainHandItem();
 		return held.isEmpty() ? null : BuiltInRegistries.ITEM.getKey(held.getItem());
+	}
+
+	/** The item id of the off hand item of the wolf, or WolfName.SHIELD for a blocking item. Null if none. */
+	public static Identifier offhandId(Wolf wolf) {
+		ItemStack held = wolf.getOffhandItem();
+		if (held.isEmpty()) {
+			return null;
+		}
+		return held.has(DataComponents.BLOCKS_ATTACKS) ? WolfName.SHIELD : BuiltInRegistries.ITEM.getKey(held.getItem());
 	}
 
 	/** Builds a packet with the real name data. The send path rewrites it for a client without the mod. */

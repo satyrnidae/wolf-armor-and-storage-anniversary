@@ -2,11 +2,15 @@
 package dev.satyrn.wolfarmor.mixin;
 
 import dev.satyrn.wolfarmor.config.WolfConfig;
+import dev.satyrn.wolfarmor.storage.WolfAdvancements;
+import dev.satyrn.wolfarmor.storage.WolfShield;
 import dev.satyrn.wolfarmor.storage.WolfStorage;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -29,6 +33,26 @@ public abstract class LivingEntityMixin {
 		CallbackInfoReturnable<Boolean> cir) {
 		if (cir.getReturnValueZ() && WolfConfig.hunger && (Object) this instanceof Wolf wolf && wolf.isTame()) {
 			WolfStorage.of(wolf).hunger.addExhaustion(source.getFoodExhaustion());
+		}
+	}
+
+	/** A mod item in the body armor slot of a wolf awards armor_up at once, whichever way it got there. */
+	@Inject(method = "onEquipItem", at = @At("HEAD"))
+	private void wolfarmor$equipAdvancement(EquipmentSlot slot, ItemStack oldStack, ItemStack stack, CallbackInfo ci) {
+		if ((Object) this instanceof Wolf wolf) {
+			WolfAdvancements.onEquip(wolf, slot, stack);
+		}
+	}
+
+	/** A wolf blocks damage from behind with the shield in its off hand. Other entities use vanilla blocking. */
+	@Inject(method = "applyItemBlocking", at = @At("HEAD"), cancellable = true)
+	private void wolfarmor$shieldBlock(ServerLevel level, DamageSource source, float damage,
+		CallbackInfoReturnable<Float> cir) {
+		if ((Object) this instanceof Wolf wolf) {
+			float blocked = WolfShield.block(wolf, level, source, damage);
+			if (blocked > 0.0F) {
+				cir.setReturnValue(blocked);
+			}
 		}
 	}
 

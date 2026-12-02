@@ -1,5 +1,5 @@
 // Builds the name that a client without the mod sees for a wolf. The real custom name is never changed.
-// The name ends with the chest sprite and then the weapon sprite, both from the items atlas.
+// The name ends with the chest sprite and then the weapon and off hand sprites, both from the items atlas.
 package dev.satyrn.wolfarmor.net;
 
 import java.util.Optional;
@@ -13,6 +13,13 @@ public final class WolfName {
 	private static final Identifier ITEMS_ATLAS = Identifier.withDefaultNamespace("items");
 	private static final Identifier CHEST_SPRITE = Identifier.withDefaultNamespace("item/chest_minecart");
 
+	/**
+	 * Stands for any item with the blocks_attacks component in the off hand. The shield has no sprite in the items atlas,
+	 * so the name shows the resistance effect sprite from the gui atlas.
+	 */
+	public static final Identifier SHIELD = Identifier.fromNamespaceAndPath("wolfarmor", "shield");
+	private static final Identifier RESISTANCE_SPRITE = Identifier.withDefaultNamespace("mob_effect/resistance");
+
 	private static final Identifier GUI_ATLAS = Identifier.withDefaultNamespace("gui");
 	private static final Identifier HUNGER_SPRITE = Identifier.withDefaultNamespace("hud/food_full");
 
@@ -25,10 +32,12 @@ public final class WolfName {
 	 * @param base   the custom name of the wolf, or the name of the wolf type
 	 * @param chest  true if the wolf has a chest
 	 * @param weapon the item id of the weapon, or null if the wolf holds none
+	 * @param offhand the item id of the off hand item, SHIELD for a blocking item, or null if the wolf has none
 	 * @param hunger the food level in drumsticks, or null if the wolf has no hunger
 	 */
-	public static Optional<Component> compose(Component base, boolean chest, Identifier weapon, Integer hunger) {
-		if (!chest && weapon == null && hunger == null) {
+	public static Optional<Component> compose(Component base, boolean chest, Identifier weapon, Identifier offhand,
+		Integer hunger) {
+		if (!chest && weapon == null && offhand == null && hunger == null) {
 			return Optional.empty();
 		}
 		MutableComponent name = base.copy();
@@ -37,6 +46,11 @@ public final class WolfName {
 		}
 		if (weapon != null) {
 			name.append(" ").append(sprite(weaponSprite(weapon)));
+		}
+		if (offhand != null) {
+			name.append(" ").append(SHIELD.equals(offhand)
+				? Component.object(new AtlasSprite(GUI_ATLAS, RESISTANCE_SPRITE))
+				: sprite(weaponSprite(offhand)));
 		}
 		if (hunger != null) {
 			name.append(" " + hunger + "x").append(Component.object(new AtlasSprite(GUI_ATLAS, HUNGER_SPRITE)));

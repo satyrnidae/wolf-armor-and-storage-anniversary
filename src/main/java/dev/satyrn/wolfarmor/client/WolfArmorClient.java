@@ -1,6 +1,7 @@
-// Client entrypoint. Registers the chest layer and the mouth item layer of the wolf, and receives the chest flag.
+// Client entrypoint. Registers the chest, mouth item and back item layers of the wolf, and receives the chest flag.
 package dev.satyrn.wolfarmor.client;
 
+import dev.satyrn.wolfarmor.client.layer.WolfBackItemLayer;
 import dev.satyrn.wolfarmor.client.layer.WolfChestLayer;
 import dev.satyrn.wolfarmor.client.layer.WolfMouthItemLayer;
 import dev.satyrn.wolfarmor.net.OpenWolfGuiPayload;
@@ -18,6 +19,7 @@ public final class WolfArmorClient implements ClientModInitializer {
 			if (renderer instanceof WolfRenderer wolfRenderer) {
 				helper.register(new WolfChestLayer(wolfRenderer));
 				helper.register(new WolfMouthItemLayer(wolfRenderer));
+				helper.register(new WolfBackItemLayer(wolfRenderer));
 			}
 		});
 		ClientPlayNetworking.registerGlobalReceiver(WolfChestPayload.TYPE,
@@ -25,6 +27,9 @@ public final class WolfArmorClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(OpenWolfGuiPayload.TYPE,
 			(payload, context) -> WolfGui.expect(payload.containerId()));
 		WolfCreativeTabs.register();
-		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ClientChestStore.clear());
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+			ClientChestStore.clear();
+			TotemSwing.clear();
+		});
 	}
 }

@@ -1,6 +1,7 @@
 package dev.satyrn.wolfarmor.client.mixin;
 
 import dev.satyrn.wolfarmor.client.ClientChestStore;
+import dev.satyrn.wolfarmor.client.TotemSwing;
 import dev.satyrn.wolfarmor.client.WolfExtras;
 import net.fabricmc.fabric.api.client.rendering.v1.FabricRenderState;
 import net.minecraft.client.Minecraft;
@@ -32,6 +33,12 @@ public class WolfRendererMixin {
 		Minecraft.getInstance().getItemModelResolver().updateForLiving(held, shown, ItemDisplayContext.GROUND, entity);
 		boolean tool = shown.has(DataComponents.TOOL) || shown.has(DataComponents.WEAPON);
 
-		((FabricRenderState) state).setData(WolfExtras.KEY, new WolfExtras(hasChest, held, tool));
+		ItemStackRenderState back = new ItemStackRenderState();
+		ItemStack offhand = entity.getOffhandItem();
+		Minecraft.getInstance().getItemModelResolver().updateForLiving(back, offhand, ItemDisplayContext.GROUND, entity);
+		boolean shield = offhand.has(DataComponents.BLOCKS_ATTACKS);
+		float[] swing = !offhand.isEmpty() && !shield ? TotemSwing.get(entity, partialTicks) : new float[2];
+
+		((FabricRenderState) state).setData(WolfExtras.KEY, new WolfExtras(hasChest, held, back, shield, swing[0], swing[1], tool));
 	}
 }

@@ -18,9 +18,11 @@ public final class NameSync {
 	public static void tick(Wolf wolf, ServerLevel level) {
 		WolfData data = WolfStorage.of(wolf);
 		Identifier weapon = NameRewrite.weaponId(wolf);
+		Identifier offhand = NameRewrite.offhandId(wolf);
 		Integer hunger = NameRewrite.hungerValue(wolf);
 		boolean first = !data.sentKnown;
 		if (!first && data.sentChest == data.chest && Objects.equals(data.sentWeapon, weapon)
+			&& Objects.equals(data.sentOffhand, offhand)
 			&& Objects.equals(data.sentHunger, hunger)) {
 			return;
 		}
@@ -28,11 +30,12 @@ public final class NameSync {
 		data.sentKnown = true;
 		data.sentChest = data.chest;
 		data.sentWeapon = weapon;
+		data.sentOffhand = offhand;
 		data.sentHunger = hunger;
 		if (chestChanged) {
 			ChestSync.broadcast(wolf);
 		}
-		if (first && !data.chest && weapon == null && hunger == null) {
+		if (first && !data.chest && weapon == null && offhand == null && hunger == null) {
 			return;
 		}
 		level.getChunkSource().sendToTrackingPlayers(wolf, NameRewrite.nameData(wolf));

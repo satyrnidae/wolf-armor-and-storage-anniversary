@@ -13,12 +13,12 @@ class WolfNameTest {
 
 	@Test
 	void emptyWhenNothingIsCarried() {
-		assertTrue(WolfName.compose(BASE, false, null, null).isEmpty());
+		assertTrue(WolfName.compose(BASE, false, null, null, null).isEmpty());
 	}
 
 	@Test
 	void hungerPartEndsTheName() {
-		Component name = WolfName.compose(BASE, true, Identifier.withDefaultNamespace("iron_sword"), 7).orElseThrow();
+		Component name = WolfName.compose(BASE, true, Identifier.withDefaultNamespace("iron_sword"), null, 7).orElseThrow();
 		String text = name.toString();
 		assertTrue(text.indexOf("item/iron_sword") < text.indexOf("7x"));
 		assertTrue(text.indexOf("7x") < text.indexOf("hud/food_full"));
@@ -26,12 +26,12 @@ class WolfNameTest {
 
 	@Test
 	void hungerAloneStillChangesTheName() {
-		assertTrue(WolfName.compose(BASE, false, null, 10).isPresent());
+		assertTrue(WolfName.compose(BASE, false, null, null, 10).isPresent());
 	}
 
 	@Test
 	void chestSpriteComesBeforeWeaponSprite() {
-		Component name = WolfName.compose(BASE, true, Identifier.withDefaultNamespace("iron_sword"), null).orElseThrow();
+		Component name = WolfName.compose(BASE, true, Identifier.withDefaultNamespace("iron_sword"), null, null).orElseThrow();
 		String text = name.toString();
 		assertTrue(text.indexOf("chest_minecart") > 0);
 		assertTrue(text.indexOf("chest_minecart") < text.indexOf("item/iron_sword"));
@@ -39,8 +39,30 @@ class WolfNameTest {
 	}
 
 	@Test
+	void offhandSpriteComesAfterWeaponSprite() {
+		Component name = WolfName.compose(BASE, false, Identifier.withDefaultNamespace("iron_sword"),
+			Identifier.withDefaultNamespace("shield"), 5).orElseThrow();
+		String text = name.toString();
+		assertTrue(text.indexOf("item/iron_sword") < text.indexOf("item/shield"));
+		assertTrue(text.indexOf("item/shield") < text.indexOf("5x"));
+	}
+
+	@Test
+	void shieldUsesTheResistanceSprite() {
+		String text = WolfName.compose(BASE, false, null, WolfName.SHIELD, null).orElseThrow().toString();
+		assertTrue(text.contains("mob_effect/resistance"));
+		assertTrue(!text.contains("item/shield"));
+	}
+
+	@Test
+	void offhandAloneChangesTheName() {
+		assertTrue(WolfName.compose(BASE, false, null, Identifier.withDefaultNamespace("totem_of_undying"), null)
+			.isPresent());
+	}
+
+	@Test
 	void weaponOnlyHasNoChestSprite() {
-		Component name = WolfName.compose(BASE, false, Identifier.withDefaultNamespace("iron_sword"), null).orElseThrow();
+		Component name = WolfName.compose(BASE, false, Identifier.withDefaultNamespace("iron_sword"), null, null).orElseThrow();
 		assertTrue(!name.toString().contains("chest_minecart"));
 	}
 

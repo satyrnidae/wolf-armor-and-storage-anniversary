@@ -121,6 +121,7 @@ public final class WolfActions {
 
 	private static void attachChest(ServerPlayer player, Wolf wolf, WolfData data, ItemStack held) {
 		data.chest = true;
+		WolfAdvancements.onChest(wolf);
 		if (!player.isCreative()) {
 			held.shrink(1);
 		}
@@ -138,7 +139,7 @@ public final class WolfActions {
 	private static void giveWeapon(ServerPlayer player, Wolf wolf, ItemStack held) {
 		wolf.setItemSlot(EquipmentSlot.MAINHAND, held.copy());
 		// A mob drops a held item 8.5% of the time by default. Make sure the sword is not lost with the wolf.
-		wolf.setDropChance(EquipmentSlot.MAINHAND, 1.0F);
+		wolf.setDropChance(EquipmentSlot.MAINHAND, WolfGearContainer.PRESERVED);
 		if (!player.isCreative()) {
 			held.setCount(0);
 		}
