@@ -45,17 +45,21 @@ public final class WolfName {
 			name.append(" ").append(sprite(CHEST_SPRITE));
 		}
 		if (weapon != null) {
-			name.append(" ").append(sprite(weaponSprite(weapon)));
+			name.append(" ").append(itemSprite(weapon));
 		}
 		if (offhand != null) {
-			name.append(" ").append(SHIELD.equals(offhand)
-				? Component.object(new AtlasSprite(GUI_ATLAS, RESISTANCE_SPRITE))
-				: sprite(weaponSprite(offhand)));
+			name.append(" ").append(itemSprite(offhand));
 		}
 		if (hunger != null) {
 			name.append(" " + hunger + "x").append(Component.object(new AtlasSprite(GUI_ATLAS, HUNGER_SPRITE)));
 		}
 		return Optional.of(name);
+	}
+
+	/** The sprite component of a held item. SHIELD has no items atlas sprite, so it uses the resistance sprite. */
+	private static Component itemSprite(Identifier item) {
+		return SHIELD.equals(item) ? Component.object(new AtlasSprite(GUI_ATLAS, RESISTANCE_SPRITE))
+			: sprite(weaponSprite(item));
 	}
 
 	/** The sprite of an item in the items atlas. The path is item/ and the item path. */

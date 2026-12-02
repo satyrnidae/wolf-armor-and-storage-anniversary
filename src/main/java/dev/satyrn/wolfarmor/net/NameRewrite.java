@@ -82,13 +82,16 @@ public final class NameRewrite {
 
 	/** The item id of the item in the main hand of the wolf, which is the food while the wolf eats. Null if none. */
 	public static Identifier weaponId(Wolf wolf) {
-		ItemStack held = wolf.getMainHandItem();
-		return held.isEmpty() ? null : BuiltInRegistries.ITEM.getKey(held.getItem());
+		return itemId(wolf.getMainHandItem());
 	}
 
 	/** The item id of the off hand item of the wolf, or WolfName.SHIELD for a blocking item. Null if none. */
 	public static Identifier offhandId(Wolf wolf) {
-		ItemStack held = wolf.getOffhandItem();
+		return itemId(wolf.getOffhandItem());
+	}
+
+	/** The item id of a stack, or WolfName.SHIELD for a blocking item. Null if the stack is empty. */
+	private static Identifier itemId(ItemStack held) {
 		if (held.isEmpty()) {
 			return null;
 		}

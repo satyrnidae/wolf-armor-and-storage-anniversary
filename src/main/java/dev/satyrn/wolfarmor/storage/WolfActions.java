@@ -5,6 +5,8 @@
 package dev.satyrn.wolfarmor.storage;
 
 import dev.satyrn.wolfarmor.config.WolfConfig;
+import dev.satyrn.wolfarmor.menu.WolfMenu;
+import dev.satyrn.wolfarmor.net.ClientSupport;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.food.FoodProperties;
@@ -62,7 +64,7 @@ public final class WolfActions {
 			removeChest(player, wolf, data);
 		} else if (sneaking && held.is(ItemTags.SWORDS) && wolf.getMainHandItem().isEmpty()) {
 			giveWeapon(player, wolf, held);
-		} else if (sneaking && held.isEmpty() && data.chest) {
+		} else if (sneaking && held.isEmpty() && (data.chest || ClientSupport.hasMod(player))) {
 			WolfChest.open(player, wolf);
 		} else if (sneaking && held.isEmpty() && !wolf.getMainHandItem().isEmpty()) {
 			takeWeapon(player, wolf);
@@ -126,6 +128,23 @@ public final class WolfActions {
 			held.shrink(1);
 		}
 		wolf.level().playSound(null, wolf.blockPosition(), SoundEvents.CHEST_CLOSE, SoundSource.NEUTRAL, 1.0F, 1.0F);
+	}
+
+	/**
+	 * The remove chest button of the wolf screen. The player must have the menu of this wolf open and own the wolf, and
+	 * the wolf must have a chest. The menu closes after the chest is removed.
+	 */
+	public static void removeChestFromMenu(ServerPlayer player, int wolfId) {
+		if (!(player.containerMenu instanceof WolfMenu menu)
+			|| !(player.level().getEntity(wolfId) instanceof Wolf wolf)) {
+			return;
+		}
+		WolfData data = WolfStorage.of(wolf);
+		if (menu.chestContainer() != data.inventory || !data.chest || !mayUse(player, wolf)) {
+			return;
+		}
+		removeChest(player, wolf, data);
+		player.closeContainer();
 	}
 
 	/** Drops the contents and one chest item. The prototype drops the contents only. */

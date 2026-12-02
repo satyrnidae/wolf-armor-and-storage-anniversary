@@ -51,19 +51,19 @@ public class WolfBackItemLayer extends RenderLayer<WolfRenderState, WolfModel> {
 		if (extras == null || state.isBaby) {
 			return;
 		}
-		ItemStackRenderState item = extras.offhand();
-		if (item.isEmpty()) {
-			return;
-		}
-		poseStack.pushPose();
-		if (extras.shield()) {
+		if (!extras.shield().isEmpty()) {
+			poseStack.pushPose();
 			this.getParentModel().root().getChild("body").translateAndRotate(poseStack);
 			poseStack.translate(0.0F, SHIELD_Y, SHIELD_Z);
 			// Calls apply last to first: the item turns about z to put its top to the mane, then it tilts about x.
 			poseStack.rotateDegrees(Axis.XP, -SHIELD_TILT);
 			poseStack.rotateDegrees(Axis.ZP, 180.0F);
 			poseStack.scale(SHIELD_SCALE, SHIELD_SCALE, SHIELD_SCALE);
-		} else {
+			extras.shield().submit(poseStack, submitNodeCollector, lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
+			poseStack.popPose();
+		}
+		if (!extras.totem().isEmpty()) {
+			poseStack.pushPose();
 			this.getParentModel().root().getChild("upper_body").translateAndRotate(poseStack);
 			// The pivot is the collar. The totem swings about it, then hangs down its length, with its face to the front.
 			poseStack.translate(TOTEM_X, TOTEM_Y, TOTEM_PIVOT_Z);
@@ -72,8 +72,8 @@ public class WolfBackItemLayer extends RenderLayer<WolfRenderState, WolfModel> {
 			poseStack.translate(0.0F, 0.0F, -TOTEM_HANG);
 			poseStack.rotateDegrees(Axis.XP, 90.0F);
 			poseStack.scale(TOTEM_SCALE, TOTEM_SCALE, TOTEM_SCALE);
+			extras.totem().submit(poseStack, submitNodeCollector, lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
+			poseStack.popPose();
 		}
-		item.submit(poseStack, submitNodeCollector, lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
-		poseStack.popPose();
 	}
 }

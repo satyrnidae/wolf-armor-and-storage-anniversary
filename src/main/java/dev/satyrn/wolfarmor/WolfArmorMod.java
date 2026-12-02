@@ -5,12 +5,14 @@ package dev.satyrn.wolfarmor;
 import dev.satyrn.wolfarmor.loot.DungeonLoot;
 import dev.satyrn.wolfarmor.net.ChestSync;
 import dev.satyrn.wolfarmor.net.OpenWolfGuiPayload;
+import dev.satyrn.wolfarmor.net.RemoveChestPayload;
 import dev.satyrn.wolfarmor.net.WolfChestPayload;
 import net.fabricmc.fabric.api.networking.v1.EntityTrackingEvents;
 import net.fabricmc.api.ModInitializer;
 import dev.satyrn.wolfarmor.storage.WolfActions;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import dev.satyrn.wolfarmor.config.WolfConfig;
@@ -29,6 +31,9 @@ public final class WolfArmorMod implements ModInitializer {
 		DungeonLoot.register();
 		PayloadTypeRegistry.clientboundPlay().register(OpenWolfGuiPayload.TYPE, OpenWolfGuiPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(WolfChestPayload.TYPE, WolfChestPayload.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(RemoveChestPayload.TYPE, RemoveChestPayload.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(RemoveChestPayload.TYPE,
+			(payload, context) -> WolfActions.removeChestFromMenu(context.player(), payload.wolfId()));
 		EntityTrackingEvents.START_TRACKING.register((tracked, player) -> {
 			if (tracked instanceof Wolf wolf) {
 				ChestSync.send(player, wolf);

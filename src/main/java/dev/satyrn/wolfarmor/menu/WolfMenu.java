@@ -1,16 +1,21 @@
-// Menu of a wolf for a player with the mod. The server and the client build the same class with the same slot order, so
+// Menu of a wolf for a player with the mod. The layout follows the wolf screen texture. The chest is 3 by 3 and its
+// slots work only while the wolf has a chest. The server and the client build the same class with the same slot order, so
 // the slot packets of the server fit the client. Slots 0 to 8 are the chest, 9 to 44 are the player, 45 is the body armor,
 // 46 is the weapon and 47 is the off hand. A player without the mod gets the plain chest menu, which has no gear slots.
 package dev.satyrn.wolfarmor.menu;
 
+import java.util.function.BooleanSupplier;
+
 import dev.satyrn.wolfarmor.storage.WolfActions;
+import dev.satyrn.wolfarmor.storage.WolfGear;
 import dev.satyrn.wolfarmor.storage.WolfInventory;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.tags.ItemTags;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
@@ -24,19 +29,48 @@ public class WolfMenu extends AbstractContainerMenu {
 	/** Slot index of the first gear slot, after the chest and the player inventory. */
 	public static final int GEAR_START = CHEST_SLOTS + 36;
 
-	private final Container chest;
+	private static final Identifier ARMOR_ICON = Identifier.fromNamespaceAndPath("wolfarmor", "container/slot/wolf_armor");
+	private static final Identifier OFFHAND_ICON = Identifier.withDefaultNamespace("container/slot/shield");
 
-	public WolfMenu(MenuType<?> type, int containerId, Inventory inventory, Container chest, Container gear) {
+	private final Container chest;
+	private final BooleanSupplier hasChest;
+	private final ContainerData stats;
+
+	public WolfMenu(MenuType<?> type, int containerId, Inventory inventory, Container chest, Container gear,
+		BooleanSupplier hasChest, ContainerData stats) {
 		super(type, containerId);
 		checkContainerSize(chest, CHEST_SLOTS);
 		checkContainerSize(gear, GEAR_SLOTS);
 		this.chest = chest;
+		this.hasChest = hasChest;
+		this.stats = stats;
+		this.addDataSlots(stats);
 		chest.startOpen(inventory.player);
 		for (int i = 0; i < CHEST_SLOTS; i++) {
-			this.addSlot(new Slot(chest, i, 8 + i * 18, 18));
+			this.addSlot(new Slot(chest, i, 98 + i % 3 * 18, 18 + i / 3 * 18) {
+				@Override
+				public boolean mayPlace(ItemStack stack) {
+					return hasChest.getAsBoolean();
+				}
+
+				@Override
+				public boolean mayPickup(Player player) {
+					return hasChest.getAsBoolean();
+				}
+
+				@Override
+				public boolean isActive() {
+					return hasChest.getAsBoolean();
+				}
+			});
 		}
-		this.addStandardInventorySlots(inventory, 8, 67);
-		this.addSlot(new Slot(gear, GEAR_ARMOR, 8, 36) {
+		this.addStandardInventorySlots(inventory, 8, 84);
+		this.addSlot(new Slot(gear, GEAR_ARMOR, 8, 18) {
+			@Override
+			public Identifier getNoItemIcon() {
+				return ARMOR_ICON;
+			}
+
 			@Override
 			public boolean mayPlace(ItemStack stack) {
 				return stack.is(WolfActions.WOLF_ARMOR);
@@ -47,7 +81,7 @@ public class WolfMenu extends AbstractContainerMenu {
 				return 1;
 			}
 		});
-		this.addSlot(new Slot(gear, GEAR_WEAPON, 26, 36) {
+		this.addSlot(new Slot(gear, GEAR_WEAPON, 8, 36) {
 			@Override
 			public boolean mayPlace(ItemStack stack) {
 				return true;
@@ -58,7 +92,12 @@ public class WolfMenu extends AbstractContainerMenu {
 				return 1;
 			}
 		});
-		this.addSlot(new Slot(gear, GEAR_OFFHAND, 44, 36) {
+		this.addSlot(new Slot(gear, GEAR_OFFHAND, 8, 54) {
+			@Override
+			public Identifier getNoItemIcon() {
+				return OFFHAND_ICON;
+			}
+
 			@Override
 			public boolean mayPlace(ItemStack stack) {
 				return fitsOffhand(stack);
@@ -73,7 +112,17 @@ public class WolfMenu extends AbstractContainerMenu {
 
 	/** True if the stack is a totem or a shield, found by component. A modded item with the component also fits. */
 	public static boolean fitsOffhand(ItemStack stack) {
-		return stack.has(DataComponents.DEATH_PROTECTION) || stack.has(DataComponents.BLOCKS_ATTACKS);
+		return WolfGear.isBackItem(stack) || stack.has(DataComponents.DEATH_PROTECTION);
+	}
+
+	/** The food level of the wolf, 0 to 20, or -1 if the wolf has no hunger. The server syncs it to the screen. */
+	public int foodLevel() {
+		return this.stats.get(0);
+	}
+
+	/** The chest inventory. The server uses it to check that a menu belongs to a wolf. */
+	public Container chestContainer() {
+		return this.chest;
 	}
 
 	@Override
@@ -99,14 +148,10 @@ public class WolfMenu extends AbstractContainerMenu {
 			if (!this.moveItemStackTo(stack, GEAR_START, GEAR_START + 1, false)) {
 				return ItemStack.EMPTY;
 			}
-		} else if (stack.is(ItemTags.SWORDS) && !this.slots.get(GEAR_START + 1).hasItem()) {
-			if (!this.moveItemStackTo(stack, GEAR_START + 1, GEAR_START + 2, false)) {
-				return ItemStack.EMPTY;
-			}
-		} else if (fitsOffhand(stack) && !this.slots.get(GEAR_START + 2).hasItem()) {
-			if (!this.moveItemStackTo(stack, GEAR_START + 2, GEAR_START + 3, false)) {
-				return ItemStack.EMPTY;
-			}
+		} else if (fitsOffhand(stack) && this.moveToGear(stack, GEAR_OFFHAND, GEAR_WEAPON)) {
+			// a shield or a totem went to the off hand slot or the main hand slot
+		} else if ((stack.has(DataComponents.TOOL) || stack.has(DataComponents.WEAPON)) && this.moveToGear(stack, GEAR_WEAPON)) {
+			// a tool or a weapon went to the main hand slot
 		} else if (!this.moveItemStackTo(stack, 0, CHEST_SLOTS, false)) {
 			return ItemStack.EMPTY;
 		}
@@ -116,6 +161,17 @@ public class WolfMenu extends AbstractContainerMenu {
 			slot.setChanged();
 		}
 		return moved;
+	}
+
+	/** Moves the stack into the first empty gear slot of the list. True if the stack was moved in full. */
+	private boolean moveToGear(ItemStack stack, int... gearSlots) {
+		for (int gear : gearSlots) {
+			int index = GEAR_START + gear;
+			if (!this.slots.get(index).hasItem() && this.moveItemStackTo(stack, index, index + 1, false)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	@Override

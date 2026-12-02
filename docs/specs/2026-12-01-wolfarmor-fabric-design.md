@@ -57,7 +57,7 @@ Slots 9 to 26 of an old chest drop at the wolf.
 8. Replace mc-build and the Node scripts with data generation inside Minecraft. Built, not run in game.
 9. Off hand items: totem of undying and shield. Built, not run in game.
 10. Grant the advancements by action, not by a timer. Built, not run in game.
-11. Port the legacy wolf menu.
+11. Port the legacy wolf menu. Built, not run in game.
 
 ## Legacy menu
 
@@ -94,6 +94,24 @@ of `D:\satyrnidae\minecraft\mods\wolf-armor-and-storage-1.12.2`. The files to re
 - Not ported: the ender chest, `wolf_ender_chest.png` and its code. The ender chest is out of scope. Also not
   ported: the 1.12.2 `ContainerWolfInventory` logic, the 5 by 3 chest sizes, and the config class. This mod keeps
   `WolfMenu`.
+
+### As built
+
+The art was migrated by hand and differs from the plan above. The code and the files win.
+
+- Background: `textures/gui/container/wolf.png`, region 0, 0, 176, 169. It has the armor slot frame at 7, 17, the wolf
+  view box at 26, 18 (54 by 54) and the player slots.
+- Sprites in `textures/gui/sprites/container`: `slot/wolf_armor` (empty armor icon), `wolf/chest_button`,
+  `chest_button_highlighted`, `chest_button_selected`, and `wolf/chest_background` (72 by 72, tiles of 18).
+- Gear slots, one column at x 8: armor 18, weapon 36, off hand 54. The weapon and off hand slots reuse the armor slot
+  frame. The empty off hand icon is the vanilla shield sprite.
+- Chest: 3 by 3 slots from 98, 18. Without a chest the slots are inactive and the screen draws one empty outline
+  of 54 by 54 pixels, the part of `chest_background` from 18, 18. The health bar is centered. The player inventory is at 8, 84 and the hotbar at 8, 142.
+- Remove chest button: 152, 54, 16 by 16. A press sends `RemoveChestPayload`. The server checks the open menu, the
+  owner and the chest, drops the contents and one chest, and closes the menu.
+- Wolf view: `InventoryScreen.extractEntityInInventoryFollowsMouse` in the box above.
+- A player with the mod opens the menu with sneak and an empty hand also when the wolf has no chest.
+- Stats strip below the menu: armor on the left and hunger on the right of the first row, then a health bar 20 hearts wide.
 
 ## Off hand items
 
@@ -132,6 +150,12 @@ Phase 8 granted `armor_up` and `wolf_pack` from a once per second check. Phase 1
 - `wolf_pack`: `WolfActions.attachChest` calls `WolfAdvancements.onChest`.
 - The timer check is removed. A wolf that is already armed or has a chest from before gets no award until it is armed or
   chested again. The owner must be online.
+
+- Main hand: a shield or a totem in the main hand works and renders as in the off hand. The mouth layer does not draw
+  it. `WolfGear` finds the slot, the off hand first. A shield in the main hand blocks, and the name shows its sprite.
+- Shift click, in order: wolf armor to the armor slot. A shield or a totem to the off hand slot, then the main hand slot,
+  then the chest. A tool or a weapon (the `tool` or `weapon` component) to the main hand slot if it is empty, else the
+  chest.
 
 ## Data generation
 

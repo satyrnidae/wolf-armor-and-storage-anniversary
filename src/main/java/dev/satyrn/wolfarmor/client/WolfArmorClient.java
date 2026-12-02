@@ -25,7 +25,7 @@ public final class WolfArmorClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(WolfChestPayload.TYPE,
 			(payload, context) -> ClientChestStore.set(payload.wolfId(), payload.chest()));
 		ClientPlayNetworking.registerGlobalReceiver(OpenWolfGuiPayload.TYPE,
-			(payload, context) -> WolfGui.expect(payload.containerId()));
+			(payload, context) -> WolfGui.expect(payload.containerId(), payload.wolfId()));
 		WolfCreativeTabs.register();
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			ClientChestStore.clear();

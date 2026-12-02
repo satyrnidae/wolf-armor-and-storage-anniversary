@@ -1,4 +1,4 @@
-// The shield of a wolf. The shield is the off hand item, and it lies on the back of the wolf, so it blocks damage that
+// The shield of a wolf. The shield is the off hand item or the main hand item, and it lies on the back of the wolf, so it blocks damage that
 // comes from behind. Vanilla blocking needs a used item and a front angle, so a wolf uses this class instead.
 // The totem needs no code here: the vanilla totem check reads both hands, and the off hand of the wolf is one of them.
 package dev.satyrn.wolfarmor.storage;
@@ -22,7 +22,11 @@ public final class WolfShield {
 	 * attack does not come from behind. The shield loses durability and plays its block sound.
 	 */
 	public static float block(Wolf wolf, ServerLevel level, DamageSource source, float damage) {
-		ItemStack shield = wolf.getItemBySlot(EquipmentSlot.OFFHAND);
+		EquipmentSlot slot = WolfGear.shieldSlot(wolf);
+		if (slot == null) {
+			return 0.0F;
+		}
+		ItemStack shield = wolf.getItemBySlot(slot);
 		BlocksAttacks blocks = shield.get(DataComponents.BLOCKS_ATTACKS);
 		if (damage <= 0.0F || blocks == null || blocks.bypassedBy().map(t -> t.contains(source.typeHolder())).orElse(false)) {
 			return 0.0F;
@@ -36,7 +40,7 @@ public final class WolfShield {
 		}
 		int itemDamage = blocks.itemDamage().apply(blocked);
 		if (itemDamage > 0) {
-			shield.hurtAndBreak(itemDamage, wolf, EquipmentSlot.OFFHAND);
+			shield.hurtAndBreak(itemDamage, wolf, slot);
 		}
 		blocks.onBlocked(level, wolf);
 		return blocked;

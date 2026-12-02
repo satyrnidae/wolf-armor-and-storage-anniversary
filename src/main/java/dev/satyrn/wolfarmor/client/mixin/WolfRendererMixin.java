@@ -9,6 +9,8 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.client.renderer.entity.WolfRenderer;
 import net.minecraft.client.renderer.entity.state.WolfRenderState;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
+import dev.satyrn.wolfarmor.storage.WolfGear;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -27,18 +29,26 @@ public class WolfRendererMixin {
 	private void wolfarmor_client$extract(final Wolf entity, final WolfRenderState state, final float partialTicks, final CallbackInfo ci) {
 		boolean hasChest = ClientChestStore.has(entity.getId());
 
+		var resolver = Minecraft.getInstance().getItemModelResolver();
 		ItemStackRenderState held = new ItemStackRenderState();
 		// While the wolf eats, the server swaps the food into the main hand, so this shows the food too.
-		ItemStack shown = entity.getMainHandItem();
-		Minecraft.getInstance().getItemModelResolver().updateForLiving(held, shown, ItemDisplayContext.GROUND, entity);
+		// A shield or a totem in the main hand is drawn on the back or at the collar instead, as in the off hand.
+		ItemStack shown = WolfGear.isBackItem(entity.getMainHandItem()) ? ItemStack.EMPTY : entity.getMainHandItem();
+		resolver.updateForLiving(held, shown, ItemDisplayContext.GROUND, entity);
 		boolean tool = shown.has(DataComponents.TOOL) || shown.has(DataComponents.WEAPON);
 
-		ItemStackRenderState back = new ItemStackRenderState();
-		ItemStack offhand = entity.getOffhandItem();
-		Minecraft.getInstance().getItemModelResolver().updateForLiving(back, offhand, ItemDisplayContext.GROUND, entity);
-		boolean shield = offhand.has(DataComponents.BLOCKS_ATTACKS);
-		float[] swing = !offhand.isEmpty() && !shield ? TotemSwing.get(entity, partialTicks) : new float[2];
+		ItemStackRenderState shield = new ItemStackRenderState();
+		EquipmentSlot shieldSlot = WolfGear.shieldSlot(entity);
+		resolver.updateForLiving(shield, shieldSlot == null ? ItemStack.EMPTY : entity.getItemBySlot(shieldSlot),
+			ItemDisplayContext.GROUND, entity);
 
-		((FabricRenderState) state).setData(WolfExtras.KEY, new WolfExtras(hasChest, held, back, shield, swing[0], swing[1], tool));
+		ItemStackRenderState totem = new ItemStackRenderState();
+		EquipmentSlot totemSlot = WolfGear.totemSlot(entity);
+		resolver.updateForLiving(totem, totemSlot == null ? ItemStack.EMPTY : entity.getItemBySlot(totemSlot),
+			ItemDisplayContext.GROUND, entity);
+		float[] swing = totemSlot != null ? TotemSwing.get(entity, partialTicks) : new float[2];
+
+		((FabricRenderState) state).setData(WolfExtras.KEY,
+			new WolfExtras(hasChest, held, shield, totem, swing[0], swing[1], tool));
 	}
 }
