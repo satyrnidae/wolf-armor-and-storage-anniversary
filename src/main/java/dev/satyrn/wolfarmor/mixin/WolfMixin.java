@@ -2,6 +2,7 @@
 // The drop on death is in LivingEntityMixin, because Wolf does not override dropCustomDeathLoot.
 package dev.satyrn.wolfarmor.mixin;
 
+import dev.satyrn.wolfarmor.net.NameSync;
 import dev.satyrn.wolfarmor.storage.WolfData;
 import dev.satyrn.wolfarmor.storage.WolfInventoryIO;
 import dev.satyrn.wolfarmor.storage.WolfStorage;
@@ -44,6 +45,9 @@ public abstract class WolfMixin implements WolfStorage {
 		if (this.wolfarmor$data != null && !this.wolfarmor$data.overflow.isEmpty()
 			&& wolf.level() instanceof ServerLevel level) {
 			WolfStorage.dropOverflow(wolf, level);
+		}
+		if (wolf.level() instanceof ServerLevel level) {
+			NameSync.tick(wolf, level);
 		}
 	}
 }

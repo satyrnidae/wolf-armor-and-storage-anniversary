@@ -1,0 +1,33 @@
+// Sends the name data of a wolf again when what it carries changes. A client without the mod then gets the new name.
+// The send path rewrites the packet for that client. A client with the mod gets the real name.
+package dev.satyrn.wolfarmor.net;
+
+import java.util.Objects;
+
+import dev.satyrn.wolfarmor.storage.WolfData;
+import dev.satyrn.wolfarmor.storage.WolfStorage;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.animal.wolf.Wolf;
+
+public final class NameSync {
+	private NameSync() {
+	}
+
+	/** Runs once per tick for each wolf on a server. The first run sends the data only if the wolf carries something. */
+	public static void tick(Wolf wolf, ServerLevel level) {
+		WolfData data = WolfStorage.of(wolf);
+		Identifier weapon = NameRewrite.weaponId(wolf);
+		boolean first = !data.sentKnown;
+		if (!first && data.sentChest == data.chest && Objects.equals(data.sentWeapon, weapon)) {
+			return;
+		}
+		data.sentKnown = true;
+		data.sentChest = data.chest;
+		data.sentWeapon = weapon;
+		if (first && !data.chest && weapon == null) {
+			return;
+		}
+		level.getChunkSource().sendToTrackingPlayers(wolf, NameRewrite.nameData(wolf));
+	}
+}
