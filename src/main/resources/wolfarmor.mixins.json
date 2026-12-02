@@ -1,0 +1,12 @@
+{
+	"required": true,
+	"package": "dev.satyrn.wolfarmor.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": [
+		"LivingEntityMixin",
+		"WolfMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}
