@@ -38,19 +38,41 @@ Slots 9 to 26 of an old chest drop at the wolf.
 
 ## Packaging
 
-- `src/main/resources/data` is the datapack. mc-build writes it from the prototype sources.
-- `src/main/resources/assets` is the resource pack. `./gradlew resourcePackZip` makes the standalone zip.
-- The build script of the prototype moves from Python to Node.
+- `datapack/` is the mc-build project. `npm run build` there runs `mcb build`, writes the asset JSON, and copies the
+  data pack into `src/main/resources/data`. Both generated trees are committed, so Gradle needs no Node.
+- Fabric loads `data/` and `assets/` of the jar as an always-on mod pack. No registration call is needed.
+- `./gradlew resourcePackZip` zips `assets/` and `src/pack/resourcepack/pack.mcmeta` into the standalone pack.
+- The Python asset script is now `datapack/scripts/build_assets.js`. The howl audio is committed, so the script does
+  not read the launcher asset store.
+- The howl datapack code moved over unchanged, because its sounds are in the assets.
 
 ## Phases
 
 1. Skeleton, payload, `WolfInventory`. Done.
 2. `Wolf` mixin and persistence, menu and container. Done.
-3. Attach, remove, death drop, weapon, old data migration. Built, not committed.
-4. Name rewrite.
-5. Datapack and asset move, standalone pack.
+3. Attach, remove, death drop, weapon, old data migration. Done.
+4. Name rewrite. Done.
+5. Datapack and asset move, standalone pack. Built, not committed.
 6. Client screen and render layers, from `wolfarmor-dp/client`.
 7. Wolf hunger and improved auto eat.
+8. Replace mc-build and the Node scripts with data generation inside Minecraft.
+
+## Data generation
+
+Phase 8 removes `datapack/`. The Fabric data generation API writes the data and assets at build time.
+
+- A `runDatagen` Gradle task writes to `src/generated/resources`. The jar includes that folder. The folder is committed.
+- Providers: recipes, loot tables, item tags, advancements, item model definitions, item models, equipment assets,
+  sounds, and `en_us` lang. `tiers.js` becomes a Java table that the providers read.
+- Hand made files stay in `src/main/resources`: textures and the howl audio.
+- A `.mcfunction` file cannot be generated. The functions of the data pack become Java instead: the smithing hammer
+  wear and the upgrade fix-up, the armor and chest advancements, the dungeon loot, and the full moon howl.
+- Hammer and upgrade: a Java check runs when a player takes a smithing result. It replaces the 16 hammer
+  advancements and the stand-in marker flow, and it can read the real components of the template.
+- Loot: a loot table event adds the dungeon loot. The raycast that finds the chest goes away.
+- Standalone resource pack: the zip task reads `src/generated/resources/assets` and `src/main/resources/assets`.
+- Open: the netherite route overrides a vanilla recipe. The provider can emit the same override, or Java can handle
+  the vanilla smithing result and drop the override.
 
 ## Hunger and auto eat
 
@@ -69,5 +91,5 @@ Phase 7 ports both from the legacy mod, `wolf-armor-and-storage-legacy`.
 
 ## Not verified
 
-- The 26.3 Fabric API call for a built-in resource pack.
+- The standalone resource pack in a vanilla client. The jar pack loads in the dev server.
 - The vanilla client accepting a per-player menu choice.

@@ -11,7 +11,11 @@ Java 25 is required, JDK at `C:\Users\maskr\.jdks\temurin-25.0.4.1`. Loom is `ne
 ./gradlew build            compile, test, jar, standalone resource pack
 ./gradlew runServer        development server in run/
 ./gradlew runClient        development client
+cd datapack && npm run build   mc-build, asset JSON, copy into src/main/resources
 ```
+
+Edit the sources in `datapack/src`, `datapack/tiers.js` and `datapack/scripts`. Do not edit `src/main/resources/data` or
+the generated JSON in `src/main/resources/assets`. Textures and sounds there are hand made and are not generated.
 
 ## Rules
 

@@ -1,0 +1,40 @@
+# Generated with MC-Build
+
+advancement revoke @s only wolfarmor:upgrade/netherite
+execute if items entity @s container.0 minecraft:netherite_horse_armor[minecraft:custom_data~{wolfarmor:{is_wolf_armor:1b},tier:"diamond"}] run item modify entity @s container.0 wolfarmor:upgrade/netherite
+execute if items entity @s container.1 minecraft:netherite_horse_armor[minecraft:custom_data~{wolfarmor:{is_wolf_armor:1b},tier:"diamond"}] run item modify entity @s container.1 wolfarmor:upgrade/netherite
+execute if items entity @s container.2 minecraft:netherite_horse_armor[minecraft:custom_data~{wolfarmor:{is_wolf_armor:1b},tier:"diamond"}] run item modify entity @s container.2 wolfarmor:upgrade/netherite
+execute if items entity @s container.3 minecraft:netherite_horse_armor[minecraft:custom_data~{wolfarmor:{is_wolf_armor:1b},tier:"diamond"}] run item modify entity @s container.3 wolfarmor:upgrade/netherite
+execute if items entity @s container.4 minecraft:netherite_horse_armor[minecraft:custom_data~{wolfarmor:{is_wolf_armor:1b},tier:"diamond"}] run item modify entity @s container.4 wolfarmor:upgrade/netherite
+execute if items entity @s container.5 minecraft:netherite_horse_armor[minecraft:custom_data~{wolfarmor:{is_wolf_armor:1b},tier:"diamond"}] run item modify entity @s container.5 wolfarmor:upgrade/netherite
+execute if items entity @s container.6 minecraft:netherite_horse_armor[minecraft:custom_data~{wolfarmor:{is_wolf_armor:1b},tier:"diamond"}] run item modify entity @s container.6 wolfarmor:upgrade/netherite
+execute if items entity @s container.7 minecraft:netherite_horse_armor[minecraft:custom_data~{wolfarmor:{is_wolf_armor:1b},tier:"diamond"}] run item modify entity @s container.7 wolfarmor:upgrade/netherite
+execute if items entity @s container.8 minecraft:netherite_horse_armor[minecraft:custom_data~{wolfarmor:{is_wolf_armor:1b},tier:"diamond"}] run item modify entity @s container.8 wolfarmor:upgrade/netherite
+execute if items entity @s container.9 minecraft:netherite_horse_armor[minecraft:custom_data~{wolfarmor:{is_wolf_armor:1b},tier:"diamond"}] run item modify entity @s container.9 wolfarmor:upgrade/netherite
+execute if items entity @s container.10 minecraft:netherite_horse_armor[minecraft:custom_data~{wolfarmor:{is_wolf_armor:1b},tier:"diamond"}] run item modify entity @s container.10 wolfarmor:upgrade/netherite
+execute if items entity @s container.11 minecraft:netherite_horse_armor[minecraft:custom_data~{wolfarmor:{is_wolf_armor:1b},tier:"diamond"}] run item modify entity @s container.11 wolfarmor:upgrade/netherite
+execute if items entity @s container.12 minecraft:netherite_horse_armor[minecraft:custom_data~{wolfarmor:{is_wolf_armor:1b},tier:"diamond"}] run item modify entity @s container.12 wolfarmor:upgrade/netherite
+execute if items entity @s container.13 minecraft:netherite_horse_armor[minecraft:custom_data~{wolfarmor:{is_wolf_armor:1b},tier:"diamond"}] run item modify entity @s container.13 wolfarmor:upgrade/netherite
+execute if items entity @s container.14 minecraft:netherite_horse_armor[minecraft:custom_data~{wolfarmor:{is_wolf_armor:1b},tier:"diamond"}] run item modify entity @s container.14 wolfarmor:upgrade/netherite
+execute if items entity @s container.15 minecraft:netherite_horse_armor[minecraft:custom_data~{wolfarmor:{is_wolf_armor:1b},tier:"diamond"}] run item modify entity @s container.15 wolfarmor:upgrade/netherite
+execute if items entity @s container.16 minecraft:netherite_horse_armor[minecraft:custom_data~{wolfarmor:{is_wolf_armor:1b},tier:"diamond"}] run item modify entity @s container.16 wolfarmor:upgrade/netherite
+execute if items entity @s container.17 minecraft:netherite_horse_armor[minecraft:custom_data~{wolfarmor:{is_wolf_armor:1b},tier:"diamond"}] run item modify entity @s container.17 wolfarmor:upgrade/netherite
+execute if items entity @s container.18 minecraft:netherite_horse_armor[minecraft:custom_data~{wolfarmor:{is_wolf_armor:1b},tier:"diamond"}] run item modify entity @s container.18 wolfarmor:upgrade/netherite
+execute if items entity @s container.19 minecraft:netherite_horse_armor[minecraft:custom_data~{wolfarmor:{is_wolf_armor:1b},tier:"diamond"}] run item modify entity @s container.19 wolfarmor:upgrade/netherite
+execute if items entity @s container.20 minecraft:netherite_horse_armor[minecraft:custom_data~{wolfarmor:{is_wolf_armor:1b},tier:"diamond"}] run item modify entity @s container.20 wolfarmor:upgrade/netherite
+execute if items entity @s container.21 minecraft:netherite_horse_armor[minecraft:custom_data~{wolfarmor:{is_wolf_armor:1b},tier:"diamond"}] run item modify entity @s container.21 wolfarmor:upgrade/netherite
+execute if items entity @s container.22 minecraft:netherite_horse_armor[minecraft:custom_data~{wolfarmor:{is_wolf_armor:1b},tier:"diamond"}] run item modify entity @s container.22 wolfarmor:upgrade/netherite
+execute if items entity @s container.23 minecraft:netherite_horse_armor[minecraft:custom_data~{wolfarmor:{is_wolf_armor:1b},tier:"diamond"}] run item modify entity @s container.23 wolfarmor:upgrade/netherite
+execute if items entity @s container.24 minecraft:netherite_horse_armor[minecraft:custom_data~{wolfarmor:{is_wolf_armor:1b},tier:"diamond"}] run item modify entity @s container.24 wolfarmor:upgrade/netherite
+execute if items entity @s container.25 minecraft:netherite_horse_armor[minecraft:custom_data~{wolfarmor:{is_wolf_armor:1b},tier:"diamond"}] run item modify entity @s container.25 wolfarmor:upgrade/netherite
+execute if items entity @s container.26 minecraft:netherite_horse_armor[minecraft:custom_data~{wolfarmor:{is_wolf_armor:1b},tier:"diamond"}] run item modify entity @s container.26 wolfarmor:upgrade/netherite
+execute if items entity @s container.27 minecraft:netherite_horse_armor[minecraft:custom_data~{wolfarmor:{is_wolf_armor:1b},tier:"diamond"}] run item modify entity @s container.27 wolfarmor:upgrade/netherite
+execute if items entity @s container.28 minecraft:netherite_horse_armor[minecraft:custom_data~{wolfarmor:{is_wolf_armor:1b},tier:"diamond"}] run item modify entity @s container.28 wolfarmor:upgrade/netherite
+execute if items entity @s container.29 minecraft:netherite_horse_armor[minecraft:custom_data~{wolfarmor:{is_wolf_armor:1b},tier:"diamond"}] run item modify entity @s container.29 wolfarmor:upgrade/netherite
+execute if items entity @s container.30 minecraft:netherite_horse_armor[minecraft:custom_data~{wolfarmor:{is_wolf_armor:1b},tier:"diamond"}] run item modify entity @s container.30 wolfarmor:upgrade/netherite
+execute if items entity @s container.31 minecraft:netherite_horse_armor[minecraft:custom_data~{wolfarmor:{is_wolf_armor:1b},tier:"diamond"}] run item modify entity @s container.31 wolfarmor:upgrade/netherite
+execute if items entity @s container.32 minecraft:netherite_horse_armor[minecraft:custom_data~{wolfarmor:{is_wolf_armor:1b},tier:"diamond"}] run item modify entity @s container.32 wolfarmor:upgrade/netherite
+execute if items entity @s container.33 minecraft:netherite_horse_armor[minecraft:custom_data~{wolfarmor:{is_wolf_armor:1b},tier:"diamond"}] run item modify entity @s container.33 wolfarmor:upgrade/netherite
+execute if items entity @s container.34 minecraft:netherite_horse_armor[minecraft:custom_data~{wolfarmor:{is_wolf_armor:1b},tier:"diamond"}] run item modify entity @s container.34 wolfarmor:upgrade/netherite
+execute if items entity @s container.35 minecraft:netherite_horse_armor[minecraft:custom_data~{wolfarmor:{is_wolf_armor:1b},tier:"diamond"}] run item modify entity @s container.35 wolfarmor:upgrade/netherite
+execute if items entity @s weapon.offhand minecraft:netherite_horse_armor[minecraft:custom_data~{wolfarmor:{is_wolf_armor:1b},tier:"diamond"}] run item modify entity @s weapon.offhand wolfarmor:upgrade/netherite

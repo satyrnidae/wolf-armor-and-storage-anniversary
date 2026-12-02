@@ -1,0 +1,7 @@
+import ../tiers.js
+
+# Override of vanilla's netherite horse armor smithing recipe, see Netherite upgrade in tiers.js. Namespace comes from this
+# file's name.
+<%%
+emit.mcb(`recipe netherite_horse_armor_smithing ${JSON.stringify(netheriteSmithing())}`);
+%%>

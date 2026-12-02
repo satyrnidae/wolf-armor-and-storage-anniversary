@@ -1,0 +1,1 @@
+{"display":{"icon": { "id": "minecraft:chest" },"title": { "text": "Wolf Pack" },"description": { "text": "Give a wolf some inventory space" },"frame": "task","show_toast": true,"announce_to_chat": true},"parent": "minecraft:husbandry/tame_an_animal","criteria": { "wolf_backpack": { "trigger": "minecraft:impossible" } }}

@@ -1,0 +1,72 @@
+# Wild wolves howl on full moon nights. Port of EntityAIWolfHowl from the 1.12.2 mod.
+# Toggle: /scoreboard players set #howl wolfarmor.cfg 0|1. Defaults to on, the mod defaulted to off.
+
+function init minecraft:load {
+	scoreboard objectives add wolfarmor.cfg dummy
+	scoreboard objectives add wolfarmor.howl dummy
+	execute unless score #howl wolfarmor.cfg = #howl wolfarmor.cfg run scoreboard players set #howl wolfarmor.cfg 1
+}
+
+#region Predicates
+# Moon phase is day % 8 and phase 0 is full. 192000 = 8 days, 13000..23000 is the night half of the first day.
+predicate full_moon_night {
+	"type": "minecraft:time_check",
+	"clock": "minecraft:overworld",
+	"period": 192000,
+	"value": { "min": 13000, "max": 23000 }
+}
+
+predicate is_baby {
+	"type": "minecraft:entity_properties",
+	"entity": "this",
+	"predicate": { "minecraft:flags": { "is_baby": true } }
+}
+#endregion
+
+#region Tick
+# 1s resolution is plenty for a timer measured in tens of seconds
+clock poll 20t {
+	execute if score #howl wolfarmor.cfg matches 1 as @e[type=minecraft:wolf] at @s if function wolfarmor:howl/is_wild if predicate wolfarmor:howl/full_moon_night run function wolfarmor:howl/step
+	# the mod re-rolled the timer every time the conditions lapsed, so drop stale ones at dawn
+	execute in minecraft:overworld unless predicate wolfarmor:howl/full_moon_night run scoreboard players reset * wolfarmor.howl
+}
+
+# Owner is a UUID and stays set while the owner is offline, unlike `on owner`
+function is_wild {
+	execute if data entity @s Owner run return 0
+	return 1
+}
+
+function step {
+	execute unless score @s wolfarmor.howl = @s wolfarmor.howl run return run function wolfarmor:howl/reset_timer
+	scoreboard players remove @s wolfarmor.howl 1
+	execute if score @s wolfarmor.howl matches ..0 run function wolfarmor:howl/howl
+}
+
+# 15s + 4 x 0..29s, same spread as 300 + 4 x rand(600) ticks
+function reset_timer {
+	scoreboard players set @s wolfarmor.howl 15
+	REPEAT(0, 3) as i {
+		execute store result score #r wolfarmor.tmp run random value 0..29
+		scoreboard players operation @s wolfarmor.howl += #r wolfarmor.tmp
+	}
+}
+
+# playsound pitch is a literal, so roll an index and branch. Adults 0.75..1.0, babies 0.75..2.0
+function howl {
+	execute if predicate wolfarmor:howl/is_baby run return run function wolfarmor:howl/howl_baby
+	execute store result score #p wolfarmor.tmp run random value 0..4
+	REPEAT(0, 4) as i {
+		execute if score #p wolfarmor.tmp matches <%i%> run playsound wolfarmor:wolf.howl neutral @a ~ ~ ~ 5 <%0.75 + i * 0.0625%>
+	}
+	function wolfarmor:howl/reset_timer
+}
+
+function howl_baby {
+	execute store result score #p wolfarmor.tmp run random value 0..5
+	REPEAT(0, 5) as i {
+		execute if score #p wolfarmor.tmp matches <%i%> run playsound wolfarmor:wolf.howl neutral @a ~ ~ ~ 5 <%0.75 + i * 0.25%>
+	}
+	function wolfarmor:howl/reset_timer
+}
+#endregion

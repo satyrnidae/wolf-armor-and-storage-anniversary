@@ -1,0 +1,15 @@
+{
+  "name": "wolfarmor-datapack",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Datapack and resource pack sources of the Wolf Armor and Storage mod (mc-build)",
+  "scripts": {
+    "gen": "mcb build",
+    "assets": "node scripts/build_assets.js",
+    "sync": "node scripts/sync.js",
+    "build": "npm run gen && npm run assets && npm run sync"
+  },
+  "devDependencies": {
+    "mc-build": "4.3.2"
+  }
+}

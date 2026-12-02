@@ -1,0 +1,1 @@
+{"criteria":{"changed":{"trigger":"minecraft:inventory_changed","conditions":{"items":[{"items":"minecraft:diamond_horse_armor","predicates":{"minecraft:custom_data":"{wolfarmor:{upgrade_to:\"diamond\"}}"}}]}}},"rewards":{"function":"wolfarmor:upgrade/diamond"}}

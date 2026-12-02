@@ -1,0 +1,15 @@
+{
+  "layers": {
+    "wolf_body": [
+      {
+        "texture": "wolfarmor:leather",
+        "dyeable": {
+          "color_when_undyed": -6265536
+        }
+      },
+      {
+        "texture": "wolfarmor:leather_overlay"
+      }
+    ]
+  }
+}

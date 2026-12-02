@@ -1,0 +1,9 @@
+{
+  "wolf.howl": {
+    "subtitle": "subtitles.wolfarmor.wolf_howl",
+    "sounds": [
+      "wolfarmor:wolf/howl1",
+      "wolfarmor:wolf/howl2"
+    ]
+  }
+}

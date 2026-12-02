@@ -1,0 +1,40 @@
+# Generated with MC-Build
+
+advancement revoke @s only wolfarmor:upgrade/diamond
+execute if items entity @s container.0 minecraft:diamond_horse_armor[minecraft:custom_data~{wolfarmor:{upgrade_to:"diamond"}}] run item modify entity @s container.0 wolfarmor:upgrade/diamond
+execute if items entity @s container.1 minecraft:diamond_horse_armor[minecraft:custom_data~{wolfarmor:{upgrade_to:"diamond"}}] run item modify entity @s container.1 wolfarmor:upgrade/diamond
+execute if items entity @s container.2 minecraft:diamond_horse_armor[minecraft:custom_data~{wolfarmor:{upgrade_to:"diamond"}}] run item modify entity @s container.2 wolfarmor:upgrade/diamond
+execute if items entity @s container.3 minecraft:diamond_horse_armor[minecraft:custom_data~{wolfarmor:{upgrade_to:"diamond"}}] run item modify entity @s container.3 wolfarmor:upgrade/diamond
+execute if items entity @s container.4 minecraft:diamond_horse_armor[minecraft:custom_data~{wolfarmor:{upgrade_to:"diamond"}}] run item modify entity @s container.4 wolfarmor:upgrade/diamond
+execute if items entity @s container.5 minecraft:diamond_horse_armor[minecraft:custom_data~{wolfarmor:{upgrade_to:"diamond"}}] run item modify entity @s container.5 wolfarmor:upgrade/diamond
+execute if items entity @s container.6 minecraft:diamond_horse_armor[minecraft:custom_data~{wolfarmor:{upgrade_to:"diamond"}}] run item modify entity @s container.6 wolfarmor:upgrade/diamond
+execute if items entity @s container.7 minecraft:diamond_horse_armor[minecraft:custom_data~{wolfarmor:{upgrade_to:"diamond"}}] run item modify entity @s container.7 wolfarmor:upgrade/diamond
+execute if items entity @s container.8 minecraft:diamond_horse_armor[minecraft:custom_data~{wolfarmor:{upgrade_to:"diamond"}}] run item modify entity @s container.8 wolfarmor:upgrade/diamond
+execute if items entity @s container.9 minecraft:diamond_horse_armor[minecraft:custom_data~{wolfarmor:{upgrade_to:"diamond"}}] run item modify entity @s container.9 wolfarmor:upgrade/diamond
+execute if items entity @s container.10 minecraft:diamond_horse_armor[minecraft:custom_data~{wolfarmor:{upgrade_to:"diamond"}}] run item modify entity @s container.10 wolfarmor:upgrade/diamond
+execute if items entity @s container.11 minecraft:diamond_horse_armor[minecraft:custom_data~{wolfarmor:{upgrade_to:"diamond"}}] run item modify entity @s container.11 wolfarmor:upgrade/diamond
+execute if items entity @s container.12 minecraft:diamond_horse_armor[minecraft:custom_data~{wolfarmor:{upgrade_to:"diamond"}}] run item modify entity @s container.12 wolfarmor:upgrade/diamond
+execute if items entity @s container.13 minecraft:diamond_horse_armor[minecraft:custom_data~{wolfarmor:{upgrade_to:"diamond"}}] run item modify entity @s container.13 wolfarmor:upgrade/diamond
+execute if items entity @s container.14 minecraft:diamond_horse_armor[minecraft:custom_data~{wolfarmor:{upgrade_to:"diamond"}}] run item modify entity @s container.14 wolfarmor:upgrade/diamond
+execute if items entity @s container.15 minecraft:diamond_horse_armor[minecraft:custom_data~{wolfarmor:{upgrade_to:"diamond"}}] run item modify entity @s container.15 wolfarmor:upgrade/diamond
+execute if items entity @s container.16 minecraft:diamond_horse_armor[minecraft:custom_data~{wolfarmor:{upgrade_to:"diamond"}}] run item modify entity @s container.16 wolfarmor:upgrade/diamond
+execute if items entity @s container.17 minecraft:diamond_horse_armor[minecraft:custom_data~{wolfarmor:{upgrade_to:"diamond"}}] run item modify entity @s container.17 wolfarmor:upgrade/diamond
+execute if items entity @s container.18 minecraft:diamond_horse_armor[minecraft:custom_data~{wolfarmor:{upgrade_to:"diamond"}}] run item modify entity @s container.18 wolfarmor:upgrade/diamond
+execute if items entity @s container.19 minecraft:diamond_horse_armor[minecraft:custom_data~{wolfarmor:{upgrade_to:"diamond"}}] run item modify entity @s container.19 wolfarmor:upgrade/diamond
+execute if items entity @s container.20 minecraft:diamond_horse_armor[minecraft:custom_data~{wolfarmor:{upgrade_to:"diamond"}}] run item modify entity @s container.20 wolfarmor:upgrade/diamond
+execute if items entity @s container.21 minecraft:diamond_horse_armor[minecraft:custom_data~{wolfarmor:{upgrade_to:"diamond"}}] run item modify entity @s container.21 wolfarmor:upgrade/diamond
+execute if items entity @s container.22 minecraft:diamond_horse_armor[minecraft:custom_data~{wolfarmor:{upgrade_to:"diamond"}}] run item modify entity @s container.22 wolfarmor:upgrade/diamond
+execute if items entity @s container.23 minecraft:diamond_horse_armor[minecraft:custom_data~{wolfarmor:{upgrade_to:"diamond"}}] run item modify entity @s container.23 wolfarmor:upgrade/diamond
+execute if items entity @s container.24 minecraft:diamond_horse_armor[minecraft:custom_data~{wolfarmor:{upgrade_to:"diamond"}}] run item modify entity @s container.24 wolfarmor:upgrade/diamond
+execute if items entity @s container.25 minecraft:diamond_horse_armor[minecraft:custom_data~{wolfarmor:{upgrade_to:"diamond"}}] run item modify entity @s container.25 wolfarmor:upgrade/diamond
+execute if items entity @s container.26 minecraft:diamond_horse_armor[minecraft:custom_data~{wolfarmor:{upgrade_to:"diamond"}}] run item modify entity @s container.26 wolfarmor:upgrade/diamond
+execute if items entity @s container.27 minecraft:diamond_horse_armor[minecraft:custom_data~{wolfarmor:{upgrade_to:"diamond"}}] run item modify entity @s container.27 wolfarmor:upgrade/diamond
+execute if items entity @s container.28 minecraft:diamond_horse_armor[minecraft:custom_data~{wolfarmor:{upgrade_to:"diamond"}}] run item modify entity @s container.28 wolfarmor:upgrade/diamond
+execute if items entity @s container.29 minecraft:diamond_horse_armor[minecraft:custom_data~{wolfarmor:{upgrade_to:"diamond"}}] run item modify entity @s container.29 wolfarmor:upgrade/diamond
+execute if items entity @s container.30 minecraft:diamond_horse_armor[minecraft:custom_data~{wolfarmor:{upgrade_to:"diamond"}}] run item modify entity @s container.30 wolfarmor:upgrade/diamond
+execute if items entity @s container.31 minecraft:diamond_horse_armor[minecraft:custom_data~{wolfarmor:{upgrade_to:"diamond"}}] run item modify entity @s container.31 wolfarmor:upgrade/diamond
+execute if items entity @s container.32 minecraft:diamond_horse_armor[minecraft:custom_data~{wolfarmor:{upgrade_to:"diamond"}}] run item modify entity @s container.32 wolfarmor:upgrade/diamond
+execute if items entity @s container.33 minecraft:diamond_horse_armor[minecraft:custom_data~{wolfarmor:{upgrade_to:"diamond"}}] run item modify entity @s container.33 wolfarmor:upgrade/diamond
+execute if items entity @s container.34 minecraft:diamond_horse_armor[minecraft:custom_data~{wolfarmor:{upgrade_to:"diamond"}}] run item modify entity @s container.34 wolfarmor:upgrade/diamond
+execute if items entity @s container.35 minecraft:diamond_horse_armor[minecraft:custom_data~{wolfarmor:{upgrade_to:"diamond"}}] run item modify entity @s container.35 wolfarmor:upgrade/diamond
+execute if items entity @s weapon.offhand minecraft:diamond_horse_armor[minecraft:custom_data~{wolfarmor:{upgrade_to:"diamond"}}] run item modify entity @s weapon.offhand wolfarmor:upgrade/diamond
