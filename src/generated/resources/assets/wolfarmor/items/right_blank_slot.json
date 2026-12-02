@@ -1,0 +1,7 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "wolfarmor:item/gui/container/slot/right_blank"
+  },
+  "oversized_in_gui": true
+}

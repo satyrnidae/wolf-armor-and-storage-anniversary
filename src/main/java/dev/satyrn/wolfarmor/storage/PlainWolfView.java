@@ -1,8 +1,10 @@
-// The wolf as a plain container for the generic_9x1 or generic_9x2 menu of a client without the mod. The slots are: 0 body
-// armor, 1 main hand, 2 off hand, 3 the chest of the wolf. With 2 rows, slots 4 to 15 are the 12 chest slots and slots 16
-// and 17 are not used. With 1 row, slots 4 to 8 are not used.
+// The wolf as a plain container for the generic_9x3 menu of a client without the mod. PlainLayout says what each of the
+// 27 slots is. The view reads the state of the wolf each time, so a chest that appears or goes shows at the next
+// broadcast of the menu. A slot that is not usable returns a placeholder.
 package dev.satyrn.wolfarmor.storage;
 
+import dev.satyrn.wolfarmor.storage.PlainLayout.Cell;
+import dev.satyrn.wolfarmor.storage.PlainLayout.Kind;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.ContainerUser;
 import net.minecraft.world.entity.animal.wolf.Wolf;
@@ -11,30 +13,27 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 public final class PlainWolfView implements Container {
-	public static final int CHEST_INDICATOR = 3;
-
 	private final Wolf wolf;
 	private final WolfGearContainer gear;
-	private final int rows;
 
-	public PlainWolfView(Wolf wolf, int rows) {
+	public PlainWolfView(Wolf wolf) {
 		this.wolf = wolf;
 		this.gear = new WolfGearContainer(wolf);
-		this.rows = rows;
 	}
 
 	private WolfData data() {
 		return WolfStorage.of(this.wolf);
 	}
 
-	/** The chest slot of a view slot, or -1 if the view slot is not a chest slot. */
-	int chestSlot(int slot) {
-		return this.rows >= 2 && slot >= 4 && slot <= 15 ? slot - 4 : -1;
+	/** True if the slot shows a placeholder now. The slot takes and gives no item. */
+	boolean isPlaceholder(int slot) {
+		Cell cell = PlainLayout.cell(slot);
+		return cell.kind() == Kind.BLANK || cell.kind() == Kind.CHEST && !this.data().chest;
 	}
 
 	@Override
 	public int getContainerSize() {
-		return this.rows * 9;
+		return PlainLayout.SLOTS;
 	}
 
 	@Override
@@ -44,44 +43,43 @@ public final class PlainWolfView implements Container {
 
 	@Override
 	public ItemStack getItem(int slot) {
-		if (slot < 3) {
-			return this.gear.getItem(slot);
-		}
-		if (slot == CHEST_INDICATOR) {
+		Cell cell = PlainLayout.cell(slot);
+		return switch (cell.kind()) {
+			case GEAR -> this.gear.getItem(cell.index());
 			// The chest item is only a picture of the chest of the wolf.
-			return this.data().chest ? new ItemStack(Items.CHEST) : ItemStack.EMPTY;
-		}
-		int chest = this.chestSlot(slot);
-		return chest >= 0 ? this.data().inventory.getItem(chest) : ItemStack.EMPTY;
+			case INDICATOR -> this.data().chest ? new ItemStack(Items.CHEST) : ItemStack.EMPTY;
+			case CHEST -> this.data().chest ? this.data().inventory.getItem(cell.index()) : Placeholders.of(cell.texture());
+			case BLANK -> Placeholders.of(cell.texture());
+		};
 	}
 
 	@Override
 	public ItemStack removeItem(int slot, int count) {
-		if (slot < 3) {
-			return this.gear.removeItem(slot, count);
+		Cell cell = PlainLayout.cell(slot);
+		if (cell.kind() == Kind.GEAR) {
+			return this.gear.removeItem(cell.index(), count);
 		}
-		int chest = this.chestSlot(slot);
-		return chest >= 0 ? this.data().inventory.removeItem(chest, count) : ItemStack.EMPTY;
+		return cell.kind() == Kind.CHEST && this.data().chest
+			? this.data().inventory.removeItem(cell.index(), count) : ItemStack.EMPTY;
 	}
 
 	@Override
 	public ItemStack removeItemNoUpdate(int slot) {
-		if (slot < 3) {
-			return this.gear.removeItemNoUpdate(slot);
+		Cell cell = PlainLayout.cell(slot);
+		if (cell.kind() == Kind.GEAR) {
+			return this.gear.removeItemNoUpdate(cell.index());
 		}
-		int chest = this.chestSlot(slot);
-		return chest >= 0 ? this.data().inventory.removeItemNoUpdate(chest) : ItemStack.EMPTY;
+		return cell.kind() == Kind.CHEST && this.data().chest
+			? this.data().inventory.removeItemNoUpdate(cell.index()) : ItemStack.EMPTY;
 	}
 
 	@Override
 	public void setItem(int slot, ItemStack stack) {
-		if (slot < 3) {
-			this.gear.setItem(slot, stack);
-			return;
-		}
-		int chest = this.chestSlot(slot);
-		if (chest >= 0) {
-			this.data().inventory.setItem(chest, stack);
+		Cell cell = PlainLayout.cell(slot);
+		if (cell.kind() == Kind.GEAR) {
+			this.gear.setItem(cell.index(), stack);
+		} else if (cell.kind() == Kind.CHEST && this.data().chest) {
+			this.data().inventory.setItem(cell.index(), stack);
 		}
 	}
 

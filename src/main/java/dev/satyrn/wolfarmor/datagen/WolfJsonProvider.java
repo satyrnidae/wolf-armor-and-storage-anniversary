@@ -9,6 +9,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import dev.satyrn.wolfarmor.datagen.WolfTiers.Tier;
+import dev.satyrn.wolfarmor.storage.PlainLayout;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -21,6 +22,11 @@ import net.minecraft.resources.Identifier;
 public final class WolfJsonProvider implements DataProvider {
 	/** The names of the howl sound files in assets/wolfarmor/sounds/wolf. The audio files are hand made. */
 	private static final List<String> HOWLS = List.of("howl1", "howl2");
+
+	/** The folder of the placeholder models and textures, inside models/item and textures/item. */
+	private static final String PLACEHOLDER_FOLDER = "gui/container/slot/";
+	/** The model and texture id of a placeholder, up to the texture name. */
+	private static final String PLACEHOLDER_PATH = "item/" + PLACEHOLDER_FOLDER;
 
 	private final PackOutput output;
 
@@ -102,6 +108,13 @@ public final class WolfJsonProvider implements DataProvider {
 			this.save(cache, saves, assets, "items", "wolfarmor", tier.item(), obj("model", entry));
 		}
 
+		// Placeholders of the plain wolf menu. Each one has a model and an item definition.
+		for (String texture : PlainLayout.TEXTURES) {
+			this.save(cache, saves, assets, "models/item", "wolfarmor", PLACEHOLDER_FOLDER + texture,
+				placeholderModel(texture));
+			this.save(cache, saves, assets, "items", "wolfarmor", texture + "_slot", placeholderDefinition(texture));
+		}
+
 		// Wolf howl. It is an own sound event, because minecraft:entity.wolf.howl no longer exists.
 		JsonArray sounds = new JsonArray();
 		HOWLS.forEach(name -> sounds.add("wolfarmor:wolf/" + name));
@@ -111,6 +124,23 @@ public final class WolfJsonProvider implements DataProvider {
 			this.output.getOutputFolder(assets).resolve("wolfarmor/sounds.json")));
 		this.save(cache, saves, assets, "lang", "wolfarmor", "en_us",
 			obj("subtitles.wolfarmor.wolf_howl", "Wolf howls"));
+	}
+
+	/**
+	 * The model of a placeholder: one flat square with the texture, scaled in the GUI from 16 to 18 pixels to fill a
+	 * slot. The front light keeps the color of the texture.
+	 */
+	static JsonObject placeholderModel(String texture) {
+		JsonObject face = obj("uv", array(0, 0, 16, 16), "texture", "#0");
+		JsonObject element = obj("from", array(0, 0, 8), "to", array(16, 16, 8), "faces", obj("south", face));
+		return obj("gui_light", "front", "textures", obj("0", "wolfarmor:" + PLACEHOLDER_PATH + texture),
+			"elements", array(element), "display", obj("gui", obj("scale", array(1.125, 1.125, 1))));
+	}
+
+	/** The item definition of a placeholder. The model is larger than 16 pixels, so it must draw outside its area. */
+	static JsonObject placeholderDefinition(String texture) {
+		return obj("oversized_in_gui", true,
+			"model", obj("type", "minecraft:model", "model", "wolfarmor:" + PLACEHOLDER_PATH + texture));
 	}
 
 	private static JsonObject tag(String... values) {
