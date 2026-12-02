@@ -80,7 +80,9 @@ public final class WolfPlacement {
 	public static final float TRIDENT_OUT = 25.0F;
 	// Distance in blocks that the haft slides back along its length. Tune these by eye.
 	// The grip is 8 pixels (0.5 block) further down the haft than in the first try, so the choke is 0.5 smaller.
-	public static final float SPEAR_CHOKE = 0.3F;
+	public static final float SPEAR_CHOKE = 0.175F;
+	// The spear slides this far forward at the peak of an attack, in blocks. It goes out and comes back with the swing.
+	public static final float SPEAR_JAB = 0.25F;
 	// Negative, so the trident slides forward and sticks out further.
 	public static final float TRIDENT_CHOKE = -0.15F;
 	// The trident is held lower than the spear, in blocks. y is down.
@@ -213,6 +215,14 @@ public final class WolfPlacement {
 			.rotateZ(rad(180.0F)).rotateZ(rad(45.0F)).scale(HUNG_SCALE));
 	}
 
+	/**
+	 * The forward slide of the spear for a swing, in blocks. The swing is the progress of the attack, 0 to 1. The spear goes
+	 * from its choke to SPEAR_JAB further forward at the middle of the swing, then back.
+	 */
+	public static float jab(final float swing) {
+		return SPEAR_JAB * (float) Math.sin(Math.PI * Math.max(0.0F, Math.min(1.0F, swing)));
+	}
+
 	/** The sideways offset for the wolf. A left handed wolf gets the mirror about the middle of the snout. */
 	private static float mirrorX(final float x, final float side) {
 		return side > 0.0F ? x : 2.0F * SNOUT_X - x;
@@ -224,6 +234,12 @@ public final class WolfPlacement {
 	 */
 	public static Matrix4f mouth(final float headYaw, final float headPitch, final float headRoll, final boolean leftHanded,
 		final boolean tool, final boolean spear, final boolean trident, final boolean axe) {
+		return mouth(headYaw, headPitch, headRoll, leftHanded, tool, spear, trident, axe, 0.0F);
+	}
+
+	/** The same, with the forward slide of a spear in blocks. See {@link #jab}. */
+	public static Matrix4f mouth(final float headYaw, final float headPitch, final float headRoll, final boolean leftHanded,
+		final boolean tool, final boolean spear, final boolean trident, final boolean axe, final float jab) {
 		Matrix4f matrix = start().translate(HEAD_X / 16.0F, HEAD_Y / 16.0F, HEAD_Z / 16.0F);
 		matrix.rotateY(rad(headYaw)).rotateX(rad(headPitch)).rotateZ(rad(headRoll));
 		float side = leftHanded ? -1.0F : 1.0F;
@@ -234,7 +250,7 @@ public final class WolfPlacement {
 			if (spear) {
 				matrix.rotateY(rad(side * SPEAR_ROLL));
 			}
-			matrix.translate(0.0F, spear ? -SPEAR_CHOKE : -TRIDENT_CHOKE, 0.0F);
+			matrix.translate(0.0F, spear ? -SPEAR_CHOKE + jab : -TRIDENT_CHOKE, 0.0F);
 			return finish(matrix);
 		}
 		float z;

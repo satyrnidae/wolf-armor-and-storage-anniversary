@@ -5,6 +5,7 @@ import dev.satyrn.wolfarmor.client.ClientWolfDisplay;
 import dev.satyrn.wolfarmor.storage.WolfDisplay;
 import dev.satyrn.wolfarmor.client.TotemSwing;
 import dev.satyrn.wolfarmor.client.WolfExtras;
+import dev.satyrn.wolfarmor.display.WolfPlacement;
 import net.fabricmc.fabric.api.client.rendering.v1.FabricRenderState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.component.DataComponents;
@@ -70,6 +71,6 @@ public class WolfRendererMixin {
 		((FabricRenderState) state).setData(WolfExtras.KEY,
 			new WolfExtras(hasChest, held, shield, totem, swing[0], swing[1], tool, spear, trident,
 				shown.is(ItemTags.AXES) || shown.is(Items.MACE), hung, hung2, entity.isLeftHanded(), slung,
-				display.slung().is(Items.CROSSBOW)));
+				display.slung().is(Items.CROSSBOW), spear ? WolfPlacement.jab(entity.getSwingAnimation(partialTicks)) : 0.0F));
 	}
 }

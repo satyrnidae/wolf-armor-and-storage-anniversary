@@ -12,6 +12,8 @@ import dev.satyrn.wolfarmor.storage.WolfData;
 import dev.satyrn.wolfarmor.storage.WolfHowl;
 import dev.satyrn.wolfarmor.storage.WolfHungerTick;
 import dev.satyrn.wolfarmor.storage.WolfInventoryIO;
+import dev.satyrn.wolfarmor.storage.WolfMoveControl;
+import dev.satyrn.wolfarmor.storage.WolfSpearGoal;
 import dev.satyrn.wolfarmor.storage.WolfStorage;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
@@ -53,10 +55,16 @@ public abstract class WolfMixin implements WolfStorage {
 		WolfAutoEat.cancel((Wolf) (Object) this);
 	}
 
-	/** A hungry wolf walks to food on the ground and eats it. */
+	/**
+	 * A hungry wolf walks to food on the ground and eats it. A wolf with a spear keeps its distance. The spear goal
+	 * ranks above the leap goal (4) and the melee goal (5), so it takes over the movement.
+	 */
 	@Inject(method = "registerGoals", at = @At("TAIL"))
 	private void wolfarmor$foodGoal(CallbackInfo ci) {
 		((MobAccessor) this).wolfarmor$goalSelector().addGoal(5, new WildWolfFoodGoal((Wolf) (Object) this));
+		WolfMoveControl control = new WolfMoveControl((Wolf) (Object) this);
+		((MobAccessor) this).wolfarmor$setMoveControl(control);
+		((MobAccessor) this).wolfarmor$goalSelector().addGoal(3, new WolfSpearGoal((Wolf) (Object) this, control));
 	}
 
 	@Inject(method = "aiStep", at = @At("HEAD"))

@@ -51,6 +51,13 @@ class WolfPlacementTest {
 	}
 
 	@Test
+	void jabGoesOutAndBack() {
+		assertEquals(0.0F, WolfPlacement.jab(0.0F), 0.001F);
+		assertEquals(WolfPlacement.SPEAR_JAB, WolfPlacement.jab(0.5F), 0.001F);
+		assertEquals(0.0F, WolfPlacement.jab(1.0F), 0.001F);
+	}
+
+	@Test
 	void sittingMovesTheBody() {
 		Vector3f standing = new Vector3f();
 		Vector3f sitting = new Vector3f();

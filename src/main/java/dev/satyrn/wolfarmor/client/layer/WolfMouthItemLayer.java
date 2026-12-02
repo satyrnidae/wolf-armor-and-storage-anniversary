@@ -93,7 +93,8 @@ public class WolfMouthItemLayer extends RenderLayer<WolfRenderState, WolfModel> 
 				poseStack.rotateDegrees(Axis.YP, side * SPEAR_ROLL);
 			}
 			// The origin of the model is the grip. A move along the tip direction, negative, slides the haft back.
-			poseStack.translate(0.0F, extras.spear() ? -SPEAR_CHOKE : -TRIDENT_CHOKE, 0.0F);
+			// An attack slides the spear forward by the jab, which comes from the swing of the wolf.
+			poseStack.translate(0.0F, extras.spear() ? -SPEAR_CHOKE + extras.jab() : -TRIDENT_CHOKE, 0.0F);
 			item.submit(poseStack, submitNodeCollector, lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
 			poseStack.popPose();
 			return;

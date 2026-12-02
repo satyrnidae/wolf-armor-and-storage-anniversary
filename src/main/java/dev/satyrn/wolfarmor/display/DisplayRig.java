@@ -280,7 +280,8 @@ public final class DisplayRig {
 			float headRoll = step((float) Math.toDegrees(wolf.getHeadRollAngle(1.0F)));
 			map.put(Slot.MOUTH, new Desired(shown.copyWithCount(1),
 				spear || trident ? ItemDisplayContext.THIRD_PERSON_RIGHT_HAND : ItemDisplayContext.GROUND,
-				WolfPlacement.mouth(headYaw, headPitch, headRoll, left, tool, spear, trident, axe)));
+				WolfPlacement.mouth(headYaw, headPitch, headRoll, left, tool, spear, trident, axe,
+					spear ? WolfPlacement.jab(wolf.getSwingAnimation(0.0F)) : 0.0F)));
 		}
 
 		var shieldSlot = WolfGear.shieldSlot(wolf);
