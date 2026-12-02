@@ -7,7 +7,9 @@ import dev.satyrn.wolfarmor.menu.WolfMenu;
 import dev.satyrn.wolfarmor.net.RemoveChestPayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import java.util.List;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.inventory.CyclingSlotBackground;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -28,6 +30,12 @@ public class WolfScreen extends AbstractContainerScreen<WolfMenu> {
 	private static final Identifier BUTTON_SELECTED =
 		Identifier.fromNamespaceAndPath("wolfarmor", "container/wolf/chest_button_selected");
 
+	/** The hints of the empty weapon slot. They change as the hints of the smithing table do. */
+	private static final List<Identifier> WEAPON_HINTS = List.of(
+		Identifier.withDefaultNamespace("container/slot/sword"),
+		Identifier.withDefaultNamespace("container/slot/axe"),
+		Identifier.withDefaultNamespace("container/slot/spear"));
+
 	private static final int WIDTH = 176;
 	private static final int HEIGHT = 169;
 	/** The frame of the armor slot in the texture. It is 18 by 18 and starts 1 pixel before the item of the slot. */
@@ -39,6 +47,8 @@ public class WolfScreen extends AbstractContainerScreen<WolfMenu> {
 
 	private final int wolfId;
 	private boolean buttonDown;
+	private final CyclingSlotBackground weaponHint =
+		new CyclingSlotBackground(WolfMenu.GEAR_START + WolfMenu.GEAR_WEAPON);
 
 	public WolfScreen(WolfMenu menu, Inventory inventory, Component title, int wolfId) {
 		super(menu, inventory, title, WIDTH, HEIGHT);
@@ -71,6 +81,12 @@ public class WolfScreen extends AbstractContainerScreen<WolfMenu> {
 		// payload carries them. The screen does not move when the stats change later.
 		super.init();
 		this.topPos = (this.height - this.totalHeight()) / 2;
+	}
+
+	@Override
+	protected void containerTick() {
+		super.containerTick();
+		this.weaponHint.tick(WEAPON_HINTS);
 	}
 
 	@Override
@@ -115,6 +131,7 @@ public class WolfScreen extends AbstractContainerScreen<WolfMenu> {
 			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, left + BUTTON_X, top + BUTTON_Y, BUTTON_SIZE,
 				BUTTON_SIZE);
 		}
+		this.weaponHint.extractRenderState(this.menu, graphics, partialTick, left, top);
 		WolfEffectsPanel.draw(graphics, this.font, this.wolfId, left + WIDTH, top, this.width);
 		Wolf wolf = this.wolf();
 		if (wolf != null) {

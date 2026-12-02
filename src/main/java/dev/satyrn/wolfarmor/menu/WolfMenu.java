@@ -31,7 +31,6 @@ public class WolfMenu extends AbstractContainerMenu {
 	public static final int GEAR_START = CHEST_SLOTS + 36;
 
 	private static final Identifier ARMOR_ICON = Identifier.fromNamespaceAndPath("wolfarmor", "container/slot/wolf_armor");
-	private static final Identifier WEAPON_ICON = Identifier.withDefaultNamespace("container/slot/sword");
 	private static final Identifier OFFHAND_ICON = Identifier.withDefaultNamespace("container/slot/shield");
 
 	private final Container chest;
@@ -88,12 +87,8 @@ public class WolfMenu extends AbstractContainerMenu {
 				return 1;
 			}
 		});
+		// The screen draws the cycling hint of this slot, so the slot has no fixed hint.
 		this.addSlot(new Slot(gear, GEAR_WEAPON, 8, 36) {
-			@Override
-			public Identifier getNoItemIcon() {
-				return WEAPON_ICON;
-			}
-
 			@Override
 			public boolean mayPlace(ItemStack stack) {
 				return fitsMainHand(stack);
