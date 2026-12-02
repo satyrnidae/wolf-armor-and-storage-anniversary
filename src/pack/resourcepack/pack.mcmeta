@@ -1,0 +1,7 @@
+{
+  "pack": {
+    "description": "Wolf Armor and Storage",
+    "min_format": [97, 0],
+    "max_format": [97, 1]
+  }
+}

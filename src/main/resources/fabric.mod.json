@@ -1,0 +1,15 @@
+{
+	"schemaVersion": 1,
+	"id": "wolfarmor",
+	"version": "${version}",
+	"name": "Wolf Armor and Storage",
+	"description": "Wolves wear armor, carry a chest and hold a weapon. Required on the server, optional on a client.",
+	"authors": [],
+	"license": "LGPL-2.1-or-later",
+	"environment": "*",
+	"entrypoints": {
+		"main": [ "dev.satyrn.wolfarmor.WolfArmorMod" ],
+		"client": [ "dev.satyrn.wolfarmor.client.WolfArmorClient" ]
+	},
+	"depends": { "fabricloader": ">=0.20.1", "minecraft": "~26.3", "java": ">=25", "fabric-api": "*" }
+}

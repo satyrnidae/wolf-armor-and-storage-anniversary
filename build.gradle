@@ -1,0 +1,63 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+loom {
+	runs {
+		client {
+			// dev client account name
+			programArgs "--username", "satyrnidae"
+		}
+	}
+	mods {
+		"wolfarmor" {
+			sourceSet sourceSets.main
+		}
+	}
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	testImplementation "org.junit.jupiter:junit-jupiter:5.11.0"
+	testRuntimeOnly "org.junit.platform:junit-platform-launcher:1.11.0"
+}
+
+test {
+	useJUnitPlatform()
+}
+
+processResources {
+	def version = project.version
+	inputs.property "version", version
+
+	filesMatching("fabric.mod.json") {
+		expand "version": version
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+}
+
+java {
+	withSourcesJar()
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+
+// Standalone resource pack for vanilla clients. Same files as the assets folder of the jar, so there is one source.
+tasks.register("resourcePackZip", Zip) {
+	group = "build"
+	description = "Zips the assets folder and pack.mcmeta into a standalone resource pack."
+	archiveFileName = "wolfarmor-resourcepack-${project.version}.zip"
+	destinationDirectory = layout.buildDirectory.dir("packs")
+	from("src/main/resources/assets") { into "assets" }
+	from("src/pack/resourcepack") // pack.mcmeta and pack.png of the standalone pack
+}
+
+tasks.named("build") {
+	dependsOn "resourcePackZip"
+}
