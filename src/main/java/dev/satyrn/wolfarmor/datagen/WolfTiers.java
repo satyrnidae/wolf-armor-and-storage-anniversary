@@ -1,0 +1,181 @@
+// The tier table of the seven wolf armors, and the JSON of their item stacks. This replaces tiers.js. The data
+// generators and the runtime code read the same table, so a stack is defined once.
+// Defense, toughness and knockback mirror WolfArmorItem.java: the sum of the four player slots for defense, x4 for
+// toughness and knockback resistance. A tier rides a vanilla base item. Leather rides leather horse armor, the dyeable
+// one. Nothing else is in #dyeable, so nothing else can be dyed. Chainmail is unobtainable and rides iron horse armor.
+package dev.satyrn.wolfarmor.datagen;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import java.util.List;
+import java.util.Map;
+
+public final class WolfTiers {
+	/** Crafting ingredients of a tier: the ingredient item, the helmet and the boots. */
+	public record Craft(String ingredient, String helmet, String boots) {
+	}
+
+	public record Tier(String id, String name, String base, int defense, int toughness, double knockback, int durability,
+		String repair, String equipSound, boolean dyeable, boolean fireproof, Craft craft) {
+		public String item() {
+			return this.id + "_wolf_armor";
+		}
+	}
+
+	/** Brown of dyeable leather, as the signed ARGB int of 0xA06540. */
+	public static final int LEATHER_BROWN = -6265536;
+	/** The color of undyed leather armor in the dyed_color component. */
+	private static final int LEATHER_DYE = 10511680;
+
+	public static final List<Tier> TIERS = List.of(
+		new Tier("leather", "Leather Wolf Armor", "minecraft:leather_horse_armor", 7, 0, 0, 65, "minecraft:leather",
+			"minecraft:item.armor.equip_leather", true, false,
+			new Craft("minecraft:leather", "minecraft:leather_helmet", "minecraft:leather_boots")),
+		new Tier("copper", "Copper Wolf Armor", "minecraft:copper_horse_armor", 10, 0, 0, 143, "minecraft:copper_ingot",
+			"minecraft:item.armor.equip_copper", false, false,
+			new Craft("minecraft:copper_ingot", "minecraft:copper_helmet", "minecraft:copper_boots")),
+		// Unobtainable on purpose, other animal armor has no chainmail. No recipe or dungeon loot, but the tier stays
+		// for give and the loot table.
+		new Tier("chainmail", "Chainmail Wolf Armor", "minecraft:iron_horse_armor", 12, 0, 0, 195, "minecraft:iron_ingot",
+			"minecraft:item.armor.equip_chain", false, false, null),
+		new Tier("iron", "Iron Wolf Armor", "minecraft:iron_horse_armor", 15, 0, 0, 195, "minecraft:iron_ingot",
+			"minecraft:item.armor.equip_iron", false, false,
+			new Craft("minecraft:iron_ingot", "minecraft:iron_helmet", "minecraft:iron_boots")),
+		new Tier("golden", "Golden Wolf Armor", "minecraft:golden_horse_armor", 11, 0, 0, 91, "minecraft:gold_ingot",
+			"minecraft:item.armor.equip_gold", false, false,
+			new Craft("minecraft:gold_ingot", "minecraft:golden_helmet", "minecraft:golden_boots")),
+		new Tier("diamond", "Diamond Wolf Armor", "minecraft:diamond_horse_armor", 20, 8, 0, 429, "minecraft:diamond",
+			"minecraft:item.armor.equip_diamond", false, false,
+			new Craft("minecraft:diamond", "minecraft:diamond_helmet", "minecraft:diamond_boots")),
+		// No crafting recipe, give and loot only. The one route in the game is the vanilla netherite horse armor
+		// smithing recipe, see NetheriteUpgrade. It rides netherite horse armor, so that recipe, which takes diamond
+		// horse armor, cannot take a finished one back.
+		new Tier("netherite", "Netherite Wolf Armor", "minecraft:netherite_horse_armor", 20, 12, 0.4, 481,
+			"minecraft:netherite_ingot", "minecraft:item.armor.equip_netherite", false, true, null));
+
+	private WolfTiers() {
+	}
+
+	public static Tier tier(String id) {
+		return TIERS.stream().filter(t -> t.id().equals(id)).findFirst().orElseThrow();
+	}
+
+	/** JSON object from pairs of a key and a value. A value is a JsonElement, a String, a Number or a Boolean. */
+	public static JsonObject obj(Object... pairs) {
+		JsonObject json = new JsonObject();
+		for (int i = 0; i < pairs.length; i += 2) {
+			json.add((String) pairs[i], element(pairs[i + 1]));
+		}
+		return json;
+	}
+
+	public static JsonArray array(Object... values) {
+		JsonArray json = new JsonArray();
+		for (Object value : values) {
+			json.add(element(value));
+		}
+		return json;
+	}
+
+	private static JsonElement element(Object value) {
+		return switch (value) {
+			case JsonElement json -> json;
+			case String text -> new com.google.gson.JsonPrimitive(text);
+			case Number number -> new com.google.gson.JsonPrimitive(number);
+			case Boolean bool -> new com.google.gson.JsonPrimitive(bool);
+			default -> throw new IllegalArgumentException(String.valueOf(value));
+		};
+	}
+
+	private static JsonObject modifier(Tier tier, String type, Number amount) {
+		return obj("type", type, "id", "wolfarmor:" + tier.id() + "_" + type.split(":")[1], "amount", amount,
+			"operation", "add_value", "slot", "body");
+	}
+
+	/** The components of a tier stack. The order is the order of the give command. */
+	public static JsonObject components(Tier t) {
+		JsonObject c = new JsonObject();
+		c.addProperty("minecraft:item_model", "wolfarmor:" + t.id() + "_wolf_armor");
+		c.add("minecraft:item_name", obj("text", t.name()));
+		c.add("minecraft:custom_data", obj("wolfarmor_item", 1, "tier", t.id(), "wolfarmor", obj("is_wolf_armor", true)));
+		c.addProperty("minecraft:max_stack_size", 1);
+		c.addProperty("minecraft:max_damage", t.durability());
+		// An item only counts as damageable with both of these. Horse armor bases carry neither by default.
+		c.addProperty("minecraft:damage", 0);
+		c.add("minecraft:repairable", obj("items", t.repair()));
+		// No equip_on_interact: that path skips vanilla checks, so a player could armor a pup or a wolf nobody owns.
+		// Without it, the interact code of the wolf equips the armor. That code wants a tamed adult wolf of the player.
+		c.add("minecraft:equippable", obj("slot", "body", "allowed_entities", "minecraft:wolf", "asset_id",
+			"wolfarmor:" + t.id(), "equip_sound", t.equipSound(), "dispensable", true, "swappable", false,
+			"damage_on_hurt", true, "can_be_sheared", true, "shearing_sound", "minecraft:item.armor.unequip_wolf"));
+		JsonArray modifiers = new JsonArray();
+		modifiers.add(modifier(t, "minecraft:armor", t.defense()));
+		if (t.toughness() != 0) {
+			modifiers.add(modifier(t, "minecraft:armor_toughness", t.toughness()));
+		}
+		if (t.knockback() != 0) {
+			modifiers.add(modifier(t, "minecraft:knockback_resistance", t.knockback()));
+		}
+		c.add("minecraft:attribute_modifiers", modifiers);
+		if (t.fireproof()) {
+			c.add("minecraft:damage_resistant", obj("types", "#minecraft:is_fire"));
+		}
+		if (t.dyeable()) {
+			c.addProperty("minecraft:dyed_color", LEATHER_DYE);
+		}
+		return c;
+	}
+
+	public static JsonObject stack(Tier t) {
+		return obj("id", t.base(), "count", 1, "components", components(t));
+	}
+
+	/** The stack in the syntax of the give command. A JSON key and a JSON value are valid SNBT. */
+	public static String giveStack(Tier t) {
+		StringBuilder text = new StringBuilder(t.base()).append('[');
+		boolean first = true;
+		for (Map.Entry<String, JsonElement> entry : components(t).entrySet()) {
+			text.append(first ? "" : ",").append(entry.getKey()).append('=').append(entry.getValue());
+			first = false;
+		}
+		return text.append(']').toString();
+	}
+
+	public static JsonObject recipe(Tier t) {
+		return obj("type", "minecraft:crafting_shaped", "category", "equipment",
+			"pattern", array(" H ", "XBX", " B "),
+			"key", obj("H", t.craft().helmet(), "B", t.craft().boots(), "X", t.craft().ingredient()),
+			"result", stack(t));
+	}
+
+	/** A loot table with one stack of the tier. Other data packs may reference it as a loot_table entry. */
+	public static JsonObject lootTable(Tier t) {
+		return obj("pools", array(obj("rolls", 1, "entries", array(obj("type", "minecraft:item", "name", t.base(),
+			"modifier", obj("type", "minecraft:set_components", "components", components(t)))))));
+	}
+
+	/**
+	 * The pool that the dungeon chests get: 1 to 3 rolls, with nothing at weight 60, iron armor at 15, golden armor at 10
+	 * and diamond armor at 5. DungeonLoot adds it to chests/simple_dungeon.
+	 */
+	public static JsonObject dungeonPool() {
+		JsonArray entries = array(obj("type", "minecraft:empty", "weight", 60));
+		for (Object[] row : new Object[][] {{"iron", 15}, {"golden", 10}, {"diamond", 5}}) {
+			Tier t = tier((String) row[0]);
+			entries.add(obj("type", "minecraft:item", "name", t.base(), "weight", row[1],
+				"modifier", obj("type", "minecraft:set_components", "components", components(t))));
+		}
+		return obj("rolls", obj("type", "minecraft:uniform", "min", 1, "max", 3), "entries", entries);
+	}
+
+	/**
+	 * Override of the vanilla netherite horse armor smithing recipe. The result has no components, so the recipe copies
+	 * the components of the base. NetheriteUpgrade turns a wolf armor result into the netherite tier.
+	 */
+	public static JsonObject netheriteSmithing() {
+		return obj("type", "minecraft:smithing_transform", "template", "minecraft:netherite_upgrade_smithing_template",
+			"base", "minecraft:diamond_horse_armor", "addition", "#minecraft:netherite_tool_materials",
+			"result", obj("id", "minecraft:netherite_horse_armor"));
+	}
+}

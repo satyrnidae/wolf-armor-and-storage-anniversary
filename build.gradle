@@ -2,6 +2,14 @@ plugins {
 	id 'net.fabricmc.fabric-loom' version "${loom_version}"
 }
 
+fabricApi {
+	// runDatagen writes the data pack and the resource pack JSON. The folder is committed and is part of the jar.
+	configureDataGeneration {
+		client = true
+		outputDirectory = file("src/generated/resources")
+	}
+}
+
 loom {
 	runs {
 		client {
@@ -49,12 +57,18 @@ java {
 }
 
 // Standalone resource pack for vanilla clients. Same files as the assets folder of the jar, so there is one source.
+// The datagen cache is not a resource.
+tasks.named("processResources") {
+	exclude ".cache/**"
+}
+
 tasks.register("resourcePackZip", Zip) {
 	group = "build"
 	description = "Zips the assets folder and pack.mcmeta into a standalone resource pack."
 	archiveFileName = "wolfarmor-resourcepack-${project.version}.zip"
 	destinationDirectory = layout.buildDirectory.dir("packs")
 	from("src/main/resources/assets") { into "assets" }
+	from("src/generated/resources/assets") { into "assets" }
 	from("src/pack/resourcepack") // pack.mcmeta and pack.png of the standalone pack
 }
 

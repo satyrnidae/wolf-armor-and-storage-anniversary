@@ -9,7 +9,8 @@
 	"environment": "*",
 	"entrypoints": {
 		"main": [ "dev.satyrn.wolfarmor.WolfArmorMod" ],
-		"client": [ "dev.satyrn.wolfarmor.client.WolfArmorClient" ]
+		"client": [ "dev.satyrn.wolfarmor.client.WolfArmorClient" ],
+		"fabric-datagen": [ "dev.satyrn.wolfarmor.datagen.WolfDataGenerator" ]
 	},
 	"mixins": [
 		"wolfarmor.mixins.json",

@@ -1,0 +1,22 @@
+{
+  "parent": "minecraft:husbandry/tame_an_animal",
+  "criteria": {
+    "wolf_backpack": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "text": "Give a wolf some inventory space"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "minecraft:chest"
+    },
+    "show_toast": true,
+    "title": {
+      "text": "Wolf Pack"
+    }
+  }
+}

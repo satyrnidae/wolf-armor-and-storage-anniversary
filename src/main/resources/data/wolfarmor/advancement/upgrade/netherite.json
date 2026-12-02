@@ -1,1 +1,0 @@
-{"criteria":{"changed":{"trigger":"minecraft:inventory_changed","conditions":{"items":[{"items":"minecraft:netherite_horse_armor","predicates":{"minecraft:custom_data":"{wolfarmor:{is_wolf_armor:1b},tier:\"diamond\"}"}}]}}},"rewards":{"function":"wolfarmor:upgrade/netherite"}}

@@ -1,0 +1,57 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": "minecraft:golden_boots",
+    "H": "minecraft:golden_helmet",
+    "X": "minecraft:gold_ingot"
+  },
+  "pattern": [
+    " H ",
+    "XBX",
+    " B "
+  ],
+  "result": {
+    "components": {
+      "minecraft:attribute_modifiers": [
+        {
+          "type": "minecraft:armor",
+          "amount": 11,
+          "id": "wolfarmor:golden_armor",
+          "operation": "add_value",
+          "slot": "body"
+        }
+      ],
+      "minecraft:custom_data": {
+        "tier": "golden",
+        "wolfarmor": {
+          "is_wolf_armor": true
+        },
+        "wolfarmor_item": 1
+      },
+      "minecraft:damage": 0,
+      "minecraft:equippable": {
+        "allowed_entities": "minecraft:wolf",
+        "asset_id": "wolfarmor:golden",
+        "can_be_sheared": true,
+        "damage_on_hurt": true,
+        "dispensable": true,
+        "equip_sound": "minecraft:item.armor.equip_gold",
+        "shearing_sound": "minecraft:item.armor.unequip_wolf",
+        "slot": "body",
+        "swappable": false
+      },
+      "minecraft:item_model": "wolfarmor:golden_wolf_armor",
+      "minecraft:item_name": {
+        "text": "Golden Wolf Armor"
+      },
+      "minecraft:max_damage": 91,
+      "minecraft:max_stack_size": 1,
+      "minecraft:repairable": {
+        "items": "minecraft:gold_ingot"
+      }
+    },
+    "count": 1,
+    "id": "minecraft:golden_horse_armor"
+  }
+}

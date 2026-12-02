@@ -22,6 +22,9 @@ public final class WolfConfig {
 	/** A starving wolf can die. If false, starvation stops at 4 hearts. */
 	public static boolean starvation = false;
 
+	/** Wild wolves howl on full moon nights. */
+	public static boolean howl = true;
+
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
 	private WolfConfig() {
@@ -35,6 +38,7 @@ public final class WolfConfig {
 				hunger = bool(json, "hunger", hunger);
 				autoEat = bool(json, "auto_eat", autoEat);
 				starvation = bool(json, "starvation", starvation);
+				howl = bool(json, "howl", howl);
 			} catch (IOException | RuntimeException e) {
 				WolfArmorMod.LOGGER.warn("The file {} is not valid. The default options apply.", path, e);
 			}
@@ -43,6 +47,7 @@ public final class WolfConfig {
 		out.addProperty("hunger", hunger);
 		out.addProperty("auto_eat", autoEat);
 		out.addProperty("starvation", starvation);
+		out.addProperty("howl", howl);
 		try (Writer writer = Files.newBufferedWriter(path)) {
 			GSON.toJson(out, writer);
 		} catch (IOException e) {

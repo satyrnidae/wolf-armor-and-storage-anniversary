@@ -1,1 +1,0 @@
-{"display":{"icon": { "id": "minecraft:wolf_armor" },"title": { "text": "Armor Up!" },"description": { "text": "Equip a wolf with armor" },"frame": "task","show_toast": true,"announce_to_chat": true},"parent": "minecraft:husbandry/tame_an_animal","criteria": { "wolf_equipped": { "trigger": "minecraft:impossible" } }}

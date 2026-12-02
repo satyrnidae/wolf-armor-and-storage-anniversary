@@ -1,1 +1,0 @@
-{"type":"minecraft:smithing_transform","template":"minecraft:knowledge_book","base":["minecraft:copper_horse_armor"],"addition":"minecraft:iron_ingot","result":{"id":"minecraft:iron_horse_armor","components":{"minecraft:custom_data":{"wolfarmor":{"upgrade_to":"iron"}}}}}

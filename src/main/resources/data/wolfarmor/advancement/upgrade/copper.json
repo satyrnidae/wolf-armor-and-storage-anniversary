@@ -1,1 +1,0 @@
-{"criteria":{"changed":{"trigger":"minecraft:inventory_changed","conditions":{"items":[{"items":"minecraft:copper_horse_armor","predicates":{"minecraft:custom_data":"{wolfarmor:{upgrade_to:\"copper\"}}"}}]}}},"rewards":{"function":"wolfarmor:upgrade/copper"}}

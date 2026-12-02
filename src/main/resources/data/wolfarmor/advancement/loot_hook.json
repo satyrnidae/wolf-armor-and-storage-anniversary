@@ -1,1 +1,0 @@
-{"criteria":{"opened":{"trigger": "minecraft:player_generates_container_loot","conditions": { "loot_tables": "minecraft:chests/simple_dungeon" }}},"rewards": { "function": "wolfarmor:loot/on_open" }}

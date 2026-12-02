@@ -2,6 +2,7 @@
 // The mod registers no block, item, entity or menu type, so a vanilla client can join.
 package dev.satyrn.wolfarmor;
 
+import dev.satyrn.wolfarmor.loot.DungeonLoot;
 import dev.satyrn.wolfarmor.net.ChestSync;
 import dev.satyrn.wolfarmor.net.OpenWolfGuiPayload;
 import dev.satyrn.wolfarmor.net.WolfChestPayload;
@@ -25,6 +26,7 @@ public final class WolfArmorMod implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		WolfConfig.load();
+		DungeonLoot.register();
 		PayloadTypeRegistry.clientboundPlay().register(OpenWolfGuiPayload.TYPE, OpenWolfGuiPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(WolfChestPayload.TYPE, WolfChestPayload.CODEC);
 		EntityTrackingEvents.START_TRACKING.register((tracked, player) -> {

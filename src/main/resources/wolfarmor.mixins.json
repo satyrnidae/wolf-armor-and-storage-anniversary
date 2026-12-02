@@ -7,6 +7,7 @@
 		"LivingEntityMixin",
 		"MobMixin",
 		"ServerCommonPacketListenerImplMixin",
+		"SmithingMenuMixin",
 		"WolfAccessor",
 		"WolfMixin"
 	],

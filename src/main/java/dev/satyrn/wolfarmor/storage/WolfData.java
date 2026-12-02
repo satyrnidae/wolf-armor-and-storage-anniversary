@@ -21,6 +21,8 @@ public final class WolfData {
 	public Integer sentHunger;
 
 	public final WolfHunger hunger = new WolfHunger();
+	/** Seconds until a wild wolf howls on a full moon night. Negative if no timer runs. */
+	public int howlTimer = -1;
 	/** Auto eat state: the item the wolf eats now, the ticks left, and the ticks before it may eat again. */
 	public net.minecraft.world.item.Item eatItem;
 	public int eatTime;

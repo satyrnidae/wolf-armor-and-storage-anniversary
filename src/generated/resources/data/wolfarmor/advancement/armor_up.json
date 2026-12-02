@@ -1,0 +1,22 @@
+{
+  "parent": "minecraft:husbandry/tame_an_animal",
+  "criteria": {
+    "wolf_equipped": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "text": "Equip a wolf with armor"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "minecraft:wolf_armor"
+    },
+    "show_toast": true,
+    "title": {
+      "text": "Armor Up!"
+    }
+  }
+}

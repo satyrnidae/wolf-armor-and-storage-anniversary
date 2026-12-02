@@ -1,0 +1,27 @@
+// Adds wolf armor to the dungeon chests. A loot table event adds one pool to chests/simple_dungeon. The pool is defined
+// in WolfTiers.dungeonPool and read here with the loot pool codec. This replaces the raycast of the datapack that
+// searched for the chest after it was filled.
+package dev.satyrn.wolfarmor.loot;
+
+import com.mojang.serialization.JsonOps;
+import dev.satyrn.wolfarmor.WolfArmorMod;
+import dev.satyrn.wolfarmor.datagen.WolfTiers;
+import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
+import net.minecraft.world.level.storage.loot.BuiltInLootTables;
+import net.minecraft.world.level.storage.loot.LootPool;
+
+public final class DungeonLoot {
+	private DungeonLoot() {
+	}
+
+	public static void register() {
+		LootTableEvents.MODIFY.register((key, table, source, registries) -> {
+			if (!key.equals(BuiltInLootTables.SIMPLE_DUNGEON)) {
+				return;
+			}
+			LootPool.CODEC.parse(registries.createSerializationContext(JsonOps.INSTANCE), WolfTiers.dungeonPool())
+				.resultOrPartial(error -> WolfArmorMod.LOGGER.warn("Dungeon pool: {}", error))
+				.ifPresent(table::pool);
+		});
+	}
+}

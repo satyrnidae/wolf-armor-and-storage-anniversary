@@ -1,4 +1,4 @@
-// Adds the wolf armors and the smithing hammer to the creative menu. The mod registers no items, so each stack is a
+// Adds the wolf armors to the creative menu. The mod registers no items, so each stack is a
 // vanilla base item with components. The stack data is read from the loot tables in the mod jar, the same data the
 // give functions and the server use. The creative menu is client only, so this class runs on the client.
 package dev.satyrn.wolfarmor.client;
@@ -25,7 +25,7 @@ import net.minecraft.world.item.ItemStack;
 
 public final class WolfCreativeTabs {
 	private static final String LOOT_DIR = "data/wolfarmor/loot_table/item/";
-	// Tier order of tiers.js. The hammer is separate, it goes to the tools tab.
+	// Tier order of tiers.js.
 	private static final List<String> ARMORS = List.of("leather", "copper", "chainmail", "iron", "golden", "diamond",
 		"netherite");
 
@@ -40,8 +40,6 @@ public final class WolfCreativeTabs {
 			}
 			add(output, armors);
 		});
-		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(output ->
-			add(output, List.of(stack(output, "smithing_hammer"))));
 	}
 
 	private static void add(FabricCreativeModeTabOutput output, List<ItemStack> stacks) {

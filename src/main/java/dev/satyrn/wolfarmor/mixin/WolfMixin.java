@@ -5,7 +5,9 @@ package dev.satyrn.wolfarmor.mixin;
 import dev.satyrn.wolfarmor.config.WolfConfig;
 import dev.satyrn.wolfarmor.net.NameSync;
 import dev.satyrn.wolfarmor.storage.WolfAutoEat;
+import dev.satyrn.wolfarmor.storage.WolfAdvancements;
 import dev.satyrn.wolfarmor.storage.WolfData;
+import dev.satyrn.wolfarmor.storage.WolfHowl;
 import dev.satyrn.wolfarmor.storage.WolfHungerTick;
 import dev.satyrn.wolfarmor.storage.WolfInventoryIO;
 import dev.satyrn.wolfarmor.storage.WolfStorage;
@@ -57,8 +59,10 @@ public abstract class WolfMixin implements WolfStorage {
 			WolfStorage.dropOverflow(wolf, level);
 		}
 		if (wolf.level() instanceof ServerLevel level) {
+			WolfData data = this.wolfarmor$data();
+			WolfHowl.tick(wolf, level, data);
 			if (wolf.isTame()) {
-				WolfData data = this.wolfarmor$data();
+				WolfAdvancements.tick(wolf, level, data);
 				if (WolfConfig.hunger) {
 					WolfHungerTick.tick(wolf, level, data);
 				}
