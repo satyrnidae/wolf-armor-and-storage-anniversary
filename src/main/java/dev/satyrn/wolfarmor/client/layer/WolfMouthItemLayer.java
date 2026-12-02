@@ -1,5 +1,6 @@
 package dev.satyrn.wolfarmor.client.layer;
 
+import dev.satyrn.wolfarmor.display.WolfPlacement;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.satyrn.wolfarmor.client.WolfExtras;
@@ -18,50 +19,26 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
  * layer as the fox's FoxHeldItemLayer, with the wolf's snout for an anchor.
  */
 public class WolfMouthItemLayer extends RenderLayer<WolfRenderState, WolfModel> {
-	// Offsets from the head part's pivot, in blocks. The wolf's snout box runs x -0.5..2.5, y 0..3, z -5..-1 in model pixels,
-	// so the tip is about -0.31 forward and the item sits a little past it. y is down. Tune these by eye.
-	// x is the wolf's left, it's shifted that way so the mouth closes on the blade end instead of the middle of the sword.
-	private static final float MOUTH_X = 0.0625F + 0.1F + (float) (Math.sqrt(2.0) / 2.0 / 16.0);
-	private static final float MOUTH_Y = 0.15F;
-	// A spear is held at the middle of the snout, along the head.
-	private static final float TRIDENT_X = 0.0625F;
-	// The spear is held on the left side of the mouth. x is the left of the wolf.
-	private static final float SPEAR_X = 0.17F;
-	// Angle in degrees that swings the haft out to the left of the wolf. The tip turns to the middle.
-	// It must clear the head, the body and the chest packs, which reach 0.375 blocks to each side.
-	// The spear is 15 degrees counterclockwise seen from above, from the earlier angle of 55 degrees.
-	private static final float SPEAR_OUT = 40.0F;
-	// The trident has its own angle, the first one tried. With the grip low on the haft, it no longer goes through the wolf.
-	private static final float TRIDENT_OUT = 25.0F;
-	// Distance in blocks that the haft slides back along its length. Tune these by eye.
-	// The grip is 8 pixels (0.5 block) further down the haft than in the first try, so the choke is 0.5 smaller.
-	private static final float SPEAR_CHOKE = 0.3F;
-	// Negative, so the trident slides forward and sticks out further.
-	private static final float TRIDENT_CHOKE = -0.15F;
-	// The trident is held lower than the spear, in blocks. y is down.
-	private static final float TRIDENT_DROP = 0.1F;
-	// Turn of the spear about its haft in degrees.
-	private static final float SPEAR_ROLL = 90.0F;
-	// An axe is held at the middle of the haft, and it is larger than the ground item. Tune these by eye.
-	// The middle of the haft is about 0.115 blocks from the middle of the sprite, to the right of the wolf. The item moves
-	// to the left by that much, so the snout closes on the middle of the haft.
-	// The wolf chokes up on the axe: the grip moves toward the head by AXE_CHOKE blocks, so the item moves back from the head.
-	private static final float AXE_CHOKE = 0.1F;
-	private static final float AXE_X = 0.0625F + 0.115F - AXE_CHOKE;
-	private static final float AXE_SCALE = 1.3F;
-	// The haft of the axe is held in the middle of the snout, which runs z -0.31..-0.06.
-	private static final float AXE_Z = -0.2F;
-	// Shift of the haft line to the back in the right handed pose of a sword, from the ground model of the item.
-	private static final float GROUND_SHIFT = 0.088F;
-	// z is forward, along the wolf's spine.
-	private static final float MOUTH_Z = -0.4F;
-	// Turn about the head's up axis, positive is clockwise seen from above.
-	private static final float MOUTH_YAW = 45.0F;
-	// Extra turn of an item that is not a tool, in degrees, about the axis that points out of the face of the item.
-	private static final float FOOD_ROLL = 135.0F;
+	private static final float MOUTH_X = WolfPlacement.MOUTH_X;
+	private static final float MOUTH_Y = WolfPlacement.MOUTH_Y;
+	private static final float TRIDENT_X = WolfPlacement.TRIDENT_X;
+	private static final float SPEAR_X = WolfPlacement.SPEAR_X;
+	private static final float SPEAR_OUT = WolfPlacement.SPEAR_OUT;
+	private static final float TRIDENT_OUT = WolfPlacement.TRIDENT_OUT;
+	private static final float SPEAR_CHOKE = WolfPlacement.SPEAR_CHOKE;
+	private static final float TRIDENT_CHOKE = WolfPlacement.TRIDENT_CHOKE;
+	private static final float TRIDENT_DROP = WolfPlacement.TRIDENT_DROP;
+	private static final float SPEAR_ROLL = WolfPlacement.SPEAR_ROLL;
+	private static final float AXE_CHOKE = WolfPlacement.AXE_CHOKE;
+	private static final float AXE_X = WolfPlacement.AXE_X;
+	private static final float AXE_SCALE = WolfPlacement.AXE_SCALE;
+	private static final float AXE_Z = WolfPlacement.AXE_Z;
+	private static final float GROUND_SHIFT = WolfPlacement.GROUND_SHIFT;
+	private static final float MOUTH_Z = WolfPlacement.MOUTH_Z;
+	private static final float MOUTH_YAW = WolfPlacement.MOUTH_YAW;
+	private static final float FOOD_ROLL = WolfPlacement.FOOD_ROLL;
 
-	// The snout is not centered on the head part. Its box runs x -0.5..2.5 pixels, so the middle is at 1 pixel.
-	private static final float SNOUT_X = 1.0F / 16.0F;
+	private static final float SNOUT_X = WolfPlacement.SNOUT_X;
 
 	/** The sideways offset for the wolf. A left handed wolf gets the mirror about the middle of the snout. */
 	private static float mirrorX(final float x, final float side) {

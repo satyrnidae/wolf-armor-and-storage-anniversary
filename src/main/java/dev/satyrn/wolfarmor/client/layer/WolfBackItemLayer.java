@@ -3,6 +3,7 @@
 // the wolf sits.
 package dev.satyrn.wolfarmor.client.layer;
 
+import dev.satyrn.wolfarmor.display.WolfPlacement;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.satyrn.wolfarmor.client.WolfExtras;
@@ -18,58 +19,34 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
 
 public class WolfBackItemLayer extends RenderLayer<WolfRenderState, WolfModel> {
-	// Both body parts have a 90 degree turn about x. In their local frame x is to the side, y points to the tail and z
-	// points up, in model pixels. The body box spans y -2..7 and z -3..3. The mane box spans y -3..3 and z -3..4, and its
-	// middle is 1 pixel to the side. Tune these by eye.
-	private static final float SHIELD_Y = 6.2F / 16.0F;
-	private static final float SHIELD_Z = 3.1F / 16.0F;
-	// The item model of a shield in the ground context is half of the size of the shield in a hand. Twice is the size of
-	// the shield of a player. This is larger, so the shield covers the whole back.
-	private static final float SHIELD_SCALE = 2.7F;
-	// Tilt of the shield in degrees. The top end of the shield is raised to the mane.
-	private static final float SHIELD_TILT = 6.0F;
-	// A bow or a crossbow on the back. The body box spans y -2..7 and z -3..3, and the mane in front of it is 1 pixel higher.
-	// Tune these by eye. The bow is slung across the back: the chord runs from the left shoulder to the base of the tail, 20
-	// degrees from the spine, with the belly to the right of the wolf. The bow sprite has its chord along its diagonal and its
-	// belly to the upper left, so it turns 45 degrees for the spine and 20 degrees more. SLUNG_X is to the left of the wolf.
-	private static final float SLUNG_X = 0.15F;
-	// The bow overlaps the mane, which is in front of the body (y below -2) and 1 pixel higher, so z is higher too.
-	private static final float SLUNG_Y = -1.0F / 16.0F;
-	private static final float SLUNG_Z = 4.8F / 16.0F;
-	private static final float SLUNG_PITCH = 6.0F;
-	private static final float BOW_TURN = 65.0F;
-	// The crossbow lies in the middle of the back. The arc of the prod, at the front end of the sprite, faces the back of the
-	// wolf, and the stock angles up across the back to the left shoulder. The stock is 55 degrees from the spine. The turn
-	// is 45 degrees for the spine, 55 degrees more and half a turn to put the front end of the sprite to the back.
-	private static final float CROSSBOW_TURN = 280.0F;
-	// Negative x is to the right of the wolf.
-	private static final float CROSSBOW_X = -0.1F;
-	private static final float CROSSBOW_Y = 0.5F / 16.0F;
-	private static final float CROSSBOW_Z = 4.2F / 16.0F;
-	private static final float SLUNG_SCALE = 1.3F;
-	private static final float TOTEM_X = 1.0F / 16.0F;
-	private static final float TOTEM_Y = -2.5F / 16.0F;
-	private static final float TOTEM_PIVOT_Z = -2.5F / 16.0F;
-	// Distance from the pivot to the middle of the totem item. It matches the pendulum length of TotemSwing.
-	private static final float TOTEM_HANG = 2.5F / 16.0F;
-	// The totem is a charm, about half of the size of the ground item.
-	private static final float TOTEM_SCALE = 0.5F;
-	// A tool that hangs from the side of the mane. The mane is about 0.19 blocks from its middle to its side. Tune by eye.
-	// x is the distance from the middle of the wolf to the pivot.
-	// The mane is 8 pixels wide, so its side is 0.25 blocks from the middle. The pivot is just outside of it.
-	private static final float HUNG_X = 0.29F;
-	// y is down. The pivot is above the middle of the mane, near its top.
-	private static final float HUNG_Y = -0.12F;
-	// Distance from the pivot to the middle of the tool.
-	private static final float HUNG_HANG = 0.3F;
-	private static final float HUNG_SCALE = 1.2F;
-	// Sideways distance in sprite pixels from the middle of the sprite to the line of the handle.
-	private static final float HANDLE_OFFSET_PIXELS = 0.71F;
-	// The swing at full walk speed, in radians. The phase is the leg phase of the wolf, and the tool lags it.
-	private static final float HUNG_PITCH = 0.3F;
-	private static final float HUNG_ROLL = 0.15F;
-	private static final float HUNG_LAG = 0.6F;
-	private static final float LEG_FREQUENCY = 0.6662F;
+	private static final float SHIELD_Y = WolfPlacement.SHIELD_Y;
+	private static final float SHIELD_Z = WolfPlacement.SHIELD_Z;
+	private static final float SHIELD_SCALE = WolfPlacement.SHIELD_SCALE;
+	private static final float SHIELD_TILT = WolfPlacement.SHIELD_TILT;
+	private static final float SLUNG_X = WolfPlacement.SLUNG_X;
+	private static final float SLUNG_Y = WolfPlacement.SLUNG_Y;
+	private static final float SLUNG_Z = WolfPlacement.SLUNG_Z;
+	private static final float SLUNG_PITCH = WolfPlacement.SLUNG_PITCH;
+	private static final float BOW_TURN = WolfPlacement.BOW_TURN;
+	private static final float CROSSBOW_TURN = WolfPlacement.CROSSBOW_TURN;
+	private static final float CROSSBOW_X = WolfPlacement.CROSSBOW_X;
+	private static final float CROSSBOW_Y = WolfPlacement.CROSSBOW_Y;
+	private static final float CROSSBOW_Z = WolfPlacement.CROSSBOW_Z;
+	private static final float SLUNG_SCALE = WolfPlacement.SLUNG_SCALE;
+	private static final float TOTEM_X = WolfPlacement.TOTEM_X;
+	private static final float TOTEM_Y = WolfPlacement.TOTEM_Y;
+	private static final float TOTEM_PIVOT_Z = WolfPlacement.TOTEM_PIVOT_Z;
+	private static final float TOTEM_HANG = WolfPlacement.TOTEM_HANG;
+	private static final float TOTEM_SCALE = WolfPlacement.TOTEM_SCALE;
+	private static final float HUNG_X = WolfPlacement.HUNG_X;
+	private static final float HUNG_Y = WolfPlacement.HUNG_Y;
+	private static final float HUNG_HANG = WolfPlacement.HUNG_HANG;
+	private static final float HUNG_SCALE = WolfPlacement.HUNG_SCALE;
+	private static final float HANDLE_OFFSET_PIXELS = WolfPlacement.HANDLE_OFFSET_PIXELS;
+	private static final float HUNG_PITCH = WolfPlacement.HUNG_PITCH;
+	private static final float HUNG_ROLL = WolfPlacement.HUNG_ROLL;
+	private static final float HUNG_LAG = WolfPlacement.HUNG_LAG;
+	private static final float LEG_FREQUENCY = WolfPlacement.LEG_FREQUENCY;
 
 	public WolfBackItemLayer(final RenderLayerParent<WolfRenderState, WolfModel> renderer) {
 		super(renderer);

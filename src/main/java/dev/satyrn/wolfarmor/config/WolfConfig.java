@@ -25,6 +25,9 @@ public final class WolfConfig {
 	/** Wild wolves howl on full moon nights. */
 	public static boolean howl = true;
 
+	/** A player without the mod sees the items of a wolf on display entities. The mod needs the resource pack for this. */
+	public static boolean displayEntities = true;
+
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
 	private WolfConfig() {
@@ -39,6 +42,7 @@ public final class WolfConfig {
 				autoEat = bool(json, "auto_eat", autoEat);
 				starvation = bool(json, "starvation", starvation);
 				howl = bool(json, "howl", howl);
+				displayEntities = bool(json, "display_entities", displayEntities);
 			} catch (IOException | RuntimeException e) {
 				WolfArmorMod.LOGGER.warn("The file {} is not valid. The default options apply.", path, e);
 			}
@@ -48,6 +52,7 @@ public final class WolfConfig {
 		out.addProperty("auto_eat", autoEat);
 		out.addProperty("starvation", starvation);
 		out.addProperty("howl", howl);
+		out.addProperty("display_entities", displayEntities);
 		try (Writer writer = Files.newBufferedWriter(path)) {
 			GSON.toJson(out, writer);
 		} catch (IOException e) {

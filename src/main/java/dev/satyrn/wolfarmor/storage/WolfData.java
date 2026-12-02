@@ -24,6 +24,9 @@ public final class WolfData {
 	/** The display items that were last sent to the clients. Null before the first send. */
 	public WolfDisplay sentDisplay;
 
+	/** The display entities for the players without the mod. Null until a player without the mod tracks the wolf. */
+	public dev.satyrn.wolfarmor.display.DisplayRig rig;
+
 	public final WolfHunger hunger = new WolfHunger();
 	/** Seconds until a wild wolf howls on a full moon night. Negative if no timer runs. */
 	public int howlTimer = -1;

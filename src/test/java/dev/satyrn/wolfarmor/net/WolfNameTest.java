@@ -25,6 +25,14 @@ class WolfNameTest {
 	}
 
 	@Test
+	void foodBarHasTenDrumsticksInSteps() {
+		String text = WolfName.foodBar(7).toString();
+		assertEquals(3, text.split("food_full", -1).length - 1);
+		assertEquals(1, text.split("food_half", -1).length - 1);
+		assertEquals(6, text.split("food_empty", -1).length - 1);
+	}
+
+	@Test
 	void hungerAloneStillChangesTheName() {
 		assertTrue(WolfName.compose(BASE, false, null, null, 10).isPresent());
 	}

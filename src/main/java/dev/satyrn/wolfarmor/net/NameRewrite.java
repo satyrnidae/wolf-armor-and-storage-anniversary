@@ -70,6 +70,10 @@ public final class NameRewrite {
 
 	/** The name for a client without the mod, or empty if the wolf carries nothing. */
 	public static Optional<Component> composed(Wolf wolf) {
+		// With display entities the items and the food show on entities, so the name stays as it is.
+		if (WolfConfig.displayEntities) {
+			return Optional.empty();
+		}
 		Component base = wolf.getCustomName() != null ? wolf.getCustomName() : wolf.getType().getDescription();
 		return WolfName.compose(base, WolfStorage.of(wolf).chest, weaponId(wolf), offhandId(wolf),
 			hungerValue(wolf));

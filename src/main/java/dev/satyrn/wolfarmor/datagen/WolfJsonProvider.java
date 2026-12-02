@@ -115,6 +115,19 @@ public final class WolfJsonProvider implements DataProvider {
 			this.save(cache, saves, assets, "items", "wolfarmor", texture + "_slot", placeholderDefinition(texture));
 		}
 
+		// The chest of a wolf for a client without the mod: one item model for each pack, with the boxes of WolfChestModel.
+		// The texture is a copy of entity/wolf/chest.png in the item folder, because an item model needs it in the atlas.
+		this.save(cache, saves, assets, "models/item", "wolfarmor", "wolf_chest_right", BoxModel.model(
+			"wolfarmor:item/wolf_chest", 16, 32, new BoxModel.Box(0, 0, 3, -2, 0, 2, 2, 5),
+			new BoxModel.Box(0, 7, 3, 0, 0, 3, 4, 5)));
+		this.save(cache, saves, assets, "models/item", "wolfarmor", "wolf_chest_left", BoxModel.model(
+			"wolfarmor:item/wolf_chest", 16, 32, new BoxModel.Box(0, 16, -5, -2, 0, 2, 2, 5),
+			new BoxModel.Box(0, 23, -6, 0, 0, 3, 4, 5)));
+		for (String pack : List.of("wolf_chest_right", "wolf_chest_left")) {
+			this.save(cache, saves, assets, "items", "wolfarmor", pack,
+				obj("model", obj("type", "minecraft:model", "model", "wolfarmor:item/" + pack)));
+		}
+
 		// Wolf howl. It is an own sound event, because minecraft:entity.wolf.howl no longer exists.
 		JsonArray sounds = new JsonArray();
 		HOWLS.forEach(name -> sounds.add("wolfarmor:wolf/" + name));

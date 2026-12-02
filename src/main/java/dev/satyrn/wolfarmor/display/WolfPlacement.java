@@ -1,0 +1,270 @@
+// Where each item of a wolf sits on its body. The numbers are in model pixels and blocks of the wolf model, and the
+// layers of the client and the display entities of the server both use them. The class has no client classes, so the
+// server can use it. A matrix method gives the transformation of an item display entity for one item. The wolf is at the
+// position of the entity and the entity has the body yaw of the wolf, so the matrix holds the rest of the placement.
+package dev.satyrn.wolfarmor.display;
+
+import org.joml.Matrix4f;
+
+public final class WolfPlacement {
+	// Back item layer
+	// Both body parts have a 90 degree turn about x. In their local frame x is to the side, y points to the tail and z
+	// points up, in model pixels. The body box spans y -2..7 and z -3..3. The mane box spans y -3..3 and z -3..4, and its
+	// middle is 1 pixel to the side. Tune these by eye.
+	public static final float SHIELD_Y = 6.2F / 16.0F;
+	public static final float SHIELD_Z = 3.1F / 16.0F;
+	// The item model of a shield in the ground context is half of the size of the shield in a hand. Twice is the size of
+	// the shield of a player. This is larger, so the shield covers the whole back.
+	public static final float SHIELD_SCALE = 2.7F;
+	// Tilt of the shield in degrees. The top end of the shield is raised to the mane.
+	public static final float SHIELD_TILT = 6.0F;
+	// A bow or a crossbow on the back. The body box spans y -2..7 and z -3..3, and the mane in front of it is 1 pixel higher.
+	// Tune these by eye. The bow is slung across the back: the chord runs from the left shoulder to the base of the tail, 20
+	// degrees from the spine, with the belly to the right of the wolf. The bow sprite has its chord along its diagonal and its
+	// belly to the upper left, so it turns 45 degrees for the spine and 20 degrees more. SLUNG_X is to the left of the wolf.
+	public static final float SLUNG_X = 0.15F;
+	// The bow overlaps the mane, which is in front of the body (y below -2) and 1 pixel higher, so z is higher too.
+	public static final float SLUNG_Y = -1.0F / 16.0F;
+	public static final float SLUNG_Z = 4.8F / 16.0F;
+	public static final float SLUNG_PITCH = 6.0F;
+	public static final float BOW_TURN = 65.0F;
+	// The crossbow lies in the middle of the back. The arc of the prod, at the front end of the sprite, faces the back of the
+	// wolf, and the stock angles up across the back to the left shoulder. The stock is 55 degrees from the spine. The turn
+	// is 45 degrees for the spine, 55 degrees more and half a turn to put the front end of the sprite to the back.
+	public static final float CROSSBOW_TURN = 280.0F;
+	// Negative x is to the right of the wolf.
+	public static final float CROSSBOW_X = -0.1F;
+	public static final float CROSSBOW_Y = 0.5F / 16.0F;
+	public static final float CROSSBOW_Z = 4.2F / 16.0F;
+	public static final float SLUNG_SCALE = 1.3F;
+	public static final float TOTEM_X = 1.0F / 16.0F;
+	public static final float TOTEM_Y = -2.5F / 16.0F;
+	public static final float TOTEM_PIVOT_Z = -2.5F / 16.0F;
+	// Distance from the pivot to the middle of the totem item. It matches the pendulum length of TotemSwing.
+	public static final float TOTEM_HANG = 2.5F / 16.0F;
+	// The totem is a charm, about half of the size of the ground item.
+	public static final float TOTEM_SCALE = 0.5F;
+	// A tool that hangs from the side of the mane. The mane is about 0.19 blocks from its middle to its side. Tune by eye.
+	// x is the distance from the middle of the wolf to the pivot.
+	// The mane is 8 pixels wide, so its side is 0.25 blocks from the middle. The pivot is just outside of it.
+	public static final float HUNG_X = 0.29F;
+	// y is down. The pivot is above the middle of the mane, near its top.
+	public static final float HUNG_Y = -0.12F;
+	// Distance from the pivot to the middle of the tool.
+	public static final float HUNG_HANG = 0.3F;
+	public static final float HUNG_SCALE = 1.2F;
+	// Sideways distance in sprite pixels from the middle of the sprite to the line of the handle.
+	public static final float HANDLE_OFFSET_PIXELS = 0.71F;
+	// The swing at full walk speed, in radians. The phase is the leg phase of the wolf, and the tool lags it.
+	public static final float HUNG_PITCH = 0.3F;
+	public static final float HUNG_ROLL = 0.15F;
+	public static final float HUNG_LAG = 0.6F;
+	public static final float LEG_FREQUENCY = 0.6662F;
+
+
+	// Mouth item layer
+	// Offsets from the head part's pivot, in blocks. The wolf's snout box runs x -0.5..2.5, y 0..3, z -5..-1 in model pixels,
+	// so the tip is about -0.31 forward and the item sits a little past it. y is down. Tune these by eye.
+	// x is the wolf's left, it's shifted that way so the mouth closes on the blade end instead of the middle of the sword.
+	public static final float MOUTH_X = 0.0625F + 0.1F + (float) (Math.sqrt(2.0) / 2.0 / 16.0);
+	public static final float MOUTH_Y = 0.15F;
+	// A spear is held at the middle of the snout, along the head.
+	public static final float TRIDENT_X = 0.0625F;
+	// The spear is held on the left side of the mouth. x is the left of the wolf.
+	public static final float SPEAR_X = 0.17F;
+	// Angle in degrees that swings the haft out to the left of the wolf. The tip turns to the middle.
+	// It must clear the head, the body and the chest packs, which reach 0.375 blocks to each side.
+	// The spear is 15 degrees counterclockwise seen from above, from the earlier angle of 55 degrees.
+	public static final float SPEAR_OUT = 40.0F;
+	// The trident has its own angle, the first one tried. With the grip low on the haft, it no longer goes through the wolf.
+	public static final float TRIDENT_OUT = 25.0F;
+	// Distance in blocks that the haft slides back along its length. Tune these by eye.
+	// The grip is 8 pixels (0.5 block) further down the haft than in the first try, so the choke is 0.5 smaller.
+	public static final float SPEAR_CHOKE = 0.3F;
+	// Negative, so the trident slides forward and sticks out further.
+	public static final float TRIDENT_CHOKE = -0.15F;
+	// The trident is held lower than the spear, in blocks. y is down.
+	public static final float TRIDENT_DROP = 0.1F;
+	// Turn of the spear about its haft in degrees.
+	public static final float SPEAR_ROLL = 90.0F;
+	// An axe is held at the middle of the haft, and it is larger than the ground item. Tune these by eye.
+	// The middle of the haft is about 0.115 blocks from the middle of the sprite, to the right of the wolf. The item moves
+	// to the left by that much, so the snout closes on the middle of the haft.
+	// The wolf chokes up on the axe: the grip moves toward the head by AXE_CHOKE blocks, so the item moves back from the head.
+	public static final float AXE_CHOKE = 0.1F;
+	public static final float AXE_X = 0.0625F + 0.115F - AXE_CHOKE;
+	public static final float AXE_SCALE = 1.3F;
+	// The haft of the axe is held in the middle of the snout, which runs z -0.31..-0.06.
+	public static final float AXE_Z = -0.2F;
+	// Shift of the haft line to the back in the right handed pose of a sword, from the ground model of the item.
+	public static final float GROUND_SHIFT = 0.088F;
+	// z is forward, along the wolf's spine.
+	public static final float MOUTH_Z = -0.4F;
+	// Turn about the head's up axis, positive is clockwise seen from above.
+	public static final float MOUTH_YAW = 45.0F;
+	// Extra turn of an item that is not a tool, in degrees, about the axis that points out of the face of the item.
+	public static final float FOOD_ROLL = 135.0F;
+
+	// The snout is not centered on the head part. Its box runs x -0.5..2.5 pixels, so the middle is at 1 pixel.
+	public static final float SNOUT_X = 1.0F / 16.0F;
+
+
+	// Chest model
+
+
+	public static final float TILT = 0.139626F;
+	public static final float STAND_Y = 14.0F;
+	public static final float STAND_Z = 2.0F;
+	public static final float SIT_Y = 18.0F;
+	public static final float SIT_Z = 0.0F;
+	// The 1.12 mod tipped the packs with the sitting body, a quarter turn of pi / -4 about the hinge. They hang straight now,
+	// but turning them back about the hinge would float their rear ends off the sloped body. So they're moved to where the
+	// tipped pack's attach point went, ATTACH_Y and ATTACH_Z in pack pixels from the hinge, without the turn.
+	public static final float SIT_TIP_OLD = (float) (Math.PI / -4.0);
+	public static final float ATTACH_Y = 0.0F;
+	public static final float ATTACH_Z = 2.5F;
+	public static final float SIT_DY = ATTACH_Y * (float) Math.cos(SIT_TIP_OLD) - ATTACH_Z * (float) Math.sin(SIT_TIP_OLD) - ATTACH_Y;
+	public static final float SIT_DZ = ATTACH_Y * (float) Math.sin(SIT_TIP_OLD) + ATTACH_Z * (float) Math.cos(SIT_TIP_OLD) - ATTACH_Z;
+	// The packs lag the legs by this phase in radians. More inertia than the totem, so a longer lag and a smaller swing.
+	public static final float SWAY_LAG = 1.0F;
+	// Swing at full walk speed in radians. Pitch is back and forth, roll is in and out.
+	public static final float SWAY_PITCH = 0.12F;
+	public static final float SWAY_ROLL = 0.07F;
+	// The wolf renderer puts the model 1.501 blocks above the feet and turns it upside down. The matrices start here.
+	private static final float MODEL_HEIGHT = 1.501F;
+	private static final float PI = (float) Math.PI;
+	// The poses of the body parts, from AdultWolfModel, in model pixels and radians.
+	private static final float BODY_Y = 14.0F;
+	private static final float BODY_Z = 2.0F;
+	private static final float BODY_SIT_Y = 18.0F;
+	private static final float BODY_SIT_Z = 0.0F;
+	private static final float BODY_SIT_TURN = PI / 4.0F;
+	private static final float MANE_X = -1.0F;
+	private static final float MANE_Y = 14.0F;
+	private static final float MANE_Z = -3.0F;
+	private static final float MANE_SIT_Y = 16.0F;
+	private static final float MANE_SIT_TURN = 1.2566371F;
+	private static final float HEAD_X = -1.0F;
+	private static final float HEAD_Y = 13.5F;
+	private static final float HEAD_Z = -7.0F;
+
+	private WolfPlacement() {
+	}
+
+	private static float rad(final float degrees) {
+		return (float) Math.toRadians(degrees);
+	}
+
+	/**
+	 * The start of every matrix. The model frame is the frame of the model parts, and it differs from the frame of the
+	 * entity: the wolf renderer flips the model and puts it 1.501 blocks up. The renderer of an item display turns the
+	 * item by half a turn about y. The turn here and the turn in {@link #finish} cancel that turn.
+	 */
+	private static Matrix4f start() {
+		return new Matrix4f().rotateY(PI).scale(-1.0F, -1.0F, 1.0F).translate(0.0F, -MODEL_HEIGHT, 0.0F);
+	}
+
+	private static Matrix4f finish(final Matrix4f matrix) {
+		return matrix.rotateY(PI);
+	}
+
+	private static Matrix4f body(final boolean sitting) {
+		return sitting
+			? start().translate(0.0F, BODY_SIT_Y / 16.0F, BODY_SIT_Z / 16.0F).rotateX(BODY_SIT_TURN)
+			: start().translate(0.0F, BODY_Y / 16.0F, BODY_Z / 16.0F).rotateX(PI / 2.0F);
+	}
+
+	private static Matrix4f mane(final boolean sitting) {
+		return start().translate(MANE_X / 16.0F, (sitting ? MANE_SIT_Y : MANE_Y) / 16.0F, MANE_Z / 16.0F)
+			.rotateX(sitting ? MANE_SIT_TURN : PI / 2.0F);
+	}
+
+	/** The shield that leans on the back. */
+	public static Matrix4f shield(final boolean sitting) {
+		return finish(body(sitting).translate(0.0F, SHIELD_Y, SHIELD_Z).rotateX(rad(-SHIELD_TILT)).rotateZ(rad(180.0F))
+			.scale(SHIELD_SCALE));
+	}
+
+	/** The bow or the crossbow that lies across the back. */
+	public static Matrix4f slung(final boolean sitting, final boolean crossbow) {
+		Matrix4f matrix = body(sitting);
+		if (crossbow) {
+			matrix.translate(CROSSBOW_X, CROSSBOW_Y, CROSSBOW_Z);
+		} else {
+			matrix.translate(SLUNG_X, SLUNG_Y, SLUNG_Z);
+		}
+		return finish(matrix.rotateX(rad(-SLUNG_PITCH)).rotateZ(rad(crossbow ? CROSSBOW_TURN : BOW_TURN))
+			.scale(SLUNG_SCALE));
+	}
+
+	/** The charm that hangs from the collar, without the swing. */
+	public static Matrix4f charm(final boolean sitting) {
+		return finish(mane(sitting).translate(TOTEM_X, TOTEM_Y, TOTEM_PIVOT_Z).translate(0.0F, 0.0F, -TOTEM_HANG)
+			.rotateX(rad(90.0F)).scale(TOTEM_SCALE));
+	}
+
+	/** A tool that hangs from the side of the mane, without the swing. The side is 1 for the left and -1 for the right. */
+	public static Matrix4f hung(final boolean sitting, final float side) {
+		float maneY = sitting ? MANE_SIT_Y : MANE_Y;
+		// Only the position of the mane is used. The tool hangs straight down, also when the wolf sits.
+		return finish(start().translate(side * HUNG_X, maneY / 16.0F + HUNG_Y, MANE_Z / 16.0F)
+			.translate(0.0F, HUNG_HANG, 0.0F).rotateY(rad(-90.0F))
+			.translate(-side * HANDLE_OFFSET_PIXELS * 0.5F * HUNG_SCALE / 16.0F, 0.0F, 0.0F)
+			.rotateZ(rad(180.0F)).rotateZ(rad(45.0F)).scale(HUNG_SCALE));
+	}
+
+	/** The sideways offset for the wolf. A left handed wolf gets the mirror about the middle of the snout. */
+	private static float mirrorX(final float x, final float side) {
+		return side > 0.0F ? x : 2.0F * SNOUT_X - x;
+	}
+
+	/**
+	 * The item in the mouth. The head angles are in degrees: the turn of the head against the body, the pitch and the roll (the tilt of the head).
+	 * The kind of the item picks the pose, as in the mouth layer of the client.
+	 */
+	public static Matrix4f mouth(final float headYaw, final float headPitch, final float headRoll, final boolean leftHanded,
+		final boolean tool, final boolean spear, final boolean trident, final boolean axe) {
+		Matrix4f matrix = start().translate(HEAD_X / 16.0F, HEAD_Y / 16.0F, HEAD_Z / 16.0F);
+		matrix.rotateY(rad(headYaw)).rotateX(rad(headPitch)).rotateZ(rad(headRoll));
+		float side = leftHanded ? -1.0F : 1.0F;
+		if (spear || trident) {
+			matrix.translate(mirrorX(spear ? SPEAR_X : TRIDENT_X, side), spear ? MOUTH_Y : MOUTH_Y + TRIDENT_DROP, MOUTH_Z);
+			matrix.rotateY(rad(side * (spear ? SPEAR_OUT : TRIDENT_OUT)));
+			matrix.rotateX(rad(-90.0F)).rotateY(rad(180.0F));
+			if (spear) {
+				matrix.rotateY(rad(side * SPEAR_ROLL));
+			}
+			matrix.translate(0.0F, spear ? -SPEAR_CHOKE : -TRIDENT_CHOKE, 0.0F);
+			return finish(matrix);
+		}
+		float z;
+		if (axe) {
+			z = AXE_Z + GROUND_SHIFT;
+		} else {
+			z = side > 0.0F ? MOUTH_Z : MOUTH_Z + 2.0F * GROUND_SHIFT;
+		}
+		matrix.translate(mirrorX(axe ? AXE_X : MOUTH_X, side), MOUTH_Y, z);
+		if (axe && side > 0.0F) {
+			matrix.rotateX(rad(180.0F));
+		}
+		matrix.rotateY(rad(side > 0.0F ? MOUTH_YAW : -(MOUTH_YAW + 90.0F)));
+		matrix.rotateX(rad(90.0F));
+		if (axe) {
+			matrix.scale(AXE_SCALE);
+		} else if (!tool) {
+			matrix.rotateZ(rad(side * FOOD_ROLL));
+		}
+		return finish(matrix);
+	}
+
+	/**
+	 * One pack of the chest, without the swing. The model of the pack is written in the frame of the pack hinge, in
+	 * model pixels, so the matrix only moves and tilts that frame. The left pack tilts one way and the right pack the
+	 * other way.
+	 */
+	public static Matrix4f chestPack(final boolean sitting, final boolean left) {
+		float y = sitting ? SIT_Y + SIT_DY : STAND_Y;
+		float z = sitting ? SIT_Z + SIT_DZ : STAND_Z;
+		return finish(start().translate(0.0F, y / 16.0F, z / 16.0F).rotateZ(left ? TILT : -TILT));
+	}
+}

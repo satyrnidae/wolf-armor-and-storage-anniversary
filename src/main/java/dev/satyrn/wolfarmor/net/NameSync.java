@@ -4,6 +4,7 @@ package dev.satyrn.wolfarmor.net;
 
 import java.util.Objects;
 
+import dev.satyrn.wolfarmor.config.WolfConfig;
 import dev.satyrn.wolfarmor.storage.WolfData;
 import dev.satyrn.wolfarmor.storage.WolfStorage;
 import net.minecraft.resources.Identifier;
@@ -38,6 +39,8 @@ public final class NameSync {
 		if (first && !data.chest && weapon == null && offhand == null && hunger == null) {
 			return;
 		}
-		level.getChunkSource().sendToTrackingPlayers(wolf, NameRewrite.nameData(wolf));
+		if (!WolfConfig.displayEntities) {
+			level.getChunkSource().sendToTrackingPlayers(wolf, NameRewrite.nameData(wolf));
+		}
 	}
 }

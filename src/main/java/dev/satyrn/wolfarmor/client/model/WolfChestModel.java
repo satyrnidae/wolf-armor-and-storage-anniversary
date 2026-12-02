@@ -1,5 +1,6 @@
 package dev.satyrn.wolfarmor.client.model;
 
+import dev.satyrn.wolfarmor.display.WolfPlacement;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -16,27 +17,22 @@ import net.minecraft.util.Mth;
  * body when the wolf sits. The texture is 16x32, same layout as the old chest.png.
  */
 public class WolfChestModel extends EntityModel<WolfRenderState> {
-	private static final float TILT = 0.139626F;
-	private static final float STAND_Y = 14.0F;
-	private static final float STAND_Z = 2.0F;
-	private static final float SIT_Y = 18.0F;
-	private static final float SIT_Z = 0.0F;
-	// The 1.12 mod tipped the packs with the sitting body, a quarter turn of pi / -4 about the hinge. They hang straight now,
-	// but turning them back about the hinge would float their rear ends off the sloped body. So they're moved to where the
-	// tipped pack's attach point went, ATTACH_Y and ATTACH_Z in pack pixels from the hinge, without the turn.
-	private static final float SIT_TIP_OLD = (float) (Math.PI / -4.0);
-	private static final float ATTACH_Y = 0.0F;
-	private static final float ATTACH_Z = 2.5F;
-	private static final float SIT_DY = ATTACH_Y * (float) Math.cos(SIT_TIP_OLD) - ATTACH_Z * (float) Math.sin(SIT_TIP_OLD) - ATTACH_Y;
-	private static final float SIT_DZ = ATTACH_Y * (float) Math.sin(SIT_TIP_OLD) + ATTACH_Z * (float) Math.cos(SIT_TIP_OLD) - ATTACH_Z;
+	private static final float TILT = WolfPlacement.TILT;
+	private static final float STAND_Y = WolfPlacement.STAND_Y;
+	private static final float STAND_Z = WolfPlacement.STAND_Z;
+	private static final float SIT_Y = WolfPlacement.SIT_Y;
+	private static final float SIT_Z = WolfPlacement.SIT_Z;
+	private static final float SIT_TIP_OLD = WolfPlacement.SIT_TIP_OLD;
+	private static final float ATTACH_Y = WolfPlacement.ATTACH_Y;
+	private static final float ATTACH_Z = WolfPlacement.ATTACH_Z;
+	private static final float SIT_DY = WolfPlacement.SIT_DY;
+	private static final float SIT_DZ = WolfPlacement.SIT_DZ;
 
 	// Leg cycle of the vanilla wolf model, in radians per unit of walk position.
-	private static final float LEG_FREQUENCY = 0.6662F;
-	// The packs lag the legs by this phase in radians. More inertia than the totem, so a longer lag and a smaller swing.
-	private static final float SWAY_LAG = 1.0F;
-	// Swing at full walk speed in radians. Pitch is back and forth, roll is in and out.
-	private static final float SWAY_PITCH = 0.12F;
-	private static final float SWAY_ROLL = 0.07F;
+	private static final float LEG_FREQUENCY = WolfPlacement.LEG_FREQUENCY;
+	private static final float SWAY_LAG = WolfPlacement.SWAY_LAG;
+	private static final float SWAY_PITCH = WolfPlacement.SWAY_PITCH;
+	private static final float SWAY_ROLL = WolfPlacement.SWAY_ROLL;
 
 	private final ModelPart rightTop;
 	private final ModelPart rightBottom;

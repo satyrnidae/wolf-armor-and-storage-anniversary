@@ -3,6 +3,7 @@
 package dev.satyrn.wolfarmor;
 
 import dev.satyrn.wolfarmor.loot.DungeonLoot;
+import dev.satyrn.wolfarmor.display.DisplayRig;
 import dev.satyrn.wolfarmor.net.ChestSync;
 import dev.satyrn.wolfarmor.net.OpenWolfGuiPayload;
 import dev.satyrn.wolfarmor.net.RemoveChestPayload;
@@ -43,6 +44,11 @@ public final class WolfArmorMod implements ModInitializer {
 			if (tracked instanceof Wolf wolf) {
 				ChestSync.send(player, wolf);
 				DisplaySync.send(player, wolf);
+			}
+		});
+		EntityTrackingEvents.STOP_TRACKING.register((tracked, player) -> {
+			if (tracked instanceof Wolf wolf) {
+				DisplayRig.untrack(player, wolf);
 			}
 		});
 		UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {

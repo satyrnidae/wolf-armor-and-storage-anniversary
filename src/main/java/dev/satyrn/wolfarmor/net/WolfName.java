@@ -22,6 +22,8 @@ public final class WolfName {
 
 	private static final Identifier GUI_ATLAS = Identifier.withDefaultNamespace("gui");
 	private static final Identifier HUNGER_SPRITE = Identifier.withDefaultNamespace("hud/food_full");
+	private static final Identifier HUNGER_HALF_SPRITE = Identifier.withDefaultNamespace("hud/food_half");
+	private static final Identifier HUNGER_EMPTY_SPRITE = Identifier.withDefaultNamespace("hud/food_empty");
 
 	private WolfName() {
 	}
@@ -51,9 +53,27 @@ public final class WolfName {
 			name.append(" ").append(itemSprite(offhand));
 		}
 		if (hunger != null) {
-			name.append(" " + hunger + "x").append(Component.object(new AtlasSprite(GUI_ATLAS, HUNGER_SPRITE)));
+			name.append(" ").append(hungerLine(hunger));
 		}
 		return Optional.of(name);
+	}
+
+	/** The food level as text: the number and a drumstick sprite. */
+	public static Component hungerLine(int drumsticks) {
+		return Component.literal(drumsticks + "x").append(Component.object(new AtlasSprite(GUI_ATLAS, HUNGER_SPRITE)));
+	}
+
+	/**
+	 * The food level as a food bar of 10 drumsticks, as the food bar of the HUD. The level is 0 to 20. Each drumstick is
+	 * full, half or empty, so the bar has 20 steps.
+	 */
+	public static Component foodBar(int level) {
+		MutableComponent bar = Component.empty();
+		for (int i = 0; i < 10; i++) {
+			Identifier sprite = level >= 2 * i + 2 ? HUNGER_SPRITE : level == 2 * i + 1 ? HUNGER_HALF_SPRITE : HUNGER_EMPTY_SPRITE;
+			bar.append(Component.object(new AtlasSprite(GUI_ATLAS, sprite)));
+		}
+		return bar;
 	}
 
 	/** The sprite component of a held item. SHIELD has no items atlas sprite, so it uses the resistance sprite. */

@@ -1,12 +1,11 @@
-// What a player does to a wolf: attach or remove the chest, hand over or take the weapon, open the chest.
+// What a player does to a wolf: attach or remove the chest, open the inventory.
 // Only the owner may do any of it, and a pup refuses all of it. The first matching action wins, in this order:
-// chest item attaches, axe removes the chest, sword in hand gives the weapon while sneaking, an empty hand while
-// sneaking opens the chest, or takes the weapon if the wolf has no chest.
+// chest item attaches, axe removes the chest, any use while sneaking opens the inventory. Food is the exception:
+// the food of the wolf is fed, and other food gets the vanilla handling.
 package dev.satyrn.wolfarmor.storage;
 
 import dev.satyrn.wolfarmor.config.WolfConfig;
 import dev.satyrn.wolfarmor.menu.WolfMenu;
-import dev.satyrn.wolfarmor.net.ClientSupport;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.food.FoodProperties;
@@ -19,7 +18,6 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.AgeableMob;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -54,7 +52,7 @@ public final class WolfActions {
 		ItemStack held = player.getMainHandItem();
 		boolean sneaking = player.isSecondaryUseActive();
 		if (sneaking) {
-			// The weapon actions must see the real main hand item, not the food of a meal.
+			// The chest actions must see the real main hand item, not the food of a meal.
 			WolfAutoEat.cancel(wolf);
 		}
 
@@ -62,9 +60,7 @@ public final class WolfActions {
 			attachChest(player, wolf, data, held);
 		} else if (data.chest && held.is(ItemTags.AXES)) {
 			removeChest(player, wolf, data);
-		} else if (sneaking && held.is(ItemTags.SWORDS) && wolf.getMainHandItem().isEmpty()) {
-			giveWeapon(player, wolf, held);
-		} else if (sneaking && held.isEmpty()) {
+		} else if (sneaking && !wolf.isFood(held)) {
 			WolfChest.open(player, wolf);
 		} else {
 			return InteractionResult.PASS;
@@ -172,16 +168,5 @@ public final class WolfActions {
 		WolfStorage.dropAll(wolf, level);
 		data.chest = false;
 		wolf.spawnAtLocation(level, new ItemStack(Items.CHEST));
-	}
-
-	private static void giveWeapon(ServerPlayer player, Wolf wolf, ItemStack held) {
-		wolf.setItemSlot(EquipmentSlot.MAINHAND, held.copy());
-		// A mob drops a held item 8.5% of the time by default. Make sure the sword is not lost with the wolf.
-		wolf.setDropChance(EquipmentSlot.MAINHAND, WolfGearContainer.PRESERVED);
-		if (!player.isCreative()) {
-			held.setCount(0);
-		}
-		wolf.setOrderedToSit(true);
-		wolf.setInSittingPose(true);
 	}
 }
