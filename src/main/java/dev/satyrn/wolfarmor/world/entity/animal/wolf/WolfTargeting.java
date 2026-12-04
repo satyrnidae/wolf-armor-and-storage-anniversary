@@ -93,7 +93,7 @@ public final class WolfTargeting {
 	}
 
 	/** A hostile mob is a Monster, or a mob that is angry at the owner or at the wolf. */
-	static boolean isHostile(Wolf wolf, LivingEntity target) {
+	public static boolean isHostile(Wolf wolf, LivingEntity target) {
 		if (target instanceof Player) {
 			return false;
 		}
