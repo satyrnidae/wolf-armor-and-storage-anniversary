@@ -23,6 +23,7 @@ public final class WolfPersonalityScanGoal extends Goal {
 
 	private final Wolf wolf;
 	private Mob found;
+	private long nextScan;
 
 	public WolfPersonalityScanGoal(Wolf wolf) {
 		this.wolf = wolf;
@@ -51,9 +52,15 @@ public final class WolfPersonalityScanGoal extends Goal {
 	@Override
 	public boolean canUse() {
 		if (!WolfTargeting.personality(this.wolf).scans() || this.wolf.isInSittingPose() || this.wolf.isPassenger()
-			|| this.wolf.getOwner() == null || (this.wolf.level().getGameTime() + this.wolf.getId()) % INTERVAL != 0) {
+			|| this.wolf.getOwner() == null) {
 			return false;
 		}
+		// The selector calls canUse about each 3rd tick, so the goal keeps its own timer.
+		long now = this.wolf.level().getGameTime();
+		if (now < this.nextScan) {
+			return false;
+		}
+		this.nextScan = now + INTERVAL;
 		LivingEntity target = this.wolf.getTarget();
 		// A target that is not a mob, for example a player, stays. The scan never replaces it.
 		if (target != null && !(target instanceof Mob)) {
