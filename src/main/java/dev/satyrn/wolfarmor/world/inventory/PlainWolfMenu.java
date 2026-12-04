@@ -1,10 +1,12 @@
-// The plain menu of a wolf for a client without the mod. The menu is generic_9x3, or generic_9x6 for an ender chest wolf. PlainLayout says what each
-// slot is. A plain slot takes any item, so each slot gets a replacement with the rule of its place. A placeholder slot
-// takes and gives no item. A click on the chest slot of a wolf with a chest removes the chest. A chest item put in the
-// chest slot of a wolf without a chest attaches it. The view then shows the chest slots at the next broadcast.
+// The plain menu of a wolf for a client without the mod. The menu is generic_9x3, or generic_9x6 for an ender chest
+// wolf. PlainLayout says what each slot is. A plain slot takes any item, so each slot gets a replacement with the rule
+// of its place. A placeholder slot takes and gives no item. A click on the chest slot of a wolf with a chest removes
+// the chest. A chest item put in the chest slot of a wolf without a chest attaches it. The view then shows the chest
+// slots at the next broadcast. An ender chest has other slots, so the menu reopens as the ender menu after the click.
 package dev.satyrn.wolfarmor.world.inventory;
 
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfActions;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfChestKind;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfStorage;
 import dev.satyrn.wolfarmor.world.inventory.PlainLayout.Cell;
 import java.util.function.Predicate;
@@ -22,6 +24,8 @@ public class PlainWolfMenu extends ChestMenu {
 	private final Wolf wolf;
 	private final PlainWolfView view;
 	private final Player viewer;
+	/** True after the player attached an ender chest. The click handler then opens the ender menu. */
+	private boolean reopen;
 
 	public PlainWolfMenu(int containerId, Inventory inventory, Wolf wolf) {
 		this(containerId, inventory, wolf, new PlainWolfView(wolf));
@@ -95,6 +99,7 @@ public class PlainWolfMenu extends ChestMenu {
 						if (!stack.isEmpty() && this.mayPlace(stack)
 							&& PlainWolfMenu.this.viewer instanceof ServerPlayer player) {
 							WolfActions.attachChestFromMenu(player, wolf, stack);
+							PlainWolfMenu.this.reopen = WolfChestKind.of(WolfStorage.of(wolf)) == WolfChestKind.ENDER;
 						}
 					}
 				};
@@ -169,5 +174,12 @@ public class PlainWolfMenu extends ChestMenu {
 			}
 		}
 		super.clicked(slotIndex, button, input, player);
+		if (this.reopen) {
+			// The click is done, so the menu may close. The new menu has the ender slots of the new chest.
+			this.reopen = false;
+			if (player instanceof ServerPlayer serverPlayer && WolfStorage.of(this.wolf).chest) {
+				WolfChest.open(serverPlayer, this.wolf);
+			}
+		}
 	}
 }
