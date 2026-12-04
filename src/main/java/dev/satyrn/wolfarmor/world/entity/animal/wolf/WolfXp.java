@@ -65,6 +65,76 @@ public final class WolfXp {
 		return ownerOnline ? Rest.OWNER : Rest.ORBS;
 	}
 
+	/** The range of the orb pull, as in vanilla. */
+	private static final double RANGE = 8.0;
+	private static final int SEARCH_PERIOD = 10;
+
+	/** The vanilla pull speed at a distance: (1 - distance / 8)^2 * 0.1. */
+	public static double pullPower(double distance) {
+		double power = 1.0 - distance / RANGE;
+		return power * power * 0.1;
+	}
+
+	/** True if the wolf is nearer to the orb than the player. The squared distances decide. Ties go to the player. */
+	public static boolean wolfWins(double wolfDistanceSqr, double playerDistanceSqr) {
+		return wolfDistanceSqr < playerDistanceSqr;
+	}
+
+	/** True on the ticks of an orb that search for a wolf. */
+	public static boolean searchTick(int tickCount) {
+		return tickCount % SEARCH_PERIOD == 0;
+	}
+
+	/**
+	 * The wolf that the orb flies to, or null. The wolf of the last tick stays while it still wants orbs and stays in
+	 * range. Else the orb searches for the nearest wolf every 10 ticks. A player that is nearer than the wolf keeps the
+	 * orb.
+	 */
+	public static Wolf target(ExperienceOrb orb, Wolf previous) {
+		Wolf wolf = previous;
+		if (wolf == null || !wolf.isAlive() || wolf.level() != orb.level() || wolf.distanceToSqr(orb) > RANGE * RANGE
+				|| !wants(wolf)) {
+			wolf = null;
+			if (searchTick(orb.tickCount)) {
+				wolf = nearestWanting(orb);
+			}
+		}
+		if (wolf == null) {
+			return null;
+		}
+		var player = orb.level().getNearestPlayer(orb, RANGE);
+		if (player != null && !player.isSpectator() && !player.isDeadOrDying()
+				&& !wolfWins(wolf.distanceToSqr(orb), player.distanceToSqr(orb))) {
+			return null;
+		}
+		return wolf;
+	}
+
+	private static Wolf nearestWanting(ExperienceOrb orb) {
+		Wolf nearest = null;
+		double best = Double.MAX_VALUE;
+		for (Wolf wolf : orb.level().getEntitiesOfClass(Wolf.class, orb.getBoundingBox().inflate(RANGE), WolfXp::wants)) {
+			double distance = wolf.distanceToSqr(orb);
+			if (distance < best) {
+				best = distance;
+				nearest = wolf;
+			}
+		}
+		return nearest;
+	}
+
+	/** Adds the vanilla pull toward the middle of the wolf box to the motion of the orb. */
+	public static void pull(ExperienceOrb orb, Wolf wolf) {
+		net.minecraft.world.phys.Vec3 delta = wolf.getBoundingBox().getCenter().subtract(orb.position());
+		double power = pullPower(delta.length());
+		orb.setDeltaMovement(orb.getDeltaMovement().add(delta.normalize().scale(power)));
+	}
+
+	/** True if the orb touches the wolf. */
+	public static boolean touches(ExperienceOrb orb, Wolf wolf) {
+		return orb.getBoundingBox().intersects(wolf.getBoundingBox());
+	}
+
 	/** True if a slot item is damaged and has an enchantment with the repair effect. Slot groups are those of vanilla. */
 	public static boolean needsXp(Wolf wolf) {
 		for (EquipmentSlot slot : EquipmentSlot.VALUES) {
