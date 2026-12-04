@@ -14,6 +14,7 @@ class WolfXpPullTest {
 		assertEquals(0.1, WolfXp.pullPower(0.0), 1.0E-9);
 		assertEquals(0.025, WolfXp.pullPower(4.0), 1.0E-9);
 		assertEquals(0.0, WolfXp.pullPower(8.0), 1.0E-9);
+		assertEquals(0.0, WolfXp.pullPower(12.0), 1.0E-9);
 	}
 
 	@Test

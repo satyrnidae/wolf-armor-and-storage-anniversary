@@ -7,7 +7,6 @@ import java.util.Optional;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityReference;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.wolf.Wolf;
@@ -41,9 +40,9 @@ public final class WolfXp {
 	}
 
 	/**
-	 * One step of the vanilla repair. The stack takes the larger of the durability that it needs and the durability that
-	 * the amount gives. The remainder is the part of the amount that the repair did not use. Gives 0 repaired and the
-	 * whole amount for an undamaged stack.
+	 * One step of the vanilla repair. The stack takes the smaller of the durability that it needs and the durability
+	 * that the amount gives. The remainder is the part of the amount that the repair did not use. Gives 0 repaired and
+	 * the whole amount for an undamaged stack.
 	 *
 	 * @param amount     experience points
 	 * @param damage     damage value of the stack
@@ -71,6 +70,9 @@ public final class WolfXp {
 
 	/** The vanilla pull speed at a distance: (1 - distance / 8)^2 * 0.1. */
 	public static double pullPower(double distance) {
+		if (distance >= RANGE) {
+			return 0.0;
+		}
 		double power = 1.0 - distance / RANGE;
 		return power * power * 0.1;
 	}
@@ -135,15 +137,10 @@ public final class WolfXp {
 		return orb.getBoundingBox().intersects(wolf.getBoundingBox());
 	}
 
-	/** True if a slot item is damaged and has an enchantment with the repair effect. Slot groups are those of vanilla. */
+	/** True if a damaged item sits in a slot that its repair enchantment accepts. The check equals that of absorb. */
 	public static boolean needsXp(Wolf wolf) {
-		for (EquipmentSlot slot : EquipmentSlot.VALUES) {
-			ItemStack stack = wolf.getItemBySlot(slot);
-			if (stack.isDamaged() && EnchantmentHelper.has(stack, EnchantmentEffectComponents.REPAIR_WITH_XP)) {
-				return true;
-			}
-		}
-		return false;
+		return EnchantmentHelper.getRandomItemWith(EnchantmentEffectComponents.REPAIR_WITH_XP, wolf, ItemStack::isDamaged)
+				.isPresent();
 	}
 
 	/** Repairs the items of an entity with the vanilla algorithm. Returns the points that the repair did not use. */
@@ -174,7 +171,8 @@ public final class WolfXp {
 	}
 
 	/**
-	 * One pickup of one orb of a stack. The wolf shows the take animation and repairs its items. The owner gets the rest,
+	 * One pickup of one orb of a stack. The wolf shows the take animation and repairs its items. The owner gets the
+	 * rest,
 	 * or the rest becomes new orbs if the owner is offline. The caller lowers the count of the orb.
 	 */
 	public static void collect(Wolf wolf, ExperienceOrb orb) {
