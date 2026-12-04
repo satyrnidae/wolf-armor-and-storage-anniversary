@@ -36,6 +36,11 @@ public final class WolfActions {
 	private WolfActions() {
 	}
 
+	/** True if the item attaches a chest. An ender chest needs the server option. */
+	public static boolean isChestItem(ItemStack stack) {
+		return stack.is(WOLF_CHESTS) && (WolfConfig.enderChests || !stack.is(Items.ENDER_CHEST));
+	}
+
 	/** True if the wolf is an adult wolf of this player. The code refuses tamed pups and wolves of others. */
 	public static boolean mayUse(ServerPlayer player, Wolf wolf) {
 		return wolf.isTame() && !wolf.isBaby() && wolf.isOwnedBy(player);
@@ -57,7 +62,7 @@ public final class WolfActions {
 			WolfAutoEat.cancel(wolf);
 		}
 
-		if (!data.chest && held.is(WOLF_CHESTS)) {
+		if (!data.chest && isChestItem(held)) {
 			attachChest(player, wolf, data, held);
 		} else if (sneaking && !wolf.isFood(held)) {
 			WolfChest.open(player, wolf);
@@ -146,7 +151,7 @@ public final class WolfActions {
 	/** A chest item put in the chest slot of the plain menu. The item is already used up. */
 	public static void attachChestFromMenu(ServerPlayer player, Wolf wolf, ItemStack item) {
 		WolfData data = WolfStorage.of(wolf);
-		if (!data.chest && mayUse(player, wolf)) {
+		if (!data.chest && mayUse(player, wolf) && isChestItem(item)) {
 			data.chest = true;
 			data.chestItem = item.copyWithCount(1);
 			WolfAdvancements.onChest(wolf);

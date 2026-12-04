@@ -70,7 +70,7 @@ public final class PlainWolfMenu extends ChestMenu {
 				return new Slot(this.view, i, x, y) {
 					@Override
 					public boolean mayPlace(ItemStack stack) {
-						return !WolfStorage.of(wolf).chest && stack.is(WolfActions.WOLF_CHESTS);
+						return !WolfStorage.of(wolf).chest && WolfActions.isChestItem(stack);
 					}
 
 					@Override
