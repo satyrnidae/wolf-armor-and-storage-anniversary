@@ -3,6 +3,7 @@
 // broadcast of the menu. A slot that is not usable returns a placeholder.
 package dev.satyrn.wolfarmor.world.inventory;
 
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfChestKind;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfData;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfGearContainer;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfStorage;
@@ -42,8 +43,9 @@ public final class PlainWolfView implements Container {
 	}
 
 	/** True if the wolf has a chest with its own slots. An ender chest wolf has none. */
-	private boolean hasChestSlots() {
-		return this.ender == null && this.data().chest;
+	boolean hasChestSlots() {
+		WolfData data = this.data();
+		return this.ender == null && data.chest && WolfChestKind.of(data) == WolfChestKind.PLAIN;
 	}
 
 	@Override
@@ -63,7 +65,7 @@ public final class PlainWolfView implements Container {
 			case GEAR -> this.gear.getItem(cell.index());
 			// The chest item is only a picture of the chest of the wolf.
 			case INDICATOR -> !this.data().chest ? ItemStack.EMPTY
-				: new ItemStack(this.ender == null ? Items.CHEST : Items.ENDER_CHEST);
+				: new ItemStack(WolfChestKind.of(this.data()) == WolfChestKind.ENDER ? Items.ENDER_CHEST : Items.CHEST);
 			case CHEST -> this.hasChestSlots() ? this.data().inventory.getItem(cell.index())
 				: Placeholders.of(cell.texture());
 			case ENDER -> this.ender.getItem(cell.index());

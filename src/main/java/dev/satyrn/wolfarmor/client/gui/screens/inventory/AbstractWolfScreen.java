@@ -1,6 +1,6 @@
 // The parts that the screens of a wolf share. That includes the wolf view, the gear slot frames, the remove chest
-// button, the stats below the panel and the effects at its side. A subclass gives a ScreenLayout and draws its own chest
-// area. The stats strips always come from the wolf texture, because that texture has the strips for every panel height.
+// button, the stats below the panel and the effects at its side. A subclass gives a ScreenLayout and draws its own
+// chest area. The stats strips always come from the wolf texture, because that texture has the strips for every panel height.
 package dev.satyrn.wolfarmor.client.gui.screens.inventory;
 
 import dev.satyrn.wolfarmor.client.multiplayer.ClientChestStore;

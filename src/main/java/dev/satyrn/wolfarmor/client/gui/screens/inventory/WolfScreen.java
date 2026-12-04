@@ -1,7 +1,7 @@
 // Screen of the wolf menu. It draws the wolf texture of the mod. That includes the background, the wolf view, the gear
 // slots and the remove chest button. It draws the 4 by 3 chest or the empty chest tiles. The art is in
-// textures/gui/container/wolf.png and the sprites are in textures/gui/sprites/container. The parts that the ender screen
-// shares are in AbstractWolfScreen.
+// textures/gui/container/wolf.png and the sprites are in textures/gui/sprites/container. The ender screen shares
+// parts of this class in AbstractWolfScreen.
 package dev.satyrn.wolfarmor.client.gui.screens.inventory;
 
 import dev.satyrn.wolfarmor.world.inventory.WolfMenu;

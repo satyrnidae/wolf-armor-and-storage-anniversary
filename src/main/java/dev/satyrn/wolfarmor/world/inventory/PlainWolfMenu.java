@@ -1,4 +1,4 @@
-// The plain menu of a wolf for a client without the mod. The menu is always generic_9x3, and PlainLayout says what each
+// The plain menu of a wolf for a client without the mod. The menu is generic_9x3, or generic_9x6 for an ender chest wolf. PlainLayout says what each
 // slot is. A plain slot takes any item, so each slot gets a replacement with the rule of its place. A placeholder slot
 // takes and gives no item. A click on the chest slot of a wolf with a chest removes the chest. A chest item put in the
 // chest slot of a wolf without a chest attaches it. The view then shows the chest slots at the next broadcast.
@@ -102,12 +102,12 @@ public class PlainWolfMenu extends ChestMenu {
 				return new Slot(this.view, i, x, y) {
 					@Override
 					public boolean mayPlace(ItemStack stack) {
-						return WolfStorage.of(wolf).chest;
+						return PlainWolfMenu.this.view.hasChestSlots();
 					}
 
 					@Override
 					public boolean mayPickup(Player player) {
-						return WolfStorage.of(wolf).chest;
+						return PlainWolfMenu.this.view.hasChestSlots();
 					}
 				};
 			default:
