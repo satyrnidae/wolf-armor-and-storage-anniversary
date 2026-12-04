@@ -12,6 +12,9 @@ import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfInventory;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfStorage;
 import java.util.List;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfTargeting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.SimpleMenuProvider;
@@ -63,6 +66,14 @@ public final class WolfChest {
 				menu.setEffectSync(() -> ServerPlayNetworking.send(player,
 					new WolfEffectsPayload(wolf.getId(), List.copyOf(wolf.getActiveEffects()))));
 				return menu;
-		}, wolf.getDisplayName()));
+		}, title(wolf)));
+	}
+
+	/** The wolf name, then the personality in brackets, as "Name [Personality]". An unnamed wolf shows as Wolf. */
+	static Component title(Wolf wolf) {
+		MutableComponent name = wolf.getDisplayName().copy();
+		return WolfTargeting.applies(wolf)
+			? name.append(" [" + WolfStorage.of(wolf).personality.label() + "]")
+			: name;
 	}
 }

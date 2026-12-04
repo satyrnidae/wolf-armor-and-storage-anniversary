@@ -103,6 +103,26 @@ public enum WolfPersonality {
 		return this.name().toLowerCase(Locale.ROOT);
 	}
 
+	/** The name for the player, for example in the title of the wolf menu. */
+	public String label() {
+		String id = this.id();
+		return Character.toUpperCase(id.charAt(0)) + id.substring(1);
+	}
+
+	/** The personality at the index, counted from timid. The index must be 0 to 4. */
+	public static WolfPersonality random(int index) {
+		return values()[index];
+	}
+
+	/**
+	 * The personality of a pup. It is the average of the two parents, by the order timid to aggressive. If the average
+	 * falls between 2 personalities, for example for adjacent parents, the pup gets one of the two. The flag chooses it.
+	 */
+	public static WolfPersonality blend(WolfPersonality first, WolfPersonality second, boolean higher) {
+		int sum = first.ordinal() + second.ordinal();
+		return values()[sum / 2 + (sum % 2 != 0 && higher ? 1 : 0)];
+	}
+
 	/** The personality with the given id. An unknown or missing id gives normal. */
 	public static WolfPersonality byId(String id) {
 		if (id != null) {

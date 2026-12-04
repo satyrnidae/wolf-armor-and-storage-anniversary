@@ -23,7 +23,14 @@ import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfHowl;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfHungerTick;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfInventoryIO;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfStorage;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfPersonality;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.level.ServerLevelAccessor;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.level.storage.ValueInput;
@@ -81,6 +88,26 @@ public abstract class WolfMixin implements WolfStorage {
 		((MobAccessor) this).wolfarmor$goalSelector().addGoal(6, new WolfMangudaiRangedGoal((Wolf) (Object) this, control));
 		((MobAccessor) this).wolfarmor$goalSelector().addGoal(3, new WolfTimidFleeGoal((Wolf) (Object) this));
 		((MobAccessor) this).wolfarmor$targetSelector().addGoal(4, new WolfPersonalityScanGoal((Wolf) (Object) this));
+	}
+
+	/** A wolf gets a random personality when it spawns. A pup from breeding does not spawn, so it gets none here. */
+	@Inject(method = "finalizeSpawn", at = @At("RETURN"))
+	private void wolfarmor$randomPersonality(ServerLevelAccessor level, DifficultyInstance difficulty,
+		EntitySpawnReason reason, SpawnGroupData group, CallbackInfoReturnable<SpawnGroupData> cir) {
+		Wolf wolf = (Wolf) (Object) this;
+		this.wolfarmor$data().personality = WolfPersonality.random(wolf.getRandom().nextInt(WolfPersonality.values().length));
+	}
+
+	/** A pup gets the average personality of its parents. */
+	@Inject(method = "getBreedOffspring(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/AgeableMob;)"
+		+ "Lnet/minecraft/world/entity/animal/wolf/Wolf;", at = @At("RETURN"))
+	private void wolfarmor$pupPersonality(ServerLevel level, AgeableMob partner, CallbackInfoReturnable<Wolf> cir) {
+		Wolf pup = cir.getReturnValue();
+		if (pup != null && partner instanceof Wolf other) {
+			Wolf wolf = (Wolf) (Object) this;
+			WolfStorage.of(pup).personality = WolfPersonality.blend(this.wolfarmor$data().personality,
+				WolfStorage.of(other).personality, wolf.getRandom().nextBoolean());
+		}
 	}
 
 	@Inject(method = "aiStep", at = @At("HEAD"))

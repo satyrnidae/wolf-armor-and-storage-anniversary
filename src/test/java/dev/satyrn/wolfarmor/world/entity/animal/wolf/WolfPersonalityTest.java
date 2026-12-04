@@ -119,6 +119,46 @@ class WolfPersonalityTest {
 	}
 
 	@Test
+	void childOfEqualParentsKeepsTheirPersonality() {
+		for (WolfPersonality personality : WolfPersonality.values()) {
+			assertEquals(personality, WolfPersonality.blend(personality, personality, true));
+			assertEquals(personality, WolfPersonality.blend(personality, personality, false));
+		}
+	}
+
+	@Test
+	void childOfParentsWithAMiddleGetsTheMiddle() {
+		assertEquals(WolfPersonality.CAUTIOUS, WolfPersonality.blend(WolfPersonality.TIMID, WolfPersonality.NORMAL, true));
+		assertEquals(WolfPersonality.NORMAL, WolfPersonality.blend(WolfPersonality.CAUTIOUS, WolfPersonality.GALLANT, false));
+		assertEquals(WolfPersonality.GALLANT, WolfPersonality.blend(WolfPersonality.NORMAL, WolfPersonality.AGGRESSIVE, false));
+	}
+
+	@Test
+	void childOfAdjacentParentsGetsOneOfThem() {
+		assertEquals(WolfPersonality.TIMID, WolfPersonality.blend(WolfPersonality.TIMID, WolfPersonality.CAUTIOUS, false));
+		assertEquals(WolfPersonality.CAUTIOUS, WolfPersonality.blend(WolfPersonality.CAUTIOUS, WolfPersonality.TIMID, true));
+		assertEquals(WolfPersonality.GALLANT, WolfPersonality.blend(WolfPersonality.GALLANT, WolfPersonality.NORMAL, true));
+	}
+
+	@Test
+	void childOfFarParentsWithoutAMiddleGetsOneOfTheTwoMiddles() {
+		assertEquals(WolfPersonality.CAUTIOUS, WolfPersonality.blend(WolfPersonality.TIMID, WolfPersonality.GALLANT, false));
+		assertEquals(WolfPersonality.NORMAL, WolfPersonality.blend(WolfPersonality.TIMID, WolfPersonality.GALLANT, true));
+	}
+
+	@Test
+	void randomPicksByIndex() {
+		assertEquals(WolfPersonality.TIMID, WolfPersonality.random(0));
+		assertEquals(WolfPersonality.AGGRESSIVE, WolfPersonality.random(4));
+	}
+
+	@Test
+	void labelIsCapitalized() {
+		assertEquals("Timid", WolfPersonality.TIMID.label());
+		assertEquals("Aggressive", WolfPersonality.AGGRESSIVE.label());
+	}
+
+	@Test
 	void idRoundTripsAndUnknownIdIsNormal() {
 		for (WolfPersonality personality : WolfPersonality.values()) {
 			assertEquals(personality, WolfPersonality.byId(personality.id()));
