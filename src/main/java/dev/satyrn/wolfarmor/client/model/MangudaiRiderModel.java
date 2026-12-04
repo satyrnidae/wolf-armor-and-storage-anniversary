@@ -5,12 +5,12 @@
 package dev.satyrn.wolfarmor.client.model;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import dev.satyrn.wolfarmor.client.MangudaiPose;
-import dev.satyrn.wolfarmor.client.WolfExtras;
-import dev.satyrn.wolfarmor.display.RiderBoxes;
-import dev.satyrn.wolfarmor.display.WolfPlacement;
-import dev.satyrn.wolfarmor.storage.MangudaiKind;
-import dev.satyrn.wolfarmor.storage.MangudaiState;
+import dev.satyrn.wolfarmor.client.renderer.entity.state.MangudaiPose;
+import dev.satyrn.wolfarmor.client.renderer.entity.state.WolfExtras;
+import dev.satyrn.wolfarmor.world.entity.RiderBoxes;
+import dev.satyrn.wolfarmor.world.entity.WolfPlacement;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.mangudai.MangudaiKind;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.mangudai.MangudaiState;
 import net.fabricmc.fabric.api.client.rendering.v1.FabricRenderState;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;

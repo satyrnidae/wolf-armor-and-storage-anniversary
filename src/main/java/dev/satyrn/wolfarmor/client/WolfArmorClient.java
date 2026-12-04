@@ -1,16 +1,23 @@
 // Client entrypoint. Registers the chest, mouth item and back item layers of the wolf, and receives the chest flag.
 package dev.satyrn.wolfarmor.client;
 
-import dev.satyrn.wolfarmor.client.layer.WolfBackItemLayer;
-import dev.satyrn.wolfarmor.client.layer.WolfChestLayer;
-import dev.satyrn.wolfarmor.client.layer.WolfMangudaiLayer;
-import dev.satyrn.wolfarmor.client.layer.WolfMouthItemLayer;
-import dev.satyrn.wolfarmor.net.MangudaiPayload;
-import dev.satyrn.wolfarmor.net.OpenWolfGuiPayload;
-import dev.satyrn.wolfarmor.net.WolfChestPayload;
-import dev.satyrn.wolfarmor.net.WolfDisplayPayload;
-import dev.satyrn.wolfarmor.net.WolfEffectsPayload;
-import dev.satyrn.wolfarmor.net.WolfStatusPayload;
+import dev.satyrn.wolfarmor.client.gui.screens.WolfGui;
+import dev.satyrn.wolfarmor.client.multiplayer.ClientChestStore;
+import dev.satyrn.wolfarmor.client.multiplayer.ClientMangudaiStore;
+import dev.satyrn.wolfarmor.client.multiplayer.ClientWolfDisplay;
+import dev.satyrn.wolfarmor.client.multiplayer.ClientWolfEffects;
+import dev.satyrn.wolfarmor.client.multiplayer.ClientWolfStatus;
+import dev.satyrn.wolfarmor.client.renderer.entity.layers.WolfBackItemLayer;
+import dev.satyrn.wolfarmor.client.renderer.entity.layers.WolfChestLayer;
+import dev.satyrn.wolfarmor.client.renderer.entity.layers.WolfMangudaiLayer;
+import dev.satyrn.wolfarmor.client.renderer.entity.layers.WolfMouthItemLayer;
+import dev.satyrn.wolfarmor.client.renderer.entity.state.TotemSwing;
+import dev.satyrn.wolfarmor.network.MangudaiPayload;
+import dev.satyrn.wolfarmor.network.OpenWolfGuiPayload;
+import dev.satyrn.wolfarmor.network.WolfChestPayload;
+import dev.satyrn.wolfarmor.network.WolfDisplayPayload;
+import dev.satyrn.wolfarmor.network.WolfEffectsPayload;
+import dev.satyrn.wolfarmor.network.WolfStatusPayload;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;

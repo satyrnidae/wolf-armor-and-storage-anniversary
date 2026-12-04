@@ -1,12 +1,12 @@
 // Drops the inventory of a wolf when it dies. LivingEntity declares the hook, so the injection must target it.
 package dev.satyrn.wolfarmor.mixin;
 
+import dev.satyrn.wolfarmor.advancements.WolfAdvancements;
 import dev.satyrn.wolfarmor.config.WolfConfig;
-import dev.satyrn.wolfarmor.storage.WolfAdvancements;
-import dev.satyrn.wolfarmor.storage.WolfDisplay;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfDisplay;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfShield;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfStorage;
 import net.minecraft.tags.DamageTypeTags;
-import dev.satyrn.wolfarmor.storage.WolfShield;
-import dev.satyrn.wolfarmor.storage.WolfStorage;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;

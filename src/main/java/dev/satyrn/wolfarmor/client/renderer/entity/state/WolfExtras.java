@@ -1,0 +1,36 @@
+// The data that the wolf layers need for one frame. The render mixin copies it from the entity into the render state.
+package dev.satyrn.wolfarmor.client.renderer.entity.state;
+
+import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+
+/**
+ * The wolf data that the layers need for one frame. The render state extraction copies it off the entity. A render
+ * layer only sees the render state, never the entity.
+ *
+ * @param hasChest whether the wolf has a chest, from the chest payload of the server, see ClientChestStore
+ * @param heldItem the wolf's main hand item, or the food it eats, drawn at its mouth. Empty for a shield or a totem
+ * @param shield the shield of the wolf, from the off hand or the main hand, drawn on its back
+ * @param totem the totem of the wolf, from the off hand or the main hand, drawn at its collar
+ * @param swingPitch pitch of the hanging totem in radians, positive to the front
+ * @param swingRoll roll of the hanging totem in radians, positive to the left
+ * @param tool true if the item is a tool or a weapon. The mouth layer holds those by the blade, not as the fox does
+ * @param spear true if the item is a spear. It uses the model of the player hand, held flat and choked up
+ * @param trident true if the item is a trident. It uses the model of the player hand, held choked up
+ * @param axe true if the item is an axe. It is held larger, flipped, and nearer to the middle of the haft
+ * @param hung a pickaxe, a shovel or a hoe. The wolf cannot use it, so it hangs from the side of the mane
+ * @param hung2 the second hung tool, on the other side of the mane than the first
+ * @param leftHanded true if the wolf is left handed. Items in the mouth and the hung tool use the mirror side
+ * @param slung a bow or a crossbow. It lies on the back of the wolf
+ * @param crossbow true if the slung item is a crossbow. It has its own turn on the back
+ * @param jab the forward slide of the spear in blocks during an attack, see WolfPlacement.jab
+ * @param mangudai the pose of the Mangudai rider, or null if the wolf has no rider
+ * @param polearm true if the slung item is a spear or a trident. It uses the held model and lies along the spine
+ */
+public record WolfExtras(boolean hasChest, ItemStackRenderState heldItem, ItemStackRenderState shield,
+	ItemStackRenderState totem, float swingPitch, float swingRoll,
+	boolean tool, boolean spear, boolean trident, boolean axe, ItemStackRenderState hung, ItemStackRenderState hung2, boolean leftHanded,
+	ItemStackRenderState slung, boolean crossbow, float jab, MangudaiPose mangudai,
+	boolean polearm) {
+	public static final RenderStateDataKey<WolfExtras> KEY = RenderStateDataKey.create(() -> "wolfarmor:extras");
+}

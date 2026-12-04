@@ -2,7 +2,7 @@
 package dev.satyrn.wolfarmor.mixin;
 
 import dev.satyrn.wolfarmor.config.WolfConfig;
-import dev.satyrn.wolfarmor.storage.WolfStorage;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfStorage;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;

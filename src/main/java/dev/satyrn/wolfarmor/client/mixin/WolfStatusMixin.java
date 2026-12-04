@@ -4,12 +4,12 @@
 package dev.satyrn.wolfarmor.client.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import dev.satyrn.wolfarmor.client.ClientWolfStatus;
 import dev.satyrn.wolfarmor.client.WolfClientConfig;
-import dev.satyrn.wolfarmor.client.WolfStatusRenderer;
-import dev.satyrn.wolfarmor.client.WolfStatusView;
-import dev.satyrn.wolfarmor.net.WolfStatus;
-import dev.satyrn.wolfarmor.net.WolfStatusPayload;
+import dev.satyrn.wolfarmor.client.multiplayer.ClientWolfStatus;
+import dev.satyrn.wolfarmor.client.renderer.entity.WolfStatusRenderer;
+import dev.satyrn.wolfarmor.client.renderer.entity.state.WolfStatusView;
+import dev.satyrn.wolfarmor.network.WolfStatus;
+import dev.satyrn.wolfarmor.network.WolfStatusPayload;
 import net.fabricmc.fabric.api.client.rendering.v1.FabricRenderState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;

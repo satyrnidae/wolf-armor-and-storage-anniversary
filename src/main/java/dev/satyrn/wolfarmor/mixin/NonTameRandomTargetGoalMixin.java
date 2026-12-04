@@ -1,7 +1,7 @@
 // A wild wolf hunts its prey only if it is hungry. The vanilla goal picks sheep, rabbits, foxes and baby turtles.
 package dev.satyrn.wolfarmor.mixin;
 
-import dev.satyrn.wolfarmor.storage.WolfHunger;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfHunger;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.goal.target.NonTameRandomTargetGoal;
 import net.minecraft.world.entity.animal.wolf.Wolf;

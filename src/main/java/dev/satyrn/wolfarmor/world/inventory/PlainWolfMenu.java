@@ -1,0 +1,165 @@
+// The plain menu of a wolf for a client without the mod. The menu is always generic_9x3, and PlainLayout says what each
+// slot is. A plain slot takes any item, so each slot gets a replacement with the rule of its place. A placeholder slot
+// takes and gives no item. A click on the chest slot of a wolf with a chest removes the chest. A chest item put in the
+// chest slot of a wolf without a chest attaches it. The view then shows the chest slots at the next broadcast.
+package dev.satyrn.wolfarmor.world.inventory;
+
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfActions;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfStorage;
+import dev.satyrn.wolfarmor.world.inventory.PlainLayout.Cell;
+import java.util.function.Predicate;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.animal.wolf.Wolf;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+
+public final class PlainWolfMenu extends ChestMenu {
+	private final Wolf wolf;
+	private final PlainWolfView view;
+	private final Player viewer;
+
+	public PlainWolfMenu(int containerId, Inventory inventory, Wolf wolf) {
+		this(containerId, inventory, wolf, new PlainWolfView(wolf));
+	}
+
+	private PlainWolfMenu(int containerId, Inventory inventory, Wolf wolf, PlainWolfView view) {
+		super(MenuType.GENERIC_9x3, containerId, inventory, view, 3);
+		this.wolf = wolf;
+		this.view = view;
+		this.viewer = inventory.player;
+		for (int i = 0; i < PlainLayout.SLOTS; i++) {
+			Slot old = this.slots.get(i);
+			Slot slot = this.makeSlot(i, old.x, old.y);
+			// addSlot sets the menu index. The menu uses it to find the slot of a drag that ends on one slot.
+			slot.index = i;
+			this.slots.set(i, slot);
+		}
+	}
+
+	/** A slot that holds one item and takes only the items that pass the test. */
+	private Slot single(int i, int x, int y, Predicate<ItemStack> accepts) {
+		return new Slot(this.view, i, x, y) {
+			@Override
+			public boolean mayPlace(ItemStack stack) {
+				return accepts.test(stack);
+			}
+
+			@Override
+			public int getMaxStackSize() {
+				return 1;
+			}
+		};
+	}
+
+	private Slot makeSlot(int i, int x, int y) {
+		Wolf wolf = this.wolf;
+		Cell cell = PlainLayout.cell(i);
+		switch (cell.kind()) {
+			case GEAR:
+				return switch (cell.index()) {
+					case WolfMenu.GEAR_ARMOR -> this.single(i, x, y, stack -> stack.is(WolfActions.WOLF_ARMOR));
+					case WolfMenu.GEAR_WEAPON -> this.single(i, x, y, WolfMenu::fitsMainHand);
+					default -> this.single(i, x, y, WolfMenu::fitsOffhand);
+				};
+			case INDICATOR:
+				return new Slot(this.view, i, x, y) {
+					@Override
+					public boolean mayPlace(ItemStack stack) {
+						return !WolfStorage.of(wolf).chest && stack.is(WolfActions.WOLF_CHESTS);
+					}
+
+					@Override
+					public boolean mayPickup(Player player) {
+						return false;
+					}
+
+					@Override
+					public int getMaxStackSize() {
+						return 1;
+					}
+
+					@Override
+					public void set(ItemStack stack) {
+						// The slot consumes the chest item and stays empty. The wolf gets the chest.
+						if (!stack.isEmpty() && this.mayPlace(stack)
+							&& PlainWolfMenu.this.viewer instanceof ServerPlayer player) {
+							WolfActions.attachChestFromMenu(player, wolf, stack);
+						}
+					}
+				};
+			case CHEST:
+				return new Slot(this.view, i, x, y) {
+					@Override
+					public boolean mayPlace(ItemStack stack) {
+						return WolfStorage.of(wolf).chest;
+					}
+
+					@Override
+					public boolean mayPickup(Player player) {
+						return WolfStorage.of(wolf).chest;
+					}
+				};
+			default:
+				return new Slot(this.view, i, x, y) {
+					@Override
+					public boolean mayPlace(ItemStack stack) {
+						return false;
+					}
+
+					@Override
+					public boolean mayPickup(Player player) {
+						return false;
+					}
+				};
+		}
+	}
+
+	/** A shift click moves food of the player only to the chest slots. The main hand slot is for a player to fill. */
+	@Override
+	public ItemStack quickMoveStack(Player player, int slotIndex) {
+		Slot from = this.slots.get(slotIndex);
+		if (slotIndex < PlainLayout.SLOTS || !from.hasItem() || !WolfMenu.isFood(from.getItem())) {
+			return super.quickMoveStack(player, slotIndex);
+		}
+		ItemStack stack = from.getItem();
+		ItemStack moved = stack.copy();
+		boolean any = false;
+		for (int i = 0; i < PlainLayout.SLOTS && !stack.isEmpty(); i++) {
+			if (PlainLayout.cell(i).kind() == PlainLayout.Kind.CHEST) {
+				any |= this.moveItemStackTo(stack, i, i + 1, false);
+			}
+		}
+		if (!any) {
+			return ItemStack.EMPTY;
+		}
+		if (stack.isEmpty()) {
+			from.setByPlayer(ItemStack.EMPTY);
+		} else {
+			from.setChanged();
+		}
+		return moved;
+	}
+
+	@Override
+	public void clicked(int slotIndex, int button, ContainerInput input, Player player) {
+		if (slotIndex >= 0 && slotIndex < PlainLayout.SLOTS) {
+			if (slotIndex == PlainLayout.INDICATOR_SLOT && WolfStorage.of(this.wolf).chest) {
+				// A click with an empty cursor takes the chest off. A click with an item in the cursor does nothing.
+				if (this.getCarried().isEmpty() && player instanceof ServerPlayer serverPlayer) {
+					WolfActions.removeChestFromMenu(serverPlayer, this.wolf);
+				}
+				return;
+			}
+			if (this.view.isPlaceholder(slotIndex)) {
+				// No click on a placeholder does anything. This includes the clone action of a creative player.
+				return;
+			}
+		}
+		super.clicked(slotIndex, button, input, player);
+	}
+}

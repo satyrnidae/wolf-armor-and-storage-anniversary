@@ -1,7 +1,7 @@
 // Swaps the plain chest screen for the wolf screen when the server announced one. The logic is in WolfGui.
 package dev.satyrn.wolfarmor.client.mixin;
 
-import dev.satyrn.wolfarmor.client.WolfGui;
+import dev.satyrn.wolfarmor.client.gui.screens.WolfGui;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;

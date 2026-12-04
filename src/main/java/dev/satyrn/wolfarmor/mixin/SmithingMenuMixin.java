@@ -2,7 +2,7 @@
 // diamond wolf armor. The rules are in NetheriteUpgrade.
 package dev.satyrn.wolfarmor.mixin;
 
-import dev.satyrn.wolfarmor.storage.NetheriteUpgrade;
+import dev.satyrn.wolfarmor.world.item.crafting.NetheriteUpgrade;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.inventory.SmithingMenu;
 import net.minecraft.world.inventory.Slot;

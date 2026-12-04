@@ -1,7 +1,7 @@
 // The model of the chest on the flanks of a wolf. It has two boxes on each side, with the sway of the walk.
 package dev.satyrn.wolfarmor.client.model;
 
-import dev.satyrn.wolfarmor.display.WolfPlacement;
+import dev.satyrn.wolfarmor.world.entity.WolfPlacement;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;

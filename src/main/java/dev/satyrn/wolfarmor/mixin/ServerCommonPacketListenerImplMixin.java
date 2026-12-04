@@ -1,8 +1,8 @@
 // Rewrites the name data of wolves before the server sends a packet to a client without the mod.
 package dev.satyrn.wolfarmor.mixin;
 
-import dev.satyrn.wolfarmor.net.ClientSupport;
-import dev.satyrn.wolfarmor.net.NameRewrite;
+import dev.satyrn.wolfarmor.network.ClientSupport;
+import dev.satyrn.wolfarmor.network.NameRewrite;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.server.network.ServerCommonPacketListenerImpl;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;

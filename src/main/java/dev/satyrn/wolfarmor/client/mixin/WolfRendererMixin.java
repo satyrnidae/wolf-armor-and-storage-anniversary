@@ -1,7 +1,7 @@
 package dev.satyrn.wolfarmor.client.mixin;
 
-import dev.satyrn.wolfarmor.client.WolfExtras;
-import dev.satyrn.wolfarmor.client.WolfExtrasBuilder;
+import dev.satyrn.wolfarmor.client.renderer.entity.state.WolfExtras;
+import dev.satyrn.wolfarmor.client.renderer.entity.state.WolfExtrasBuilder;
 import net.fabricmc.fabric.api.client.rendering.v1.FabricRenderState;
 import net.minecraft.client.renderer.entity.WolfRenderer;
 import net.minecraft.client.renderer.entity.state.WolfRenderState;
