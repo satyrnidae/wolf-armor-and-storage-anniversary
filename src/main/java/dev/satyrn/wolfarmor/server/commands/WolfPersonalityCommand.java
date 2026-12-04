@@ -1,6 +1,6 @@
-// The command "/wolfarmor personality <value>" sets the personality of the wolf that the player looks at. Only the owner
-// of a tamed adult wolf may use it. The command is server code and registers nothing in a game registry, so a client
-// without the mod can use it. The values are literal words, so the client needs no custom argument type.
+// The command "/wolfarmor personality <value>" sets the personality of the wolf that the player looks at. Only the
+// owner of a tamed adult wolf may use it. The command is server code and registers nothing in a game registry, so a
+// client without the mod can use it. The values are literal words, so the client needs no custom argument type.
 package dev.satyrn.wolfarmor.server.commands;
 
 import com.mojang.brigadier.CommandDispatcher;

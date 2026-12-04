@@ -1,6 +1,6 @@
-// A timid wolf runs away from a hostile mob that targets the wolf or its owner. The run ends on ground that is safe, with
-// the ground check of WolfSpearGoal. If the wolf has no way to run, because it has no path or no safe ground, it counts
-// as cornered for 2 seconds. A cornered wolf fights back. A leashed or sitting wolf does not run.
+// A timid wolf runs away from a hostile mob that targets the wolf or its owner. The run ends on ground that is safe,
+// with the ground check of WolfSpearGoal. If the wolf has no way to run, because it has no path or no safe ground, it
+// counts as cornered for 2 seconds. A cornered wolf fights back. A leashed or sitting wolf does not run.
 package dev.satyrn.wolfarmor.world.entity.ai.goal;
 
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfStorage;

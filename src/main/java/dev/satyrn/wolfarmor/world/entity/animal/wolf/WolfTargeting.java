@@ -11,7 +11,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.NeutralMob;
 import net.minecraft.world.entity.animal.wolf.Wolf;
-import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.cubemob.Slime;
 import net.minecraft.world.entity.monster.skeleton.AbstractSkeleton;
@@ -34,7 +34,7 @@ public final class WolfTargeting {
 		return applies(wolf) ? WolfStorage.of(wolf).personality : WolfPersonality.NORMAL;
 	}
 
-	/** True if a timid wolf has no way to run away. It is cornered, leashed or sitting, or the flight goal found no path. */
+	/** True if a timid wolf has no way to run away. It is leashed or sitting, or the flight goal found no path. */
 	public static boolean cornered(Wolf wolf) {
 		return wolf.isLeashed() || wolf.isInSittingPose()
 			|| WolfStorage.of(wolf).corneredUntil > wolf.level().getGameTime();
@@ -92,12 +92,12 @@ public final class WolfTargeting {
 			threat(wolf, target));
 	}
 
-	/** A hostile mob is a Monster, or a mob that is angry at the owner or at the wolf. */
+	/** A hostile mob is an Enemy, or a mob that is angry at the owner or at the wolf. */
 	public static boolean isHostile(Wolf wolf, LivingEntity target) {
 		if (target instanceof Player) {
 			return false;
 		}
-		if (target instanceof Monster) {
+		if (target instanceof Enemy) {
 			return true;
 		}
 		if (target instanceof NeutralMob neutral && wolf.level() instanceof ServerLevel level) {
