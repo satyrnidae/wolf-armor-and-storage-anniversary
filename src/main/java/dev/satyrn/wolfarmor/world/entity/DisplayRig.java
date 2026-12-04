@@ -65,6 +65,8 @@ public final class DisplayRig {
 	 * because the server sends its turn each 3 ticks and the client smooths it. Without this delay, the items turn first.
 	 */
 	private static final int DELAY_TICKS = 2;
+	/** The rig sends the passenger packet in this many ticks after a change. */
+	private static final int PASSENGER_SENDS = 2;
 	/** The head angle that the mouth item follows has this step in degrees. A small step costs many packets. */
 	private static final float HEAD_STEP = 2.5F;
 
@@ -94,6 +96,8 @@ public final class DisplayRig {
 	private float sentYaw = Float.NaN;
 	/** The passenger ids that the viewers have now. A change of them needs a new passenger packet. */
 	private int[] sentPassengers = new int[0];
+	/** The number of ticks in which the rig still sends the passenger packet. */
+	private int passengerRepeats;
 
 	/** Runs once each tick on the server for a wolf. */
 	public static void tick(Wolf wolf) {
@@ -189,12 +193,15 @@ public final class DisplayRig {
 			this.sentYaw = yaw;
 		}
 		// The passenger packet of the server removes the displays on the client, so the rig sends its own packet again.
+		// The server may send its packet after the rig in the same tick, so the rig sends once more in the next tick.
 		int[] passengers = this.passengerIds(wolf);
 		if (!java.util.Arrays.equals(passengers, this.sentPassengers)) {
-			if (passengers.length > 0 || this.sentPassengers.length > 0) {
-				changes.add(this.passengersPacket(wolf));
-			}
+			this.passengerRepeats = passengers.length > 0 || this.sentPassengers.length > 0 ? PASSENGER_SENDS : 0;
 			this.sentPassengers = passengers;
+		}
+		if (this.passengerRepeats > 0) {
+			this.passengerRepeats--;
+			changes.add(this.passengersPacket(wolf));
 		}
 		if (!changes.isEmpty()) {
 			ClientboundBundlePacket bundle = new ClientboundBundlePacket(changes);

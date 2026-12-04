@@ -30,8 +30,8 @@ public final class WolfRide {
 	}
 
 	/**
-	 * A passenger packet with the real passengers first and the display ids after them. The constructor of the packet needs
-	 * a real entity, so the packet is read from its own codec.
+	 * A passenger packet with the real passengers first and the display ids after them. The constructor of the packet
+	 * needs a real entity, so the packet is read from its own codec.
 	 */
 	public static ClientboundSetPassengersPacket passengersPacket(int vehicle, int[] real, int[] displays) {
 		FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
