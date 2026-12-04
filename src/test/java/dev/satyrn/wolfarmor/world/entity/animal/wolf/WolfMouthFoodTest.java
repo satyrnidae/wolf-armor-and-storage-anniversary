@@ -80,6 +80,18 @@ class WolfMouthFoodTest {
 	}
 
 	@Test
+	void forgetKeepsWhatAPlayerPutInTheHand() {
+		FakeHand hand = new FakeHand();
+		WolfMouthFood<String> mouth = new WolfMouthFood<>();
+		mouth.hold(hand, "beef");
+		hand.stack = "sword";
+		mouth.forget();
+		assertFalse(mouth.held());
+		mouth.release(hand);
+		assertEquals("sword", hand.stack);
+	}
+
+	@Test
 	void saveWithoutMealChangesNothing() {
 		FakeHand hand = new FakeHand();
 		hand.stack = "sword";

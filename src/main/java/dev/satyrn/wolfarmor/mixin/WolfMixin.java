@@ -16,6 +16,7 @@ import dev.satyrn.wolfarmor.world.entity.ai.goal.WolfSpearGoal;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.mangudai.Mangudai;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfAutoEat;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfData;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfMouthFood;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfGear;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfHowl;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfHungerTick;
@@ -45,9 +46,16 @@ public abstract class WolfMixin implements WolfStorage {
 		return this.wolfarmor$data;
 	}
 
+	/** The food of a meal from the ground is not part of the save. It goes back after the save. */
+	@Inject(method = "addAdditionalSaveData", at = @At("HEAD"))
+	private void wolfarmor$hideMealFood(ValueOutput output, CallbackInfo ci) {
+		this.wolfarmor$data().mouthFood.beforeSave(WolfMouthFood.handOf((Wolf) (Object) this));
+	}
+
 	@Inject(method = "addAdditionalSaveData", at = @At("TAIL"))
 	private void wolfarmor$save(ValueOutput output, CallbackInfo ci) {
 		WolfInventoryIO.save(output, this.wolfarmor$data());
+		this.wolfarmor$data().mouthFood.afterSave(WolfMouthFood.handOf((Wolf) (Object) this));
 	}
 
 	@Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
@@ -61,6 +69,7 @@ public abstract class WolfMixin implements WolfStorage {
 	@Inject(method = "die", at = @At("HEAD"))
 	private void wolfarmor$endMeal(DamageSource source, CallbackInfo ci) {
 		WolfAutoEat.cancel((Wolf) (Object) this);
+		this.wolfarmor$data().mouthFood.release(WolfMouthFood.handOf((Wolf) (Object) this));
 	}
 
 	/**

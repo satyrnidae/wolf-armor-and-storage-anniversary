@@ -67,6 +67,11 @@ public final class WolfMouthFood<S> {
 		}
 	}
 
+	/** Forgets the food without touching the hand. Use it after another party took the food out of the hand. */
+	public void forget() {
+		this.food = null;
+	}
+
 	/** Hides the food while the game saves the wolf, so the save file never keeps it. */
 	public void beforeSave(Hand<S> hand) {
 		if (this.held()) {
