@@ -12,6 +12,8 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 
@@ -38,6 +40,53 @@ public final class WolfEnchantments {
 	public static void reload(HolderLookup.Provider registries) {
 		reload(registries.lookupOrThrow(Registries.ENCHANTMENT).get(TAG).map(set -> set.stream().map(Holder::value).toList())
 			.orElse(java.util.List.of()));
+	}
+
+	/** The stack of the forEachModifier call that runs on this thread. The attribute lambda has no stack of its own. */
+	private static final ThreadLocal<ItemStack> MODIFIER_STACK = new ThreadLocal<>();
+
+	/** Marks the stack that forEachModifier visits. Pass null to clear it. */
+	public static void setModifierStack(ItemStack stack) {
+		if (stack == null) {
+			MODIFIER_STACK.remove();
+		} else {
+			MODIFIER_STACK.set(stack);
+		}
+	}
+
+	/** The stack that forEachModifier visits, or null. */
+	public static ItemStack modifierStack() {
+		return MODIFIER_STACK.get();
+	}
+
+	/**
+	 * Slot test of an enchantment effect. The vanilla result wins if it is true. The body slot is not in the group armor,
+	 * so an enchanted wolf armor has no effect in vanilla. For a wolf armor stack in the body slot, an enchantment that
+	 * lists any armor group, or the body group, counts as matching.
+	 */
+	public static boolean matchingSlot(boolean vanilla, EquipmentSlot slot, boolean wolfArmor,
+		Collection<EquipmentSlotGroup> groups) {
+		if (vanilla) {
+			return true;
+		}
+		if (slot != EquipmentSlot.BODY || !wolfArmor) {
+			return false;
+		}
+		for (EquipmentSlotGroup group : groups) {
+			if (group == EquipmentSlotGroup.ARMOR || group == EquipmentSlotGroup.HEAD || group == EquipmentSlotGroup.CHEST
+				|| group == EquipmentSlotGroup.LEGS || group == EquipmentSlotGroup.FEET || group == EquipmentSlotGroup.BODY) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Slot test of an enchantment effect for a stack. The stack may be null, then the vanilla result stands. */
+	public static boolean matchingSlot(boolean vanilla, Enchantment enchantment, EquipmentSlot slot, ItemStack stack) {
+		if (vanilla || stack == null) {
+			return vanilla;
+		}
+		return matchingSlot(false, slot, isWolfArmor(stack), enchantment.definition().slots());
 	}
 
 	/** True if a wolf armor stack accepts the enchantment. */
