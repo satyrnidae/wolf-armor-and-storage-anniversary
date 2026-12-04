@@ -86,7 +86,9 @@ public abstract class LivingEntityMixin {
 		}
 	}
 
-	/** A totem that a wolf shows as its charm saves the wolf from any slot, the chest too. Vanilla checks the hands only. */
+	/**
+	 * A totem that a wolf shows as its charm saves the wolf from any slot, the chest too. Vanilla checks the hands only.
+	 */
 	@Inject(method = "checkTotemDeathProtection", at = @At("HEAD"), cancellable = true)
 	private void wolfarmor$charmTotem(DamageSource source, CallbackInfoReturnable<Boolean> cir) {
 		if ((Object) this instanceof Wolf wolf && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)

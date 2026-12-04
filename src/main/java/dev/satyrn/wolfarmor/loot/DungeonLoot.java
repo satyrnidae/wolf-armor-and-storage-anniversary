@@ -1,6 +1,6 @@
-// Adds wolf armor to the dungeon chests. A loot table event adds one pool to chests/simple_dungeon. The pool is defined
-// in WolfTiers.dungeonPool and read here with the loot pool codec. This replaces the raycast of the datapack that
-// searched for the chest after it was filled.
+// Adds wolf armor to the dungeon chests. A loot table event adds one pool to chests/simple_dungeon.
+// WolfTiers.dungeonPool defines the pool, and this class reads it with the loot pool codec. This replaces the raycast
+// of the datapack that searched for the chest after the game filled it.
 package dev.satyrn.wolfarmor.loot;
 
 import com.mojang.serialization.JsonOps;

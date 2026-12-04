@@ -1,6 +1,6 @@
 // Wild wolves howl on full moon nights. A port of EntityAIWolfHowl of the 1.12.2 mod, and of howl.mcb of the datapack.
-// The howl is an own sound event, because minecraft:entity.wolf.howl no longer exists. The sound is defined in
-// sounds.json of the resource pack, so the mod registers nothing. A client without the resource pack hears nothing.
+// The howl is an own sound event, because minecraft:entity.wolf.howl no longer exists. sounds.json of the resource pack
+// defines the sound, so the mod registers nothing. A client without the resource pack hears nothing.
 package dev.satyrn.wolfarmor.storage;
 
 import dev.satyrn.wolfarmor.config.WolfConfig;

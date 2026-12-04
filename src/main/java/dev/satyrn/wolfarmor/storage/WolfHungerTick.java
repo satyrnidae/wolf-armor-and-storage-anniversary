@@ -1,4 +1,5 @@
-// The per tick hunger work of a tamed wolf: exhaustion from movement and effects, then the hunger rules.
+// The per tick hunger work of a tamed wolf. It adds exhaustion from movement and effects, then applies the hunger
+// rules.
 package dev.satyrn.wolfarmor.storage;
 
 import dev.satyrn.wolfarmor.mixin.WolfAccessor;

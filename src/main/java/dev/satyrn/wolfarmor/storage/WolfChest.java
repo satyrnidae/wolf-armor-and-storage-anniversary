@@ -1,5 +1,5 @@
-// Opens the chest of a wolf for a player. A player without the mod gets the plain chest menu generic_9x3.
-// The wolf name is the title. The menu is created per player, so a player with the mod can get a custom menu.
+// Opens the chest of a wolf for a player. A player without the mod gets the plain chest menu generic_9x3. The wolf name
+// is the title. The code creates the menu for each player, so a player with the mod can get a custom menu.
 package dev.satyrn.wolfarmor.storage;
 
 import dev.satyrn.wolfarmor.config.WolfConfig;

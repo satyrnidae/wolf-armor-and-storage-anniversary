@@ -15,8 +15,8 @@ import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 
 /**
- * Draws the wolf's main hand item in its mouth, anchored to the head part so it follows the head wherever it looks.
- * Same layer as the fox's FoxHeldItemLayer, with the wolf's snout for an anchor.
+ * Draws the main hand item of the wolf in its mouth. The item has the head part as its anchor, so it follows the head
+ * wherever it looks. The layer is the same as FoxHeldItemLayer of the fox, with the snout of the wolf as the anchor.
  */
 public class WolfMouthItemLayer extends RenderLayer<WolfRenderState, WolfModel> {
 	private static final float MOUTH_X = WolfPlacement.MOUTH_X;
@@ -78,11 +78,11 @@ public class WolfMouthItemLayer extends RenderLayer<WolfRenderState, WolfModel> 
 		poseStack.rotateDegrees(Axis.YP, yRot);
 		poseStack.rotateDegrees(Axis.XP, xRot);
 		poseStack.rotate(Axis.ZP, state.headRollAngle + state.getBodyRollAngle(0.0F));
-		// The poses are for a right handed wolf. A left handed wolf gets the mirror: x, yaw and roll change sign.
+		// The poses are for a right handed wolf. A left handed wolf gets the mirror, wherein the x position, the yaw and the roll change sign.
 		float side = extras.leftHanded() ? -1.0F : 1.0F;
 		if (extras.spear() || extras.trident()) {
-			// The pose of ItemInHandLayer for a hand that points forward: the tip points along the head. The wolf holds the
-			// haft choked up, so the tip stays near the snout and the haft trails back, out to the left of the wolf.
+			// The pose of ItemInHandLayer for a hand that points forward. The tip points along the head. The wolf holds the haft
+			// choked up. The tip stays near the snout and the haft trails back, out to the left of the wolf.
 			poseStack.translate(mirrorX(extras.spear() ? SPEAR_X : TRIDENT_X, side),
 				extras.spear() ? MOUTH_Y : MOUTH_Y + TRIDENT_DROP, MOUTH_Z);
 			poseStack.rotateDegrees(Axis.YP, side * (extras.spear() ? SPEAR_OUT : TRIDENT_OUT));
@@ -99,9 +99,10 @@ public class WolfMouthItemLayer extends RenderLayer<WolfRenderState, WolfModel> 
 			poseStack.popPose();
 			return;
 		}
-		// The ground model of an item is moved up its sprite by 2 pixels, which is GROUND_SHIFT blocks along the haft line to
-		// the back, after the turn of 45 degrees. A turn of the item by half a turn, or the turn over of the axe, moves the
-		// haft line to the front by the same distance. The z values below put the haft line at the snout in each pose.
+		// The ground model of an item has a shift of 2 pixels up its sprite. After the turn of 45 degrees, this shift is
+		// GROUND_SHIFT blocks along the haft line to the back. A turn of the item by half a turn moves the haft line to the
+		// front by the same distance. The turn over of the axe does the same. The z values below put the haft line at the
+		// snout in each pose.
 		float z;
 		if (extras.axe()) {
 			z = AXE_Z + GROUND_SHIFT;

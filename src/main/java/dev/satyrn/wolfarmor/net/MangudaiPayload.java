@@ -1,6 +1,6 @@
-// Optional payload. It gives a client with the mod the pose of the Mangudai rider of a wolf: the kind of weapon, the phase of
-// the cycle, when the phase began, and the weapon itself, because the chest stays on the server. The client plays the
-// animation from the game time. The kind NONE means no rider.
+// Optional payload. It gives a client with the mod the pose of the Mangudai rider of a wolf. The pose has the kind of
+// weapon, the phase of the cycle and the start of the phase. It also has the weapon itself, because the chest stays on
+// the server. The client plays the animation from the game time. The kind NONE means no rider.
 package dev.satyrn.wolfarmor.net;
 
 import dev.satyrn.wolfarmor.storage.MangudaiKind;

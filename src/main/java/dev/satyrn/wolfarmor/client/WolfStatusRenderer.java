@@ -1,6 +1,6 @@
-// Draws the stats of a wolf under its name tag, as the legacy mod did: the armor, the hearts and the food, facing the
-// camera and through blocks. Each icon is a sprite of the gui atlas on a quad. The container of a heart goes under its
-// fill.
+// Draws the stats of a wolf under its name tag, as the legacy mod did. The stats are the armor, the hearts and the
+// food. They face the camera and show through blocks. Each icon is a sprite of the gui atlas on a quad. The container
+// of a heart goes under its fill.
 package dev.satyrn.wolfarmor.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;

@@ -1,5 +1,6 @@
-// Sends the pose of the Mangudai rider of a wolf to the players that have the mod. A player gets it when the wolf starts to
-// be tracked, and all tracking players get it again when the kind, the phase or the start of the phase changes.
+// Sends the pose of the Mangudai rider of a wolf to the players that have the mod. A player gets it when the player
+// starts to track the wolf. All tracking players get it again when the kind, the phase or the start of the phase
+// changes.
 package dev.satyrn.wolfarmor.net;
 
 import dev.satyrn.wolfarmor.storage.Mangudai;
@@ -14,7 +15,7 @@ import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.item.ItemStack;
 
 public final class MangudaiSync {
-	/** The look is sent again when it turns by this many degrees. */
+	/** The server sends the look again when it turns by this many degrees. */
 	private static final float LOOK_STEP = 3.0F;
 
 	private MangudaiSync() {

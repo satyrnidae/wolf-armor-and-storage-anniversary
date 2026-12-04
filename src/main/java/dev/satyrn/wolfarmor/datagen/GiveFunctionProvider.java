@@ -1,4 +1,4 @@
-// Writes one give function for each tier: /function wolfarmor:give/<tier>. A function is a text file, so the JSON
+// Writes one give function for each tier, /function wolfarmor:give/<tier>. A function is a text file, so the JSON
 // providers cannot write it. The stack comes from the same tier table as the recipes and the loot tables.
 package dev.satyrn.wolfarmor.datagen;
 

@@ -1,4 +1,4 @@
-// Checks the fire speed numbers of the Mangudai rider. Plain math, so no game bootstrap is needed.
+// Checks the fire speed numbers of the Mangudai rider. Plain math, so the test needs no game bootstrap.
 package dev.satyrn.wolfarmor.storage;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

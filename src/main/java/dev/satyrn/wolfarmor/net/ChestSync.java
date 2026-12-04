@@ -1,5 +1,5 @@
-// Sends the chest flag of a wolf to the players that have the mod. A player gets it when the wolf starts to be tracked
-// and again when the flag changes.
+// Sends the chest flag of a wolf to the players that have the mod. A player gets it when the player starts to track the
+// wolf and again when the flag changes.
 package dev.satyrn.wolfarmor.net;
 
 import dev.satyrn.wolfarmor.storage.WolfStorage;

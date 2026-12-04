@@ -1,4 +1,5 @@
-// Checks the name that a client without the mod sees. Plain Component classes only, so no game bootstrap is needed.
+// Checks the name that a client without the mod sees. Plain Component classes only, so the test needs no game
+// bootstrap.
 package dev.satyrn.wolfarmor.net;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

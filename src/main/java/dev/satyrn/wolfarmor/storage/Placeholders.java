@@ -1,6 +1,6 @@
-// The placeholder items of the plain wolf menu. A placeholder is a gray pane with the name "Placeholder". The item model
-// key makes a client with the resource pack draw the texture of the slot, and a client without it draws a gray pane.
-// The stacks live only in the menu view. A stack is built when it is first used, because items are not ready at class
+// The placeholder items of the plain wolf menu. A placeholder is a gray pane with the name "Placeholder". The item
+// model key makes a client with the resource pack draw the texture of the slot. A client without it draws a gray pane.
+// The stacks live only in the menu view. The code builds a stack at its first use, because items are not ready at class
 // load.
 package dev.satyrn.wolfarmor.storage;
 

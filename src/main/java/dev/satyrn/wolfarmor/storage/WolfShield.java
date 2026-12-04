@@ -1,7 +1,7 @@
 // The shield of a wolf. The shield is the off hand item or the main hand item, and it lies on the back of the wolf. It
 // always blocks damage from behind, blocks 25% of the damage from the sides and 5% of the damage from the front.
-// Vanilla blocking needs a used item and a front angle, so a wolf uses this class instead.
-// The totem needs no code here: the vanilla totem check reads both hands, and the off hand of the wolf is one of them.
+// Vanilla blocking needs a used item and a front angle, so a wolf uses this class instead. The totem needs no code
+// here. The vanilla totem check reads both hands, and the off hand of the wolf is one of them.
 package dev.satyrn.wolfarmor.storage;
 
 import net.minecraft.core.component.DataComponents;
@@ -19,8 +19,9 @@ public final class WolfShield {
 	}
 
 	/**
-	 * The damage that the shield of the wolf blocks. Zero if the wolf has no shield, the shield is bypassed, the damage has
-	 * no direction, or the chance roll for the direction fails. The shield loses durability and plays its block sound.
+	 * The damage that the shield of the wolf blocks. Zero if the wolf has no shield, the damage bypasses the shield, the
+	 * damage has no direction, or the chance roll for the direction fails. The shield loses durability and plays its block
+	 * sound.
 	 */
 	public static float block(Wolf wolf, ServerLevel level, DamageSource source, float damage) {
 		EquipmentSlot slot = WolfGear.shieldSlot(wolf);
@@ -40,8 +41,8 @@ public final class WolfShield {
 			// Damage without a position, such as hunger, has no direction. The shield does not block it.
 			return 0.0F;
 		}
-		// The shield lies on the back. An attack from behind is always blocked. A side attack and a front attack are
-		// blocked by chance. The roll decides. The vanilla angle check of the shield is not used, so the angle is 0.
+		// The shield lies on the back. An attack from behind is always blocked. The shield blocks a side attack and a front
+		// attack by chance. The roll decides. The vanilla angle check of the shield is not used, so the angle is 0.
 		if (wolf.getRandom().nextFloat() >= blockChance(angleFromBack(wolf, position))) {
 			return 0.0F;
 		}

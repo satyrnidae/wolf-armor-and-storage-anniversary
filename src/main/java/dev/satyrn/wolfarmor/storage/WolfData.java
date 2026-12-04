@@ -1,5 +1,5 @@
-// Mod state of one wolf: the chest flag, the chest inventory, and stacks that wait to drop after a data migration.
-// The weapon and the off hand item are not here. They are the real equipment of the wolf.
+// Mod state of one wolf. It has the chest flag, the chest inventory, and stacks that wait to drop after a data
+// migration. The weapon and the off hand item are not here. They are the real equipment of the wolf.
 package dev.satyrn.wolfarmor.storage;
 
 import java.util.ArrayList;
@@ -45,7 +45,7 @@ public final class WolfData {
 	public double hungerZ = Double.NaN;
 	/** Seconds until a wild wolf howls on a full moon night. Negative if no timer runs. */
 	public int howlTimer = -1;
-	/** Auto eat state: the item the wolf eats now, the ticks left, and the ticks before it may eat again. */
+	/** Auto eat state. It has the item that the wolf eats now, the ticks left, and the ticks before it may eat again. */
 	public net.minecraft.world.item.Item eatItem;
 	public int eatTime;
 	public int eatCooldown;

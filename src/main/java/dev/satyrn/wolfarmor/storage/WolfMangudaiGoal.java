@@ -1,9 +1,9 @@
 // A wolf with a Mangudai rider fights like a skeleton. It keeps its distance from the target, strafes to the sides and
-// walks back if the target comes close. It goes to the target if the target is far. The rider does the shooting.
-// With a spear rider the wolf charges instead: it runs at the target at 1.5 times the speed, the rider thrusts when the
-// target is in reach, the wolf runs on past the target, then it goes to a new place and charges again.
-// The goal is off if the wolf has a weapon of its own in the main hand that is not the source of the rider. That wolf
-// fights in melee as before.
+// walks back if the target comes close. It goes to the target if the target is far. The rider does the shooting. With a
+// spear rider the wolf charges instead. It runs at the target at 1.5 times the speed. The rider thrusts when the target
+// is in reach. The wolf runs on past the target, then goes to a new place and charges again. The goal is off if the
+// wolf has a weapon of its own in the main hand that is not the source of the rider. That wolf fights in melee as
+// before.
 package dev.satyrn.wolfarmor.storage;
 
 import java.util.EnumSet;
@@ -63,7 +63,7 @@ public final class WolfMangudaiGoal extends Goal {
 	private int thrustCooldown;
 	private final WolfMoveControl control;
 	private boolean backwards;
-	/** True after a bite, until the wolf has walked back to a safe distance. */
+	/** True after a bite, until the wolf walks back to a safe distance. */
 	private boolean retreating;
 	private int meleeCooldown;
 	private boolean clockwise;
@@ -141,7 +141,7 @@ public final class WolfMangudaiGoal extends Goal {
 		this.wolf.getLookControl().setLookAt(target, 30.0F, 30.0F);
 
 		if (distance > range || !sees) {
-			// Out of range, or no clear line: go to the target.
+			// Out of range, or no clear line. Go to the target.
 			this.retreating = false;
 			if (this.pathCooldown <= 0) {
 				this.wolf.getNavigation().moveTo(target, 1.0D);
@@ -211,8 +211,8 @@ public final class WolfMangudaiGoal extends Goal {
 		this.pathCooldown = Math.max(this.pathCooldown - 1, 0);
 		this.thrustCooldown = Math.max(this.thrustCooldown - 1, 0);
 		this.meleeCooldown = Math.max(this.meleeCooldown - 1, 0);
-		// A target that is in reach before the charge starts, for example one that caught up in the run up or that came in
-		// from the side, gets a bite. Then the wolf goes back to a new place for the next run up.
+		// A target that is in reach before the charge starts gets a bite. An example is a target that caught up in the run up
+		// or came in from the side. Then the wolf goes back to a new place for the next run up.
 		if (this.phase != Phase.CHARGE && this.meleeCooldown <= 0 && this.wolf.isWithinMeleeAttackRange(target)
 			&& this.wolf.level() instanceof ServerLevel level) {
 			this.wolf.swingForAttack(InteractionHand.MAIN_HAND);
@@ -251,7 +251,7 @@ public final class WolfMangudaiGoal extends Goal {
 	private void charge(LivingEntity target) {
 		Vec3 toTarget = new Vec3(target.getX() - this.wolf.getX(), 0.0D, target.getZ() - this.wolf.getZ());
 		if (!this.locked) {
-			// The wolf follows the target until it is close or has passed it. Then the line stays.
+			// The wolf follows the target until it is close or passes it. Then the line stays.
 			if (toTarget.length() < LOCK_DISTANCE || toTarget.dot(this.line) < 0.0D) {
 				this.locked = true;
 			} else {

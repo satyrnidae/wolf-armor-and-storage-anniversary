@@ -1,7 +1,7 @@
-// The fire speed of a Mangudai rider, in ticks. The numbers come from the vanilla mobs that use the same weapon:
-// the Skeleton draws a bow for 20 ticks, the Pillager loads a crossbow and holds it for 20 to 39 ticks, and the
-// Drowned throws a trident every 40 ticks. The bow also uses the closeness rule of RangedAttackGoal: a target that
-// is closer gets a faster and weaker shot. The class has no game classes, so a test can run it.
+// The fire speed of a Mangudai rider, in ticks. The numbers come from the vanilla mobs that use the same weapon. The
+// Skeleton draws a bow for 20 ticks. The Pillager loads a crossbow and holds it for 20 to 39 ticks. The Drowned throws
+// a trident every 40 ticks. The bow also uses the closeness rule of RangedAttackGoal. A target that is closer gets a
+// faster and weaker shot. The class has no game classes, so a test can run it.
 package dev.satyrn.wolfarmor.storage;
 
 public final class MangudaiTiming {
@@ -76,13 +76,15 @@ public final class MangudaiTiming {
 		return (float) Math.max(MIN_POWER, Math.min(1.0D, distance / BOW_RANGE));
 	}
 
-	/** The part of the draw at which a bow or a crossbow shows the next pull picture. The numbers are from the item models. */
+	/**
+	 * The part of the draw at which a bow or a crossbow shows the next pull picture. The numbers are from the item models.
+	 */
 	public static final double PULL_1 = 0.65D;
 	public static final double PULL_2 = 0.9D;
 
 	/**
 	 * The item definition of the weapon in a pull stage, or null if the weapon shows its plain model. The progress is the
-	 * part of the phase that has passed, from 0 to 1. A trident has no stages.
+	 * part of the phase that is past, from 0 to 1. A trident has no stages.
 	 */
 	public static String stage(MangudaiKind kind, MangudaiState.Phase phase, double progress) {
 		String name = switch (kind) {

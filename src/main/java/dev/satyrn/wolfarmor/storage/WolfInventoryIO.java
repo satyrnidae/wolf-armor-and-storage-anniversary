@@ -1,6 +1,6 @@
-// Saves and loads the state of a wolf in its save data. Slot numbers are kept, so empty slots stay empty.
-// A wolf from the datapack prototype has no "wolfarmor" compound. Its chest is in data.wolfarmor.inventory, in the item
-// format of a chest minecart. That list is read once. Slots 0 to 8 go to the inventory, the rest go to the overflow.
+// Saves and loads the state of a wolf in its save data. The code keeps slot numbers, so empty slots stay empty. A wolf
+// from the datapack prototype has no "wolfarmor" compound. Its chest is in data.wolfarmor.inventory, in the item format
+// of a chest minecart. The code reads that list once. Slots 0 to 8 go to the inventory, the rest go to the overflow.
 package dev.satyrn.wolfarmor.storage;
 
 import java.util.List;

@@ -73,14 +73,13 @@ public final class WolfName {
 	}
 
 	/**
-	 * The status part of the name: a sprite and "x" and the value for each stat, with a space between the stats. The
-	 * stats are the armor, the hearts and the food. A null value leaves out its stat. Returns null if all values are
-	 * null.
+	 * The status part of the name. It has a sprite, "x" and the value for each stat, with a space between the stats. The
+	 * stats are the armor, the hearts and the food. A null value leaves out its stat. Returns null if all values are null.
 	 *
-	 * @param armor  the armor value
+	 * @param armor the armor value
 	 * @param hearts the health in hearts
 	 * @param hunger the food level in drumsticks
-	 * @param kind   the look of the heart sprite
+	 * @param kind the look of the heart sprite
 	 */
 	public static Component status(Integer armor, Integer hearts, Integer hunger, WolfStatus.Kind kind) {
 		List<Component> stats = new ArrayList<>();

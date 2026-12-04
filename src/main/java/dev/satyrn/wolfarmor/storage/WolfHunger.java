@@ -1,4 +1,4 @@
-// Hunger of one wolf. A port of CreatureFoodStats of the 1.12.2 mod: food level, saturation and exhaustion.
+// Hunger of one wolf. A port of CreatureFoodStats of the 1.12.2 mod. It has food level, saturation and exhaustion.
 // Exhaustion lowers saturation and then the food level. A fed wolf heals. A starved wolf loses health.
 package dev.satyrn.wolfarmor.storage;
 

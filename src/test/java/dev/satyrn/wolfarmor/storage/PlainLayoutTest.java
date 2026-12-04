@@ -1,4 +1,4 @@
-// Checks the slot map of the plain wolf menu. The class has no game state, so no bootstrap is needed.
+// Checks the slot map of the plain wolf menu. The class has no game state, so the test needs no bootstrap.
 package dev.satyrn.wolfarmor.storage;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

@@ -1,5 +1,5 @@
-// Client options of the mod, read from config/wolfarmor-client.json. The file is written with the default values if it
-// is missing, and it is written again after a read, so new options appear in an old file.
+// Client options of the mod, read from config/wolfarmor-client.json. If the file is missing, the mod writes it with the
+// default values. The mod writes it again after each read, so new options appear in an old file.
 package dev.satyrn.wolfarmor.client;
 
 import com.google.gson.Gson;

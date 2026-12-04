@@ -1,8 +1,11 @@
-// The state of the Mangudai rider of one wolf. It is not saved. A load starts with no rider, and the first check makes one.
+// The state of the Mangudai rider of one wolf. It is not saved. A load starts with no rider, and the first check makes
+// one.
 package dev.satyrn.wolfarmor.storage;
 
 public final class MangudaiState {
-	/** The part of the cycle that the rider is in. A crossbow loads in DRAW, holds in HOLD, and fires at the end of HOLD. */
+	/**
+	 * The part of the cycle that the rider is in. A crossbow loads in DRAW, holds in HOLD, and fires at the end of HOLD.
+	 */
 	public enum Phase {
 		WAIT, DRAW, HOLD;
 
@@ -26,7 +29,10 @@ public final class MangudaiState {
 	public int checkTimer;
 	/** True if the chest changed. The next tick checks the source and the ammo again. */
 	public boolean dirty = true;
-	/** The look of the rider in degrees, from its own eyes to the target: the world yaw and the pitch (up is negative). */
+	/**
+	 * The look of the rider in degrees, from its own eyes to the target. It has the world yaw and the pitch (up is
+	 * negative).
+	 */
 	public float lookYaw;
 	public float lookPitch;
 	public float sentLookYaw;

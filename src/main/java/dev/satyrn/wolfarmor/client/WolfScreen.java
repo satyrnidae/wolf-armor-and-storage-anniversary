@@ -1,5 +1,5 @@
-// Screen of the wolf menu. It draws the wolf texture of the mod: the background with the armor slot and the wolf view,
-// the gear slots, the 3 by 3 chest or the empty chest tiles, and the remove chest button. The art is in
+// Screen of the wolf menu. It draws the wolf texture of the mod. That includes the background, the wolf view, the gear
+// slots and the remove chest button. It draws the 4 by 3 chest or the empty chest tiles. The art is in
 // textures/gui/container/wolf.png and the sprites are in textures/gui/sprites/container.
 package dev.satyrn.wolfarmor.client;
 
@@ -69,7 +69,7 @@ public class WolfScreen extends AbstractContainerScreen<WolfMenu> {
 		return wolf == null ? 0 : WolfStatsPanel.height(wolf, this.menu.foodLevel(), this.menu.absorption());
 	}
 
-	/** The height of the whole screen: the menu, the stats and the bottom edge. */
+	/** The height of the whole screen. It includes the menu, the stats and the bottom edge. */
 	private int totalHeight() {
 		int stats = this.statsHeight();
 		return stats > 0 ? WolfStatsPanel.FIRST_ROW_Y - 1 + stats + 4 : HEIGHT;
@@ -77,7 +77,7 @@ public class WolfScreen extends AbstractContainerScreen<WolfMenu> {
 
 	@Override
 	protected void init() {
-		// The screen is centered by its full height when it opens. The stats are known at this time, because the open
+		// The screen centers itself by its full height when it opens. The stats are known at this time, because the open
 		// payload carries them. The screen does not move when the stats change later.
 		super.init();
 		this.topPos = (this.height - this.totalHeight()) / 2;

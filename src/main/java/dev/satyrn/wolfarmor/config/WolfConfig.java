@@ -1,5 +1,5 @@
-// Server options of the mod, read from config/wolfarmor.json. The file is written with the default values if it is
-// missing, and it is written again after a read, so new options appear in an old file.
+// Server options of the mod, read from config/wolfarmor.json. If the file is missing, the mod writes it with the
+// default values. The mod writes it again after each read, so new options appear in an old file.
 package dev.satyrn.wolfarmor.config;
 
 import com.google.gson.Gson;
@@ -44,7 +44,7 @@ public final class WolfConfig {
 		if (Files.exists(path)) {
 			try (Reader reader = Files.newBufferedReader(path)) {
 				JsonObject json = JsonParser.parseReader(reader).getAsJsonObject();
-				// All options are read before one is applied, so an error leaves the defaults whole.
+				// The code reads all options before it applies one, so an error leaves the defaults whole.
 				boolean newHunger = bool(json, "hunger", hunger);
 				boolean newAutoEat = bool(json, "auto_eat", autoEat);
 				boolean newStarvation = bool(json, "starvation", starvation);

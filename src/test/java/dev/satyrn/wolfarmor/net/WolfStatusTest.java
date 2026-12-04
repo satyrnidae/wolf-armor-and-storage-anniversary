@@ -1,4 +1,5 @@
-// Checks the heart rules of the wolf status: the quarters of each heart, the sprites and the effect kinds.
+// Checks the heart rules of the wolf status. The checks cover the quarters of each heart, the sprites and the effect
+// kinds.
 package dev.satyrn.wolfarmor.net;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

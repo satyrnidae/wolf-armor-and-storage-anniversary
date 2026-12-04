@@ -1,6 +1,6 @@
 // Copies the stats of a wolf into its render state when the player looks at the wolf, and draws them under the name
-// tag. The extract hook decides if the wolf shows its stats in this frame. The draw hook runs where the name tag is
-// drawn.
+// tag. The extract hook decides if the wolf shows its stats in this frame. The draw hook runs where the game draws the
+// name tag.
 package dev.satyrn.wolfarmor.client.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;

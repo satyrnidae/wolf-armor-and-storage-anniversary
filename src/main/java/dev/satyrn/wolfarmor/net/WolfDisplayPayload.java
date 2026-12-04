@@ -1,5 +1,6 @@
-// Optional payload. It gives a client with the mod the items that a wolf shows on its body: a bow on the back, 2 tools on
-// the sides and a charm at the collar. The items come from all slots of the wolf, and the chest stays on the server.
+// Optional payload. It gives a client with the mod the items that a wolf shows on its body. Those are a bow on the
+// back, 2 tools on the sides and a charm at the collar. The items come from all slots of the wolf, and the chest stays
+// on the server.
 package dev.satyrn.wolfarmor.net;
 
 import dev.satyrn.wolfarmor.storage.WolfDisplay;

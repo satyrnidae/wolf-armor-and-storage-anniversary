@@ -1,4 +1,4 @@
-// The pose of a Mangudai rider for one frame, copied off the entity while the render state is extracted.
+// The pose of a Mangudai rider for one frame, The render state extraction copies it off the entity.
 package dev.satyrn.wolfarmor.client;
 
 import dev.satyrn.wolfarmor.storage.MangudaiKind;

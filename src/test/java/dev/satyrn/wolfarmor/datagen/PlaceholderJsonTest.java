@@ -1,4 +1,4 @@
-// Checks the JSON of the placeholder models and item definitions. Gson only, so no game bootstrap is needed.
+// Checks the JSON of the placeholder models and item definitions. Gson only, so the test needs no game bootstrap.
 package dev.satyrn.wolfarmor.datagen;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

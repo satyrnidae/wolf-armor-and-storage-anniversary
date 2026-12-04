@@ -1,7 +1,7 @@
-// The Mangudai rider of a wolf. A bow, a crossbow or a trident with the enchantment gives the wolf a small skeleton on its
-// back. The rider is not an entity. It is state of the wolf, and it shoots at the target of the wolf from its own eyes.
-// The rules: the rider needs a source item, an adult standing wolf with a target, no shield, no real passenger and ammo.
-// A change from yes to no sends the rider away with soul particles. The fire speeds are in MangudaiTiming.
+// The Mangudai rider of a wolf. A bow, a crossbow or a trident with the enchantment gives the wolf a small skeleton on
+// its back. The rider is not an entity. It is state of the wolf, and it shoots at the target of the wolf from its own
+// eyes. The rules require a source item, an adult standing wolf with a target, no shield, no real passenger and ammo. A
+// change from yes to no sends the rider away with soul particles. The fire speeds are in MangudaiTiming.
 package dev.satyrn.wolfarmor.storage;
 
 import dev.satyrn.wolfarmor.config.WolfConfig;
@@ -72,7 +72,9 @@ public final class Mangudai {
 		return holder != null && !stack.isEmpty() && EnchantmentHelper.getItemEnchantmentLevel(holder, stack) > 0;
 	}
 
-	/** True if the wolf holds an item with the enchantment in its main hand. The wolf fights with it, so it has no rider. */
+	/**
+	 * True if the wolf holds an item with the enchantment in its main hand. The wolf fights with it, so it has no rider.
+	 */
 	public static boolean armed(Wolf wolf, WolfData data, ServerLevel level) {
 		return enchanted(level, data.swapped ? data.stash : wolf.getMainHandItem());
 	}
@@ -163,8 +165,8 @@ public final class Mangudai {
 	}
 
 	/**
-	 * The look vector of the rider. It starts at the muzzle, the eyes of the rider, and not at the eyes of the wolf. It ends at
-	 * the point of the target that the shots aim at, and it has the same lift as the shots.
+	 * The look vector of the rider. It starts at the muzzle, the eyes of the rider, and not at the eyes of the wolf. It
+	 * ends at the point of the target that the shots aim at, and it has the same lift as the shots.
 	 */
 	private static void look(Wolf wolf, MangudaiState state, LivingEntity target) {
 		if (state.kind == MangudaiKind.SPEAR && state.phase == MangudaiState.Phase.DRAW) {
@@ -281,8 +283,8 @@ public final class Mangudai {
 
 	/**
 	 * A thrust of the spear rider at a target in reach. The hit is the damage of the wolf plus the kinetic boost of the
-	 * spear, which comes from the speed of the wolf along its look and against the speed of the target, as for a mob with
-	 * the spear. The spear needs the speed of its kinetic condition, so a wolf that walks does not hit. Returns true if it
+	 * spear. The boost uses the speed of the wolf along its look against the speed of the target, as for a mob with a
+	 * spear. The spear needs the speed of its kinetic condition, so a wolf that walks does not hit. Returns true if it
 	 * hit. The spear wears and the rider goes away if it breaks.
 	 */
 	public static boolean stab(Wolf wolf, ServerLevel level, WolfData data, LivingEntity target) {
@@ -348,8 +350,9 @@ public final class Mangudai {
 
 	/**
 	 * The height of the shot vector for a target dy higher than the muzzle at a flat distance. The vanilla mobs add 0.2 of
-	 * the distance, which is more than the drop of an arrow, so a rider that fires from low on a wolf shoots over a big foe.
-	 * This steps the flight of the arrow (speed 1.6, drag 0.99, gravity 0.05) and corrects the height until it hits the point.
+	 * the distance. That is more than the drop of an arrow, so a rider that fires from low on a wolf shoots over a big
+	 * foe. This steps the flight of the arrow (speed 1.6, drag 0.99, gravity 0.05) and corrects the height until it hits
+	 * the point.
 	 */
 	static double aimDy(double flat, double dy) {
 		if (flat < 1.0E-3D) {
@@ -472,7 +475,7 @@ public final class Mangudai {
 	}
 
 	private static boolean shootTrident(Wolf wolf, ServerLevel level, ItemStack weapon, LivingEntity target, Vec3 origin) {
-		// The thrown trident is a copy. It cannot be picked up, so the source never leaves the wolf.
+		// The thrown trident is a copy. A player cannot pick it up, so the source never leaves the wolf.
 		ItemStack copy = weapon.copyWithCount(1);
 		ThrownTrident trident = new ThrownTrident(level, wolf, copy);
 		trident.setPos(origin);

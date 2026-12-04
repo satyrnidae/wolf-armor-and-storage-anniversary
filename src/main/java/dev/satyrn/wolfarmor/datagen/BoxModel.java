@@ -1,8 +1,8 @@
-// Writes the item model of a box that was made for an entity model. An entity model gives each box a texture offset and
-// the faces get their pictures by a fixed rule. An item model needs a picture area for each face. This class finds the
-// areas, so the box looks the same in both. The model keeps the frame of the entity part: the item model gets the box
-// coordinates plus 8, because an item model is drawn around its middle, and the axes are not changed. The placement
-// matrix of the display entity does the rest, see WolfPlacement.chestPack.
+// Writes the item model of a box from an entity model. An entity model gives each box a texture offset and the faces
+// get their pictures by a fixed rule. An item model needs a picture area for each face. This class finds the areas, so
+// the box looks the same in both. The model keeps the frame of the entity part. The item model gets the box coordinates
+// plus 8, because the game draws an item model around its middle. The axes do not change. The placement matrix of the
+// display entity does the rest, see WolfPlacement.chestPack.
 package dev.satyrn.wolfarmor.datagen;
 
 import static dev.satyrn.wolfarmor.datagen.WolfTiers.array;
@@ -29,7 +29,7 @@ final class BoxModel {
 			this(texU, texV, x, y, z, width, height, depth, 0.0F, false, "");
 		}
 
-		/** The size of the box in the model: a turned limb lies along z, so its height and depth change places. */
+		/** The size of the box in the model. A turned limb lies along z, so its height and depth change places. */
 		float sizeY() {
 			return this.turned ? this.depth : this.height;
 		}
@@ -105,8 +105,8 @@ final class BoxModel {
 	}
 
 	/**
-	 * For a turned limb: the face of the upright limb that a face of the turned limb comes from. The limb hangs down in
-	 * the entity model and lies forward in the item model, so its lower end (y) is its front end (-z).
+	 * For a turned limb. This is the face of the upright limb that a face of the turned limb comes from. The limb hangs
+	 * down in the entity model and lies forward in the item model, so its lower end (y) is its front end (-z).
 	 */
 	private static final Map<String, String> TURNED_FACES = Map.of(
 		"down", "north", "up", "south", "north", "up", "south", "down", "west", "west", "east", "east");
@@ -116,8 +116,8 @@ final class BoxModel {
 	}
 
 	/**
-	 * The faces of a turned limb. The box has the size of the upright limb: width x height x depth in the texture. In
-	 * the item model the limb is width x depth x height, along z. A corner of the turned limb is the corner of the upright
+	 * The faces of a turned limb. The box has the size of the upright limb, width x height x depth in the texture. In the
+	 * item model the limb is width x depth x height, along z. A corner of the turned limb is the corner of the upright
 	 * limb with y and z exchanged and the new y flipped. The picture area of a face is that of the upright face. The face
 	 * gets the rotation that makes the corners fit.
 	 */
@@ -136,8 +136,8 @@ final class BoxModel {
 			}
 			JsonObject face = null;
 			for (int quadrant = 0; quadrant < 4 && face == null; quadrant++) {
-				// The vertex i takes the corner (i + quadrant) % 4 of the area: 0 is (minU, minV), 1 is (minU, maxV),
-				// 2 is (maxU, maxV) and 3 is (maxU, minV).
+				// The vertex i takes the corner (i + quadrant) % 4 of the area. Corner 0 is (minU, minV), 1 is (minU, maxV), 2 is
+				// (maxU, maxV) and 3 is (maxU, minV).
 				float[] first = uv[(4 - quadrant) % 4];
 				float[] third = uv[(6 - quadrant) % 4];
 				float[] second = uv[(5 - quadrant) % 4];
@@ -185,9 +185,9 @@ final class BoxModel {
 
 	/**
 	 * The item model of some boxes of an entity model. An entity model draws both sides of a face, but an item model draws
-	 * the outer side only. A box with the backface "all" also gets the inner side of its faces, so a clear part of the
-	 * texture shows the inside of the box. A box with no depth and the backface "north" or "south" has the picture on that
-	 * face only. The other face gets a mirrored copy of it.
+	 * the outer side only. A box with the backface "all" also gets the inner side of its faces. A clear part of the
+	 * texture then shows the inside of the box. A box with no depth and the backface "north" or "south" has the picture on
+	 * that face only. The other face gets a mirrored copy of it.
 	 */
 	static JsonObject model(final String texture, final int textureWidth, final int textureHeight, final Box... boxes) {
 		JsonArray elements = new JsonArray();
@@ -222,9 +222,9 @@ final class BoxModel {
 	}
 
 	/**
-	 * For each face of a box, a flat element on its plane with the face that looks the other way. The picture is mirrored,
-	 * so each point of the texture stays at the same place on the plane. The side faces change the u axis between opposite
-	 * sides. The top and the bottom face change the v axis.
+	 * For each face of a box, a flat element on its plane with the face that looks the other way. The mirror of the
+	 * picture keeps each point of the texture at the same place on the plane. The side faces change the u axis between
+	 * opposite sides. The top and the bottom face change the v axis.
 	 */
 	private static void backElements(final JsonArray elements, final float[] from, final float[] to,
 		final JsonObject faces) {

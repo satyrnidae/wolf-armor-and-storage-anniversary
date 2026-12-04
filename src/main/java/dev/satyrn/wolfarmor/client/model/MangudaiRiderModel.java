@@ -1,6 +1,6 @@
-// The Mangudai rider: a baby mob in a sitting pose on the back of the wolf. Each weapon has its own mob: a baby
-// skeleton for a bow, a baby pillager for a crossbow and a baby drowned for a trident. The boxes come from RiderBoxes.
-// The rider turns with its look. The legs hang over the sides and do not move. The arms take the bow pose, the crossbow
+// The Mangudai rider is a baby mob in a sitting pose on the back of the wolf. Each weapon has its own mob. A bow has a
+// baby skeleton, a crossbow has a baby pillager and a trident has a baby drowned. The boxes come from RiderBoxes. The
+// rider turns with its look. The legs hang over the sides and do not move. The arms take the bow pose, the crossbow
 // poses (load, hold) or the raised trident pose of the vanilla mobs.
 package dev.satyrn.wolfarmor.client.model;
 
@@ -55,8 +55,8 @@ public class MangudaiRiderModel extends EntityModel<WolfRenderState> {
 		RiderBoxes.Leg leg = RiderBoxes.leg(kind);
 		for (RiderBoxes.Part part : outer ? RiderBoxes.outerParts(kind) : RiderBoxes.parts(kind)) {
 			if (part.name().endsWith("_leg")) {
-				// The legs of a rider, as a mob has them on a mount: boxes from the hips, turned forward and a little out. The
-				// item model of a client without the mod cannot turn a box this way, so it has flat boxes.
+				// The legs of a rider, as a mob has them on a mount. The boxes start at the hips and turn forward and a little out.
+				// The item model of a client without the mod cannot turn a box this way, so it has flat boxes.
 				boolean left = part.name().startsWith("left");
 				float half = leg.width() / 2.0F;
 				float grow = part.boxes().get(0).grow();
@@ -81,7 +81,7 @@ public class MangudaiRiderModel extends EntityModel<WolfRenderState> {
 		super.setupAnim(state);
 		WolfExtras extras = ((FabricRenderState) state).getData(WolfExtras.KEY);
 		MangudaiPose pose = extras == null ? null : extras.mangudai();
-		// The rider has its own look: from its eyes to the target. Without a pose it follows the head of the wolf.
+		// The rider has its own look, from its eyes to the target. Without a pose it follows the head of the wolf.
 		float yaw = (pose == null ? state.yRot : lookYaw(pose, state)) * DEGREES;
 		float pitch = (pose == null ? state.xRot : pose.lookPitch()) * DEGREES;
 		this.seat.yRot = yaw;
@@ -108,7 +108,10 @@ public class MangudaiRiderModel extends EntityModel<WolfRenderState> {
 		return Mth.wrapDegrees(pose.lookYaw() - state.bodyRot);
 	}
 
-	/** The arms follow the vanilla poses: the Skeleton bow pose, the Pillager crossbow poses and the Drowned trident. */
+	/**
+	 * The arms follow the vanilla poses. Those are the Skeleton bow pose, the Pillager crossbow poses and the Drowned
+	 * trident pose.
+	 */
 	private void arms(final MangudaiPose pose, final float pitch) {
 		MangudaiKind kind = pose.kind();
 		MangudaiState.Phase phase = pose.phase();
@@ -119,7 +122,7 @@ public class MangudaiRiderModel extends EntityModel<WolfRenderState> {
 		this.rightArm.yRot = 0.0F;
 		switch (kind) {
 			case BOW -> {
-				// The aiming pose of the Skeleton, in all phases: both arms up at the target, the left arm turned in.
+				// The aiming pose of the Skeleton, in all phases. Both arms point up at the target and the left arm turns in.
 				this.rightArm.yRot = -0.1F;
 				this.leftArm.yRot = 0.5F;
 				this.rightArm.xRot = -(float) (Math.PI / 2.0D) + pitch;

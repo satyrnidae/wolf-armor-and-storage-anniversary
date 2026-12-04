@@ -35,7 +35,7 @@ public final class WolfAutoEat {
 			return;
 		}
 		if (data.swapped && data.eatItem == null) {
-			// The wolf was saved in a meal. Give the main hand item back.
+			// The game saved the wolf in a meal. Give the main hand item back.
 			restore(wolf, data);
 		}
 		if (data.eatCooldown > 0) {
@@ -62,8 +62,8 @@ public final class WolfAutoEat {
 	}
 
 	/**
-	 * Food that a player put in the main hand of the wolf. The wolf eats it, with or without a chest. The meal takes the same
-	 * time as a meal from the chest, and the wolf leaves it for an open menu or a changed hand. Returns true while
+	 * Food that a player put in the main hand of the wolf. The wolf eats it, with or without a chest. The meal takes the
+	 * same time as a meal from the chest, and the wolf leaves it for an open menu or a changed hand. Returns true while
 	 * the meal runs or starts, so the chest meal waits.
 	 */
 	private static boolean mouthMeal(Wolf wolf, ServerLevel level, WolfData data) {
@@ -151,8 +151,9 @@ public final class WolfAutoEat {
 	}
 
 	/**
-	 * Spawns 1 item particle. This is the position and velocity code of the 1.12.2 mod (WolfEatMessage), which is also
-	 * the code of the vanilla player eat particles: a random point in front of the eyes, turned by the pitch and yaw.
+	 * Spawns 1 item particle. This is the position and velocity code of the 1.12.2 mod (WolfEatMessage). It is also the
+	 * code of the vanilla player eat particles. It picks a random point in front of the eyes and turns it by the pitch and
+	 * yaw.
 	 */
 	static void particle(Wolf wolf, ServerLevel level, Item item) {
 		RandomSource random = wolf.getRandom();
@@ -192,8 +193,8 @@ public final class WolfAutoEat {
 	}
 
 	/**
-	 * True if a tamed wolf needs food: with hunger, it misses 2 or more food points or it is hurt and has no saturation.
-	 * Without hunger, it is hurt.
+	 * True if a tamed wolf needs food. With hunger, the wolf needs food if it misses 2 or more food points, or if it is
+	 * hurt and has no saturation. Without hunger, it is hurt.
 	 */
 	static boolean needsFood(Wolf wolf, WolfData data) {
 		float damage = wolf.getMaxHealth() - wolf.getHealth();

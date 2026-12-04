@@ -1,8 +1,8 @@
 // The tier table of the seven wolf armors, and the JSON of their item stacks. This replaces tiers.js. The data
-// generators and the runtime code read the same table, so a stack is defined once.
-// Defense, toughness and knockback mirror WolfArmorItem.java: the sum of the four player slots for defense, x4 for
-// toughness and knockback resistance. A tier rides a vanilla base item. Leather rides leather horse armor, the dyeable
-// one. Nothing else is in #dyeable, so nothing else can be dyed. Chainmail is unobtainable and rides iron horse armor.
+// generators and the runtime code read the same table, so the code defines a stack once. Defense, toughness and
+// knockback mirror WolfArmorItem.java. Defense is the sum of the four player slots. Toughness and knockback resistance
+// are 4 times that sum. A tier uses a vanilla base item. Leather uses leather horse armor, the dyeable one. Nothing
+// else is in #dyeable, so the player cannot dye anything else. Chainmail is unobtainable and uses iron horse armor.
 package dev.satyrn.wolfarmor.datagen;
 
 import com.google.gson.JsonArray;
@@ -48,9 +48,9 @@ public final class WolfTiers {
 		new Tier("diamond", "Diamond Wolf Armor", "minecraft:diamond_horse_armor", 20, 8, 0, 429, "minecraft:diamond",
 			"minecraft:item.armor.equip_diamond", false, false,
 			new Craft("minecraft:diamond", "minecraft:diamond_helmet", "minecraft:diamond_boots")),
-		// No crafting recipe, give and loot only. The one route in the game is the vanilla netherite horse armor
-		// smithing recipe, see NetheriteUpgrade. It rides netherite horse armor, so that recipe, which takes diamond
-		// horse armor, cannot take a finished one back.
+		// No crafting recipe, give and loot only. The one route in the game is the vanilla netherite horse armor smithing
+		// recipe, see NetheriteUpgrade. It uses netherite horse armor, so that recipe, which takes diamond horse armor,
+		// cannot take a finished one back.
 		new Tier("netherite", "Netherite Wolf Armor", "minecraft:netherite_horse_armor", 20, 12, 0.4, 481,
 			"minecraft:netherite_ingot", "minecraft:item.armor.equip_netherite", false, true, null));
 
@@ -104,8 +104,9 @@ public final class WolfTiers {
 		// An item only counts as damageable with both of these. Horse armor bases carry neither by default.
 		c.addProperty("minecraft:damage", 0);
 		c.add("minecraft:repairable", obj("items", t.repair()));
-		// No equip_on_interact: that path skips vanilla checks, so a player could armor a pup or a wolf nobody owns.
-		// Without it, the interact code of the wolf equips the armor. That code wants a tamed adult wolf of the player.
+		// The stack has no equip_on_interact. That path skips vanilla checks, so a player could armor a pup or a wolf that
+		// nobody owns. Without it, the interact code of the wolf equips the armor. That code wants a tamed adult wolf of the
+		// player.
 		c.add("minecraft:equippable", obj("slot", "body", "allowed_entities", "minecraft:wolf", "asset_id",
 			"wolfarmor:" + t.id(), "equip_sound", t.equipSound(), "dispensable", true, "swappable", false,
 			"damage_on_hurt", true, "can_be_sheared", true, "shearing_sound", "minecraft:item.armor.unequip_wolf"));
@@ -159,8 +160,8 @@ public final class WolfTiers {
 	}
 
 	/**
-	 * The pool that the dungeon chests get: 1 to 3 rolls, with nothing at weight 60, iron armor at 15, golden armor at 10
-	 * and diamond armor at 5. DungeonLoot adds it to chests/simple_dungeon.
+	 * The pool that the dungeon chests get. It has 1 to 3 rolls, with nothing at weight 60, iron armor at 15, golden armor
+	 * at 10 and diamond armor at 5. DungeonLoot adds it to chests/simple_dungeon.
 	 */
 	public static JsonObject dungeonPool() {
 		JsonArray entries = array(obj("type", "minecraft:empty", "weight", 60));

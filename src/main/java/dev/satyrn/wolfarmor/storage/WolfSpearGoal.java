@@ -113,8 +113,8 @@ public final class WolfSpearGoal extends Goal {
 	}
 
 	/**
-	 * The gap between the two boxes in blocks. It is 0 if they overlap. The height counts, because a target on lower
-	 * ground is not in the attack box of the vanilla range check, and the wolf must reach it with the spear.
+	 * The gap between the two boxes in blocks. It is 0 if they overlap. The height counts. A target on lower ground is not
+	 * in the attack box of the vanilla range check, and the wolf must reach it with the spear.
 	 */
 	private static double gap(AABB a, AABB b) {
 		double dx = Math.max(0.0D, Math.max(a.minX - b.maxX, b.minX - a.maxX));
@@ -126,7 +126,7 @@ public final class WolfSpearGoal extends Goal {
 	/**
 	 * Chooses the direction to step back. If the target moves, the wolf tries first to go across the path of the target,
 	 * on the side that is farther from the target. Then it tries to go straight away, then to turn to the sides, which
-	 * walks it around the target. A direction is refused if its spot or the middle of the step has no safe ground.
+	 * walks it around the target. The goal refuses a direction if its spot or the middle of the step has no safe ground.
 	 * Returns null if no direction is safe. The wolf then holds its place.
 	 */
 	private Vec3 chooseStep(LivingEntity target) {
@@ -156,7 +156,7 @@ public final class WolfSpearGoal extends Goal {
 		return null;
 	}
 
-	/** Moves the wolf along a world direction for 1 tick. The wolf keeps its facing: it steps back or to the side. */
+	/** Moves the wolf along a world direction for 1 tick. The wolf keeps its facing. It steps back or to the side. */
 	private void strafe(Vec3 direction) {
 		double yaw = Math.toRadians(this.wolf.getYRot());
 		double forward = -Math.sin(yaw) * direction.x + Math.cos(yaw) * direction.z;
@@ -171,14 +171,16 @@ public final class WolfSpearGoal extends Goal {
 	}
 
 	/**
-	 * The path types that hurt a wolf that stands there, as the vanilla path finder knows them: cactus, berry bush, fire,
-	 * lava, wither rose, dripstone, and the spots next to fire, lava and the damaging blocks.
+	 * The path types that hurt a wolf that stands there, as the vanilla path finder knows them. They are cactus, berry
+	 * bush, fire, lava, wither rose, dripstone, and the spots next to fire, lava and the damaging blocks.
 	 */
 	private static final Set<PathType> DANGEROUS = EnumSet.of(PathType.DAMAGING, PathType.DAMAGING_IN_NEIGHBOR,
 		PathType.FIRE, PathType.FIRE_IN_NEIGHBOR, PathType.LAVA, PathType.DAMAGE_CAUTIOUS, PathType.POWDER_SNOW,
 		PathType.ON_TOP_OF_POWDER_SNOW);
 
-	/** True if a wolf must not step on the spot. The vanilla path type of the block says so, and so do campfires and magma. */
+	/**
+	 * True if a wolf must not step on the spot. The vanilla path type of the block says so, and so do campfires and magma.
+	 */
 	private static boolean dangerous(Mob mob, BlockPos pos) {
 		return DANGEROUS.contains(WalkNodeEvaluator.getPathTypeStatic(mob, pos));
 	}
@@ -244,8 +246,8 @@ public final class WolfSpearGoal extends Goal {
 			this.wolf.lookAt(target, 30.0F, 30.0F);
 		}
 
-		// The vanilla check widens the box of the wolf on the sides only. A target below the wolf is out of it, so the check
-		// of the spear, the distance from the eye to the box of the target, decides as well.
+		// The vanilla check widens the box of the wolf on the sides only. A target below the wolf is out of it. So the check
+		// of the spear decides as well. That check is the distance from the eye to the box of the target.
 		boolean inRange = this.wolf.isWithinMeleeAttackRange(target)
 			|| range.isInRange(this.wolf, target.getBoundingBox(), 0.0D);
 		if (this.attackCooldown <= 0 && inRange && this.wolf.getSensing().hasLineOfSight(target)) {

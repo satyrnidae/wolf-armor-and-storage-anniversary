@@ -1,5 +1,5 @@
-// Writes the JSON of the data pack and of the resource pack from the tier table: recipes, loot tables, item tags,
-// advancements, equipment assets, item model definitions, item models, sounds and the lang file.
+// Writes the JSON of the data pack and of the resource pack from the tier table. The files are recipes, loot tables,
+// item tags, advancements, equipment assets, item model definitions, item models, sounds and the lang file.
 package dev.satyrn.wolfarmor.datagen;
 
 import static dev.satyrn.wolfarmor.datagen.WolfTiers.array;
@@ -70,7 +70,8 @@ public final class WolfJsonProvider implements DataProvider {
 		this.save(cache, saves, data, "tags/item", "wolfarmor", "charms", tag(
 			"minecraft:totem_of_undying", "minecraft:bell"));
 
-		// Mangudai. It is a treasure enchantment that villagers may trade. It is not in in_enchanting_table: it is too strong.
+		// Mangudai. It is a treasure enchantment that villagers may trade. It is not in in_enchanting_table, because it is
+		// too strong.
 		this.save(cache, saves, data, "enchantment", "wolfarmor", "mangudai", MangudaiJson.enchantment());
 		this.save(cache, saves, data, "tags/item/enchantable", "wolfarmor", "mangudai", MangudaiJson.tag(
 			"minecraft:bow", "minecraft:crossbow", "minecraft:trident", "#minecraft:spears"));
@@ -90,7 +91,7 @@ public final class WolfJsonProvider implements DataProvider {
 
 	private void assets(CachedOutput cache, List<CompletableFuture<?>> saves) {
 		PackOutput.Target assets = PackOutput.Target.RESOURCE_PACK;
-		// One image per layer. The vanilla glint is drawn on the first layer only, so the belt, straps and plates are
+		// One image per layer. The game draws the vanilla glint on the first layer only, so the belt, straps and plates are
 		// one image. Leather keeps its overlay as a second layer, because the base is dyed and the overlay is not.
 		for (Tier tier : WolfTiers.TIERS) {
 			JsonObject layer = obj("texture", "wolfarmor:" + tier.id());
@@ -122,8 +123,9 @@ public final class WolfJsonProvider implements DataProvider {
 			this.save(cache, saves, assets, "items", "wolfarmor", texture + "_slot", placeholderDefinition(texture));
 		}
 
-		// The chest of a wolf for a client without the mod: one item model for each pack, with the boxes of WolfChestModel.
-		// The texture is a copy of entity/wolf/chest.png in the item folder, because an item model needs it in the atlas.
+		// The chest of a wolf for a client without the mod. It has one item model for each pack, with the boxes of
+		// WolfChestModel. The texture is a copy of entity/wolf/chest.png in the item folder, because an item model needs it
+		// in the atlas.
 		this.save(cache, saves, assets, "models/item", "wolfarmor", "wolf_chest_right", BoxModel.model(
 			"wolfarmor:item/wolf_chest", 16, 32, new BoxModel.Box(0, 0, 3, -2, 0, 2, 2, 5),
 			new BoxModel.Box(0, 7, 3, 0, 0, 3, 4, 5)));
@@ -135,8 +137,8 @@ public final class WolfJsonProvider implements DataProvider {
 				obj("model", obj("type", "minecraft:model", "model", "wolfarmor:item/" + pack)));
 		}
 
-		// The Mangudai rider for a client without the mod: a model with the boxes of RiderBoxes, and the pull stages of
-		// the weapon that it holds. The models use the entity textures directly.
+		// The Mangudai rider for a client without the mod. It has a model with the boxes of RiderBoxes, and the pull stages
+		// of the weapon that it holds. The models use the entity textures directly.
 		for (dev.satyrn.wolfarmor.storage.MangudaiKind kind : MangudaiJson.RIDERS) {
 			String name = dev.satyrn.wolfarmor.display.RiderBoxes.modelName(kind);
 			this.save(cache, saves, assets, "models/item", "wolfarmor", name, MangudaiJson.riderModel(kind, false));
@@ -162,7 +164,7 @@ public final class WolfJsonProvider implements DataProvider {
 	}
 
 	/**
-	 * The model of a placeholder: one flat square with the texture, scaled in the GUI from 16 to 18 pixels to fill a
+	 * The model of a placeholder. It is one flat square with the texture. The GUI scales it from 16 to 18 pixels to fill a
 	 * slot. The front light keeps the color of the texture.
 	 */
 	static JsonObject placeholderModel(String texture) {

@@ -1,5 +1,5 @@
-// Builds the extras that the wolf layers draw: the item models, the totem swing and the Mangudai rider pose. The
-// render mixin calls it once for each wolf and frame, so the logic is here and not in the mixin.
+// Builds the extras that the wolf layers draw. The extras are the item models, the totem swing and the Mangudai rider
+// pose. The render mixin calls it once for each wolf and frame, so the logic is here and not in the mixin.
 package dev.satyrn.wolfarmor.client;
 
 import dev.satyrn.wolfarmor.display.WolfPlacement;
@@ -27,8 +27,8 @@ public final class WolfExtrasBuilder {
 
 		var resolver = Minecraft.getInstance().getItemModelResolver();
 		ItemStackRenderState held = new ItemStackRenderState();
-		// While the wolf eats, the server swaps the food into the main hand, so this shows the food too.
-		// A shield or a totem in the main hand is drawn on the back or at the collar instead, as in the off hand.
+		// While the wolf eats, the server swaps the food into the main hand, so this shows the food too. The layers draw a
+		// shield or a totem in the main hand on the back or at the collar, as in the off hand.
 		ItemStack mainHand = entity.getMainHandItem();
 		// The server found the bow, the side tools and the charm in all slots of the wolf, the chest too.
 		WolfDisplay display = ClientWolfDisplay.get(entity.getId());

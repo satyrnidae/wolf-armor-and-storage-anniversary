@@ -1,5 +1,6 @@
-// Tells which gear items a wolf wears on its back: a shield, a totem or a bell. The items are found by component, so a modded item
-// with the same component works. A shield or a totem works in the off hand and in the main hand of the wolf.
+// Tells which gear items a wolf wears on its back. They are a shield, a totem or a bell. The code finds the items by
+// component, so a modded item with the same component works. A shield or a totem works in the off hand and in the main
+// hand of the wolf.
 package dev.satyrn.wolfarmor.storage;
 
 import net.minecraft.core.component.DataComponents;

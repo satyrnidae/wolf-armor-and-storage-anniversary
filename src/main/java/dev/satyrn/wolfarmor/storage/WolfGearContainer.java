@@ -1,6 +1,5 @@
-// The gear of a wolf as a container, for the slots of the wolf menu: slot 0 is the body armor, slot 1 is the main hand,
-// slot 2 is the off hand.
-// It reads and writes the real equipment of the wolf, so nothing is stored twice.
+// The gear of a wolf as a container, for the slots of the wolf menu. Slot 0 is the body armor, slot 1 is the main hand
+// and slot 2 is the off hand. It reads and writes the real equipment of the wolf, so the code stores nothing twice.
 package dev.satyrn.wolfarmor.storage;
 
 import net.minecraft.world.Container;

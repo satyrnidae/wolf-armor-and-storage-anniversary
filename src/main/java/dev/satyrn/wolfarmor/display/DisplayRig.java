@@ -1,6 +1,6 @@
 // The display entities of one wolf for the players without the mod. A player with the mod sees the items with the
 // render layers. A player without the mod sees item display entities, which exist only in packets. The server never
-// adds them to a level. The rig finds the items of the wolf, builds one display entity for each item, and sends the
+// adds them to a level. The rig finds the items of the wolf and builds one display entity for each item. It sends the
 // changes to each player that tracks the wolf and has no mod. The rig is not saved with the wolf.
 package dev.satyrn.wolfarmor.display;
 
@@ -71,7 +71,7 @@ public final class DisplayRig {
 		MOUTH, SHIELD, SLUNG, SIDE_1, SIDE_2, CHARM, CHEST_LEFT, CHEST_RIGHT, RIDER, RIDER_ITEM
 	}
 
-	/** What a slot must show: the item, how the item is drawn and where it sits. */
+	/** What a slot must show. That is the item, how to draw the item and where it sits. */
 	private record Desired(ItemStack stack, ItemDisplayContext context, org.joml.Matrix4f matrix) {
 	}
 
@@ -121,7 +121,7 @@ public final class DisplayRig {
 		data.rig.update(wolf, level, targets);
 	}
 
-	/** A player stops to track the wolf. The player gets no more packets, so the entities are removed at once. */
+	/** A player stops to track the wolf. The player gets no more packets, so the rig removes the entities at once. */
 	public static void untrack(ServerPlayer player, Wolf wolf) {
 		DisplayRig rig = WolfStorage.of(wolf).rig;
 		if (rig == null) {

@@ -1,6 +1,6 @@
-// Adds the wolf armors to the creative menu. The mod registers no items, so each stack is a
-// vanilla base item with components. The stack data is read from the loot tables in the mod jar, the same data the
-// give functions and the server use. The creative menu is client only, so this class runs on the client.
+// Adds the wolf armors to the creative menu. The mod registers no items, so each stack is a vanilla base item with
+// components. The mod reads the stack data from the loot tables in its jar. The give functions and the server use the
+// same data. The creative menu is client only, so this class runs on the client.
 package dev.satyrn.wolfarmor.client;
 
 import com.google.gson.JsonElement;

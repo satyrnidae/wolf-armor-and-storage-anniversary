@@ -1,8 +1,7 @@
-// What a player does to a wolf: attach or remove the chest, open the inventory.
-// Only the owner may do any of it, and a pup refuses all of it. The first matching action wins, in this order:
-// chest item attaches, any use while sneaking opens the inventory. The wolf menu removes the chest.
-// Food is the exception:
-// the food of the wolf is fed, and other food gets the vanilla handling.
+// What a player does to a wolf. A player may attach or remove the chest or open the inventory. Only the owner may do
+// any of it, and a pup refuses all of it. The first matching action wins, in this order. A chest item attaches. Any use
+// while sneaking opens the inventory. The wolf menu removes the chest. Food is the exception. The player feeds the food
+// of the wolf, and other food gets the vanilla handling.
 package dev.satyrn.wolfarmor.storage;
 
 import dev.satyrn.wolfarmor.config.WolfConfig;
@@ -35,7 +34,7 @@ public final class WolfActions {
 	private WolfActions() {
 	}
 
-	/** True if the wolf is an adult wolf of this player. Tamed pups and wolves of others are refused. */
+	/** True if the wolf is an adult wolf of this player. The code refuses tamed pups and wolves of others. */
 	public static boolean mayUse(ServerPlayer player, Wolf wolf) {
 		return wolf.isTame() && !wolf.isBaby() && wolf.isOwnedBy(player);
 	}
@@ -93,9 +92,9 @@ public final class WolfActions {
 	}
 
 	/**
-	 * The breed handling of Animal.mobInteract, without the vanilla heal that comes before it for a hurt wolf.
-	 * An adult in love mode or a pup that grows consumes the food. Otherwise the food is refused and kept.
-	 * Always true, because the use of the food is handled here.
+	 * The breed handling of Animal.mobInteract, without the vanilla heal that comes before it for a hurt wolf. An adult in
+	 * love mode or a pup that grows consumes the food. Otherwise the code refuses the food and keeps it. Always true,
+	 * because this code handles the use of the food.
 	 */
 	private static boolean breed(ServerPlayer player, Wolf wolf, ItemStack held) {
 		int age = wolf.getAge();
@@ -127,7 +126,7 @@ public final class WolfActions {
 
 	/**
 	 * The remove chest button of the wolf screen. The player must have the menu of this wolf open and own the wolf, and
-	 * the wolf must have a chest. The menu closes after the chest is removed.
+	 * the wolf must have a chest. The menu closes after the code removes the chest.
 	 */
 	public static void removeChestFromMenu(ServerPlayer player, int wolfId) {
 		if (!(player.containerMenu instanceof WolfMenu menu)
@@ -153,7 +152,7 @@ public final class WolfActions {
 		}
 	}
 
-	/** The chest slot of the plain menu. The menu closes after the chest is removed. */
+	/** The chest slot of the plain menu. The menu closes after the code removes the chest. */
 	static void removeChestFromMenu(ServerPlayer player, Wolf wolf) {
 		WolfData data = WolfStorage.of(wolf);
 		if (data.chest && mayUse(player, wolf)) {

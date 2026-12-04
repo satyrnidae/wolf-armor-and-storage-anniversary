@@ -1,9 +1,9 @@
-// The boxes of the Mangudai riders. Each weapon has its own rider: a baby skeleton for a bow, a baby pillager for a
-// crossbow and a baby drowned for a trident. The numbers come from mangudai_enchant_model.jem, from
+// The boxes of the Mangudai riders. Each weapon has its own rider. A bow has a baby skeleton, a crossbow has a baby
+// pillager and a trident has a baby drowned. The numbers come from mangudai_enchant_model.jem, from
 // mangudai_enchant_pillager_model.jem and from the baby zombie model of the game. The boxes are in model pixels in the
-// frame of an entity model: y is down and the front is -z. The origin is the middle of the hips, on the top of the back
-// of the wolf. The client model and the datagen of the item model for clients without the mod both read this class, so
-// they cannot differ.
+// frame of an entity model. In that frame, y is down and the front is -z. The origin is the middle of the hips, on the
+// top of the back of the wolf. The client model and the datagen of the item model for clients without the mod both read
+// this class, so they cannot differ.
 package dev.satyrn.wolfarmor.display;
 
 import dev.satyrn.wolfarmor.storage.MangudaiKind;
@@ -20,7 +20,7 @@ public final class RiderBoxes {
 	/**
 	 * A box. The corner is relative to the pivot of its part. The grow is the inflation of the box on every side. The
 	 * backface is for the item model of a client without the mod, which draws the outer side of a face only. "all" adds
-	 * the inner side to every face. "north" or "south" is for a box with no depth: that face has the picture and the other
+	 * the inner side to every face. "north" or "south" is for a box with no depth. That face has the picture and the other
 	 * face gets a copy of it.
 	 */
 	public record Box(int texU, int texV, float x, float y, float z, int width, int height, int depth, float grow,
@@ -102,7 +102,7 @@ public final class RiderBoxes {
 	/** The baby zombie model of the game, which the baby drowned uses. The hips are at y 20 in that model. */
 	private static final List<Part> DROWNED = drowned(0.0F);
 
-	/** The outer layer of the baby drowned: the same model with its own texture and boxes grown by 0.25. */
+	/** The outer layer of the baby drowned. It is the same model with its own texture and boxes grown by 0.25. */
 	private static final List<Part> DROWNED_OUTER = drowned(0.25F);
 
 	private RiderBoxes() {
@@ -126,7 +126,7 @@ public final class RiderBoxes {
 	}
 
 	/**
-	 * A leg for the item model of a client without the mod. The item model cannot turn a box to the sitting pose, so the
+	 * A leg for the item model of a client without the mod. The item model cannot turn a box to the sitting pose. So the
 	 * leg is a turned box that lies forward from the hips on the back of the wolf. The box has the texture size of the
 	 * upright leg, see BoxModel.
 	 */

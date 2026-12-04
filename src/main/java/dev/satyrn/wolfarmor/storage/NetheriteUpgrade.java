@@ -31,7 +31,7 @@ public final class NetheriteUpgrade {
 		if (upgraded == null) {
 			return result;
 		}
-		// The damage of the base carries over, so the wear is kept.
+		// The damage of the base carries over, so the wear stays.
 		upgraded.setDamageValue(result.getDamageValue());
 		return upgraded;
 	}

@@ -1,5 +1,5 @@
-// The values the stats under the name tag need, copied off the wolf while the render state is extracted. A frame draws
-// from this record only.
+// The values that the stats under the name tag need. The render state extraction copies them off the wolf. A frame
+// draws from this record only.
 package dev.satyrn.wolfarmor.client;
 
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;

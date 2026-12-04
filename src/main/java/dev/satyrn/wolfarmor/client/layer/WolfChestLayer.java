@@ -12,7 +12,7 @@ import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.WolfRenderState;
 import net.minecraft.resources.Identifier;
 
-/** Draws the chest on the wolf's flanks. Grown wolves only, the pack was never scaled for pups. */
+/** Draws the chest on the flanks of the wolf. It draws for adult wolves only, because the pack has no pup size. */
 public class WolfChestLayer extends RenderLayer<WolfRenderState, WolfModel> {
 	private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath("wolfarmor", "textures/entity/wolf/chest.png");
 

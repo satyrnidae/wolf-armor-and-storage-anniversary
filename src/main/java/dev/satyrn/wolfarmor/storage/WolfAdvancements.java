@@ -1,5 +1,5 @@
 // Awards the two advancements of the mod to the owner of a wolf. Both use the impossible trigger, so only this class
-// grants them. An action grants one at once: the wolf gets a mod item in the body armor slot, or the wolf gets a chest.
+// grants them. An action grants one at once. The wolf gets a mod item in the body armor slot, or the wolf gets a chest.
 package dev.satyrn.wolfarmor.storage;
 
 import net.minecraft.advancements.AdvancementHolder;
@@ -23,7 +23,7 @@ public final class WolfAdvancements {
 		}
 	}
 
-	/** Call after a chest was attached to the wolf. Awards wolf_pack. */
+	/** Call after the chest attaches to the wolf. Awards wolf_pack. */
 	public static void onChest(Wolf wolf) {
 		award(wolf, "wolf_pack", "wolf_backpack");
 	}

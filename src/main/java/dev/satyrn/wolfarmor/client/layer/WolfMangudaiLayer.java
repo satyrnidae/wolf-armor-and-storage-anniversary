@@ -93,7 +93,7 @@ public class WolfMangudaiLayer extends RenderLayer<WolfRenderState, WolfModel> {
 			return;
 		}
 		poseStack.pushPose();
-		// The weapon is in the right hand of the rider. It follows the arm, as the item of a vanilla mob does: move to the
+		// The weapon is in the right hand of the rider. It follows the arm, as the item of a vanilla mob does. Move to the
 		// hand, then turn the item to point along the arm.
 		model.translateToHand(poseStack);
 		if (pose.kind() == MangudaiKind.SPEAR && pose.phase() == MangudaiState.Phase.DRAW) {

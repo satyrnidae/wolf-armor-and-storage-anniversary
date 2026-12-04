@@ -1,5 +1,5 @@
-// Sends the display items of a wolf to the players that have the mod. A player gets them when the wolf starts to be
-// tracked, and all tracking players get them again when the items change. The check runs twice each second.
+// Sends the display items of a wolf to the players that have the mod. A player gets them when the player starts to
+// track the wolf, and all tracking players get them again when the items change. The check runs twice each second.
 package dev.satyrn.wolfarmor.net;
 
 import dev.satyrn.wolfarmor.storage.WolfData;

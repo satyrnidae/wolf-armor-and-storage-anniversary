@@ -1,7 +1,8 @@
-// The items that a wolf shows on its body, found in all of its slots: the main hand, the off hand and the chest.
-// The server finds them and sends them to the clients with the mod, because the chest stays on the server.
-// Slung: the first bow, crossbow, sword, spear or trident in the chest. Sides: the first 2 pickaxes, shovels or hoes, or axes in the chest. Charm: the totem in the off hand, or
-// the first item of the tag wolfarmor:charms.
+// The items that a wolf shows on its body. The code finds them in all slots of the wolf. The slots are the main hand,
+// the off hand and the chest. The server finds them and sends them to the clients with the mod, because the chest stays
+// on the server. Slung: the first bow, crossbow, sword, spear or trident in the chest. Sides: the first 2 pickaxes,
+// shovels or hoes, or axes in the chest. Charm: the totem in the off hand, or the first item of the tag
+// wolfarmor:charms.
 package dev.satyrn.wolfarmor.storage;
 
 import java.util.ArrayList;
@@ -38,10 +39,10 @@ public record WolfDisplay(ItemStack slung, ItemStack side1, ItemStack side2, Ite
 		List<ItemStack> sides = new ArrayList<>();
 		for (int i = 0; i < toolOrder.size(); i++) {
 			ItemStack stack = toolOrder.get(i);
-			// An axe in a hand is wielded in the mouth. It hangs from the side only when it is in the chest.
+			// The wolf wields an axe from a hand in its mouth. It hangs from the side only when it is in the chest.
 			boolean sideTool = stack.is(ItemTags.PICKAXES) || stack.is(ItemTags.SHOVELS) || stack.is(ItemTags.HOES)
 				|| (i >= 2 && stack.is(ItemTags.AXES));
-			// Only the chest counts for the back. The first 2 entries are the hands, where a sword or a spear is wielded.
+			// Only the chest counts for the back. The first 2 entries are the hands, where the wolf wields a sword or a spear.
 			// The rider holds its source item, so it does not lie on the back.
 			boolean riderItem = data.mangudai.present() && data.mangudai.slot == i - 2;
 			if (slung.isEmpty() && i >= 2 && WolfGear.isSlungWeapon(stack) && !riderItem) {
@@ -56,8 +57,8 @@ public record WolfDisplay(ItemStack slung, ItemStack side1, ItemStack side2, Ite
 	}
 
 	/**
-	 * The real stack that is shown as the charm: the totem in the off hand, or the first item of the charm tag in the off
-	 * hand, the main hand and the chest. Empty if the wolf has none. A totem here also saves the wolf from death.
+	 * The real stack that the wolf shows as the charm. It is the totem in the off hand, or the first charm tag item in the
+	 * off hand, the main hand or the chest. Empty if the wolf has none. A totem here also saves the wolf from death.
 	 */
 	public static ItemStack charmSource(Wolf wolf) {
 		WolfData data = WolfStorage.of(wolf);
@@ -85,8 +86,8 @@ public record WolfDisplay(ItemStack slung, ItemStack side1, ItemStack side2, Ite
 	}
 
 	/**
-	 * Uses the totem that is shown as the charm. It acts as a vanilla totem: it takes 1 item, sets the health to 1, and
-	 * applies the effects of the item. Returns false if the charm has no death protection.
+	 * Uses the totem that the wolf shows as the charm. It acts as a vanilla totem. It takes 1 item, sets the health to 1,
+	 * and applies the effects of the item. Returns false if the charm has no death protection.
 	 */
 	public static boolean useCharmTotem(Wolf wolf) {
 		ItemStack stack = charmSource(wolf);

@@ -52,7 +52,7 @@ public final class WolfStatsPanel {
 	private WolfStatsPanel() {
 	}
 
-	/** True if the list has the effect. The client does not know the effects of a wolf, so the server payload is used. */
+	/** True if the list has the effect. The client does not know the effects of a wolf, so it uses the server payload. */
 	private static boolean has(List<MobEffectInstance> effects, Holder<MobEffect> effect) {
 		for (MobEffectInstance instance : effects) {
 			if (instance.is(effect)) {
@@ -201,7 +201,7 @@ public final class WolfStatsPanel {
 		Random random = new Random(wolf.tickCount * 312871L);
 		String suffix = has(effects, MobEffects.HUNGER) ? "_hunger" : "";
 		int start = x + (HEARTS_PER_ROW - 1) * STEP;
-		// Vanilla bounce: with no saturation, every icon moves by -1, 0 or 1 pixel at an interval from the food level.
+		// Vanilla bounce. With no saturation, every icon moves by -1, 0 or 1 pixel at an interval from the food level.
 		boolean bounce = saturationTenths <= 0 && wolf.tickCount % (foodLevel * 3 + 1) == 0;
 		for (int i = 0; i < 10; i++) {
 			int ix = start - i * STEP;

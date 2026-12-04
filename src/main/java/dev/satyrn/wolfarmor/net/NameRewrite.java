@@ -1,5 +1,5 @@
-// Rewrites the name data of wolves in the packets that go to a client without the mod.
-// The name data of a carrying wolf is replaced, or added if the packet has none, so the spawn packet is covered too.
+// Rewrites the name data of wolves in the packets that go to a client without the mod. The rewrite replaces the name
+// data of a carrying wolf, or adds it if the packet has none, so it covers the spawn packet too.
 package dev.satyrn.wolfarmor.net;
 
 import java.util.ArrayList;

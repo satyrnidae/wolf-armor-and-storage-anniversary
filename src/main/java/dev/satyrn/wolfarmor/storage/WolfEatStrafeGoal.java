@@ -1,6 +1,6 @@
-// A wolf that eats in a fight moves while it eats. It faces the target and strafes to the sides, and it steps back if the
-// target is near, as a skeleton does. The goal has a higher priority than the fight goals, so they wait until the meal ends.
-// A step never goes over an edge or into fire.
+// A wolf that eats in a fight moves while it eats. It faces the target and strafes to the sides, and it steps back if
+// the target is near, as a skeleton does. The goal has a higher priority than the fight goals, so they wait until the
+// meal ends. A step never goes over an edge or into fire.
 package dev.satyrn.wolfarmor.storage;
 
 import java.util.EnumSet;

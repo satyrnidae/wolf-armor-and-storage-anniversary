@@ -1,7 +1,7 @@
 // The plain menu of a wolf for a client without the mod. The menu is always generic_9x3, and PlainLayout says what each
-// slot is. A plain slot takes any item, so every slot is replaced by a slot with the rule of its place. A placeholder
-// slot takes and gives no item. A click on the chest slot of a wolf with a chest removes the chest. A chest item put in
-// the chest slot of a wolf without a chest attaches it. The view then shows the chest slots at the next broadcast.
+// slot is. A plain slot takes any item, so each slot gets a replacement with the rule of its place. A placeholder slot
+// takes and gives no item. A click on the chest slot of a wolf with a chest removes the chest. A chest item put in the
+// chest slot of a wolf without a chest attaches it. The view then shows the chest slots at the next broadcast.
 package dev.satyrn.wolfarmor.storage;
 
 import dev.satyrn.wolfarmor.menu.WolfMenu;
@@ -84,7 +84,7 @@ public final class PlainWolfMenu extends ChestMenu {
 
 					@Override
 					public void set(ItemStack stack) {
-						// The chest item is used up and the slot stays empty. The wolf gets the chest.
+						// The slot consumes the chest item and stays empty. The wolf gets the chest.
 						if (!stack.isEmpty() && this.mayPlace(stack)
 							&& PlainWolfMenu.this.viewer instanceof ServerPlayer player) {
 							WolfActions.attachChestFromMenu(player, wolf, stack);

@@ -1,4 +1,4 @@
-// The model of the chest on the flanks of a wolf: two boxes on each side, with the sway of the walk.
+// The model of the chest on the flanks of a wolf. It has two boxes on each side, with the sway of the walk.
 package dev.satyrn.wolfarmor.client.model;
 
 import dev.satyrn.wolfarmor.display.WolfPlacement;
@@ -13,9 +13,9 @@ import net.minecraft.client.renderer.entity.state.WolfRenderState;
 import net.minecraft.util.Mth;
 
 /**
- * The chest on a wolf's flanks, the geometry and animation of the 1.12 mod's ModelWolfBackpack: a two box pack on each
- * side, hinged where the wolf's body is. It sways with the walk and shakes with the body when the wolf dries off. The
- * texture is 16x32, same layout as the old chest.png.
+ * The chest on the flanks of a wolf. It has the geometry and animation of ModelWolfBackpack of the 1.12 mod. It is a
+ * pack of two boxes on each side, hinged at the body of the wolf. It sways with the walk and shakes with the body when
+ * the wolf dries off. The texture is 16x32 and has the same layout as the old chest.png.
  */
 public class WolfChestModel extends EntityModel<WolfRenderState> {
 	private static final float TILT = WolfPlacement.TILT;
@@ -48,8 +48,8 @@ public class WolfChestModel extends EntityModel<WolfRenderState> {
 	public static LayerDefinition createLayer() {
 		MeshDefinition mesh = new MeshDefinition();
 		PartDefinition root = mesh.getRoot();
-		// The 1.12 model set mirror = true on the left boxes after adding them, which did nothing, so they were never
-		// mirrored.
+		// The 1.12 model set mirror = true on the left boxes after it added them. That did nothing, so the game never
+		// mirrored them.
 		PartPose standing = PartPose.offset(0.0F, STAND_Y, STAND_Z);
 		root.addOrReplaceChild("right_top", CubeListBuilder.create().texOffs(0, 0).addBox(3.0F, -2.0F, 0.0F, 2.0F, 2.0F, 5.0F), standing);
 		root.addOrReplaceChild("right_bottom", CubeListBuilder.create().texOffs(0, 7).addBox(3.0F, 0.0F, 0.0F, 3.0F, 4.0F, 5.0F), standing);

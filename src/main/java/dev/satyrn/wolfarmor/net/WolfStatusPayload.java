@@ -1,6 +1,6 @@
-// Optional payload. It gives a client with the mod the values of a tamed wolf that the client cannot read: the food
-// level, the saturation, the absorption and the effects that change the status icons. The client draws the stats under
-// the name tag of the wolf with them. A client without the mod never gets it.
+// Optional payload. It gives a client with the mod the values of a tamed wolf that the client cannot read. Those are
+// the food level, the saturation, the absorption and the effects that change the status icons. The client draws the
+// stats under the name tag of the wolf with them. A client without the mod never gets it.
 package dev.satyrn.wolfarmor.net;
 
 import net.minecraft.network.RegistryFriendlyByteBuf;

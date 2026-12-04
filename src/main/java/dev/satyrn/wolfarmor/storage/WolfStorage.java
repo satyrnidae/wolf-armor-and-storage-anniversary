@@ -6,7 +6,7 @@ import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.item.ItemStack;
 
 public interface WolfStorage {
-	/** The mod state of the wolf. It is created on first use. */
+	/** The mod state of the wolf. The code creates it on first use. */
 	WolfData wolfarmor$data();
 
 	static WolfData of(Wolf wolf) {

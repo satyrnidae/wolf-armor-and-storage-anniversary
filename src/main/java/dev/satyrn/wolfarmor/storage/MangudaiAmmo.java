@@ -1,6 +1,6 @@
-// The ammo of a Mangudai rider. The rider takes it from the chest of the wolf. The rules follow ProjectileWeaponItem:
-// Infinity gives no cost but the wolf still needs 1 arrow, and Multishot fires 3 projectiles for 1 arrow. The extra
-// projectiles and the free ones cannot be picked up (the intangible component makes the arrow CREATIVE_ONLY).
+// The ammo of a Mangudai rider. The rider takes it from the chest of the wolf. The rules follow ProjectileWeaponItem.
+// Infinity gives no cost but the wolf still needs 1 arrow. Multishot fires 3 projectiles for 1 arrow. A player cannot
+// pick up the extra projectiles and the free ones (the intangible component makes the arrow CREATIVE_ONLY).
 package dev.satyrn.wolfarmor.storage;
 
 import java.util.ArrayList;
@@ -34,8 +34,8 @@ public final class MangudaiAmmo {
 	}
 
 	/**
-	 * Takes the ammo of 1 volley from the chest slot. The list holds one stack for each projectile. A stack with the
-	 * intangible component cannot be picked up. The list is empty if the weapon cannot use the stack.
+	 * Takes the ammo of 1 volley from the chest slot. The list holds one stack for each projectile. A player cannot pick
+	 * up a stack with the intangible component. The list is empty if the weapon cannot use the stack.
 	 */
 	public static List<ItemStack> draw(ServerLevel level, Wolf wolf, ItemStack weapon, WolfData data, int slot) {
 		ItemStack ammo = data.inventory.getItem(slot);
@@ -55,7 +55,7 @@ public final class MangudaiAmmo {
 		return drawn;
 	}
 
-	/** One projectile. Infinity or a forced free shot gives a copy that cannot be picked up. */
+	/** One projectile. Infinity or a forced free shot gives a copy that a player cannot pick up. */
 	private static ItemStack use(ServerLevel level, ItemStack weapon, ItemStack projectile, boolean free) {
 		int cost = free ? 0 : EnchantmentHelper.processAmmoUse(level, weapon, projectile, 1);
 		if (cost > projectile.getCount()) {

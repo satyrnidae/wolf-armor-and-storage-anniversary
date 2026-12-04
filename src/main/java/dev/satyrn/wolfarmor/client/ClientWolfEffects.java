@@ -23,7 +23,7 @@ public final class ClientWolfEffects {
 		WOLVES.put(wolfId, new Entry(List.copyOf(effects), gameTime));
 	}
 
-	/** The effects with the time left reduced by the age of the payload. An expired effect is left out. */
+	/** The effects with the time left reduced by the age of the payload. The list does not include an expired effect. */
 	public static List<MobEffectInstance> get(int wolfId, long gameTime) {
 		Entry entry = WOLVES.get(wolfId);
 		List<MobEffectInstance> result = new ArrayList<>();

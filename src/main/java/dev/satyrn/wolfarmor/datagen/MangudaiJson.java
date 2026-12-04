@@ -55,8 +55,8 @@ public final class MangudaiJson {
 
 	/**
 	 * The item model of the rider of a kind for a client without the mod. It has the boxes of RiderBoxes in the frame of
-	 * the entity model, as the chest packs do. The legs are fixed in the sitting pose. The outer layer is the second model
-	 * of the drowned.
+	 * the entity model, as the chest packs do. The legs have a fixed sitting pose. The outer layer is the second model of
+	 * the drowned.
 	 */
 	static JsonObject riderModel(MangudaiKind kind, boolean outer) {
 		java.util.List<BoxModel.Box> boxes = new java.util.ArrayList<>();

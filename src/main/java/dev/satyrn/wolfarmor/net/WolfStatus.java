@@ -1,6 +1,6 @@
-// The rules of the wolf status: hearts, armor and food icons. A heart is 4 health points, so a wolf with 40 health has
-// 10 hearts. The class has no game state. The client uses it for the stats under the name tag, and the server uses it
-// for the name of a client without the mod.
+// The rules of the wolf status for the hearts, armor and food icons. A heart is 4 health points, so a wolf with 40
+// health has 10 hearts. The class has no game state. The client uses it for the stats under the name tag, and the
+// server uses it for the name of a client without the mod.
 package dev.satyrn.wolfarmor.net;
 
 import java.util.ArrayList;
