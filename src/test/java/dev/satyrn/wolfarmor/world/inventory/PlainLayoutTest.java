@@ -54,8 +54,22 @@ class PlainLayoutTest {
 	}
 
 	@Test
+	void portraitPanelFollowsTheBorder() {
+		String[][] expected = {
+			{"upper_left_blank", "upper_blank", "upper_right_blank"},
+			{"left_blank", "blank", "right_blank"},
+			{"lower_left_blank", "lower_blank", "lower_right_blank"}};
+		for (int row = 0; row < 3; row++) {
+			for (int column = 1; column <= 3; column++) {
+				assertEquals(new Cell(Kind.BLANK, -1, expected[row][column - 1]), PlainLayout.cell(row * 9 + column),
+					"slot " + (row * 9 + column));
+			}
+		}
+	}
+
+	@Test
 	void everyOtherSlotIsBlank() {
-		for (int slot : new int[] {1, 2, 3, 8, 10, 11, 12, 17, 19, 20, 21}) {
+		for (int slot : new int[] {8, 17}) {
 			assertEquals(new Cell(Kind.BLANK, -1, "blank"), PlainLayout.cell(slot), "slot " + slot);
 		}
 	}
