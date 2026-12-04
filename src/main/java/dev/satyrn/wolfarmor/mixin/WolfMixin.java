@@ -12,6 +12,7 @@ import dev.satyrn.wolfarmor.world.entity.ai.goal.WildWolfFoodGoal;
 import dev.satyrn.wolfarmor.world.entity.ai.goal.WolfEatStrafeGoal;
 import dev.satyrn.wolfarmor.world.entity.ai.goal.WolfMangudaiRangedGoal;
 import dev.satyrn.wolfarmor.world.entity.ai.goal.WolfMangudaiSpearGoal;
+import dev.satyrn.wolfarmor.world.entity.ai.goal.WolfPersonalityScanGoal;
 import dev.satyrn.wolfarmor.world.entity.ai.goal.WolfSpearGoal;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.mangudai.Mangudai;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfAutoEat;
@@ -77,6 +78,7 @@ public abstract class WolfMixin implements WolfStorage {
 		// The spear rider goal outranks the vanilla melee goal (5). The goal of the projectile riders ranks below it.
 		((MobAccessor) this).wolfarmor$goalSelector().addGoal(3, new WolfMangudaiSpearGoal((Wolf) (Object) this, control));
 		((MobAccessor) this).wolfarmor$goalSelector().addGoal(6, new WolfMangudaiRangedGoal((Wolf) (Object) this, control));
+		((MobAccessor) this).wolfarmor$targetSelector().addGoal(4, new WolfPersonalityScanGoal((Wolf) (Object) this));
 	}
 
 	@Inject(method = "aiStep", at = @At("HEAD"))
