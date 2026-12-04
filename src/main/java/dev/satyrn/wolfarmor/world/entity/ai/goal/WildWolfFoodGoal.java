@@ -95,9 +95,9 @@ public final class WildWolfFoodGoal extends Goal {
 		}
 		if (this.eatTime > 0) {
 			WolfMouthFood<ItemStack> mouth = WolfStorage.of(this.wolf).mouthFood;
-			if (mouth.held() && !this.wolf.getMainHandItem().is(this.eating.getItem())) {
+			if (mouth.taken(WolfMouthFood.handOf(this.wolf))) {
 				// A player took the food out of the hand. The meal ends without a food value.
-				mouth.forget();
+				mouth.release(WolfMouthFood.handOf(this.wolf));
 				this.eating = ItemStack.EMPTY;
 				this.eatTime = 0;
 				return;
@@ -128,7 +128,7 @@ public final class WildWolfFoodGoal extends Goal {
 			}
 			this.eatTime = EAT_TICKS;
 			// The food shows in the mouth for the meal. A wolf with a full main hand eats without the show.
-			WolfStorage.of(this.wolf).mouthFood.hold(WolfMouthFood.handOf(this.wolf), this.eating);
+			WolfStorage.of(this.wolf).mouthFood.hold(WolfMouthFood.handOf(this.wolf), this.eating.copy());
 			this.wolf.getNavigation().stop();
 		} else if (this.wolf.tickCount % 10 == 0) {
 			this.wolf.getNavigation().moveTo(this.target, 1.1D);
@@ -137,9 +137,10 @@ public final class WildWolfFoodGoal extends Goal {
 
 	/** Gives the food value and the consume effects of the eaten food. */
 	private void finish() {
-		WolfStorage.of(this.wolf).mouthFood.release(WolfMouthFood.handOf(this.wolf));
+		// A player may have taken the food from the hand. Then the meal gives no food value.
+		boolean intact = WolfStorage.of(this.wolf).mouthFood.release(WolfMouthFood.handOf(this.wolf));
 		FoodProperties food = this.eating.get(DataComponents.FOOD);
-		if (food != null && this.wolf.level() instanceof ServerLevel level) {
+		if (intact && food != null && this.wolf.level() instanceof ServerLevel level) {
 			WolfAutoEat.apply(this.wolf, WolfStorage.of(this.wolf), food);
 			WolfAutoEat.applyConsumeEffects(this.wolf, level, this.eating);
 		}

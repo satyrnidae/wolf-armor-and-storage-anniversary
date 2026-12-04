@@ -20,6 +20,11 @@ class WolfMouthFoodTest {
 		}
 
 		@Override
+		public boolean holds(String food) {
+			return food.equals(this.stack);
+		}
+
+		@Override
 		public void put(String food) {
 			this.stack = food;
 			this.dropChance = 0.0F;
@@ -80,14 +85,35 @@ class WolfMouthFoodTest {
 	}
 
 	@Test
-	void forgetKeepsWhatAPlayerPutInTheHand() {
+	void releaseKeepsWhatAPlayerPutInTheHand() {
 		FakeHand hand = new FakeHand();
 		WolfMouthFood<String> mouth = new WolfMouthFood<>();
 		mouth.hold(hand, "beef");
 		hand.stack = "sword";
-		mouth.forget();
+		assertTrue(mouth.taken(hand));
+		assertFalse(mouth.release(hand));
 		assertFalse(mouth.held());
-		mouth.release(hand);
+		assertEquals("sword", hand.stack);
+	}
+
+	@Test
+	void releaseReportsATakenFoodWithAnEmptyHand() {
+		FakeHand hand = new FakeHand();
+		WolfMouthFood<String> mouth = new WolfMouthFood<>();
+		mouth.hold(hand, "beef");
+		hand.stack = null;
+		assertFalse(mouth.release(hand));
+	}
+
+	@Test
+	void saveKeepsWhatAPlayerPutInTheHand() {
+		FakeHand hand = new FakeHand();
+		WolfMouthFood<String> mouth = new WolfMouthFood<>();
+		mouth.hold(hand, "beef");
+		hand.stack = "sword";
+		mouth.beforeSave(hand);
+		assertEquals("sword", hand.stack);
+		mouth.afterSave(hand);
 		assertEquals("sword", hand.stack);
 	}
 

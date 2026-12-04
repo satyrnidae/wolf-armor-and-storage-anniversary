@@ -15,6 +15,9 @@ public final class WolfMouthFood<S> {
 	public interface Hand<S> {
 		boolean isEmpty();
 
+		/** True if the hand still holds the food that the holder put there. A player may have changed the hand. */
+		boolean holds(S food);
+
 		/** Puts the food in the hand. The food must never drop. */
 		void put(S food);
 
@@ -23,12 +26,19 @@ public final class WolfMouthFood<S> {
 	}
 
 	private S food;
+	private boolean hidden;
 
 	public static Hand<ItemStack> handOf(Wolf wolf) {
 		return new Hand<>() {
 			@Override
 			public boolean isEmpty() {
 				return wolf.getMainHandItem().isEmpty();
+			}
+
+			@Override
+			public boolean holds(ItemStack stack) {
+				ItemStack hand = wolf.getMainHandItem();
+				return !hand.isEmpty() && ItemStack.isSameItemSameComponents(hand, stack);
 			}
 
 			@Override
@@ -50,7 +60,15 @@ public final class WolfMouthFood<S> {
 		return this.food != null;
 	}
 
-	/** Puts the food in the hand. A hand that is not empty keeps its item, and the meal has no food shown. */
+	/** True if the holder has food that a player took out of the hand. */
+	public boolean taken(Hand<S> hand) {
+		return this.held() && !this.hidden && !hand.holds(this.food);
+	}
+
+	/**
+	 * Puts the food in the hand. The hand gets its own stack, so a player that takes the food does not change the
+	 * stack of the caller. A hand that is not empty keeps its item, and the meal has no food shown.
+	 */
 	public void hold(Hand<S> hand, S stack) {
 		if (this.held() || !hand.isEmpty()) {
 			return;
@@ -59,30 +77,41 @@ public final class WolfMouthFood<S> {
 		hand.put(stack);
 	}
 
-	/** Empties the hand if it holds the food. Safe to call at any time. */
-	public void release(Hand<S> hand) {
-		if (this.held()) {
-			hand.empty();
-			this.food = null;
+	/**
+	 * Empties the hand if it still holds the food. Safe to call at any time. Returns false if a player took the food
+	 * out of the hand. The hand keeps what the player put there.
+	 */
+	public boolean release(Hand<S> hand) {
+		if (!this.held()) {
+			return true;
 		}
-	}
-
-	/** Forgets the food without touching the hand. Use it after another party took the food out of the hand. */
-	public void forget() {
+		boolean intact = !this.taken(hand);
+		if (intact) {
+			hand.empty();
+		}
 		this.food = null;
+		this.hidden = false;
+		return intact;
 	}
 
 	/** Hides the food while the game saves the wolf, so the save file never keeps it. */
 	public void beforeSave(Hand<S> hand) {
-		if (this.held()) {
+		if (!this.held()) {
+			return;
+		}
+		if (hand.holds(this.food)) {
 			hand.empty();
+			this.hidden = true;
 		}
 	}
 
-	/** Shows the food again after the save. */
+	/** Shows the food again after the save, unless a player filled the hand in the meantime. */
 	public void afterSave(Hand<S> hand) {
-		if (this.held()) {
-			hand.put(this.food);
+		if (this.hidden) {
+			this.hidden = false;
+			if (hand.isEmpty()) {
+				hand.put(this.food);
+			}
 		}
 	}
 }
