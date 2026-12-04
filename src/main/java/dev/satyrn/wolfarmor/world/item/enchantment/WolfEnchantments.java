@@ -14,7 +14,10 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantment;
 
 public final class WolfEnchantments {
@@ -87,6 +90,17 @@ public final class WolfEnchantments {
 			return vanilla;
 		}
 		return matchingSlot(false, slot, isWolfArmor(stack), enchantment.definition().slots());
+	}
+
+	/** True if a player may take the armor off. A cursed stack stays, except for a creative player, as in vanilla. */
+	public static boolean canRemove(boolean cursed, boolean creative) {
+		return !cursed || creative;
+	}
+
+	/** True if the player may take the stack off a wolf. The stack has Curse of Binding if it prevents armor change. */
+	public static boolean canRemove(ItemStack stack, Player player) {
+		return canRemove(EnchantmentHelper.has(stack, EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE),
+			player.isCreative());
 	}
 
 	/** True if a wolf armor stack accepts the enchantment. */

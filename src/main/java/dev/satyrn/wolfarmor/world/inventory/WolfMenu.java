@@ -10,6 +10,7 @@ import java.util.function.BooleanSupplier;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfActions;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfGear;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfInventory;
+import dev.satyrn.wolfarmor.world.item.enchantment.WolfEnchantments;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
@@ -81,6 +82,12 @@ public class WolfMenu extends AbstractContainerMenu {
 			@Override
 			public boolean mayPlace(ItemStack stack) {
 				return stack.is(WolfActions.WOLF_ARMOR);
+			}
+
+			/** Curse of Binding. Click, shift click and swap all call this, so a cursed stack stays. */
+			@Override
+			public boolean mayPickup(Player player) {
+				return WolfEnchantments.canRemove(this.getItem(), player);
 			}
 
 			@Override
