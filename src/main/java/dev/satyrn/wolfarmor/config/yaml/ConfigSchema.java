@@ -49,6 +49,41 @@ public final class ConfigSchema {
 				throw new IllegalStateException(e);
 			}
 		}
+
+		/** Converts the text of an edit box to the type of the option. An invalid text throws IllegalArgumentException. */
+		public Object parse(String text) {
+			String trimmed = text.strip();
+			if (type == boolean.class) {
+				if (trimmed.equalsIgnoreCase("true") || trimmed.equalsIgnoreCase("false")) {
+					return Boolean.parseBoolean(trimmed);
+				}
+				throw new IllegalArgumentException("Not a boolean: " + text);
+			}
+			if (type == int.class) {
+				return Integer.parseInt(trimmed);
+			}
+			if (type == long.class) {
+				return Long.parseLong(trimmed);
+			}
+			if (type == double.class) {
+				return Double.parseDouble(trimmed);
+			}
+			if (type == String.class) {
+				return text;
+			}
+			for (Object constant : type.getEnumConstants()) {
+				if (((Enum<?>) constant).name().equalsIgnoreCase(trimmed)) {
+					return constant;
+				}
+			}
+			throw new IllegalArgumentException("Not a value of " + type.getSimpleName() + ": " + text);
+		}
+
+		/** The text of a value as the file writes it. */
+		public String display(Object value) {
+			return value instanceof Enum<?> constant ? constant.name().toLowerCase(java.util.Locale.ROOT)
+				: String.valueOf(value);
+		}
 	}
 
 	public static ConfigSchema of(Class<?> type) {
