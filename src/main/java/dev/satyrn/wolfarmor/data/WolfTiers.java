@@ -154,9 +154,9 @@ public final class WolfTiers {
 	}
 
 	/**
-	 * The inventory_changed criterion for the wolf armor stack of a tier. The tier id in custom_data is the test, because
-	 * iron and chainmail share a base item and a vanilla horse armor has no custom_data. The predicate matches a part of
-	 * the value, so the other keys do not matter.
+	 * The inventory_changed criterion for the wolf armor stack of a tier. The tier id in custom_data is the test.
+	 * Iron and chainmail share a base item, and a vanilla horse armor has no custom_data. The predicate matches a
+	 * part of the value, so the other keys do not matter.
 	 */
 	public static JsonObject hasWolfArmor(Tier t) {
 		return inventoryChanged(obj("items", t.base(),
@@ -183,8 +183,8 @@ public final class WolfTiers {
 	}
 
 	/**
-	 * The advancement that unlocks the crafting recipe of a tier. It has no display, so it gives no toast, no tab entry and
-	 * no packet to a vanilla client.
+	 * The advancement that unlocks the crafting recipe of a tier. It has no display, so it gives no toast, no tab
+	 * entry and no packet to a vanilla client.
 	 */
 	public static JsonObject recipeAdvancement(Tier t) {
 		if (t.craft() == null) {
