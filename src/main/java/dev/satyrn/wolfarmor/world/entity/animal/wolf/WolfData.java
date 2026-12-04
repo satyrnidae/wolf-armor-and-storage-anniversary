@@ -40,6 +40,11 @@ public final class WolfData {
 	/** The Mangudai rider. It is not saved. */
 	public final MangudaiState mangudai = new MangudaiState();
 
+	/** The personality of the wolf. It applies to a tamed adult wolf. It is saved. */
+	public WolfPersonality personality = WolfPersonality.NORMAL;
+	/** The game time until which a timid wolf counts as cornered. It is not saved. */
+	public long corneredUntil;
+
 	public final WolfHunger hunger = new WolfHunger();
 	/** The position at the last hunger tick. NaN before the first tick. */
 	public double hungerX = Double.NaN;
