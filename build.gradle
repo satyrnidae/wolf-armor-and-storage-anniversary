@@ -29,6 +29,10 @@ dependencies {
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 
+	// YAML reader of the config serializer. The jar ships inside the mod jar.
+	implementation "org.snakeyaml:snakeyaml-engine:${project.snakeyaml_engine_version}"
+	include "org.snakeyaml:snakeyaml-engine:${project.snakeyaml_engine_version}"
+
 	testImplementation "org.junit.jupiter:junit-jupiter:5.11.0"
 	testRuntimeOnly "org.junit.platform:junit-platform-launcher:1.11.0"
 }
