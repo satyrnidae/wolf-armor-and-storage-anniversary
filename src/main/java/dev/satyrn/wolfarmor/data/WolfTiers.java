@@ -153,6 +153,56 @@ public final class WolfTiers {
 			"result", stack(t));
 	}
 
+	/**
+	 * The inventory_changed criterion for the wolf armor stack of a tier. The tier id in custom_data is the test, because
+	 * iron and chainmail share a base item and a vanilla horse armor has no custom_data. The predicate matches a part of
+	 * the value, so the other keys do not matter.
+	 */
+	public static JsonObject hasWolfArmor(Tier t) {
+		return inventoryChanged(obj("items", t.base(),
+			"predicates", obj("minecraft:custom_data", obj("tier", t.id()))));
+	}
+
+	private static JsonObject inventoryChanged(JsonObject item) {
+		return obj("trigger", "minecraft:inventory_changed", "conditions", obj("items", array(item)));
+	}
+
+	private static JsonObject hasItem(String item) {
+		return inventoryChanged(obj("items", item));
+	}
+
+	private static JsonObject hasTheRecipe(String recipe) {
+		return obj("trigger", "minecraft:recipe_unlocked", "conditions", obj("recipe", recipe));
+	}
+
+	/** An advancement without display and parent. Any one criterion completes it. The reward is one recipe. */
+	private static JsonObject recipeAdvancement(String recipe, JsonObject criteria) {
+		JsonArray group = new JsonArray();
+		criteria.keySet().forEach(group::add);
+		return obj("criteria", criteria, "requirements", array(group), "rewards", obj("recipes", array(recipe)));
+	}
+
+	/**
+	 * The advancement that unlocks the crafting recipe of a tier. It has no display, so it gives no toast, no tab entry and
+	 * no packet to a vanilla client.
+	 */
+	public static JsonObject recipeAdvancement(Tier t) {
+		if (t.craft() == null) {
+			throw new IllegalArgumentException("The tier " + t.id() + " has no crafting recipe");
+		}
+		String recipe = "wolfarmor:" + t.item();
+		return recipeAdvancement(recipe, obj("has_wolf_armor", hasWolfArmor(t),
+			"has_helmet", hasItem(t.craft().helmet()), "has_boots", hasItem(t.craft().boots()),
+			"has_the_recipe", hasTheRecipe(recipe)));
+	}
+
+	/** The advancement of the netherite smithing recipe. The base of that recipe is the diamond wolf armor. */
+	public static JsonObject smithingAdvancement() {
+		String recipe = "minecraft:netherite_horse_armor_smithing";
+		return recipeAdvancement(recipe, obj("has_wolf_armor", hasWolfArmor(tier("netherite")),
+			"has_diamond_wolf_armor", hasWolfArmor(tier("diamond")), "has_the_recipe", hasTheRecipe(recipe)));
+	}
+
 	/** A loot table with one stack of the tier. Other data packs may reference it as a loot_table entry. */
 	public static JsonObject lootTable(Tier t) {
 		return obj("pools", array(obj("rolls", 1, "entries", array(obj("type", "minecraft:item", "name", t.base(),
