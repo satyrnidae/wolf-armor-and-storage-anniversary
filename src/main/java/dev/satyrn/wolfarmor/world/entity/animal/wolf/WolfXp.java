@@ -82,6 +82,30 @@ public final class WolfXp {
 		return wolfDistanceSqr < playerDistanceSqr;
 	}
 
+	private static final int GATE_PERIOD = 20;
+	private static final java.util.Map<ServerLevel, long[]> GATE = new java.util.WeakHashMap<>();
+
+	/** True if the answer of the level gate is too old. */
+	public static boolean gateStale(long now, long last) {
+		return now - last >= GATE_PERIOD;
+	}
+
+	/**
+	 * True if a loaded wolf of the level wants orbs. The level answers once every 20 ticks, so many orbs share one
+	 * scan. An orb searches for a wolf only if the answer is true.
+	 */
+	private static boolean anyWanting(ServerLevel level) {
+		long now = level.getGameTime();
+		long[] gate = GATE.get(level);
+		if (gate == null || gateStale(now, gate[0])) {
+			boolean any = !level.getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(Wolf.class),
+					WolfXp::wants).isEmpty();
+			gate = new long[] {now, any ? 1 : 0};
+			GATE.put(level, gate);
+		}
+		return gate[1] == 1;
+	}
+
 	/** True on the ticks of an orb that search for a wolf. */
 	public static boolean searchTick(int tickCount) {
 		return tickCount % SEARCH_PERIOD == 0;
@@ -97,7 +121,7 @@ public final class WolfXp {
 		if (wolf == null || !wolf.isAlive() || wolf.level() != orb.level() || wolf.distanceToSqr(orb) > RANGE * RANGE
 				|| !wants(wolf)) {
 			wolf = null;
-			if (searchTick(orb.tickCount)) {
+			if (searchTick(orb.tickCount) && orb.level() instanceof ServerLevel level && anyWanting(level)) {
 				wolf = nearestWanting(orb);
 			}
 		}

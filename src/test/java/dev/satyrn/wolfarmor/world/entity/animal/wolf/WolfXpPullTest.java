@@ -25,6 +25,12 @@ class WolfXpPullTest {
 	}
 
 	@Test
+	void theGateAnswerExpiresAfterTwentyTicks() {
+		assertFalse(WolfXp.gateStale(119, 100));
+		assertTrue(WolfXp.gateStale(120, 100));
+	}
+
+	@Test
 	void theSearchRunsEveryTenTicks() {
 		assertTrue(WolfXp.searchTick(0));
 		assertFalse(WolfXp.searchTick(7));
