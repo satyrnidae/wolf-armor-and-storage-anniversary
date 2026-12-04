@@ -10,12 +10,15 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 
 public class WolfEnderScreen extends AbstractWolfScreen<WolfEnderMenu> {
+	/** The hotbar ends at y 216. The stats start under it, as they start at y 160 under the hotbar of the plain screen. */
+	private static final int HOTBAR_BOTTOM = 198 + 18;
+
 	private static final ScreenLayout LAYOUT = new ScreenLayout(
 		Identifier.fromNamespaceAndPath("wolfarmor", "textures/gui/container/wolf_ender_chest.png"), 222, 128, 152, 54,
 		Identifier.fromNamespaceAndPath("wolfarmor", "container/wolf/ender_chest_button"),
 		Identifier.fromNamespaceAndPath("wolfarmor", "container/wolf/ender_chest_button_highlighted"),
 		Identifier.fromNamespaceAndPath("wolfarmor", "container/wolf/ender_chest_button_selected"),
-		26, 18, 77, 70, WolfEnderMenu.GEAR_START + 1, 222 - 169);
+		26, 18, 77, 70, WolfEnderMenu.GEAR_START + 1, HOTBAR_BOTTOM - 160);
 
 	public WolfEnderScreen(WolfEnderMenu menu, Inventory inventory, Component title, int wolfId) {
 		super(menu, inventory, title, wolfId, LAYOUT);
