@@ -1,5 +1,5 @@
 // 26.3	-999999999-01-01T00:00:00	Wolf Armor and Storage/Wolf Armor data and assets
-2eb5c4609b0b2dbeb1665012b8ade12c98d0c0ce assets/minecraft/atlases/items.json
+b092165c2ab24f8a4ca2fbf3b81177f7aa30e366 assets/minecraft/atlases/items.json
 5aba7cdb91a41ecba624cc7e19025286eff7369d assets/wolfarmor/equipment/chainmail.json
 98aff76a7bddd6fe87a65e24b916bbedcbfe915a assets/wolfarmor/equipment/copper.json
 0881fcf2dcadb5ef87b19f62fc29216fe6928466 assets/wolfarmor/equipment/diamond.json
@@ -60,10 +60,10 @@ a7bb4239c63d24417faa04c5c5595103237d7396 assets/wolfarmor/models/item/mangudai_r
 cb64612ef17d352a34beb854842bad5564f72fec assets/wolfarmor/models/item/mangudai_rider_goblin.json
 8545a0851fbd084f9e593ace55927d124fdde2c4 assets/wolfarmor/models/item/mangudai_rider_pillager.json
 a0074ef15002a14cf71f3d2fa5a1fcd780109c9e assets/wolfarmor/models/item/netherite_wolf_armor.json
-32797f2f93a6877e6d2b1c2d043b38bc4a377853 assets/wolfarmor/models/item/wolf_chest_left.json
-dad85cb761efe82f06e92cb37e6216d5fec6fc4a assets/wolfarmor/models/item/wolf_chest_right.json
-acd9bd27579bfb60833031fda0082ece3ed4230f assets/wolfarmor/models/item/wolf_ender_chest_left.json
-8844ffc6fb498d02fc9b5c3a99ef58f397e9384c assets/wolfarmor/models/item/wolf_ender_chest_right.json
+d00350f5f656c4cfc9192eb65bb009f2aa144991 assets/wolfarmor/models/item/wolf_chest_left.json
+3026002a3d7ef49dea2f215505be5656a2bc38cc assets/wolfarmor/models/item/wolf_chest_right.json
+1f17b28fcd1fca85d1fb93919c155c2906caf311 assets/wolfarmor/models/item/wolf_ender_chest_left.json
+f79f45ad9e4680b058b591775c9097b82f8a1c39 assets/wolfarmor/models/item/wolf_ender_chest_right.json
 046914314249ba5338c70b122d1da4bfd9100015 assets/wolfarmor/sounds.json
 a73118359a584b77c8a2480eae2819d76bc9b13d data/minecraft/recipe/netherite_horse_armor_smithing.json
 e3d29171dd9fe40a4162475d417baeef997d25ac data/minecraft/tags/enchantment/tradeable.json
