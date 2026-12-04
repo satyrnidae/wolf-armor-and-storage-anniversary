@@ -14,9 +14,11 @@ import dev.satyrn.wolfarmor.network.WolfChestPayload;
 import dev.satyrn.wolfarmor.network.WolfDisplayPayload;
 import dev.satyrn.wolfarmor.network.WolfEffectsPayload;
 import dev.satyrn.wolfarmor.network.WolfStatusPayload;
+import dev.satyrn.wolfarmor.server.commands.WolfPersonalityCommand;
 import dev.satyrn.wolfarmor.world.entity.DisplayRig;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfActions;
 import dev.satyrn.wolfarmor.world.level.storage.loot.DungeonLoot;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.networking.v1.EntityTrackingEvents;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
@@ -46,6 +48,8 @@ public final class WolfArmorMod implements ModInitializer {
 		PayloadTypeRegistry.serverboundPlay().register(RemoveChestPayload.TYPE, RemoveChestPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(RemoveChestPayload.TYPE,
 			(payload, context) -> WolfActions.removeChestFromMenu(context.player(), payload.wolfId()));
+		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
+			WolfPersonalityCommand.register(dispatcher));
 		EntityTrackingEvents.START_TRACKING.register((tracked, player) -> {
 			if (tracked instanceof Wolf wolf) {
 				ChestSync.send(player, wolf);
