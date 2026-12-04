@@ -121,8 +121,8 @@ vanilla.
 
 ### 6. Config
 
-`WolfConfig` and `WolfClientConfig` read `Platform.configDir()` in place of `FabricLoader`. The files and the JSON
-format stay. A config from a Fabric install works on NeoForge without change.
+`WolfConfig` and `WolfClientConfig` read `Platform.configDir()` in place of `FabricLoader`. The files and the YAML
+format (`2026-12-04-yaml-config.md`) stay. A config from a Fabric install works on NeoForge without change.
 
 ### 7. Datagen
 
@@ -239,5 +239,5 @@ Each loader module has its own launch tasks for a development client and a devel
   of the same layout says yes. The builder must confirm with Loom `1.19`.
 - Does NeoForge for 26.3 exist as a stable build? The builder must pick the newest build for 26.3 and write it in
   `gradle.properties`.
-- Should the NeoForge jar carry a Fabric-independent config screen? Not now. The config is a JSON file.
+- Should the NeoForge jar carry a Fabric-independent config screen? Not now. The config is a YAML file with comments. The screen class stays in `common`.
 - Should the protocol number be a payload field or part of the mod version? Proposal: payload field.

@@ -109,7 +109,7 @@ Client tests run on Fabric only (see the open questions).
 | wolf_screen       | Interact with the wolf. Wait for the screen. Check that the menu is the mod menu. Take a screenshot. Close it. |
 | no_mod_path       | Start with `-Dwolfarmor.test.noHello=true`. The client does not send the hello payload. Interact with the wolf. The menu is the plain menu. |
 | status_nameplate  | A hurt wolf shows the status line. A screenshot is taken.                                              |
-| config_reload     | Change the client config file. The renderer reads the new value after a reload.                       |
+| config_reload     | Change the client config file (YAML). The renderer reads the new value after a reload.                       |
 
 - The property `wolfarmor.test.noHello` is read only in the hello sender. It sits in the mod code, not in the test code.
   Its only effect is to skip the send. The name is documented in the code comment.
