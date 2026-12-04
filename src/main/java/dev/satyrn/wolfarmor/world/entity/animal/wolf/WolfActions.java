@@ -7,6 +7,8 @@ package dev.satyrn.wolfarmor.world.entity.animal.wolf;
 import dev.satyrn.wolfarmor.advancements.WolfAdvancements;
 import dev.satyrn.wolfarmor.config.WolfConfig;
 import dev.satyrn.wolfarmor.world.inventory.WolfChest;
+import dev.satyrn.wolfarmor.world.inventory.WolfEnderMenu;
+import dev.satyrn.wolfarmor.world.inventory.WolfEnderView;
 import dev.satyrn.wolfarmor.world.inventory.WolfMenu;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
@@ -136,12 +138,14 @@ public final class WolfActions {
 	 * the wolf must have a chest. The menu closes after the code removes the chest.
 	 */
 	public static void removeChestFromMenu(ServerPlayer player, int wolfId) {
-		if (!(player.containerMenu instanceof WolfMenu menu)
-			|| !(player.level().getEntity(wolfId) instanceof Wolf wolf)) {
+		if (!(player.level().getEntity(wolfId) instanceof Wolf wolf)) {
 			return;
 		}
 		WolfData data = WolfStorage.of(wolf);
-		if (menu.chestContainer() != data.inventory || !data.chest || !mayUse(player, wolf)) {
+		boolean ownMenu = player.containerMenu instanceof WolfMenu menu && menu.chestContainer() == data.inventory
+			|| player.containerMenu instanceof WolfEnderMenu ender
+				&& ender.enderContainer() instanceof WolfEnderView view && view.viewsWolf(data.inventory);
+		if (!ownMenu || !data.chest || !mayUse(player, wolf)) {
 			return;
 		}
 		removeChest(player, wolf, data);

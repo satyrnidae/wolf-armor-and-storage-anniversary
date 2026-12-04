@@ -37,6 +37,11 @@ public final class WolfEnderView implements Container {
 		this.valid = valid;
 	}
 
+	/** True if this view counts its open menus on the inventory of the wolf. The server uses it to match a menu. */
+	public boolean viewsWolf(Container wolfInventory) {
+		return this.sitting == wolfInventory;
+	}
+
 	@Override
 	public int getContainerSize() {
 		return SIZE;
