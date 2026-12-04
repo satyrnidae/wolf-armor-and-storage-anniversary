@@ -105,8 +105,8 @@ final class BoxModel {
 	}
 
 	/**
-	 * For a turned limb: the face of the upright limb that a face of the turned limb comes from. The limb hangs down in the
-	 * entity model and lies forward in the item model, so its lower end (y) is its front end (-z).
+	 * For a turned limb: the face of the upright limb that a face of the turned limb comes from. The limb hangs down in
+	 * the entity model and lies forward in the item model, so its lower end (y) is its front end (-z).
 	 */
 	private static final Map<String, String> TURNED_FACES = Map.of(
 		"down", "north", "up", "south", "north", "up", "south", "down", "west", "west", "east", "east");
@@ -222,8 +222,8 @@ final class BoxModel {
 	}
 
 	/**
-	 * For each face of a box, a flat element on its plane with the face that looks the other way. The picture is mirrored, so
-	 * each point of the texture stays at the same place on the plane. The side faces change the u axis between opposite
+	 * For each face of a box, a flat element on its plane with the face that looks the other way. The picture is mirrored,
+	 * so each point of the texture stays at the same place on the plane. The side faces change the u axis between opposite
 	 * sides. The top and the bottom face change the v axis.
 	 */
 	private static void backElements(final JsonArray elements, final float[] from, final float[] to,

@@ -19,8 +19,8 @@ public final class RiderBoxes {
 
 	/**
 	 * A box. The corner is relative to the pivot of its part. The grow is the inflation of the box on every side. The
-	 * backface is for the item model of a client without the mod, which draws the outer side of a face only. "all" adds the
-	 * inner side to every face. "north" or "south" is for a box with no depth: that face has the picture and the other
+	 * backface is for the item model of a client without the mod, which draws the outer side of a face only. "all" adds
+	 * the inner side to every face. "north" or "south" is for a box with no depth: that face has the picture and the other
 	 * face gets a copy of it.
 	 */
 	public record Box(int texU, int texV, float x, float y, float z, int width, int height, int depth, float grow,
@@ -84,8 +84,8 @@ public final class RiderBoxes {
 		leg(PILLAGER_LEG, true), leg(PILLAGER_LEG, false));
 
 	/**
-	 * The goblin of mangudai_enchant_goblin_model.jem. It is the pillager with long flat ears on the head and a small nose.
-	 * The ears have no depth.
+	 * The goblin of mangudai_enchant_goblin_model.jem. It is the pillager with long flat ears on the head and a small
+	 * nose. The ears have no depth.
 	 */
 	private static final List<Part> GOBLIN = List.of(
 		new Part("body", 0.0F, 0.0F, 0.0F, List.of(new Box(0, 15, -2.0F, -5.0F, -1.5F, 4, 5, 3))),

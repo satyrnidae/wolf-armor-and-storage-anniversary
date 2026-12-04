@@ -143,6 +143,9 @@ public final class WolfTiers {
 	}
 
 	public static JsonObject recipe(Tier t) {
+		if (t.craft() == null) {
+			throw new IllegalArgumentException("The tier " + t.id() + " has no crafting recipe");
+		}
 		return obj("type", "minecraft:crafting_shaped", "category", "equipment",
 			"pattern", array(" H ", "XBX", " B "),
 			"key", obj("H", t.craft().helmet(), "B", t.craft().boots(), "X", t.craft().ingredient()),

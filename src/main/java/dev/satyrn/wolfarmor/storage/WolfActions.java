@@ -117,6 +117,7 @@ public final class WolfActions {
 
 	private static void attachChest(ServerPlayer player, Wolf wolf, WolfData data, ItemStack held) {
 		data.chest = true;
+		data.chestItem = held.copyWithCount(1);
 		WolfAdvancements.onChest(wolf);
 		if (!player.isCreative()) {
 			held.shrink(1);
@@ -142,10 +143,11 @@ public final class WolfActions {
 	}
 
 	/** A chest item put in the chest slot of the plain menu. The item is already used up. */
-	static void attachChestFromMenu(ServerPlayer player, Wolf wolf) {
+	static void attachChestFromMenu(ServerPlayer player, Wolf wolf, ItemStack item) {
 		WolfData data = WolfStorage.of(wolf);
 		if (!data.chest && mayUse(player, wolf)) {
 			data.chest = true;
+			data.chestItem = item.copyWithCount(1);
 			WolfAdvancements.onChest(wolf);
 			wolf.level().playSound(null, wolf.blockPosition(), SoundEvents.CHEST_CLOSE, SoundSource.NEUTRAL, 1.0F, 1.0F);
 		}
@@ -165,6 +167,7 @@ public final class WolfActions {
 		ServerLevel level = (ServerLevel) wolf.level();
 		WolfStorage.dropAll(wolf, level);
 		data.chest = false;
-		wolf.spawnAtLocation(level, new ItemStack(Items.CHEST));
+		wolf.spawnAtLocation(level, data.chestItem.isEmpty() ? new ItemStack(Items.CHEST) : data.chestItem);
+		data.chestItem = ItemStack.EMPTY;
 	}
 }

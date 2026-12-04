@@ -19,7 +19,9 @@ public final class TotemSwing {
 	private static final double DT = 0.05;
 	private static final double MAX_ANGLE = 1.2;
 	private static final double MAX_ACCEL = 60.0;
-	/** Distance in blocks from the turn axis of the wolf to the collar. A turn moves the collar to the side by this arm. */
+	/**
+	 * Distance in blocks from the turn axis of the wolf to the collar. A turn moves the collar to the side by this arm.
+	 */
 	private static final double COLLAR_ARM = 0.5;
 	private static final Map<Integer, State> STATES = new HashMap<>();
 
@@ -47,7 +49,7 @@ public final class TotemSwing {
 	public static float[] get(Wolf wolf, float partialTick) {
 		State s = STATES.computeIfAbsent(wolf.getId(), id -> new State());
 		s.seen = System.nanoTime();
-		if (s.lastTick == Integer.MIN_VALUE || Math.abs(wolf.tickCount - s.lastTick) > 40) {
+		if (s.lastTick == Integer.MIN_VALUE || Math.abs(wolf.tickCount - s.lastTick) > 4) {
 			s.lastTick = wolf.tickCount;
 			s.lastX = wolf.getX();
 			s.lastZ = wolf.getZ();

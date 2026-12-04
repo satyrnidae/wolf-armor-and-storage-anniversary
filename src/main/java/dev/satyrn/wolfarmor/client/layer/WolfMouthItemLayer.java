@@ -15,8 +15,8 @@ import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 
 /**
- * Draws the wolf's main hand item in its mouth, anchored to the head part so it follows the head wherever it looks. Same
- * layer as the fox's FoxHeldItemLayer, with the wolf's snout for an anchor.
+ * Draws the wolf's main hand item in its mouth, anchored to the head part so it follows the head wherever it looks.
+ * Same layer as the fox's FoxHeldItemLayer, with the wolf's snout for an anchor.
  */
 public class WolfMouthItemLayer extends RenderLayer<WolfRenderState, WolfModel> {
 	private static final float MOUTH_X = WolfPlacement.MOUTH_X;
@@ -100,8 +100,8 @@ public class WolfMouthItemLayer extends RenderLayer<WolfRenderState, WolfModel> 
 			return;
 		}
 		// The ground model of an item is moved up its sprite by 2 pixels, which is GROUND_SHIFT blocks along the haft line to
-		// the back, after the turn of 45 degrees. A turn of the item by half a turn, or the turn over of the axe, moves the haft
-		// line to the front by the same distance. The z values below put the haft line at the snout in each pose.
+		// the back, after the turn of 45 degrees. A turn of the item by half a turn, or the turn over of the axe, moves the
+		// haft line to the front by the same distance. The z values below put the haft line at the snout in each pose.
 		float z;
 		if (extras.axe()) {
 			z = AXE_Z + GROUND_SHIFT;

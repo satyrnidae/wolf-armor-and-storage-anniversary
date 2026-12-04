@@ -1,7 +1,7 @@
-// The Mangudai rider: a baby mob in a sitting pose on the back of the wolf. Each weapon has its own mob: a baby skeleton for
-// a bow, a baby pillager for a crossbow and a baby drowned for a trident. The boxes come from RiderBoxes. The rider turns
-// with its look. The legs hang over the sides and do not move. The arms take the bow pose, the crossbow poses (load, hold)
-// or the raised trident pose of the vanilla mobs.
+// The Mangudai rider: a baby mob in a sitting pose on the back of the wolf. Each weapon has its own mob: a baby
+// skeleton for a bow, a baby pillager for a crossbow and a baby drowned for a trident. The boxes come from RiderBoxes.
+// The rider turns with its look. The legs hang over the sides and do not move. The arms take the bow pose, the crossbow
+// poses (load, hold) or the raised trident pose of the vanilla mobs.
 package dev.satyrn.wolfarmor.client.model;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -54,7 +54,6 @@ public class MangudaiRiderModel extends EntityModel<WolfRenderState> {
 			PartPose.offset(0.0F, WolfPlacement.RIDER_SEAT_Y, WolfPlacement.RIDER_SEAT_Z));
 		RiderBoxes.Leg leg = RiderBoxes.leg(kind);
 		for (RiderBoxes.Part part : outer ? RiderBoxes.outerParts(kind) : RiderBoxes.parts(kind)) {
-			CubeListBuilder cubes = CubeListBuilder.create();
 			if (part.name().endsWith("_leg")) {
 				// The legs of a rider, as a mob has them on a mount: boxes from the hips, turned forward and a little out. The
 				// item model of a client without the mod cannot turn a box this way, so it has flat boxes.
@@ -67,6 +66,7 @@ public class MangudaiRiderModel extends EntityModel<WolfRenderState> {
 						left ? -0.07853982F : 0.07853982F));
 				continue;
 			}
+			CubeListBuilder cubes = CubeListBuilder.create();
 			for (RiderBoxes.Box box : part.boxes()) {
 				cubes.texOffs(box.texU(), box.texV()).addBox(box.x(), box.y(), box.z(), box.width(), box.height(),
 					box.depth(), new CubeDeformation(box.grow()));
@@ -95,7 +95,9 @@ public class MangudaiRiderModel extends EntityModel<WolfRenderState> {
 		this.arms(pose, pitch);
 	}
 
-	/** Moves the pose stack to the right hand of the rider, as the models of the vanilla mobs do for the item in the hand. */
+	/**
+	 * Moves the pose stack to the right hand of the rider, as the models of the vanilla mobs do for the item in the hand.
+	 */
 	public void translateToHand(final PoseStack poseStack) {
 		this.seat.translateAndRotate(poseStack);
 		this.rightArm.translateAndRotate(poseStack);
@@ -156,9 +158,6 @@ public class MangudaiRiderModel extends EntityModel<WolfRenderState> {
 			}
 			default -> {
 			}
-		}
-		for (ModelPart part : this.headParts) {
-			part.yRot = this.head.yRot;
 		}
 	}
 }

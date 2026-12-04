@@ -1,3 +1,4 @@
+// The render layer that draws the chest on the flanks of a wolf.
 package dev.satyrn.wolfarmor.client.layer;
 
 import com.mojang.blaze3d.vertex.PoseStack;

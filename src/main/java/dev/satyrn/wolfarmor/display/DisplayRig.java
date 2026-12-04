@@ -1,10 +1,11 @@
-// The display entities of one wolf for the players without the mod. A player with the mod sees the items with the render
-// layers. A player without the mod sees item display entities, which exist only in packets. The server never adds them to
-// a level. The rig finds the items of the wolf, builds one display entity for each item, and sends the changes to each
-// player that tracks the wolf and has no mod. The rig is not saved with the wolf.
+// The display entities of one wolf for the players without the mod. A player with the mod sees the items with the
+// render layers. A player without the mod sees item display entities, which exist only in packets. The server never
+// adds them to a level. The rig finds the items of the wolf, builds one display entity for each item, and sends the
+// changes to each player that tracks the wolf and has no mod. The rig is not saved with the wolf.
 package dev.satyrn.wolfarmor.display;
 
 import com.mojang.math.Transformation;
+import dev.satyrn.wolfarmor.WolfArmorMod;
 import dev.satyrn.wolfarmor.config.WolfConfig;
 import dev.satyrn.wolfarmor.net.ClientSupport;
 import dev.satyrn.wolfarmor.net.NameRewrite;
@@ -164,8 +165,11 @@ public final class DisplayRig {
 					this.entries.remove(slot);
 				}
 			} else if (entry == null) {
-				Entry created = new Entry(EntityTypes.ITEM_DISPLAY.create(level, EntitySpawnReason.TRIGGERED));
-				apply(created, want, level);
+				Display.ItemDisplay display = EntityTypes.ITEM_DISPLAY.create(level, EntitySpawnReason.TRIGGERED);
+				Entry created = display == null ? null : new Entry(display);
+				if (created == null || !apply(created, want, level)) {
+					continue;
+				}
 				this.entries.put(slot, created);
 				changes.addAll(this.spawnPackets(created, at));
 			} else if (!same(entry.shown, want)) {
@@ -236,19 +240,27 @@ public final class DisplayRig {
 	 * Sets the item, the way to draw it and the transformation of the entity. The entity reads them as it reads the saved
 	 * data, because the setters of the display are not public. The entity marks the data that changed.
 	 */
-	private static void apply(Entry entry, Desired want, ServerLevel level) {
+	private static boolean apply(Entry entry, Desired want, ServerLevel level) {
 		var ops = level.registryAccess().createSerializationContext(NbtOps.INSTANCE);
 		CompoundTag tag = new CompoundTag();
-		tag.put("item", ItemStack.CODEC.encodeStart(ops, want.stack).getOrThrow());
-		tag.put("item_display", ItemDisplayContext.CODEC.encodeStart(NbtOps.INSTANCE, want.context).getOrThrow());
-		tag.put("transformation", Transformation.EXTENDED_CODEC.encodeStart(NbtOps.INSTANCE,
-			new Transformation(want.matrix)).getOrThrow());
+		try {
+			tag.put("item", ItemStack.CODEC.encodeStart(ops, want.stack).getOrThrow());
+			tag.put("item_display", ItemDisplayContext.CODEC.encodeStart(NbtOps.INSTANCE, want.context).getOrThrow());
+			tag.put("transformation", Transformation.EXTENDED_CODEC.encodeStart(NbtOps.INSTANCE,
+				new Transformation(want.matrix)).getOrThrow());
+		} catch (RuntimeException e) {
+			// The slot keeps what it showed. It is not tried again until the wanted item changes.
+			WolfArmorMod.LOGGER.warn("The item {} cannot be shown on a display entity.", want.stack, e);
+			entry.shown = want;
+			return false;
+		}
 		tag.putInt("teleport_duration", TELEPORT_TICKS);
 		// A change of the transformation, for example the tilt of the head, moves over some ticks.
 		tag.putInt("interpolation_duration", TELEPORT_TICKS);
 		tag.putInt("start_interpolation", 0);
 		entry.entity.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), tag));
 		entry.shown = want;
+		return true;
 	}
 
 	private static float step(float angle) {

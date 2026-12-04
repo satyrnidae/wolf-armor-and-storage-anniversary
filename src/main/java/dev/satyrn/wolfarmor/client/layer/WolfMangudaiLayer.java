@@ -103,8 +103,8 @@ public class WolfMangudaiLayer extends RenderLayer<WolfRenderState, WolfModel> {
 		}
 		poseStack.rotateDegrees(Axis.XP, -90.0F);
 		poseStack.rotateDegrees(Axis.YP, 180.0F);
-		// The arm of the rider is 1 pixel wide and 5 long, and a Pillager arm is 4 wide and 12 long. The hand is at the end of
-		// the arm, so the item is 4 pixels along the arm, in the middle.
+		// The arm of the rider is 1 pixel wide and 5 long, and a Pillager arm is 4 wide and 12 long. The hand is at the end
+		// of the arm, so the item is 4 pixels along the arm, in the middle.
 		poseStack.translate(0.0F, 1.0F / 16.0F, -4.0F / 16.0F);
 		if (pose.kind() == MangudaiKind.TRIDENT && pose.phase() != MangudaiState.Phase.DRAW) {
 			// The idle trident is not turned, so its shaft runs up the arm. The hand moves up the shaft to the grip.

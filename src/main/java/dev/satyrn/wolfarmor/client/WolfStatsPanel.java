@@ -8,9 +8,12 @@
 // absorption.
 package dev.satyrn.wolfarmor.client;
 
+import java.util.List;
+import java.util.Random;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.Holder;
 import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -49,9 +52,14 @@ public final class WolfStatsPanel {
 	private WolfStatsPanel() {
 	}
 
-	/** True if the wolf has the effect. The client does not know the effects of a wolf, so the server payload is used. */
-	private static boolean has(Wolf wolf, Holder<MobEffect> effect) {
-		return ClientWolfEffects.has(wolf.getId(), wolf.level().getGameTime(), effect);
+	/** True if the list has the effect. The client does not know the effects of a wolf, so the server payload is used. */
+	private static boolean has(List<MobEffectInstance> effects, Holder<MobEffect> effect) {
+		for (MobEffectInstance instance : effects) {
+			if (instance.is(effect)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	private static Identifier sprite(String path) {
@@ -104,6 +112,7 @@ public final class WolfStatsPanel {
 		int y = originY + FIRST_ROW_Y;
 		boolean armor = hasArmor(wolf);
 		boolean hunger = foodLevel >= 0;
+		List<MobEffectInstance> effects = ClientWolfEffects.get(wolf.getId(), wolf.level().getGameTime());
 		if (hasTopRow(wolf, foodLevel)) {
 			drawArmor(graphics, wolf, originX + PAIR_LEFT, y, false);
 			y += ROW_HEIGHT;
@@ -113,16 +122,16 @@ public final class WolfStatsPanel {
 		int sideY = y + (rows - 1) * rowStep(rows);
 		int sideX = originX + PAIR_LEFT + BAR_WIDTH + GAP - SIDE_INSET;
 		if (hunger || armor) {
-			drawHealth(graphics, wolf, absorption, originX + PAIR_LEFT, y);
+			drawHealth(graphics, wolf, effects, absorption, originX + PAIR_LEFT, y);
 			if (hunger) {
-				drawHunger(graphics, wolf, foodLevel, saturationTenths, sideX, sideY);
+				drawHunger(graphics, wolf, effects, foodLevel, saturationTenths, sideX, sideY);
 			} else {
 				drawArmor(graphics, wolf, sideX, sideY, true);
 			}
 		} else {
 			// The hearts alone are in the middle. The width is that of the first row.
 			int width = (Math.min(containers(wolf, absorption), HEARTS_PER_ROW) - 1) * STEP + ICON;
-			drawHealth(graphics, wolf, absorption, originX + (176 - width) / 2, y);
+			drawHealth(graphics, wolf, effects, absorption, originX + (176 - width) / 2, y);
 		}
 	}
 
@@ -151,20 +160,24 @@ public final class WolfStatsPanel {
 	 * The hearts as in the vanilla HUD, with 4 health points to a heart. The health containers come first, then the
 	 * absorption containers. The first row is at the bottom, and more rows are above it. A full heart row has 10 hearts.
 	 */
-	private static void drawHealth(GuiGraphicsExtractor graphics, Wolf wolf, int absorption, int x, int y) {
+	private static void drawHealth(GuiGraphicsExtractor graphics, Wolf wolf, List<MobEffectInstance> effects,
+		int absorption, int x, int y) {
 		int health = Mth.ceil(wolf.getHealth());
 		float maxHealth = wolf.getMaxHealth();
 		int healthContainers = Mth.ceil(maxHealth / POINTS_PER_HEART);
 		int total = Math.min(containers(wolf, absorption), MAX_ROWS * HEARTS_PER_ROW);
 		int rows = heartRows(wolf, absorption);
-		String kind = has(wolf, MobEffects.POISON) ? "poisoned_" : has(wolf, MobEffects.WITHER) ? "withered_" : "";
-		int regenIndex = has(wolf, MobEffects.REGENERATION) ? wolf.tickCount % (healthContainers + 5) : -1;
+		// The seed changes once for each tick, so the shake does not change between the frames of a tick.
+		Random random = new Random(wolf.tickCount * 312871L);
+		String kind = has(effects, MobEffects.POISON) ? "poisoned_"
+			: has(effects, MobEffects.WITHER) ? "withered_" : "";
+		int regenIndex = has(effects, MobEffects.REGENERATION) ? wolf.tickCount % (healthContainers + 5) : -1;
 		for (int index = total - 1; index >= 0; index--) {
 			int row = index / HEARTS_PER_ROW;
 			int ix = x + index % HEARTS_PER_ROW * STEP;
 			int iy = y + (rows - 1 - row) * rowStep(rows);
 			if (health + absorption <= POINTS_PER_HEART) {
-				iy += wolf.getRandom().nextInt(2);
+				iy += random.nextInt(2);
 			}
 			if (index < healthContainers && index == regenIndex) {
 				iy -= 2;
@@ -183,15 +196,16 @@ public final class WolfStatsPanel {
 		}
 	}
 
-	private static void drawHunger(GuiGraphicsExtractor graphics, Wolf wolf, int foodLevel, int saturationTenths,
-		int x, int y) {
-		String suffix = has(wolf, MobEffects.HUNGER) ? "_hunger" : "";
+	private static void drawHunger(GuiGraphicsExtractor graphics, Wolf wolf, List<MobEffectInstance> effects,
+		int foodLevel, int saturationTenths, int x, int y) {
+		Random random = new Random(wolf.tickCount * 312871L);
+		String suffix = has(effects, MobEffects.HUNGER) ? "_hunger" : "";
 		int start = x + (HEARTS_PER_ROW - 1) * STEP;
 		// Vanilla bounce: with no saturation, every icon moves by -1, 0 or 1 pixel at an interval from the food level.
 		boolean bounce = saturationTenths <= 0 && wolf.tickCount % (foodLevel * 3 + 1) == 0;
 		for (int i = 0; i < 10; i++) {
 			int ix = start - i * STEP;
-			int iy = bounce ? y + wolf.getRandom().nextInt(3) - 1 : y;
+			int iy = bounce ? y + random.nextInt(3) - 1 : y;
 			icon(graphics, sprite("hud/food_empty" + suffix), ix, iy);
 			if (i * 2 + 1 < foodLevel) {
 				icon(graphics, sprite("hud/food_full" + suffix), ix, iy);

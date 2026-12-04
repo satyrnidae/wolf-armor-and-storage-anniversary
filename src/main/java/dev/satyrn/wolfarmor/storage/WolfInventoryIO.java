@@ -22,6 +22,7 @@ public final class WolfInventoryIO {
 	public static void save(ValueOutput output, WolfData data) {
 		ValueOutput child = output.child(KEY);
 		child.putBoolean(CHEST, data.chest);
+		child.store("chest_item", ItemStack.OPTIONAL_CODEC, data.chestItem);
 		ContainerHelper.saveAllItems(child, data.inventory.getItems(), true);
 		data.hunger.save(child.child("hunger"));
 		child.putBoolean("swapped", data.swapped);
@@ -34,6 +35,7 @@ public final class WolfInventoryIO {
 		if (input.child(KEY).isPresent()) {
 			ValueInput child = input.childOrEmpty(KEY);
 			data.chest = child.getBooleanOr(CHEST, false);
+			data.chestItem = child.read("chest_item", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
 			ContainerHelper.loadAllItems(child, data.inventory.getItems());
 			data.hunger.load(child.childOrEmpty("hunger"));
 			data.swapped = child.getBooleanOr("swapped", false);
@@ -41,6 +43,7 @@ public final class WolfInventoryIO {
 			return;
 		}
 		data.chest = false;
+		data.chestItem = ItemStack.EMPTY;
 		List<ItemStackWithSlot> legacy = readLegacy(input);
 		if (legacy == null) {
 			return;

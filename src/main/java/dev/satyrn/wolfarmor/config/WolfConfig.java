@@ -44,15 +44,25 @@ public final class WolfConfig {
 		if (Files.exists(path)) {
 			try (Reader reader = Files.newBufferedReader(path)) {
 				JsonObject json = JsonParser.parseReader(reader).getAsJsonObject();
-				hunger = bool(json, "hunger", hunger);
-				autoEat = bool(json, "auto_eat", autoEat);
-				starvation = bool(json, "starvation", starvation);
-				showHealth = bool(json, "show_health", showHealth);
-				howl = bool(json, "howl", howl);
-				displayEntities = bool(json, "display_entities", displayEntities);
-				mangudai = bool(json, "mangudai", mangudai);
+				// All options are read before one is applied, so an error leaves the defaults whole.
+				boolean newHunger = bool(json, "hunger", hunger);
+				boolean newAutoEat = bool(json, "auto_eat", autoEat);
+				boolean newStarvation = bool(json, "starvation", starvation);
+				boolean newShowHealth = bool(json, "show_health", showHealth);
+				boolean newHowl = bool(json, "howl", howl);
+				boolean newDisplayEntities = bool(json, "display_entities", displayEntities);
+				boolean newMangudai = bool(json, "mangudai", mangudai);
+				hunger = newHunger;
+				autoEat = newAutoEat;
+				starvation = newStarvation;
+				showHealth = newShowHealth;
+				howl = newHowl;
+				displayEntities = newDisplayEntities;
+				mangudai = newMangudai;
 			} catch (IOException | RuntimeException e) {
+				// The file stays as it is, so the admin can fix it. The write below would replace it with defaults.
 				WolfArmorMod.LOGGER.warn("The file {} is not valid. The default options apply.", path, e);
+				return;
 			}
 		}
 		JsonObject out = new JsonObject();

@@ -25,6 +25,11 @@ public final class ClientMangudaiStore {
 		}
 	}
 
+	/** Called when the wolf unloads, so the next load does not show stale data. */
+	public static void remove(int wolfId) {
+		RIDERS.remove(wolfId);
+	}
+
 	/** Called when the client leaves a world. Entity ids are only unique inside one world. */
 	public static void clear() {
 		RIDERS.clear();

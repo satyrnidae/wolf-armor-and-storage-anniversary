@@ -1,6 +1,6 @@
 // Draws the off hand item of the wolf. A shield leans on the back, with its top end on the mane. A totem hangs from the
-// collar, on the front of the mane. A pickaxe, a shovel or a hoe hangs from the side of the mane. Each item is anchored to a body part, so it follows the wolf in every pose, also when
-// the wolf sits.
+// collar, on the front of the mane. A pickaxe, a shovel or a hoe hangs from the side of the mane. Each item is anchored
+// to a body part, so it follows the wolf in every pose, also when the wolf sits.
 package dev.satyrn.wolfarmor.client.layer;
 
 import dev.satyrn.wolfarmor.display.WolfPlacement;

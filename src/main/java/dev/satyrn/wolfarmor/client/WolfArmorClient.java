@@ -43,7 +43,13 @@ public final class WolfArmorClient implements ClientModInitializer {
 				context.client().level == null ? 0L : context.client().level.getGameTime()));
 		ClientPlayNetworking.registerGlobalReceiver(WolfStatusPayload.TYPE,
 			(payload, context) -> ClientWolfStatus.set(payload));
-		ClientEntityEvents.ENTITY_UNLOAD.register((entity, level) -> ClientWolfStatus.remove(entity.getId()));
+		ClientEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
+			ClientWolfStatus.remove(entity.getId());
+			ClientMangudaiStore.remove(entity.getId());
+			ClientWolfEffects.remove(entity.getId());
+			ClientChestStore.remove(entity.getId());
+			ClientWolfDisplay.remove(entity.getId());
+		});
 		WolfClientConfig.load();
 		WolfCreativeTabs.register();
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
@@ -53,6 +59,7 @@ public final class WolfArmorClient implements ClientModInitializer {
 			ClientMangudaiStore.clear();
 			ClientWolfStatus.clear();
 			TotemSwing.clear();
+			WolfGui.clear();
 		});
 	}
 }

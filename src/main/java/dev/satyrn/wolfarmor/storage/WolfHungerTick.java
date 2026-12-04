@@ -21,8 +21,11 @@ public final class WolfHungerTick {
 		} else if (data.hunger.wildRolled()) {
 			data.hunger.fillOnTame();
 		}
-		double dx = wolf.getX() - wolf.xo;
-		double dz = wolf.getZ() - wolf.zo;
+		// The hook runs before the move, so xo and zo equal the position. The tick compares with its own last position.
+		double dx = Double.isNaN(data.hungerX) ? 0.0 : wolf.getX() - data.hungerX;
+		double dz = Double.isNaN(data.hungerZ) ? 0.0 : wolf.getZ() - data.hungerZ;
+		data.hungerX = wolf.getX();
+		data.hungerZ = wolf.getZ();
 		float distance = (float) Math.sqrt(dx * dx + dz * dz);
 		if (distance > 0.0F && !wolf.isPassenger()) {
 			if (wolf.isInWater()) {

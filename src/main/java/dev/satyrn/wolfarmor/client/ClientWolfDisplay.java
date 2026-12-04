@@ -19,6 +19,11 @@ public final class ClientWolfDisplay {
 		WOLVES.put(wolfId, display);
 	}
 
+	/** Called when the wolf unloads, so the next load does not show stale data. */
+	public static void remove(int wolfId) {
+		WOLVES.remove(wolfId);
+	}
+
 	/** Called when the client leaves a world. Entity ids are only unique inside one world. */
 	public static void clear() {
 		WOLVES.clear();

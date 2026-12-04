@@ -22,6 +22,11 @@ public final class ClientChestStore {
 		}
 	}
 
+	/** Called when the wolf unloads, so the next load does not show stale data. */
+	public static void remove(int wolfId) {
+		CHEST_WOLVES.remove(wolfId);
+	}
+
 	/** Called when the client leaves a world. Entity ids are only unique inside one world. */
 	public static void clear() {
 		CHEST_WOLVES.clear();

@@ -1,7 +1,8 @@
 // Menu of a wolf for a player with the mod. The layout follows the wolf screen texture. The chest has 12 slots in 4
-// columns and 3 rows, numbered row by row from the top left. The slots work only while the wolf has a chest. The server and the client
-// build the same class with the same slot order, so the slot packets of the server fit the client. Slots 0 to 11 are the
-// chest, 12 to 47 are the player, 48 is the body armor, 49 is the weapon and 50 is the off hand. A player without the mod gets the plain chest menu, which has no gear slots.
+// columns and 3 rows, numbered row by row from the top left. The slots work only while the wolf has a chest. The server
+// and the client build the same class with the same slot order, so the slot packets of the server fit the client. Slots
+// 0 to 11 are the chest, 12 to 47 are the player, 48 is the body armor, 49 is the weapon and 50 is the off hand. A
+// player without the mod gets the plain chest menu, which has no gear slots.
 package dev.satyrn.wolfarmor.menu;
 
 import java.util.function.BooleanSupplier;
@@ -127,7 +128,7 @@ public class WolfMenu extends AbstractContainerMenu {
 	}
 
 	/** True if the stack is food of a wolf. A shift click does not move it to the mouth slot. */
-	private static boolean isFood(ItemStack stack) {
+	public static boolean isFood(ItemStack stack) {
 		return stack.is(ItemTags.WOLF_FOOD) || stack.has(DataComponents.FOOD);
 	}
 

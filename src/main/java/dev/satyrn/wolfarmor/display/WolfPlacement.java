@@ -1,7 +1,8 @@
 // Where each item of a wolf sits on its body. The numbers are in model pixels and blocks of the wolf model, and the
 // layers of the client and the display entities of the server both use them. The class has no client classes, so the
-// server can use it. A matrix method gives the transformation of an item display entity for one item. The wolf is at the
-// position of the entity and the entity has the body yaw of the wolf, so the matrix holds the rest of the placement.
+// server can use it. A matrix method gives the transformation of an item display entity for one item. The wolf is at
+// the position of the entity and the entity has the body yaw of the wolf, so the matrix holds the rest of the
+// placement.
 package dev.satyrn.wolfarmor.display;
 
 import org.joml.Matrix4f;
@@ -18,19 +19,20 @@ public final class WolfPlacement {
 	public static final float SHIELD_SCALE = 2.7F;
 	// Tilt of the shield in degrees. The top end of the shield is raised to the mane.
 	public static final float SHIELD_TILT = 6.0F;
-	// A bow or a crossbow on the back. The body box spans y -2..7 and z -3..3, and the mane in front of it is 1 pixel higher.
-	// Tune these by eye. The bow is slung across the back: the chord runs from the left shoulder to the base of the tail, 20
-	// degrees from the spine, with the belly to the right of the wolf. The bow sprite has its chord along its diagonal and its
-	// belly to the upper left, so it turns 45 degrees for the spine and 20 degrees more. SLUNG_X is to the left of the wolf.
+	// A bow or a crossbow on the back. The body box spans y -2..7 and z -3..3, and the mane in front of it is 1 pixel
+	// higher. Tune these by eye. The bow is slung across the back: the chord runs from the left shoulder to the base of
+	// the tail, 20 degrees from the spine, with the belly to the right of the wolf. The bow sprite has its chord along its
+	// diagonal and its belly to the upper left, so it turns 45 degrees for the spine and 20 degrees more. SLUNG_X is to
+	// the left of the wolf.
 	public static final float SLUNG_X = 0.15F;
 	// The bow overlaps the mane, which is in front of the body (y below -2) and 1 pixel higher, so z is higher too.
 	public static final float SLUNG_Y = -1.0F / 16.0F;
 	public static final float SLUNG_Z = 4.8F / 16.0F;
 	public static final float SLUNG_PITCH = 6.0F;
 	public static final float BOW_TURN = 65.0F;
-	// The crossbow lies in the middle of the back. The arc of the prod, at the front end of the sprite, faces the back of the
-	// wolf, and the stock angles up across the back to the left shoulder. The stock is 55 degrees from the spine. The turn
-	// is 45 degrees for the spine, 55 degrees more and half a turn to put the front end of the sprite to the back.
+	// The crossbow lies in the middle of the back. The arc of the prod, at the front end of the sprite, faces the back of
+	// the wolf, and the stock angles up across the back to the left shoulder. The stock is 55 degrees from the spine. The
+	// turn is 45 degrees for the spine, 55 degrees more and half a turn to put the front end of the sprite to the back.
 	public static final float CROSSBOW_TURN = 280.0F;
 	// Negative x is to the right of the wolf.
 	public static final float CROSSBOW_X = -0.1F;
@@ -63,9 +65,9 @@ public final class WolfPlacement {
 
 
 	// Mouth item layer
-	// Offsets from the head part's pivot, in blocks. The wolf's snout box runs x -0.5..2.5, y 0..3, z -5..-1 in model pixels,
-	// so the tip is about -0.31 forward and the item sits a little past it. y is down. Tune these by eye.
-	// x is the wolf's left, it's shifted that way so the mouth closes on the blade end instead of the middle of the sword.
+	// Offsets from the head part's pivot, in blocks. The wolf's snout box runs x -0.5..2.5, y 0..3, z -5..-1 in model
+	// pixels, so the tip is about -0.31 forward and the item sits a little past it. y is down. Tune these by eye. x is the
+	// wolf's left, it's shifted that way so the mouth closes on the blade end instead of the middle of the sword.
 	public static final float MOUTH_X = 0.0625F + 0.1F + (float) (Math.sqrt(2.0) / 2.0 / 16.0);
 	public static final float MOUTH_Y = 0.15F;
 	// A spear is held at the middle of the snout, along the head.
@@ -76,7 +78,8 @@ public final class WolfPlacement {
 	// It must clear the head, the body and the chest packs, which reach 0.375 blocks to each side.
 	// The spear is 15 degrees counterclockwise seen from above, from the earlier angle of 55 degrees.
 	public static final float SPEAR_OUT = 40.0F;
-	// The trident has its own angle, the first one tried. With the grip low on the haft, it no longer goes through the wolf.
+	// The trident has its own angle, the first one tried. With the grip low on the haft, it no longer goes through the
+	// wolf.
 	public static final float TRIDENT_OUT = 25.0F;
 	// Distance in blocks that the haft slides back along its length. Tune these by eye.
 	// The grip is 8 pixels (0.5 block) further down the haft than in the first try, so the choke is 0.5 smaller.
@@ -92,7 +95,8 @@ public final class WolfPlacement {
 	// An axe is held at the middle of the haft, and it is larger than the ground item. Tune these by eye.
 	// The middle of the haft is about 0.115 blocks from the middle of the sprite, to the right of the wolf. The item moves
 	// to the left by that much, so the snout closes on the middle of the haft.
-	// The wolf chokes up on the axe: the grip moves toward the head by AXE_CHOKE blocks, so the item moves back from the head.
+	// The wolf chokes up on the axe: the grip moves toward the head by AXE_CHOKE blocks, so the item moves back from the
+	// head.
 	public static final float AXE_CHOKE = 0.1F;
 	public static final float AXE_X = 0.0625F + 0.115F - AXE_CHOKE;
 	public static final float AXE_SCALE = 1.3F;
@@ -119,9 +123,9 @@ public final class WolfPlacement {
 	public static final float STAND_Z = 2.0F;
 	public static final float SIT_Y = 18.0F;
 	public static final float SIT_Z = 0.0F;
-	// The 1.12 mod tipped the packs with the sitting body, a quarter turn of pi / -4 about the hinge. They hang straight now,
-	// but turning them back about the hinge would float their rear ends off the sloped body. So they're moved to where the
-	// tipped pack's attach point went, ATTACH_Y and ATTACH_Z in pack pixels from the hinge, without the turn.
+	// The 1.12 mod tipped the packs with the sitting body, a quarter turn of pi / -4 about the hinge. They hang straight
+	// now, but turning them back about the hinge would float their rear ends off the sloped body. So they're moved to
+	// where the tipped pack's attach point went, ATTACH_Y and ATTACH_Z in pack pixels from the hinge, without the turn.
 	public static final float SIT_TIP_OLD = (float) (Math.PI / -4.0);
 	public static final float ATTACH_Y = 0.0F;
 	public static final float ATTACH_Z = 2.5F;
@@ -152,21 +156,25 @@ public final class WolfPlacement {
 
 	// Mangudai rider
 	// The rider sits on the back of the wolf, at the middle of the body box. The seat is in model pixels from the model
-	// origin: the body part is at y 14 and z 2 and its box is turned flat, so the top of the back is at y 11 and the middle
-	// of the body is at z 4. The numbers in blocks follow from them. The eye is above the seat. The back offset is from the
-	// middle of the wolf to the seat, along the spine, and it is negative to the rear. Tune these by eye.
+	// origin: the body part is at y 14 and z 2 and its box is turned flat, so the top of the back is at y 11 and the
+	// middle of the body is at z 4. The numbers in blocks follow from them. The eye is above the seat. The back offset is
+	// from the middle of the wolf to the seat, along the spine, and it is negative to the rear. Tune these by eye.
 	public static final float RIDER_SEAT_Y = 11.0F;
 	public static final float RIDER_SEAT_Z = 4.0F;
 	public static final float RIDER_BACK = -RIDER_SEAT_Z / 16.0F;
 	public static final float RIDER_SEAT = 1.501F - RIDER_SEAT_Y / 16.0F;
 	public static final float RIDER_EYE = RiderBoxes.EYE_HEIGHT / 16.0F;
-	// In the item model the arms of the rider point straight forward. The weapon is in the hands, at the end of the arms. The
-	// trident is in the right hand. The numbers are in blocks from the seat. y is down and the front is -z.
+	// In the item model the arms of the rider point straight forward. The weapon is in the hands, at the end of the arms.
+	// The trident is in the right hand. The numbers are in blocks from the seat. y is down and the front is -z.
 	public static final float RIDER_HAND_Y = -4.0F / 16.0F;
 	public static final float RIDER_HAND_FRONT = 5.0F / 16.0F;
-	/** The turn in degrees about x that points a crossbow down in the reload, for the rig. Flip the sign if it points up. */
+	/**
+	 * The turn in degrees about x that points a crossbow down in the reload, for the rig. Flip the sign if it points up.
+	 */
 	public static final float RELOAD_TILT = 70.0F;
-	/** The turn in degrees about x that points a spear forward in the charge, for the rig. Flip the sign if it points back. */
+	/**
+	 * The turn in degrees about x that points a spear forward in the charge, for the rig. Flip the sign if it points back.
+	 */
 	public static final float CHARGE_TILT = 90.0F;
 	public static final float RIDER_TRIDENT_X = -3.0F / 16.0F;
 
@@ -230,8 +238,8 @@ public final class WolfPlacement {
 			.scale(SHIELD_SCALE));
 	}
 
-	// A spear or a trident on the back uses the held model, which is long. It lies along the spine, turned a little from it.
-	// Tune these by eye. The held model stands upright in its own frame, and the long axis of the body frame is y.
+	// A spear or a trident on the back uses the held model, which is long. It lies along the spine, turned a little from
+	// it. Tune these by eye. The held model stands upright in its own frame, and the long axis of the body frame is y.
 	public static final float POLEARM_X = -0.05F;
 	public static final float POLEARM_Y = 0.0F;
 	public static final float POLEARM_Z = 4.8F / 16.0F;
@@ -301,8 +309,8 @@ public final class WolfPlacement {
 	}
 
 	/**
-	 * The forward slide of the spear for a swing, in blocks. The swing is the progress of the attack, 0 to 1. The spear goes
-	 * from its choke to SPEAR_JAB further forward at the middle of the swing, then back.
+	 * The forward slide of the spear for a swing, in blocks. The swing is the progress of the attack, 0 to 1. The spear
+	 * goes from its choke to SPEAR_JAB further forward at the middle of the swing, then back.
 	 */
 	public static float jab(final float swing) {
 		return SPEAR_JAB * (float) Math.sin(Math.PI * Math.max(0.0F, Math.min(1.0F, swing)));
@@ -314,8 +322,8 @@ public final class WolfPlacement {
 	}
 
 	/**
-	 * The item in the mouth. The head angles are in degrees: the turn of the head against the body, the pitch and the roll (the tilt of the head).
-	 * The kind of the item picks the pose, as in the mouth layer of the client.
+	 * The item in the mouth. The head angles are in degrees: the turn of the head against the body, the pitch and the roll
+	 * (the tilt of the head). The kind of the item picks the pose, as in the mouth layer of the client.
 	 */
 	public static Matrix4f mouth(final float headYaw, final float headPitch, final float headRoll, final boolean leftHanded,
 		final boolean tool, final boolean spear, final boolean trident, final boolean axe) {

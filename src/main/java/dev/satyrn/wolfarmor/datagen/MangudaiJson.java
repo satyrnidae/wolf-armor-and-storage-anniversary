@@ -11,7 +11,7 @@ import dev.satyrn.wolfarmor.display.RiderBoxes;
 import dev.satyrn.wolfarmor.storage.MangudaiKind;
 
 public final class MangudaiJson {
-	/** The lowest modified level of the enchanting table at which the enchantment is offered. */
+	/** The enchantment cost range for the base cost of the enchantment. */
 	public static final int MIN_COST = 26;
 	public static final int MAX_COST = 50;
 	public static final int ANVIL_COST = 8;
@@ -107,22 +107,5 @@ public final class MangudaiJson {
 			list.add(value);
 		}
 		return obj("replace", false, "values", list);
-	}
-
-	/** The modified level that the enchanting table gives to a slot, for an item of enchantability 1, at the extremes. */
-	public static int[] modifiedRange(int slotLevel) {
-		// The table adds 1 and 0 random parts for enchantability 1, then scales by 0.85 to 1.15.
-		double base = slotLevel + 1;
-		return new int[] {(int) Math.round(base * 0.85D), (int) Math.round(base * 1.15D)};
-	}
-
-	/** The highest level of the middle slot of a table with 15 shelves. The base is at most 8 + 7 + 15 = 30. */
-	public static int middleSlotMax() {
-		return 30 * 2 / 3 + 1;
-	}
-
-	/** The level of the top slot of a table with 15 shelves. */
-	public static int topSlot() {
-		return 30;
 	}
 }

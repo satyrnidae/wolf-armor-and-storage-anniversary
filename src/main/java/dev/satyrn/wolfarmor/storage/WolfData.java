@@ -13,6 +13,8 @@ import net.minecraft.world.entity.animal.wolf.Wolf;
 public final class WolfData {
 	public final WolfInventory inventory;
 	public boolean chest;
+	/** The item that attached the chest. Empty for a chest of an older save, which counts as a plain chest. */
+	public ItemStack chestItem = ItemStack.EMPTY;
 	/** Stacks that did not fit after a migration. The wolf drops them on its next tick on a server. */
 	public final List<ItemStack> overflow = new ArrayList<>();
 	/** What the name data of this wolf showed when it was last sent. A change sends the name data again. */
@@ -38,6 +40,9 @@ public final class WolfData {
 	public final MangudaiState mangudai = new MangudaiState();
 
 	public final WolfHunger hunger = new WolfHunger();
+	/** The position at the last hunger tick. NaN before the first tick. */
+	public double hungerX = Double.NaN;
+	public double hungerZ = Double.NaN;
 	/** Seconds until a wild wolf howls on a full moon night. Negative if no timer runs. */
 	public int howlTimer = -1;
 	/** Auto eat state: the item the wolf eats now, the ticks left, and the ticks before it may eat again. */

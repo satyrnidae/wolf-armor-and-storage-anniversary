@@ -20,7 +20,8 @@ public final class DungeonLoot {
 				return;
 			}
 			LootPool.CODEC.parse(registries.createSerializationContext(JsonOps.INSTANCE), WolfTiers.dungeonPool())
-				.resultOrPartial(error -> WolfArmorMod.LOGGER.warn("Dungeon pool: {}", error))
+				.ifError(error -> WolfArmorMod.LOGGER.warn("Dungeon pool: {}", error.message()))
+				.result()
 				.ifPresent(table::pool);
 		});
 	}

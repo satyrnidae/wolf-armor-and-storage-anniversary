@@ -4,6 +4,7 @@ package dev.satyrn.wolfarmor.datagen;
 
 import com.google.common.hash.Hashing;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.concurrent.CompletableFuture;
@@ -29,7 +30,7 @@ public final class GiveFunctionProvider implements DataProvider {
 			try {
 				cache.writeIfNeeded(path, bytes, Hashing.sha1().hashBytes(bytes));
 			} catch (IOException e) {
-				LOGGER.error("Failed to save file to {}", path, e);
+				throw new UncheckedIOException("Failed to save file to " + path, e);
 			}
 		}, Util.backgroundExecutor().forName("giveFunction"))).toArray(CompletableFuture[]::new));
 	}

@@ -32,7 +32,9 @@ public final class WolfClientConfig {
 					statusInNameplate = json.get("status_in_nameplate").getAsBoolean();
 				}
 			} catch (IOException | RuntimeException e) {
+				// The file stays as it is, so the user can fix it. The write below would replace it with defaults.
 				WolfArmorMod.LOGGER.warn("The file {} is not valid. The default options apply.", path, e);
+				return;
 			}
 		}
 		JsonObject out = new JsonObject();

@@ -87,7 +87,7 @@ public final class PlainWolfMenu extends ChestMenu {
 						// The chest item is used up and the slot stays empty. The wolf gets the chest.
 						if (!stack.isEmpty() && this.mayPlace(stack)
 							&& PlainWolfMenu.this.viewer instanceof ServerPlayer player) {
-							WolfActions.attachChestFromMenu(player, wolf);
+							WolfActions.attachChestFromMenu(player, wolf, stack);
 						}
 					}
 				};
@@ -116,6 +116,32 @@ public final class PlainWolfMenu extends ChestMenu {
 					}
 				};
 		}
+	}
+
+	/** A shift click moves food of the player only to the chest slots. The main hand slot is for a player to fill. */
+	@Override
+	public ItemStack quickMoveStack(Player player, int slotIndex) {
+		Slot from = this.slots.get(slotIndex);
+		if (slotIndex < PlainLayout.SLOTS || !from.hasItem() || !WolfMenu.isFood(from.getItem())) {
+			return super.quickMoveStack(player, slotIndex);
+		}
+		ItemStack stack = from.getItem();
+		ItemStack moved = stack.copy();
+		boolean any = false;
+		for (int i = 0; i < PlainLayout.SLOTS && !stack.isEmpty(); i++) {
+			if (PlainLayout.cell(i).kind() == PlainLayout.Kind.CHEST) {
+				any |= this.moveItemStackTo(stack, i, i + 1, false);
+			}
+		}
+		if (!any) {
+			return ItemStack.EMPTY;
+		}
+		if (stack.isEmpty()) {
+			from.setByPlayer(ItemStack.EMPTY);
+		} else {
+			from.setChanged();
+		}
+		return moved;
 	}
 
 	@Override

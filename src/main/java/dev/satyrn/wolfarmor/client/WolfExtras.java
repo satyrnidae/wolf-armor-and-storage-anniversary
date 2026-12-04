@@ -1,11 +1,12 @@
+// The data that the wolf layers need for one frame. The render mixin copies it from the entity into the render state.
 package dev.satyrn.wolfarmor.client;
 
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 
 /**
- * Per frame wolf data the layers need, copied off the entity while the render state is extracted. A render layer only sees
- * the render state, never the entity.
+ * Per frame wolf data the layers need, copied off the entity while the render state is extracted. A render layer only
+ * sees the render state, never the entity.
  *
  * @param hasChest whether the wolf has a chest, from the chest payload of the server, see ClientChestStore
  * @param heldItem the wolf's main hand item, or the food it eats, drawn at its mouth. Empty for a shield or a totem

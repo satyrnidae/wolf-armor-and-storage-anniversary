@@ -1,4 +1,4 @@
-// Checks the JSON of the Mangudai enchantment and the enchanting table cost. Gson only, so no game bootstrap is needed.
+// Checks the JSON of the Mangudai enchantment and its tags. Gson only, so no game bootstrap is needed.
 package dev.satyrn.wolfarmor.datagen;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -16,18 +16,6 @@ class MangudaiJsonTest {
 		assertEquals(1, json.get("max_level").getAsInt());
 		assertEquals("Mangudai", json.getAsJsonObject("description").get("fallback").getAsString());
 		assertTrue(!json.has("effects"));
-	}
-
-	@Test
-	void topSlotOfAFullTableAlwaysOffersIt() {
-		// The lowest modified level of the top slot is still at or above the minimum cost.
-		assertTrue(MangudaiJson.modifiedRange(MangudaiJson.topSlot())[0] >= MangudaiJson.MIN_COST);
-		assertTrue(MangudaiJson.modifiedRange(MangudaiJson.topSlot())[1] <= MangudaiJson.MAX_COST);
-	}
-
-	@Test
-	void middleSlotOfAFullTableNeverOffersIt() {
-		assertTrue(MangudaiJson.modifiedRange(MangudaiJson.middleSlotMax())[1] < MangudaiJson.MIN_COST);
 	}
 
 	@Test

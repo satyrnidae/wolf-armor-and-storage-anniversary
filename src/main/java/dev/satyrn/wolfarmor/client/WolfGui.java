@@ -34,9 +34,15 @@ public final class WolfGui {
 		pendingWolfId = wolfId;
 	}
 
+	/** Called when the client leaves a world, so a pending id does not match a screen of the next world. */
+	public static void clear() {
+		pendingContainerId = -1;
+		pendingWolfId = -1;
+	}
+
 	/** True if this open-screen packet is for the wolf screen. It opens the screen and the caller cancels the packet. */
 	public static boolean tryOpen(Minecraft minecraft, int containerId, MenuType<?> type, Component title) {
-		if (containerId != pendingContainerId || minecraft.player == null) {
+		if (containerId != pendingContainerId || type != MenuType.GENERIC_9x1 || minecraft.player == null) {
 			return false;
 		}
 		pendingContainerId = -1;

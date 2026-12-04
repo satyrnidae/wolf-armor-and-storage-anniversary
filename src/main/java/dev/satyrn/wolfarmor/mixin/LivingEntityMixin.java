@@ -12,6 +12,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import org.spongepowered.asm.mixin.Mixin;
@@ -58,7 +59,9 @@ public abstract class LivingEntityMixin {
 	private void wolfarmor$retargetAttacker(LivingEntity hurtBy, CallbackInfo ci) {
 		if ((Object) this instanceof Wolf wolf && hurtBy != null && hurtBy.isAlive() && !wolf.level().isClientSide()
 			&& wolf.isTame() && !wolf.isOrderedToSit() && wolf.getOwner() != null && hurtBy != wolf
-			&& hurtBy != wolf.getOwner() && wolf.getTarget() != hurtBy && wolf.wantsToAttack(hurtBy, wolf.getOwner())) {
+			&& hurtBy != wolf.getOwner() && wolf.getTarget() != hurtBy && wolf.wantsToAttack(hurtBy, wolf.getOwner())
+				&& wolf.level() instanceof ServerLevel level
+				&& TargetingConditions.forCombat().ignoreLineOfSight().test(level, wolf, hurtBy)) {
 			wolf.setTarget(hurtBy);
 		}
 	}
