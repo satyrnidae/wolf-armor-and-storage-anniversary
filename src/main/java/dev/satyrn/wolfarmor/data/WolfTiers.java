@@ -17,7 +17,7 @@ public final class WolfTiers {
 	}
 
 	public record Tier(String id, String name, String base, int defense, int toughness, double knockback, int durability,
-		String repair, String equipSound, boolean dyeable, boolean fireproof, Craft craft) {
+		int enchantability, String repair, String equipSound, boolean dyeable, boolean fireproof, Craft craft) {
 		public String item() {
 			return this.id + "_wolf_armor";
 		}
@@ -29,29 +29,29 @@ public final class WolfTiers {
 	private static final int LEATHER_DYE = 10511680;
 
 	public static final List<Tier> TIERS = List.of(
-		new Tier("leather", "Leather Wolf Armor", "minecraft:leather_horse_armor", 7, 0, 0, 65, "minecraft:leather",
+		new Tier("leather", "Leather Wolf Armor", "minecraft:leather_horse_armor", 7, 0, 0, 65, 15, "minecraft:leather",
 			"minecraft:item.armor.equip_leather", true, false,
 			new Craft("minecraft:leather", "minecraft:leather_helmet", "minecraft:leather_boots")),
-		new Tier("copper", "Copper Wolf Armor", "minecraft:copper_horse_armor", 10, 0, 0, 143, "minecraft:copper_ingot",
+		new Tier("copper", "Copper Wolf Armor", "minecraft:copper_horse_armor", 10, 0, 0, 143, 8, "minecraft:copper_ingot",
 			"minecraft:item.armor.equip_copper", false, false,
 			new Craft("minecraft:copper_ingot", "minecraft:copper_helmet", "minecraft:copper_boots")),
 		// Unobtainable on purpose, other animal armor has no chainmail. No recipe or dungeon loot, but the tier stays
 		// for give and the loot table.
-		new Tier("chainmail", "Chainmail Wolf Armor", "minecraft:iron_horse_armor", 12, 0, 0, 195, "minecraft:iron_ingot",
+		new Tier("chainmail", "Chainmail Wolf Armor", "minecraft:iron_horse_armor", 12, 0, 0, 195, 12, "minecraft:iron_ingot",
 			"minecraft:item.armor.equip_chain", false, false, null),
-		new Tier("iron", "Iron Wolf Armor", "minecraft:iron_horse_armor", 15, 0, 0, 195, "minecraft:iron_ingot",
+		new Tier("iron", "Iron Wolf Armor", "minecraft:iron_horse_armor", 15, 0, 0, 195, 9, "minecraft:iron_ingot",
 			"minecraft:item.armor.equip_iron", false, false,
 			new Craft("minecraft:iron_ingot", "minecraft:iron_helmet", "minecraft:iron_boots")),
-		new Tier("golden", "Golden Wolf Armor", "minecraft:golden_horse_armor", 11, 0, 0, 91, "minecraft:gold_ingot",
+		new Tier("golden", "Golden Wolf Armor", "minecraft:golden_horse_armor", 11, 0, 0, 91, 25, "minecraft:gold_ingot",
 			"minecraft:item.armor.equip_gold", false, false,
 			new Craft("minecraft:gold_ingot", "minecraft:golden_helmet", "minecraft:golden_boots")),
-		new Tier("diamond", "Diamond Wolf Armor", "minecraft:diamond_horse_armor", 20, 8, 0, 429, "minecraft:diamond",
+		new Tier("diamond", "Diamond Wolf Armor", "minecraft:diamond_horse_armor", 20, 8, 0, 429, 10, "minecraft:diamond",
 			"minecraft:item.armor.equip_diamond", false, false,
 			new Craft("minecraft:diamond", "minecraft:diamond_helmet", "minecraft:diamond_boots")),
 		// No crafting recipe, give and loot only. The one route in the game is the vanilla netherite horse armor smithing
 		// recipe, see NetheriteUpgrade. It uses netherite horse armor, so that recipe, which takes diamond horse armor,
 		// cannot take a finished one back.
-		new Tier("netherite", "Netherite Wolf Armor", "minecraft:netherite_horse_armor", 20, 12, 0.4, 481,
+		new Tier("netherite", "Netherite Wolf Armor", "minecraft:netherite_horse_armor", 20, 12, 0.4, 481, 15,
 			"minecraft:netherite_ingot", "minecraft:item.armor.equip_netherite", false, true, null));
 
 	private WolfTiers() {
@@ -104,6 +104,7 @@ public final class WolfTiers {
 		// An item only counts as damageable with both of these. Horse armor bases carry neither by default.
 		c.addProperty("minecraft:damage", 0);
 		c.add("minecraft:repairable", obj("items", t.repair()));
+		c.add("minecraft:enchantable", obj("value", t.enchantability()));
 		// The stack has no equip_on_interact. That path skips vanilla checks, so a player could armor a pup or a wolf that
 		// nobody owns. Without it, the interact code of the wolf equips the armor. That code wants a tamed adult wolf of the
 		// player.

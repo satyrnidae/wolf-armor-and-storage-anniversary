@@ -70,6 +70,9 @@ public final class WolfJsonProvider implements DataProvider {
 		this.save(cache, saves, data, "tags/item", "wolfarmor", "charms", tag(
 			"minecraft:totem_of_undying", "minecraft:bell"));
 
+		// The enchantments that a wolf armor stack accepts. WolfEnchantments reads this tag. A data pack may add more.
+		this.save(cache, saves, data, "tags/enchantment", "wolfarmor", "wolf_armor", wolfArmorEnchantments());
+
 		// Mangudai. It is a treasure enchantment that villagers may trade. It is not in in_enchanting_table, because it is
 		// too strong.
 		this.save(cache, saves, data, "enchantment", "wolfarmor", "mangudai", MangudaiJson.enchantment());
@@ -178,6 +181,17 @@ public final class WolfJsonProvider implements DataProvider {
 	static JsonObject placeholderDefinition(String texture) {
 		return obj("oversized_in_gui", true,
 			"model", obj("type", "minecraft:model", "model", "wolfarmor:" + PLACEHOLDER_PATH + texture));
+	}
+
+	/**
+	 * The tag of the enchantments that wolf armor accepts. Aqua Affinity and Swift Sneak are out, because a wolf has no
+	 * attribute for them. Weapon and tool enchantments are out of scope.
+	 */
+	public static JsonObject wolfArmorEnchantments() {
+		return tag("minecraft:protection", "minecraft:fire_protection", "minecraft:blast_protection",
+			"minecraft:projectile_protection", "minecraft:feather_falling", "minecraft:thorns", "minecraft:respiration",
+			"minecraft:depth_strider", "minecraft:frost_walker", "minecraft:soul_speed", "minecraft:unbreaking",
+			"minecraft:mending", "minecraft:vanishing_curse", "minecraft:binding_curse");
 	}
 
 	private static JsonObject tag(String... values) {
