@@ -4,7 +4,6 @@ package dev.satyrn.wolfarmor.net;
 
 import java.util.Objects;
 
-import dev.satyrn.wolfarmor.config.WolfConfig;
 import dev.satyrn.wolfarmor.storage.WolfData;
 import dev.satyrn.wolfarmor.storage.WolfStorage;
 import net.minecraft.resources.Identifier;
@@ -12,17 +11,31 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 
 public final class NameSync {
+	/**
+	 * The least number of ticks between two sends of this class that only the hearts cause. Any other data packet of
+	 * the wolf also carries the current name, see NameRewrite.
+	 */
+	private static final long HEALTH_TICKS = 5L;
+
 	private NameSync() {
 	}
 
-	/** Runs once per tick for each wolf on a server. The first run sends the data only if the wolf carries something. */
+	/** True if the hearts changed and a send is due. A change to or from null is due at once, others wait. */
+	static boolean healthDue(String sent, String now, long ticksSinceSend) {
+		return !Objects.equals(sent, now) && (now == null || sent == null || ticksSinceSend >= HEALTH_TICKS);
+	}
+
+	/** Runs once per tick for each wolf on a server. The first run sends data only if the wolf shows something. */
 	public static void tick(Wolf wolf, ServerLevel level) {
 		WolfData data = WolfStorage.of(wolf);
 		Identifier weapon = NameRewrite.weaponId(wolf);
 		Identifier offhand = NameRewrite.offhandId(wolf);
 		Integer hunger = NameRewrite.hungerValue(wolf);
+		String health = NameRewrite.heartKey(wolf);
 		boolean first = !data.sentKnown;
-		if (!first && data.sentChest == data.chest && Objects.equals(data.sentWeapon, weapon)
+		// The hearts change often, so a change of the hearts alone makes this class send at most once in HEALTH_TICKS.
+		boolean healthDue = healthDue(data.sentHealth, health, level.getGameTime() - data.sentHealthTick);
+		if (!first && !healthDue && data.sentChest == data.chest && Objects.equals(data.sentWeapon, weapon)
 			&& Objects.equals(data.sentOffhand, offhand)
 			&& Objects.equals(data.sentHunger, hunger)) {
 			return;
@@ -33,14 +46,14 @@ public final class NameSync {
 		data.sentWeapon = weapon;
 		data.sentOffhand = offhand;
 		data.sentHunger = hunger;
+		data.sentHealth = health;
+		data.sentHealthTick = level.getGameTime();
 		if (chestChanged) {
 			ChestSync.broadcast(wolf);
 		}
-		if (first && !data.chest && weapon == null && offhand == null && hunger == null) {
+		if (first && !data.chest && weapon == null && offhand == null && hunger == null && health == null) {
 			return;
 		}
-		if (!WolfConfig.displayEntities) {
-			level.getChunkSource().sendToTrackingPlayers(wolf, NameRewrite.nameData(wolf));
-		}
+		level.getChunkSource().sendToTrackingPlayers(wolf, NameRewrite.nameData(wolf));
 	}
 }

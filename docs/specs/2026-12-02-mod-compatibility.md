@@ -29,14 +29,14 @@ against the real API and the version for Minecraft 26.3 before the design.
 
 The state of a wolf lives on the server: `WolfData`, `WolfHunger` (level, saturation, exhaustion) and, later, the
 personality. A client with the mod gets the hunger only when it opens the wolf screen (`OpenWolfGuiPayload`). A
-client without the mod gets the hunger as the label (`FoodLabel`, `WolfName`).
+client without the mod gets the hunger in the name of the wolf (`NameRewrite`, `WolfName`).
 
 Open question: how does the client of Jade get the data?
 
 - Option A: the server data provider of Jade (`IServerDataProvider`). Jade must run on the server too. This is the
   normal way of Jade, and it needs no new payload, but the server needs Jade.
 - Option B: a new payload `WolfStatsPayload` of this mod. The server sends the hunger, the saturation, the exhaustion
-  and the personality to a modded client that looks at the wolf (the look check of `FoodLabel`), at most once each
+  and the personality to a modded client that looks at the wolf (a look check on the server), at most once each
   second. The Jade provider on the client reads the payload store. The server needs no Jade.
 - Option B also helps AppleSkin and the wolf screen. Recommended, if Jade on the server is not wanted.
 
@@ -51,8 +51,8 @@ Jade API (check): a class with `@WailaPlugin` that implements `IWailaPlugin`, fo
   - Personality: the name of the personality, one line.
   - Saturation and exhaustion: if AppleSkin is present, see below.
 - The overlay lines use translation keys with a fallback text (see the placeholder spec for the rule).
-- The provider must not show the contents of the chest. It shows state that a player can already see on the label.
-- A wolf with the label on (`display_entities`): the Jade row repeats the label. This is acceptable.
+- The provider must not show the contents of the chest. It shows state that a player can already see in the name.
+- A wolf with a status in its name: the Jade row repeats the status. This is acceptable.
 - Restored hunger preview: if the main hand of the player holds wolf food (`wolf.isFood(stack)`), the hunger row shows
   how much the food restores, in the style of AppleSkin: the drumsticks that the food adds are drawn lighter or
   flashing, and the saturation that it adds is drawn on the saturation row. The preview shows only for a wolf that

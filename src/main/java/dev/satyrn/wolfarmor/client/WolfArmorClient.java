@@ -10,7 +10,9 @@ import dev.satyrn.wolfarmor.net.OpenWolfGuiPayload;
 import dev.satyrn.wolfarmor.net.WolfChestPayload;
 import dev.satyrn.wolfarmor.net.WolfDisplayPayload;
 import dev.satyrn.wolfarmor.net.WolfEffectsPayload;
+import dev.satyrn.wolfarmor.net.WolfStatusPayload;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
@@ -39,12 +41,17 @@ public final class WolfArmorClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(WolfEffectsPayload.TYPE,
 			(payload, context) -> ClientWolfEffects.set(payload.wolfId(), payload.effects(),
 				context.client().level == null ? 0L : context.client().level.getGameTime()));
+		ClientPlayNetworking.registerGlobalReceiver(WolfStatusPayload.TYPE,
+			(payload, context) -> ClientWolfStatus.set(payload));
+		ClientEntityEvents.ENTITY_UNLOAD.register((entity, level) -> ClientWolfStatus.remove(entity.getId()));
+		WolfClientConfig.load();
 		WolfCreativeTabs.register();
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			ClientChestStore.clear();
 			ClientWolfEffects.clear();
 			ClientWolfDisplay.clear();
 			ClientMangudaiStore.clear();
+			ClientWolfStatus.clear();
 			TotemSwing.clear();
 		});
 	}

@@ -90,8 +90,6 @@ public final class DisplayRig {
 	private final Map<Slot, Entry> entries = new EnumMap<>(Slot.class);
 	/** The players that have the entities now. */
 	private final Set<UUID> viewers = new HashSet<>();
-	/** The food of the wolf on a text display, for the players that look at the wolf. */
-	private final FoodLabel label = new FoodLabel();
 	/** The place of the wolf in the last ticks, the oldest first. */
 	private final java.util.ArrayDeque<Sample> samples = new java.util.ArrayDeque<>();
 	private Vec3 sentPosition;
@@ -128,7 +126,6 @@ public final class DisplayRig {
 		if (rig == null) {
 			return;
 		}
-		rig.label.untrack(player);
 		if (rig.viewers.remove(player.getUUID())) {
 			player.connection.send(rig.removePacket());
 		}
@@ -197,10 +194,6 @@ public final class DisplayRig {
 				}
 			}
 		}
-
-		Integer food = wolf.isAlive() && !wolf.isInvisible() && NameRewrite.hungerValue(wolf) != null
-			? WolfStorage.of(wolf).hunger.level() : null;
-		this.label.update(wolf, level, targets, at.position(), food);
 
 		// A new player gets all entities. The entities that were new in this pass are in the list too.
 		for (ServerPlayer player : targets) {

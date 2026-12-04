@@ -9,7 +9,9 @@ import dev.satyrn.wolfarmor.net.MangudaiPayload;
 import dev.satyrn.wolfarmor.net.MangudaiSync;
 import dev.satyrn.wolfarmor.net.OpenWolfGuiPayload;
 import dev.satyrn.wolfarmor.net.RemoveChestPayload;
+import dev.satyrn.wolfarmor.net.StatusSync;
 import dev.satyrn.wolfarmor.net.WolfChestPayload;
+import dev.satyrn.wolfarmor.net.WolfStatusPayload;
 import dev.satyrn.wolfarmor.net.DisplaySync;
 import dev.satyrn.wolfarmor.net.WolfDisplayPayload;
 import dev.satyrn.wolfarmor.net.WolfEffectsPayload;
@@ -40,6 +42,7 @@ public final class WolfArmorMod implements ModInitializer {
 		PayloadTypeRegistry.clientboundPlay().register(WolfEffectsPayload.TYPE, WolfEffectsPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(WolfDisplayPayload.TYPE, WolfDisplayPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(MangudaiPayload.TYPE, MangudaiPayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(WolfStatusPayload.TYPE, WolfStatusPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(RemoveChestPayload.TYPE, RemoveChestPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(RemoveChestPayload.TYPE,
 			(payload, context) -> WolfActions.removeChestFromMenu(context.player(), payload.wolfId()));
@@ -48,6 +51,7 @@ public final class WolfArmorMod implements ModInitializer {
 				ChestSync.send(player, wolf);
 				DisplaySync.send(player, wolf);
 				MangudaiSync.send(player, wolf);
+				StatusSync.send(player, wolf);
 			}
 		});
 		EntityTrackingEvents.STOP_TRACKING.register((tracked, player) -> {

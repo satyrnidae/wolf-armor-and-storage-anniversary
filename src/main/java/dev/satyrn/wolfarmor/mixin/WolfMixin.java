@@ -6,6 +6,7 @@ import dev.satyrn.wolfarmor.config.WolfConfig;
 import dev.satyrn.wolfarmor.display.DisplayRig;
 import dev.satyrn.wolfarmor.net.DisplaySync;
 import dev.satyrn.wolfarmor.net.NameSync;
+import dev.satyrn.wolfarmor.net.StatusSync;
 import dev.satyrn.wolfarmor.storage.Mangudai;
 import dev.satyrn.wolfarmor.storage.WildWolfFoodGoal;
 import dev.satyrn.wolfarmor.storage.WolfAutoEat;
@@ -92,6 +93,7 @@ public abstract class WolfMixin implements WolfStorage {
 				WolfAutoEat.tick(wolf, level, data);
 			}
 			NameSync.tick(wolf, level);
+			StatusSync.tick(wolf);
 			Mangudai.tick(wolf, level, data);
 			DisplaySync.tick(wolf);
 			DisplayRig.tick(wolf);

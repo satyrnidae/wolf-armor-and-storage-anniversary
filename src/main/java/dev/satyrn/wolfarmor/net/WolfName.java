@@ -2,6 +2,8 @@
 // The name ends with the chest sprite and then the weapon and off hand sprites, both from the items atlas.
 package dev.satyrn.wolfarmor.net;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 import net.minecraft.network.chat.Component;
@@ -22,58 +24,87 @@ public final class WolfName {
 
 	private static final Identifier GUI_ATLAS = Identifier.withDefaultNamespace("gui");
 	private static final Identifier HUNGER_SPRITE = Identifier.withDefaultNamespace("hud/food_full");
-	private static final Identifier HUNGER_HALF_SPRITE = Identifier.withDefaultNamespace("hud/food_half");
-	private static final Identifier HUNGER_EMPTY_SPRITE = Identifier.withDefaultNamespace("hud/food_empty");
+	private static final Identifier ARMOR_SPRITE = Identifier.withDefaultNamespace("hud/armor_full");
 
 	private WolfName() {
 	}
 
 	/**
-	 * The name for a client without the mod, or empty if the wolf carries nothing and the name stays as it is.
+	 * The name for a client without the mod, or empty if the wolf shows nothing and the name stays as it is.
 	 *
-	 * @param base   the custom name of the wolf, or the name of the wolf type
-	 * @param chest  true if the wolf has a chest
-	 * @param weapon the item id of the weapon, or null if the wolf holds none
+	 * @param base    the custom name of the wolf, or null if it has none. A wolf without a name shows no name.
+	 * @param chest   true if the wolf has a chest
+	 * @param weapon  the item id of the weapon, or null if the wolf holds none
 	 * @param offhand the item id of the off hand item, SHIELD for a blocking item, or null if the wolf has none
-	 * @param hunger the food level in drumsticks, or null if the wolf has no hunger
+	 * @param status  the status part of the name, see status(), or null
 	 */
 	public static Optional<Component> compose(Component base, boolean chest, Identifier weapon, Identifier offhand,
-		Integer hunger) {
-		if (!chest && weapon == null && offhand == null && hunger == null) {
+		Component status) {
+		if (!chest && weapon == null && offhand == null && status == null) {
 			return Optional.empty();
 		}
-		MutableComponent name = base.copy();
+		MutableComponent name = Component.empty();
+		boolean first = true;
+		if (base != null) {
+			name.append(base);
+			first = false;
+		}
+		List<Component> parts = new ArrayList<>();
 		if (chest) {
-			name.append(" ").append(sprite(CHEST_SPRITE));
+			parts.add(sprite(CHEST_SPRITE));
 		}
 		if (weapon != null) {
-			name.append(" ").append(itemSprite(weapon));
+			parts.add(itemSprite(weapon));
 		}
 		if (offhand != null) {
-			name.append(" ").append(itemSprite(offhand));
+			parts.add(itemSprite(offhand));
 		}
-		if (hunger != null) {
-			name.append(" ").append(hungerLine(hunger));
+		if (status != null) {
+			parts.add(status);
+		}
+		for (Component part : parts) {
+			if (!first) {
+				name.append(" ");
+			}
+			name.append(part);
+			first = false;
 		}
 		return Optional.of(name);
 	}
 
-	/** The food level as text: the number and a drumstick sprite. */
-	public static Component hungerLine(int drumsticks) {
-		return Component.literal(drumsticks + "x").append(Component.object(new AtlasSprite(GUI_ATLAS, HUNGER_SPRITE)));
+	/**
+	 * The status part of the name: a sprite and "x" and the value for each stat, with a space between the stats. The
+	 * stats are the armor, the hearts and the food. A null value leaves out its stat. Returns null if all values are
+	 * null.
+	 *
+	 * @param armor  the armor value
+	 * @param hearts the health in hearts
+	 * @param hunger the food level in drumsticks
+	 * @param kind   the look of the heart sprite
+	 */
+	public static Component status(Integer armor, Integer hearts, Integer hunger, WolfStatus.Kind kind) {
+		List<Component> stats = new ArrayList<>();
+		if (armor != null) {
+			stats.add(stat(ARMOR_SPRITE, armor));
+		}
+		if (hearts != null) {
+			stats.add(stat(WolfStatus.heart(kind.prefix(), WolfStatus.POINTS_PER_HEART), hearts));
+		}
+		if (hunger != null) {
+			stats.add(stat(HUNGER_SPRITE, hunger));
+		}
+		if (stats.isEmpty()) {
+			return null;
+		}
+		MutableComponent text = Component.empty();
+		for (int i = 0; i < stats.size(); i++) {
+			text.append(i == 0 ? Component.empty() : Component.literal(" ")).append(stats.get(i));
+		}
+		return text;
 	}
 
-	/**
-	 * The food level as a food bar of 10 drumsticks, as the food bar of the HUD. The level is 0 to 20. Each drumstick is
-	 * full, half or empty, so the bar has 20 steps.
-	 */
-	public static Component foodBar(int level) {
-		MutableComponent bar = Component.empty();
-		for (int i = 0; i < 10; i++) {
-			Identifier sprite = level >= 2 * i + 2 ? HUNGER_SPRITE : level == 2 * i + 1 ? HUNGER_HALF_SPRITE : HUNGER_EMPTY_SPRITE;
-			bar.append(Component.object(new AtlasSprite(GUI_ATLAS, sprite)));
-		}
-		return bar;
+	private static Component stat(Identifier sprite, int value) {
+		return Component.object(new AtlasSprite(GUI_ATLAS, sprite)).append(Component.literal("x" + value));
 	}
 
 	/** The sprite component of a held item. SHIELD has no items atlas sprite, so it uses the resistance sprite. */

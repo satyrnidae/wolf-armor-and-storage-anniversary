@@ -14,6 +14,8 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.util.Mth;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBundlePacket;
 import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
@@ -64,19 +66,49 @@ public final class NameRewrite {
 			}
 		}
 		items.add(DataValue.create(EntityAccessor.wolfarmor$customName(), name));
-		items.add(DataValue.create(EntityAccessor.wolfarmor$customNameVisible(), true));
+		items.add(DataValue.create(EntityAccessor.wolfarmor$customNameVisible(), wolf.isCustomNameVisible()));
 		return new ClientboundSetEntityDataPacket(packet.id(), items);
 	}
 
-	/** The name for a client without the mod, or empty if the wolf carries nothing. */
+	/** The name for a client without the mod, or empty if the wolf shows nothing. */
 	public static Optional<Component> composed(Wolf wolf) {
-		// With display entities the items and the food show on entities, so the name stays as it is.
-		if (WolfConfig.displayEntities) {
-			return Optional.empty();
+		Component base = wolf.getCustomName();
+		// With display entities the items show on entities, so the name has the status only.
+		boolean items = !WolfConfig.displayEntities;
+		return WolfName.compose(base, items && WolfStorage.of(wolf).chest, items ? weaponId(wolf) : null,
+			items ? offhandId(wolf) : null, statusPart(wolf));
+	}
+
+	/** The status part of the name of a wolf, or null if the wolf shows none. */
+	public static Component statusPart(Wolf wolf) {
+		if (!wolf.isTame()) {
+			return null;
 		}
-		Component base = wolf.getCustomName() != null ? wolf.getCustomName() : wolf.getType().getDescription();
-		return WolfName.compose(base, WolfStorage.of(wolf).chest, weaponId(wolf), offhandId(wolf),
-			hungerValue(wolf));
+		return WolfName.status(wolf.getArmorValue() > 0 ? wolf.getArmorValue() : null, hearts(wolf), hungerValue(wolf),
+			WolfStatus.kind(effectFlags(wolf)));
+	}
+
+	/** The health of the wolf in hearts, or null if the server shows no health. */
+	private static Integer hearts(Wolf wolf) {
+		return WolfConfig.showHealth ? Mth.ceil(wolf.getHealth() / WolfStatus.POINTS_PER_HEART) : null;
+	}
+
+	/** The effect flags of the wolf, see WolfStatus. */
+	public static int effectFlags(Wolf wolf) {
+		int flags = 0;
+		flags |= wolf.hasEffect(MobEffects.POISON) ? WolfStatus.POISON : 0;
+		flags |= wolf.hasEffect(MobEffects.WITHER) ? WolfStatus.WITHER : 0;
+		flags |= wolf.hasEffect(MobEffects.REGENERATION) ? WolfStatus.REGENERATION : 0;
+		flags |= wolf.hasEffect(MobEffects.HUNGER) ? WolfStatus.HUNGER : 0;
+		return flags;
+	}
+
+	/** The armor and hearts key of the wolf. Two equal keys give the same name. Null if untamed. */
+	public static String heartKey(Wolf wolf) {
+		if (!wolf.isTame()) {
+			return null;
+		}
+		return wolf.getArmorValue() + "/" + hearts(wolf) + "/" + WolfStatus.kind(effectFlags(wolf)).ordinal();
 	}
 
 	/** The food level of the wolf in drumsticks. Null if the server has no hunger or the wolf is not tamed. */

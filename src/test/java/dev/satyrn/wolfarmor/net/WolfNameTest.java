@@ -18,23 +18,39 @@ class WolfNameTest {
 
 	@Test
 	void hungerPartEndsTheName() {
-		Component name = WolfName.compose(BASE, true, Identifier.withDefaultNamespace("iron_sword"), null, 7).orElseThrow();
+		Component name = WolfName.compose(BASE, true, Identifier.withDefaultNamespace("iron_sword"), null, hunger(7)).orElseThrow();
 		String text = name.toString();
-		assertTrue(text.indexOf("item/iron_sword") < text.indexOf("7x"));
-		assertTrue(text.indexOf("7x") < text.indexOf("hud/food_full"));
+		assertTrue(text.indexOf("item/iron_sword") < text.indexOf("hud/food_full"));
+		assertTrue(text.indexOf("hud/food_full") < text.indexOf("x7"));
+	}
+
+	private static Component hunger(int level) {
+		return WolfName.status(null, null, level, WolfStatus.Kind.NORMAL);
 	}
 
 	@Test
-	void foodBarHasTenDrumsticksInSteps() {
-		String text = WolfName.foodBar(7).toString();
-		assertEquals(3, text.split("food_full", -1).length - 1);
-		assertEquals(1, text.split("food_half", -1).length - 1);
-		assertEquals(6, text.split("food_empty", -1).length - 1);
+	void statusHasArmorHeartsAndFoodInOrder() {
+		String text = WolfName.status(5, 10, 7, WolfStatus.Kind.NORMAL).toString();
+		assertTrue(text.indexOf("armor_full") < text.indexOf("x5"));
+		assertTrue(text.indexOf("x5") < text.indexOf("hud/heart/full"));
+		assertTrue(text.indexOf("x10") < text.indexOf("food_full"));
+		assertTrue(text.indexOf("food_full") < text.indexOf("x7"));
+	}
+
+	@Test
+	void statusIsNullWithoutValues() {
+		assertEquals(null, WolfName.status(null, null, null, WolfStatus.Kind.NORMAL));
+	}
+
+	@Test
+	void noNameShowsNoBase() {
+		String text = WolfName.compose(null, false, null, null, hunger(3)).orElseThrow().toString();
+		assertTrue(!text.contains("Cedar") && text.contains("x3"));
 	}
 
 	@Test
 	void hungerAloneStillChangesTheName() {
-		assertTrue(WolfName.compose(BASE, false, null, null, 10).isPresent());
+		assertTrue(WolfName.compose(BASE, false, null, null, hunger(10)).isPresent());
 	}
 
 	@Test
@@ -49,10 +65,10 @@ class WolfNameTest {
 	@Test
 	void offhandSpriteComesAfterWeaponSprite() {
 		Component name = WolfName.compose(BASE, false, Identifier.withDefaultNamespace("iron_sword"),
-			Identifier.withDefaultNamespace("shield"), 5).orElseThrow();
+			Identifier.withDefaultNamespace("shield"), hunger(5)).orElseThrow();
 		String text = name.toString();
 		assertTrue(text.indexOf("item/iron_sword") < text.indexOf("item/shield"));
-		assertTrue(text.indexOf("item/shield") < text.indexOf("5x"));
+		assertTrue(text.indexOf("item/shield") < text.indexOf("x5"));
 	}
 
 	@Test

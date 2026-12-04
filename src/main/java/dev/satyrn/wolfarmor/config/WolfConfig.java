@@ -22,10 +22,13 @@ public final class WolfConfig {
 	/** A starving wolf can die. If false, starvation stops at 4 hearts. */
 	public static boolean starvation = false;
 
+	/** The name of a wolf for a player without the mod shows the hearts of the wolf. */
+	public static boolean showHealth = true;
+
 	/** Wild wolves howl on full moon nights. */
 	public static boolean howl = true;
 
-	/** A player without the mod sees the items of a wolf on display entities. The mod needs the resource pack for this. */
+	/** A player without the mod sees the items of a wolf on display entities. This needs the resource pack of the mod. */
 	public static boolean displayEntities = true;
 
 	/** A wolf with a Mangudai item gets a rider that shoots at its target. */
@@ -44,6 +47,7 @@ public final class WolfConfig {
 				hunger = bool(json, "hunger", hunger);
 				autoEat = bool(json, "auto_eat", autoEat);
 				starvation = bool(json, "starvation", starvation);
+				showHealth = bool(json, "show_health", showHealth);
 				howl = bool(json, "howl", howl);
 				displayEntities = bool(json, "display_entities", displayEntities);
 				mangudai = bool(json, "mangudai", mangudai);
@@ -55,6 +59,7 @@ public final class WolfConfig {
 		out.addProperty("hunger", hunger);
 		out.addProperty("auto_eat", autoEat);
 		out.addProperty("starvation", starvation);
+		out.addProperty("show_health", showHealth);
 		out.addProperty("howl", howl);
 		out.addProperty("display_entities", displayEntities);
 		out.addProperty("mangudai", mangudai);

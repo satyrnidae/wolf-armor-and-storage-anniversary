@@ -5,6 +5,8 @@ package dev.satyrn.wolfarmor.storage;
 import java.util.ArrayList;
 import java.util.List;
 
+import dev.satyrn.wolfarmor.net.WolfStatusPayload;
+
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 
@@ -20,6 +22,11 @@ public final class WolfData {
 	public boolean sentKnown;
 	/** The drumsticks the name data showed when it was last sent. Null if the name showed no hunger. */
 	public Integer sentHunger;
+	/** The key of the hearts that the name showed when it was last sent, and the tick of that send. */
+	public String sentHealth;
+	public long sentHealthTick;
+	/** The status that was last sent to the clients with the mod. Null before the first send. */
+	public WolfStatusPayload sentStatus;
 
 	/** The display items that were last sent to the clients. Null before the first send. */
 	public WolfDisplay sentDisplay;
