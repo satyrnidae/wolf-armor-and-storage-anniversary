@@ -28,6 +28,9 @@ public abstract class AbstractWolfScreen<T extends AbstractContainerMenu & WolfS
 	protected static final Identifier WOLF_TEXTURE =
 		Identifier.fromNamespaceAndPath("wolfarmor", "textures/gui/container/wolf.png");
 
+	private static final Identifier CHEST_BACKGROUND =
+		Identifier.fromNamespaceAndPath("wolfarmor", "textures/gui/sprites/container/wolf/chest_background.png");
+
 	/** The hints of the empty weapon slot. They change as the hints of the smithing table do. */
 	private static final List<Identifier> WEAPON_HINTS = List.of(
 		Identifier.withDefaultNamespace("container/slot/sword"),
@@ -147,6 +150,15 @@ public abstract class AbstractWolfScreen<T extends AbstractContainerMenu & WolfS
 			y += strip;
 		}
 		graphics.blit(RenderPipelines.GUI_TEXTURED, WOLF_TEXTURE, left, y, 0.0F, 165.0F, ScreenLayout.WIDTH, 4, 256, 256);
+	}
+
+	/**
+	 * Draws the empty outline of the chest area, 72 by 54. The sprite has a 54 by 54 outline from 18, 18. The left part
+	 * has the left border and 18 pixels of cell. The right part is the rest of the outline without its left border.
+	 */
+	protected final void emptyChestArea(GuiGraphicsExtractor graphics, int left, int top) {
+		graphics.blit(RenderPipelines.GUI_TEXTURED, CHEST_BACKGROUND, left + 79, top + 17, 18.0F, 18.0F, 19, 54, 72, 72);
+		graphics.blit(RenderPipelines.GUI_TEXTURED, CHEST_BACKGROUND, left + 98, top + 17, 19.0F, 18.0F, 53, 54, 72, 72);
 	}
 
 	/** Draws the frame of one slot from the texture of the layout. */

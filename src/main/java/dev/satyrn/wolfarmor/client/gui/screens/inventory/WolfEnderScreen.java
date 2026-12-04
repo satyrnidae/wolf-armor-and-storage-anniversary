@@ -26,6 +26,7 @@ public class WolfEnderScreen extends AbstractWolfScreen<WolfEnderMenu> {
 
 	@Override
 	protected void extractChestArea(GuiGraphicsExtractor graphics, int left, int top) {
-		// The empty panel at 80, 17 is part of the texture. An ender wolf has no slots there.
+		// An ender wolf has no slots here, so the screen shows the empty outline of the chest area.
+		this.emptyChestArea(graphics, left, top);
 	}
 }
