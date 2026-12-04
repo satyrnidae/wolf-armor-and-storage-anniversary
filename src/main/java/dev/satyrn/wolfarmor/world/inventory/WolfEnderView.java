@@ -3,8 +3,10 @@
 // that call checks an ender chest block. The view does not mark an active chest, so no lid animation plays.
 package dev.satyrn.wolfarmor.world.inventory;
 
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfStorage;
 import java.util.function.Predicate;
 import net.minecraft.world.Container;
+import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.ContainerUser;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -15,6 +17,15 @@ public final class WolfEnderView implements Container {
 	private final Container delegate;
 	private final Container sitting;
 	private final Predicate<Player> valid;
+
+	/** Squared distance in blocks at which the menu closes. */
+	private static final double MAX_DISTANCE_SQR = 8.0 * 8.0;
+
+	/** The view of the ender inventory of the player, for a menu of this wolf. The player must own the wolf. */
+	public static WolfEnderView of(Wolf wolf, Player player) {
+		return new WolfEnderView(player.getEnderChestInventory(), WolfStorage.of(wolf).inventory,
+			viewer -> wolf.isAlive() && wolf.isOwnedBy(viewer) && wolf.distanceToSqr(viewer) <= MAX_DISTANCE_SQR);
+	}
 
 	/**
 	 * The delegate is the ender container of the owner. The sitting container counts the open menus of the wolf, so the

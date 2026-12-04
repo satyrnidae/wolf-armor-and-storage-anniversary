@@ -67,4 +67,17 @@ class PlainLayoutTest {
 			assertTrue(texture == null || PlainLayout.TEXTURES.contains(texture), "slot " + slot);
 		}
 	}
+
+	@Test
+	void enderLayoutHasFiftyFourCells() {
+		assertEquals(54, PlainLayout.SLOTS_ENDER);
+		assertEquals(27, PlainLayout.SLOTS);
+	}
+
+	@Test
+	void lastThreeRowsAreEnderCells() {
+		for (int slot = 27; slot < PlainLayout.SLOTS_ENDER; slot++) {
+			assertEquals(new Cell(Kind.ENDER, slot - 27, null), PlainLayout.cell(slot), "slot " + slot);
+		}
+	}
 }

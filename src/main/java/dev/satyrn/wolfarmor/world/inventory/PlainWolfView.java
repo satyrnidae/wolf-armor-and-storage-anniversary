@@ -18,10 +18,17 @@ import net.minecraft.world.item.Items;
 public final class PlainWolfView implements Container {
 	private final Wolf wolf;
 	private final WolfGearContainer gear;
+	/** The ender view of an ender chest wolf, or null for a plain chest. */
+	private final Container ender;
 
 	public PlainWolfView(Wolf wolf) {
+		this(wolf, null);
+	}
+
+	public PlainWolfView(Wolf wolf, Container ender) {
 		this.wolf = wolf;
 		this.gear = new WolfGearContainer(wolf);
+		this.ender = ender;
 	}
 
 	private WolfData data() {
@@ -31,17 +38,22 @@ public final class PlainWolfView implements Container {
 	/** True if the slot shows a placeholder now. The slot takes and gives no item. */
 	boolean isPlaceholder(int slot) {
 		Cell cell = PlainLayout.cell(slot);
-		return cell.kind() == Kind.BLANK || cell.kind() == Kind.CHEST && !this.data().chest;
+		return cell.kind() == Kind.BLANK || cell.kind() == Kind.CHEST && !this.hasChestSlots();
+	}
+
+	/** True if the wolf has a chest with its own slots. An ender chest wolf has none. */
+	private boolean hasChestSlots() {
+		return this.ender == null && this.data().chest;
 	}
 
 	@Override
 	public int getContainerSize() {
-		return PlainLayout.SLOTS;
+		return this.ender == null ? PlainLayout.SLOTS : PlainLayout.SLOTS_ENDER;
 	}
 
 	@Override
 	public boolean isEmpty() {
-		return this.gear.isEmpty() && this.data().inventory.isEmpty();
+		return this.gear.isEmpty() && (this.ender == null ? this.data().inventory.isEmpty() : this.ender.isEmpty());
 	}
 
 	@Override
@@ -50,8 +62,11 @@ public final class PlainWolfView implements Container {
 		return switch (cell.kind()) {
 			case GEAR -> this.gear.getItem(cell.index());
 			// The chest item is only a picture of the chest of the wolf.
-			case INDICATOR -> this.data().chest ? new ItemStack(Items.CHEST) : ItemStack.EMPTY;
-			case CHEST -> this.data().chest ? this.data().inventory.getItem(cell.index()) : Placeholders.of(cell.texture());
+			case INDICATOR -> !this.data().chest ? ItemStack.EMPTY
+				: new ItemStack(this.ender == null ? Items.CHEST : Items.ENDER_CHEST);
+			case CHEST -> this.hasChestSlots() ? this.data().inventory.getItem(cell.index())
+				: Placeholders.of(cell.texture());
+			case ENDER -> this.ender.getItem(cell.index());
 			case BLANK -> Placeholders.of(cell.texture());
 		};
 	}
@@ -62,7 +77,10 @@ public final class PlainWolfView implements Container {
 		if (cell.kind() == Kind.GEAR) {
 			return this.gear.removeItem(cell.index(), count);
 		}
-		return cell.kind() == Kind.CHEST && this.data().chest
+		if (cell.kind() == Kind.ENDER) {
+			return this.ender.removeItem(cell.index(), count);
+		}
+		return cell.kind() == Kind.CHEST && this.hasChestSlots()
 			? this.data().inventory.removeItem(cell.index(), count) : ItemStack.EMPTY;
 	}
 
@@ -72,7 +90,10 @@ public final class PlainWolfView implements Container {
 		if (cell.kind() == Kind.GEAR) {
 			return this.gear.removeItemNoUpdate(cell.index());
 		}
-		return cell.kind() == Kind.CHEST && this.data().chest
+		if (cell.kind() == Kind.ENDER) {
+			return this.ender.removeItemNoUpdate(cell.index());
+		}
+		return cell.kind() == Kind.CHEST && this.hasChestSlots()
 			? this.data().inventory.removeItemNoUpdate(cell.index()) : ItemStack.EMPTY;
 	}
 
@@ -81,7 +102,9 @@ public final class PlainWolfView implements Container {
 		Cell cell = PlainLayout.cell(slot);
 		if (cell.kind() == Kind.GEAR) {
 			this.gear.setItem(cell.index(), stack);
-		} else if (cell.kind() == Kind.CHEST && this.data().chest) {
+		} else if (cell.kind() == Kind.ENDER) {
+			this.ender.setItem(cell.index(), stack);
+		} else if (cell.kind() == Kind.CHEST && this.hasChestSlots()) {
 			this.data().inventory.setItem(cell.index(), stack);
 		}
 	}
@@ -89,21 +112,24 @@ public final class PlainWolfView implements Container {
 	@Override
 	public void setChanged() {
 		this.data().inventory.setChanged();
+		if (this.ender != null) {
+			this.ender.setChanged();
+		}
 	}
 
 	@Override
 	public boolean stillValid(Player player) {
-		return this.data().inventory.stillValid(player);
+		return (this.ender == null ? this.data().inventory : this.ender).stillValid(player);
 	}
 
 	@Override
 	public void startOpen(ContainerUser user) {
-		this.data().inventory.startOpen(user);
+		(this.ender == null ? this.data().inventory : this.ender).startOpen(user);
 	}
 
 	@Override
 	public void stopOpen(ContainerUser user) {
-		this.data().inventory.stopOpen(user);
+		(this.ender == null ? this.data().inventory : this.ender).stopOpen(user);
 	}
 
 	@Override

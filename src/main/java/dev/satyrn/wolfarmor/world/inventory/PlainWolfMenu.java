@@ -18,7 +18,7 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
-public final class PlainWolfMenu extends ChestMenu {
+public class PlainWolfMenu extends ChestMenu {
 	private final Wolf wolf;
 	private final PlainWolfView view;
 	private final Player viewer;
@@ -28,7 +28,13 @@ public final class PlainWolfMenu extends ChestMenu {
 	}
 
 	private PlainWolfMenu(int containerId, Inventory inventory, Wolf wolf, PlainWolfView view) {
-		super(MenuType.GENERIC_9x3, containerId, inventory, view, 3);
+		this(MenuType.GENERIC_9x3, 3, containerId, inventory, wolf, view);
+	}
+
+	/** The rows are 3 for a plain chest wolf and 6 for an ender chest wolf. The view must have 9 slots in each row. */
+	protected PlainWolfMenu(MenuType<?> type, int rows, int containerId, Inventory inventory, Wolf wolf,
+		PlainWolfView view) {
+		super(type, containerId, inventory, view, rows);
 		this.wolf = wolf;
 		this.view = view;
 		this.viewer = inventory.player;
@@ -123,14 +129,16 @@ public final class PlainWolfMenu extends ChestMenu {
 	@Override
 	public ItemStack quickMoveStack(Player player, int slotIndex) {
 		Slot from = this.slots.get(slotIndex);
-		if (slotIndex < PlainLayout.SLOTS || !from.hasItem() || !WolfGearRules.isFood(from.getItem())) {
+		if (slotIndex < this.view.getContainerSize() || !from.hasItem() || !WolfGearRules.isFood(from.getItem())) {
 			return super.quickMoveStack(player, slotIndex);
 		}
 		ItemStack stack = from.getItem();
 		ItemStack moved = stack.copy();
 		boolean any = false;
-		for (int i = 0; i < PlainLayout.SLOTS && !stack.isEmpty(); i++) {
-			if (PlainLayout.cell(i).kind() == PlainLayout.Kind.CHEST) {
+		for (int i = 0; i < this.view.getContainerSize() && !stack.isEmpty(); i++) {
+			// The food goes to the chest slots, or to the ender slots of an ender chest wolf.
+			PlainLayout.Kind kind = PlainLayout.cell(i).kind();
+			if (kind == PlainLayout.Kind.CHEST || kind == PlainLayout.Kind.ENDER) {
 				any |= this.moveItemStackTo(stack, i, i + 1, false);
 			}
 		}

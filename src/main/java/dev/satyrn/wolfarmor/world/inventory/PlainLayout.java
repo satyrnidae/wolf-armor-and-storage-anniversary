@@ -1,6 +1,7 @@
 // The layout of the plain wolf menu, a generic_9x3 menu for a client without the mod. The class maps a slot index to
 // the cell of that slot. Slot index is row * 9 + column. Column 0 has the 3 gear slots, columns 4 to 7 are the chest
-// area and slot 26 is the chest indicator. All other slots are blank. The class has no game state.
+// area and slot 26 is the chest indicator. All other slots are blank. The menu of an ender chest wolf has 3 more rows
+// of ender slots. The class has no game state.
 package dev.satyrn.wolfarmor.world.inventory;
 
 import java.util.List;
@@ -8,6 +9,8 @@ import java.util.stream.Stream;
 
 public final class PlainLayout {
 	public static final int SLOTS = 27;
+	/** The slots of the menu of an ender chest wolf, a generic_9x6 menu. Slots 27 to 53 are the ender inventory. */
+	public static final int SLOTS_ENDER = 54;
 	public static final int INDICATOR_SLOT = 26;
 	/** The number of chest slots. They match the 12 slots of the wolf inventory. */
 	public static final int CHEST_SLOTS = 12;
@@ -27,14 +30,16 @@ public final class PlainLayout {
 		/** A chest slot. It shows a panel placeholder while the wolf has no chest. */
 		CHEST,
 		/** A slot that is always a placeholder. */
-		BLANK
+		BLANK,
+		/** A slot of the ender inventory, in the 3 last rows of the ender menu. The index is the slot minus 27. */
+		ENDER
 	}
 
 	/** One slot. The index is the gear or chest index, or -1. The texture is the placeholder texture, or null. */
 	public record Cell(Kind kind, int index, String texture) {
 	}
 
-	private static final Cell[] CELLS = Stream.iterate(0, slot -> slot + 1).limit(SLOTS)
+	private static final Cell[] CELLS = Stream.iterate(0, slot -> slot + 1).limit(SLOTS_ENDER)
 		.map(PlainLayout::build).toArray(Cell[]::new);
 
 	private PlainLayout() {
@@ -45,6 +50,9 @@ public final class PlainLayout {
 	}
 
 	private static Cell build(int slot) {
+		if (slot >= SLOTS) {
+			return new Cell(Kind.ENDER, slot - SLOTS, null);
+		}
 		int row = slot / 9;
 		int column = slot % 9;
 		if (column == 0) {
