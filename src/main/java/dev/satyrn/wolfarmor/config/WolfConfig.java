@@ -34,6 +34,9 @@ public final class WolfConfig {
 	/** A wolf with a Mangudai item gets a rider that shoots at its target. */
 	public static boolean mangudai = true;
 
+	/** A tamed adult wolf has a personality that changes its fights. If false, every wolf is normal. */
+	public static boolean personalities = true;
+
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
 	private WolfConfig() {
@@ -52,6 +55,8 @@ public final class WolfConfig {
 				boolean newHowl = bool(json, "howl", howl);
 				boolean newDisplayEntities = bool(json, "display_entities", displayEntities);
 				boolean newMangudai = bool(json, "mangudai", mangudai);
+				boolean newPersonalities = bool(json, "personalities", personalities);
+				personalities = newPersonalities;
 				hunger = newHunger;
 				autoEat = newAutoEat;
 				starvation = newStarvation;
@@ -66,6 +71,7 @@ public final class WolfConfig {
 			}
 		}
 		JsonObject out = new JsonObject();
+		out.addProperty("personalities", personalities);
 		out.addProperty("hunger", hunger);
 		out.addProperty("auto_eat", autoEat);
 		out.addProperty("starvation", starvation);
