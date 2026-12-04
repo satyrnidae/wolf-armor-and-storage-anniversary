@@ -19,7 +19,7 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
-public class WolfMenu extends AbstractContainerMenu {
+public class WolfMenu extends AbstractContainerMenu implements WolfStatsMenu {
 	public static final int CHEST_SLOTS = WolfInventory.SIZE;
 	public static final int GEAR_ARMOR = 0;
 	public static final int GEAR_WEAPON = 1;
@@ -116,16 +116,19 @@ public class WolfMenu extends AbstractContainerMenu {
 	}
 
 	/** The food level of the wolf, 0 to 20, or -1 if the wolf has no hunger. The server syncs it to the screen. */
+	@Override
 	public int foodLevel() {
 		return this.stats.get(0);
 	}
 
 	/** The saturation of the wolf in tenths. The server syncs it to the screen. */
+	@Override
 	public int saturationTenths() {
 		return this.stats.get(1);
 	}
 
 	/** The absorption of the wolf in half hearts, rounded up. The server syncs it, because vanilla does not. */
+	@Override
 	public int absorption() {
 		return this.stats.get(2);
 	}

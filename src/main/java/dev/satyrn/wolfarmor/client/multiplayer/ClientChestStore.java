@@ -1,22 +1,29 @@
-// Which wolves have a chest, by entity id. The server sends the flag in a payload and the render code reads it here.
+// Which wolves have a chest, and of which kind, by entity id. The server sends them in a payload and the render code
+// reads them here.
 package dev.satyrn.wolfarmor.client.multiplayer;
 
-import java.util.HashSet;
-import java.util.Set;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfChestKind;
+import java.util.HashMap;
+import java.util.Map;
 
 public final class ClientChestStore {
-	private static final Set<Integer> CHEST_WOLVES = new HashSet<>();
+	private static final Map<Integer, WolfChestKind> CHEST_WOLVES = new HashMap<>();
 
 	private ClientChestStore() {
 	}
 
 	public static boolean has(int wolfId) {
-		return CHEST_WOLVES.contains(wolfId);
+		return CHEST_WOLVES.containsKey(wolfId);
 	}
 
-	public static void set(int wolfId, boolean chest) {
+	/** True if the wolf has an ender chest. */
+	public static boolean isEnder(int wolfId) {
+		return CHEST_WOLVES.get(wolfId) == WolfChestKind.ENDER;
+	}
+
+	public static void set(int wolfId, boolean chest, int kind) {
 		if (chest) {
-			CHEST_WOLVES.add(wolfId);
+			CHEST_WOLVES.put(wolfId, WolfChestKind.fromCode(kind));
 		} else {
 			CHEST_WOLVES.remove(wolfId);
 		}
