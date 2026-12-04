@@ -118,8 +118,9 @@ public final class WolfConfigScreen extends OptionsSubScreen {
 	private AbstractWidget textBox(ConfigEditor editor, ConfigSchema.Option option, Component label) {
 		EditBox box = new EditBox(this.font, HALF, ROW, label);
 		box.setMaxLength(256);
-		box.setValue(option.display(editor.get(option)));
+		box.setValue(editor.text(option));
 		box.setTooltip(tooltip(option));
+		box.setTextColor(editor.isValid(option) ? VALID : INVALID);
 		box.setResponder(text -> {
 			box.setTextColor(editor.setText(option, text) ? VALID : INVALID);
 			this.updateDone();

@@ -209,6 +209,23 @@ public class YamlConfigTest {
 	}
 
 	@Test
+	void saveReportsAFailedWrite() throws IOException {
+		Path notADirectory = Files.writeString(dir.resolve("file"), "x");
+		assertFalse(YamlConfig.save(Sample.class, notADirectory));
+		assertTrue(YamlConfig.save(Sample.class, dir));
+	}
+
+	@Test
+	void fileWithCrlfLineEndingsIsNotWritten() throws IOException {
+		YamlConfig.load(Sample.class, dir);
+		Files.writeString(file(), text().replace("\n", "\r\n"));
+		FileTime old = FileTime.fromMillis(1_000_000_000L);
+		Files.setLastModifiedTime(file(), old);
+		YamlConfig.load(Sample.class, dir);
+		assertEquals(old, Files.getLastModifiedTime(file()));
+	}
+
+	@Test
 	void saveKeepsUnknownKeys() throws IOException {
 		Files.writeString(file(), "limit: 7\nfuture_option: 12\n");
 		Sample.maxCount = 8;

@@ -44,8 +44,11 @@ public final class YamlConfig {
 		write(schema, file, unknown);
 	}
 
-	/** Writes the values of the fields to the file. Keys that the mod does not know stay in the file. */
-	public static void save(Class<?> type, Path directory) {
+	/**
+	 * Writes the values of the fields to the file. Keys that the mod does not know stay in the file. Returns false if
+	 * the file was not written.
+	 */
+	public static boolean save(Class<?> type, Path directory) {
 		ConfigSchema schema = ConfigSchema.of(type);
 		Path file = fileOf(type, directory);
 		Map<String, Object> unknown = new LinkedHashMap<>();
@@ -61,7 +64,7 @@ public final class YamlConfig {
 				LOGGER.warn("The file {} is not valid. The save replaces it.", file, e);
 			}
 		}
-		write(schema, file, unknown);
+		return write(schema, file, unknown);
 	}
 
 	private static Map<String, Object> parse(String text) {
@@ -129,16 +132,20 @@ public final class YamlConfig {
 		return number >= Integer.MIN_VALUE && number <= Integer.MAX_VALUE;
 	}
 
-	private static void write(ConfigSchema schema, Path file, Map<String, Object> unknown) {
+	/** Returns false if the file was not written. A file with the same text counts as written. */
+	private static boolean write(ConfigSchema schema, Path file, Map<String, Object> unknown) {
 		String text = YamlEmitter.emit(schema, unknown);
 		try {
-			if (Files.exists(file) && Files.readString(file).equals(text)) {
-				return;
+			// A file that an editor saved with CRLF line endings is the same file.
+			if (Files.exists(file) && Files.readString(file).replace("\r\n", "\n").equals(text)) {
+				return true;
 			}
 			Files.createDirectories(file.getParent());
 			Files.writeString(file, text);
+			return true;
 		} catch (IOException e) {
 			LOGGER.warn("The file {} was not written.", file, e);
+			return false;
 		}
 	}
 }

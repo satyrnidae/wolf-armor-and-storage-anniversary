@@ -98,6 +98,16 @@ public class ConfigEditorTest {
 	}
 
 	@Test
+	void textKeepsWhatTheUserTyped() {
+		ConfigEditor editor = new ConfigEditor(Sample.class);
+		assertEquals("5", editor.text(option("count")));
+		editor.setText(option("count"), "many");
+		assertEquals("many", editor.text(option("count")));
+		editor.setText(option("count"), "8");
+		assertEquals("8", editor.text(option("count")));
+	}
+
+	@Test
 	void applySetsFieldsAndWritesTheFile() throws IOException {
 		ConfigEditor editor = new ConfigEditor(Sample.class);
 		editor.set(option("flag"), false);

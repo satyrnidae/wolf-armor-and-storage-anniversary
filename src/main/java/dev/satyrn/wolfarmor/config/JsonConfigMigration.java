@@ -49,7 +49,10 @@ public final class JsonConfigMigration {
 			LOGGER.warn("The file {} is not valid. The default options apply.", json, e);
 			return;
 		}
-		YamlConfig.save(type, directory);
+		if (!YamlConfig.save(type, directory)) {
+			// The JSON file stays where it is, so the options are not lost. The next start tries again.
+			return;
+		}
 		try {
 			Files.move(json, directory.resolve(jsonName + ".json.bak"), StandardCopyOption.REPLACE_EXISTING);
 			LOGGER.info("The options of {} moved to {}.", json.getFileName(),

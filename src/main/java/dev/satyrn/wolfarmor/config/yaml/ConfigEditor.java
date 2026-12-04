@@ -13,6 +13,7 @@ public final class ConfigEditor {
 	private final ConfigSchema schema;
 	private final Map<ConfigSchema.Option, Object> pending = new HashMap<>();
 	private final Set<ConfigSchema.Option> invalid = new HashSet<>();
+	private final Map<ConfigSchema.Option, String> texts = new HashMap<>();
 
 	public ConfigEditor(Class<?> type) {
 		this.schema = ConfigSchema.of(type);
@@ -30,10 +31,18 @@ public final class ConfigEditor {
 	public void set(ConfigSchema.Option option, Object value) {
 		pending.put(option, value);
 		invalid.remove(option);
+		texts.remove(option);
+	}
+
+	/** The text of an option for an edit box. It is the last text that the user typed, valid or not. */
+	public String text(ConfigSchema.Option option) {
+		String text = texts.get(option);
+		return text != null ? text : option.display(get(option));
 	}
 
 	/** Parses the text and stores the value. Returns false and marks the option if the text is not valid. */
 	public boolean setText(ConfigSchema.Option option, String text) {
+		texts.put(option, text);
 		try {
 			set(option, option.parse(text));
 			return true;
@@ -64,6 +73,7 @@ public final class ConfigEditor {
 		}
 		pending.forEach(ConfigSchema.Option::set);
 		pending.clear();
+		texts.clear();
 		YamlConfig.save(schema.type(), directory);
 	}
 }
