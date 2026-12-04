@@ -6,6 +6,9 @@ package dev.satyrn.wolfarmor.world.item.enchantment;
 
 import dev.satyrn.wolfarmor.advancements.WolfAdvancements;
 import java.util.Collection;
+import java.util.Collections;
+import java.util.IdentityHashMap;
+import java.util.List;
 import java.util.Set;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
@@ -36,13 +39,15 @@ public final class WolfEnchantments {
 
 	/** Replaces the allow list. */
 	public static void reload(Collection<?> enchantments) {
-		accepted = Set.copyOf(enchantments);
+		Set<Object> identity = Collections.newSetFromMap(new IdentityHashMap<>());
+		identity.addAll(enchantments);
+		accepted = identity;
 	}
 
 	/** Rebuilds the allow list from the tag. Call it when tags load. */
 	public static void reload(HolderLookup.Provider registries) {
 		reload(registries.lookupOrThrow(Registries.ENCHANTMENT).get(TAG).map(set -> set.stream().map(Holder::value).toList())
-			.orElse(java.util.List.of()));
+			.orElse(List.of()));
 	}
 
 	/** The stack of the forEachModifier call that runs on this thread. The attribute lambda has no stack of its own. */
@@ -63,9 +68,9 @@ public final class WolfEnchantments {
 	}
 
 	/**
-	 * Slot test of an enchantment effect. The vanilla result wins if it is true. The body slot is not in the group armor,
-	 * so an enchanted wolf armor has no effect in vanilla. For a wolf armor stack in the body slot, an enchantment that
-	 * lists any armor group, or the body group, counts as matching.
+	 * Slot test of an enchantment effect. The vanilla result wins if it is true. The body slot is not in the group
+	 * armor, so an enchanted wolf armor has no effect in vanilla. For a wolf armor stack in the body slot, an
+	 * enchantment that lists any armor group, or the body group, counts as matching.
 	 */
 	public static boolean matchingSlot(boolean vanilla, EquipmentSlot slot, boolean wolfArmor,
 		Collection<EquipmentSlotGroup> groups) {

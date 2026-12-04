@@ -1,4 +1,4 @@
-// Checks the enchantable component of the tier stacks and the enchantment tag. Gson only, so the test needs no bootstrap.
+// Checks the enchantable component of the tier stacks and the enchantment tag. Gson only, so no bootstrap is needed.
 package dev.satyrn.wolfarmor.data;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
