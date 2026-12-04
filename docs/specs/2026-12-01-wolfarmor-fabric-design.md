@@ -111,7 +111,10 @@ The art was migrated by hand and differs from the plan above. The code and the f
   owner and the chest, drops the contents and one chest, and closes the menu.
 - Wolf view: `InventoryScreen.extractEntityInInventoryFollowsMouse` in the box above.
 - A player with the mod opens the menu with sneak and an empty hand also when the wolf has no chest.
-- Stats strip below the menu: armor on the left and hunger on the right of the first row, then a health bar 20 hearts wide.
+- Stats strip below the menu: a heart row has 10 hearts, and a heart is 4 health points. The mod has the sprites for a
+  quarter and three quarters of a heart. Without armor: the hearts, a gap, and the hunger if it is on. With armor and
+  hunger: the armor on a row above, then the hearts and the hunger. With armor and no hunger: the hearts, a gap, and
+  the armor, which fills from the right and uses `armor_half_reversed` for a half.
 
 ## Off hand items
 
