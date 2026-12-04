@@ -9,7 +9,6 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.util.List;
-import java.util.Map;
 
 public final class WolfTiers {
 	/** Crafting ingredients of a tier: the ingredient item, the helmet and the boots. */
@@ -131,17 +130,6 @@ public final class WolfTiers {
 
 	public static JsonObject stack(Tier t) {
 		return obj("id", t.base(), "count", 1, "components", components(t));
-	}
-
-	/** The stack in the syntax of the give command. A JSON key and a JSON value are valid SNBT. */
-	public static String giveStack(Tier t) {
-		StringBuilder text = new StringBuilder(t.base()).append('[');
-		boolean first = true;
-		for (Map.Entry<String, JsonElement> entry : components(t).entrySet()) {
-			text.append(first ? "" : ",").append(entry.getKey()).append('=').append(entry.getValue());
-			first = false;
-		}
-		return text.append(']').toString();
 	}
 
 	public static JsonObject recipe(Tier t) {
