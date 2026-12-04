@@ -26,6 +26,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.animal.wolf.Wolf;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.projectile.FireworkRocketEntity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
@@ -51,9 +52,13 @@ public final class Mangudai {
 	private static final float SPEED = 1.6F;
 	/** The check of the source and the ammo runs each 20 ticks, and at once when the chest changes. */
 	private static final int CHECK_TICKS = 20;
+	/** The rider stays about this many ticks after the target clears, in case the wolf picks a new target. */
+	private static final int GRACE_TICKS = 40;
+	/** The wait changes by up to this many ticks, up or down, each time. */
+	private static final int GRACE_SPREAD = 5;
 	/** The rider waits this long after it appears before its first draw. */
 	private static final int APPEAR_TICKS = 10;
-	/** An ally is hit if the line of the shot passes within this many blocks of its box. */
+	/** A protected entity is hit if the line of a shot passes within this many blocks of its box. */
 	private static final double ALLY_MARGIN = 0.3D;
 
 	private Mangudai() {
@@ -113,22 +118,41 @@ public final class Mangudai {
 	}
 
 	/** The rules of presence that need no search. */
-	private static boolean allowed(Wolf wolf, LivingEntity target) {
+	private static boolean allowed(Wolf wolf) {
 		return WolfConfig.mangudai && wolf.isAlive() && !wolf.isBaby() && !wolf.isInSittingPose() && !wolf.isVehicle()
-			&& WolfGear.shieldSlot(wolf) == null && target != null && target.isAlive();
+			&& WolfGear.shieldSlot(wolf) == null;
 	}
 
 	/** Runs once each tick on a server for a wolf. */
 	public static void tick(Wolf wolf, ServerLevel level, WolfData data) {
 		MangudaiState state = data.mangudai;
 		LivingEntity target = wolf.getTarget();
-		if (!allowed(wolf, target) || armed(wolf, data, level)) {
+		boolean hasTarget = target != null && target.isAlive();
+		if (!allowed(wolf) || armed(wolf, data, level)) {
+			state.idleTicks = 0;
 			if (state.present()) {
 				dismiss(wolf, level, data);
 			}
 			state.checkTimer = 0;
 			return;
 		}
+		if (!hasTarget) {
+			// The rider stays for a while, in case the wolf picks a new target.
+			if (state.present() && state.idleTicks == 0) {
+				state.graceTicks = GRACE_TICKS + wolf.getRandom().nextInt(2 * GRACE_SPREAD + 1) - GRACE_SPREAD;
+			}
+			if (state.present() && ++state.idleTicks <= state.graceTicks) {
+				MangudaiSync.tick(wolf, data);
+				return;
+			}
+			state.idleTicks = 0;
+			if (state.present()) {
+				dismiss(wolf, level, data);
+			}
+			state.checkTimer = 0;
+			return;
+		}
+		state.idleTicks = 0;
 		if (state.present()) {
 			if (state.dirty || --state.checkTimer <= 0) {
 				state.dirty = false;
@@ -249,7 +273,7 @@ public final class Mangudai {
 		double dx = target.getX() - eye.x;
 		double dz = target.getZ() - eye.z;
 		double distance = Math.sqrt(dx * dx + dz * dz);
-		if (distance > MangudaiTiming.range(kind) || !lineClear(wolf, level, eye, target)) {
+		if (distance > MangudaiTiming.range(kind) || !lineClear(wolf, level, eye, target, weapon)) {
 			return;
 		}
 		Vec3 origin = eye.subtract(0.0D, 0.1D, 0.0D);
@@ -328,24 +352,48 @@ public final class Mangudai {
 		return true;
 	}
 
-	/** True if no block and no ally is on the line from the eye to the target. */
-	static boolean lineClear(Wolf wolf, ServerLevel level, Vec3 eye, LivingEntity target) {
+	/**
+	 * True if no block is on the line from the eye to the target, and no protected entity is on the line or on the
+	 * outer lines of a multishot fan. A protected entity is a living entity that is not hostile, or an ally of the wolf.
+	 */
+	static boolean lineClear(Wolf wolf, ServerLevel level, Vec3 eye, LivingEntity target, ItemStack weapon) {
 		Vec3 aim = new Vec3(target.getX(), target.getY(0.3333333333333333D), target.getZ());
 		HitResult block = level.clip(new ClipContext(eye, aim, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, wolf));
 		if (block.getType() != HitResult.Type.MISS) {
 			return false;
 		}
-		LivingEntity owner = wolf.getOwner();
-		AABB area = new AABB(eye, aim).inflate(1.0D);
-		List<Entity> near = level.getEntities(wolf, area, entity -> entity != target && entity instanceof LivingEntity);
-		for (Entity entity : near) {
-			boolean ally = entity == owner || entity.isAlliedTo(wolf)
-				|| (entity instanceof OwnableEntity pet && owner != null && pet.getOwner() == owner);
-			if (ally && entity.getBoundingBox().inflate(ALLY_MARGIN).clip(eye, aim).isPresent()) {
-				return false;
+		if (protectedOnLine(wolf, level, eye, aim, target)) {
+			return false;
+		}
+		if (MangudaiKind.of(weapon) == MangudaiKind.CROSSBOW) {
+			float maxAngle = EnchantmentHelper.processProjectileSpread(level, weapon, wolf, 0.0F);
+			if (maxAngle > 0.0F) {
+				double length = aim.subtract(eye).length();
+				for (float angle : new float[] {-maxAngle, -maxAngle / 2.0F, maxAngle / 2.0F, maxAngle}) {
+					Vector3f shot = shotVector(wolf, target, eye, angle);
+					Vec3 end = eye.add(shot.x() * length, shot.y() * length, shot.z() * length);
+					if (protectedOnLine(wolf, level, eye, end, target)) {
+						return false;
+					}
+				}
 			}
 		}
 		return true;
+	}
+
+	/** True if a protected entity other than the target is on the line from the start to the end. */
+	private static boolean protectedOnLine(Wolf wolf, ServerLevel level, Vec3 start, Vec3 end, LivingEntity target) {
+		LivingEntity owner = wolf.getOwner();
+		AABB area = new AABB(start, end).inflate(1.0D);
+		List<Entity> near = level.getEntities(wolf, area, entity -> entity != target && entity instanceof LivingEntity);
+		for (Entity entity : near) {
+			boolean safe = entity == owner || entity.isAlliedTo(wolf) || !(entity instanceof Enemy)
+				|| (entity instanceof OwnableEntity pet && owner != null && pet.getOwner() == owner);
+			if (safe && entity.getBoundingBox().inflate(ALLY_MARGIN).clip(start, end).isPresent()) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**

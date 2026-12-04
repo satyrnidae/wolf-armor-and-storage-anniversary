@@ -5,6 +5,7 @@ package dev.satyrn.wolfarmor.storage;
 
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
@@ -14,6 +15,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ProjectileWeaponItem;
+import net.minecraft.world.item.component.CustomData;
 
 public final class WolfGear {
 	private WolfGear() {
@@ -27,9 +29,27 @@ public final class WolfGear {
 	public static final TagKey<Item> CHARMS =
 		TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("wolfarmor", "charms"));
 
-	/** A totem is an item with death protection that is not a shield. An item of the charm tag is also a collar charm. */
+	/** The custom data that marks an item as a charm: {wolfarmor: {is_charm: 1b}}. */
+	private static final CompoundTag CHARM_DATA = new CompoundTag();
+
+	static {
+		CompoundTag mod = new CompoundTag();
+		mod.putByte("is_charm", (byte) 1);
+		CHARM_DATA.put("wolfarmor", mod);
+	}
+
+	/** True if the item is in the charm tag or has the custom data {wolfarmor: {is_charm: 1b}}. */
+	public static boolean isCharm(ItemStack stack) {
+		if (stack.is(CHARMS)) {
+			return true;
+		}
+		CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+		return data != null && data.matchedBy(CHARM_DATA);
+	}
+
+	/** A totem is an item with death protection that is not a shield. A charm is also a collar charm. */
 	public static boolean isTotem(ItemStack stack) {
-		return stack.is(CHARMS) || (stack.has(DataComponents.DEATH_PROTECTION) && !isShield(stack));
+		return isCharm(stack) || (stack.has(DataComponents.DEATH_PROTECTION) && !isShield(stack));
 	}
 
 	/** True for a shield or a totem. The off hand slot accepts these. */

@@ -27,6 +27,10 @@ public final class MangudaiState {
 	public int shots;
 	/** Ticks until the next full check of the source and the ammo. */
 	public int checkTimer;
+	/** The ticks that the rider has stayed without a target. */
+	public int idleTicks;
+	/** The ticks that the rider stays for the current loss of the target. */
+	public int graceTicks;
 	/** True if the chest changed. The next tick checks the source and the ammo again. */
 	public boolean dirty = true;
 	/**
@@ -59,6 +63,7 @@ public final class MangudaiState {
 		this.phaseStart = 0L;
 		this.phaseLength = 0;
 		this.shots = 0;
+		this.idleTicks = 0;
 		this.dirty = true;
 	}
 }

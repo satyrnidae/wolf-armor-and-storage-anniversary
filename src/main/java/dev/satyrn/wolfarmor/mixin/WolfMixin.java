@@ -16,7 +16,8 @@ import dev.satyrn.wolfarmor.storage.WolfGear;
 import dev.satyrn.wolfarmor.storage.WolfHowl;
 import dev.satyrn.wolfarmor.storage.WolfHungerTick;
 import dev.satyrn.wolfarmor.storage.WolfInventoryIO;
-import dev.satyrn.wolfarmor.storage.WolfMangudaiGoal;
+import dev.satyrn.wolfarmor.storage.WolfMangudaiRangedGoal;
+import dev.satyrn.wolfarmor.storage.WolfMangudaiSpearGoal;
 import dev.satyrn.wolfarmor.storage.WolfMoveControl;
 import dev.satyrn.wolfarmor.storage.WolfSpearGoal;
 import dev.satyrn.wolfarmor.storage.WolfStorage;
@@ -73,7 +74,9 @@ public abstract class WolfMixin implements WolfStorage {
 		((MobAccessor) this).wolfarmor$setMoveControl(control);
 		((MobAccessor) this).wolfarmor$goalSelector().addGoal(2, new WolfEatStrafeGoal((Wolf) (Object) this, control));
 		((MobAccessor) this).wolfarmor$goalSelector().addGoal(3, new WolfSpearGoal((Wolf) (Object) this, control));
-		((MobAccessor) this).wolfarmor$goalSelector().addGoal(3, new WolfMangudaiGoal((Wolf) (Object) this, control));
+		// The spear rider goal outranks the vanilla melee goal (5). The goal of the projectile riders ranks below it.
+		((MobAccessor) this).wolfarmor$goalSelector().addGoal(3, new WolfMangudaiSpearGoal((Wolf) (Object) this, control));
+		((MobAccessor) this).wolfarmor$goalSelector().addGoal(6, new WolfMangudaiRangedGoal((Wolf) (Object) this, control));
 	}
 
 	@Inject(method = "aiStep", at = @At("HEAD"))

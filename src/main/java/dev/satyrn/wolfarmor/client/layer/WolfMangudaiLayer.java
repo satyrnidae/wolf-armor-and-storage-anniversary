@@ -7,6 +7,7 @@ import com.mojang.math.Axis;
 import dev.satyrn.wolfarmor.client.MangudaiPose;
 import dev.satyrn.wolfarmor.client.WolfExtras;
 import dev.satyrn.wolfarmor.client.model.MangudaiRiderModel;
+import dev.satyrn.wolfarmor.display.WolfPlacement;
 import dev.satyrn.wolfarmor.storage.MangudaiKind;
 import dev.satyrn.wolfarmor.storage.MangudaiState;
 import net.fabricmc.fabric.api.client.rendering.v1.FabricRenderState;
@@ -96,9 +97,9 @@ public class WolfMangudaiLayer extends RenderLayer<WolfRenderState, WolfModel> {
 		// The weapon is in the right hand of the rider. It follows the arm, as the item of a vanilla mob does. Move to the
 		// hand, then turn the item to point along the arm.
 		model.translateToHand(poseStack);
-		if (pose.kind() == MangudaiKind.SPEAR && pose.phase() == MangudaiState.Phase.DRAW) {
-			// In the charge the arms are out to the front and the spear points the same way, along the arm. The turn is in the
-			// frame of the arm, before the turn of the item. Change its sign if the tip points back.
+		if (pose.kind() == MangudaiKind.SPEAR && pose.phase() != MangudaiState.Phase.WAIT) {
+			// In the charge and the thrust the arms are out to the front and the spear points the same way, along the arm.
+			// The turn is in the frame of the arm, before the turn of the item. Change its sign if the tip points back.
 			poseStack.rotateDegrees(Axis.XP, 90.0F);
 		}
 		poseStack.rotateDegrees(Axis.XP, -90.0F);
@@ -110,7 +111,7 @@ public class WolfMangudaiLayer extends RenderLayer<WolfRenderState, WolfModel> {
 			// The idle trident is not turned, so its shaft runs up the arm. The hand moves up the shaft to the grip.
 			poseStack.translate(0.0F, 0.0F, -IDLE_TRIDENT_SHIFT / 16.0F);
 		}
-		if (pose.kind() == MangudaiKind.SPEAR && pose.phase() != MangudaiState.Phase.DRAW) {
+		if (pose.kind() == MangudaiKind.SPEAR && pose.phase() == MangudaiState.Phase.WAIT) {
 			// The idle spear stands up. The hand moves down the shaft, so the grip is in the hand.
 			poseStack.translate(0.0F, 0.0F, -IDLE_SPEAR_SHIFT / 16.0F);
 		}
@@ -118,6 +119,10 @@ public class WolfMangudaiLayer extends RenderLayer<WolfRenderState, WolfModel> {
 			// The arm goes up over the head in the raise. The trident turns end for end about the hand at once, so the
 			// prongs aim forward and not back.
 			poseStack.rotateDegrees(Axis.XP, 180.0F);
+		}
+		if (pose.kind() == MangudaiKind.SPEAR && pose.phase() == MangudaiState.Phase.HOLD) {
+			// In the thrust the spear slides out along its length, as in the bite of the wolf with a spear in its mouth.
+			poseStack.translate(0.0F, WolfPlacement.jab(pose.progress()), 0.0F);
 		}
 		pose.held().submit(poseStack, submitNodeCollector, lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
 		poseStack.popPose();

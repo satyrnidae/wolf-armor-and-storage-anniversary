@@ -1,10 +1,13 @@
-// Adds wolf armor to the dungeon chests. A loot table event adds one pool to chests/simple_dungeon.
-// WolfTiers.dungeonPool defines the pool, and this class reads it with the loot pool codec. This replaces the raycast
-// of the datapack that searched for the chest after the game filled it.
+// Adds wolf armor to the dungeon chests and Mangudai books to the pillager outpost chests. A loot table event adds one
+// pool to each table. WolfTiers.dungeonPool and MangudaiJson.outpostPool define the pools, and this class reads them
+// with the loot pool codec. This replaces the raycast of the datapack that searched for the chest after the game filled
+// it.
 package dev.satyrn.wolfarmor.loot;
 
 import com.mojang.serialization.JsonOps;
 import dev.satyrn.wolfarmor.WolfArmorMod;
+import com.google.gson.JsonObject;
+import dev.satyrn.wolfarmor.datagen.MangudaiJson;
 import dev.satyrn.wolfarmor.datagen.WolfTiers;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
@@ -16,11 +19,16 @@ public final class DungeonLoot {
 
 	public static void register() {
 		LootTableEvents.MODIFY.register((key, table, source, registries) -> {
-			if (!key.equals(BuiltInLootTables.SIMPLE_DUNGEON)) {
+			JsonObject json;
+			if (key.equals(BuiltInLootTables.SIMPLE_DUNGEON)) {
+				json = WolfTiers.dungeonPool();
+			} else if (key.equals(BuiltInLootTables.PILLAGER_OUTPOST)) {
+				json = MangudaiJson.outpostPool();
+			} else {
 				return;
 			}
-			LootPool.CODEC.parse(registries.createSerializationContext(JsonOps.INSTANCE), WolfTiers.dungeonPool())
-				.ifError(error -> WolfArmorMod.LOGGER.warn("Dungeon pool: {}", error.message()))
+			LootPool.CODEC.parse(registries.createSerializationContext(JsonOps.INSTANCE), json)
+				.ifError(error -> WolfArmorMod.LOGGER.warn("Loot pool of {}: {}", key.identifier(), error.message()))
 				.result()
 				.ifPresent(table::pool);
 		});

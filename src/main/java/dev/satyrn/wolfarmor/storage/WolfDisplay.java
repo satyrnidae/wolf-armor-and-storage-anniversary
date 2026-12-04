@@ -73,12 +73,12 @@ public record WolfDisplay(ItemStack slung, ItemStack side1, ItemStack side2, Ite
 		}
 		// A charm with death protection comes first, so a plain charm does not hide a totem that saves the wolf.
 		for (ItemStack stack : order) {
-			if (stack.is(WolfGear.CHARMS) && stack.has(DataComponents.DEATH_PROTECTION)) {
+			if (WolfGear.isCharm(stack) && stack.has(DataComponents.DEATH_PROTECTION)) {
 				return stack;
 			}
 		}
 		for (ItemStack stack : order) {
-			if (stack.is(WolfGear.CHARMS)) {
+			if (WolfGear.isCharm(stack)) {
 				return stack;
 			}
 		}

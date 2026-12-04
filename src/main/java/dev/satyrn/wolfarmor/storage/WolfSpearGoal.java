@@ -32,9 +32,9 @@ import net.minecraft.world.phys.Vec3;
 
 public final class WolfSpearGoal extends Goal {
 	/** The wolf backs away if the gap is less than the minimum range plus this, in blocks. */
-	private static final double TOO_CLOSE = 0.15D;
+	static final double TOO_CLOSE = 0.15D;
 	/** The wolf walks to the target if the gap is more than the minimum range plus this, in blocks. */
-	private static final double TOO_FAR = 0.6D;
+	static final double TOO_FAR = 0.6D;
 	/** The distance of one step back, in blocks. */
 	private static final double RETREAT_STEP = 1.5D;
 	/** The turns from the direction away from the target, in degrees. The wolf tries them in this order. */
@@ -46,9 +46,9 @@ public final class WolfSpearGoal extends Goal {
 	private static final int ATTACK_TICKS = 20;
 	private static final int PATH_TICKS = 5;
 	/** The wolf keeps a step direction for this many ticks, so it does not change its mind each tick. */
-	private static final int STEP_TICKS = 10;
+	static final int STEP_TICKS = 10;
 	/** The wolf looks this far ahead of a step to check the ground, in blocks. */
-	private static final double LOOK_AHEAD = 0.8D;
+	static final double LOOK_AHEAD = 0.8D;
 
 	private final Wolf wolf;
 	private final WolfMoveControl control;
@@ -116,7 +116,7 @@ public final class WolfSpearGoal extends Goal {
 	 * The gap between the two boxes in blocks. It is 0 if they overlap. The height counts. A target on lower ground is not
 	 * in the attack box of the vanilla range check, and the wolf must reach it with the spear.
 	 */
-	private static double gap(AABB a, AABB b) {
+	static double gap(AABB a, AABB b) {
 		double dx = Math.max(0.0D, Math.max(a.minX - b.maxX, b.minX - a.maxX));
 		double dy = Math.max(0.0D, Math.max(a.minY - b.maxY, b.minY - a.maxY));
 		double dz = Math.max(0.0D, Math.max(a.minZ - b.maxZ, b.minZ - a.maxZ));
@@ -129,14 +129,14 @@ public final class WolfSpearGoal extends Goal {
 	 * walks it around the target. The goal refuses a direction if its spot or the middle of the step has no safe ground.
 	 * Returns null if no direction is safe. The wolf then holds its place.
 	 */
-	private Vec3 chooseStep(LivingEntity target) {
-		Vec3 away = this.wolf.position().subtract(target.position()).multiply(1.0D, 0.0D, 1.0D);
+	static Vec3 chooseStep(Wolf wolf, LivingEntity target, Vec3 targetMotion) {
+		Vec3 away = wolf.position().subtract(target.position()).multiply(1.0D, 0.0D, 1.0D);
 		// The wolf is on the target. Any direction is good, so use the look direction reversed.
-		Vec3 base = (away.lengthSqr() < 1.0E-4D ? this.wolf.getLookAngle().multiply(-1.0D, 0.0D, -1.0D) : away)
+		Vec3 base = (away.lengthSqr() < 1.0E-4D ? wolf.getLookAngle().multiply(-1.0D, 0.0D, -1.0D) : away)
 			.normalize();
 		List<Vec3> directions = new ArrayList<>();
-		if (this.targetMotion.lengthSqr() > MOVING * MOVING) {
-			Vec3 side = new Vec3(-this.targetMotion.z, 0.0D, this.targetMotion.x).normalize();
+		if (targetMotion.lengthSqr() > MOVING * MOVING) {
+			Vec3 side = new Vec3(-targetMotion.z, 0.0D, targetMotion.x).normalize();
 			// The side with the larger part along the way away from the target comes first.
 			directions.add(side.dot(base) >= 0.0D ? side : side.scale(-1.0D));
 			directions.add(side.dot(base) >= 0.0D ? side.scale(-1.0D) : side);
@@ -148,8 +148,8 @@ public final class WolfSpearGoal extends Goal {
 			directions.add(new Vec3(base.x * cos - base.z * sin, 0.0D, base.x * sin + base.z * cos));
 		}
 		for (Vec3 direction : directions) {
-			if (this.safe(this.wolf.position().add(direction.scale(RETREAT_STEP)))
-				&& this.safe(this.wolf.position().add(direction.scale(RETREAT_STEP / 2.0D)))) {
+			if (safe(wolf, wolf.position().add(direction.scale(RETREAT_STEP)))
+				&& safe(wolf, wolf.position().add(direction.scale(RETREAT_STEP / 2.0D)))) {
 				return direction;
 			}
 		}
@@ -157,12 +157,12 @@ public final class WolfSpearGoal extends Goal {
 	}
 
 	/** Moves the wolf along a world direction for 1 tick. The wolf keeps its facing. It steps back or to the side. */
-	private void strafe(Vec3 direction) {
-		double yaw = Math.toRadians(this.wolf.getYRot());
+	static void strafe(Wolf wolf, WolfMoveControl control, Vec3 direction) {
+		double yaw = Math.toRadians(wolf.getYRot());
 		double forward = -Math.sin(yaw) * direction.x + Math.cos(yaw) * direction.z;
 		double left = Math.cos(yaw) * direction.x + Math.sin(yaw) * direction.z;
 		// The vanilla strafe speed applies.
-		this.control.strafe((float) forward, (float) left);
+		control.strafe((float) forward, (float) left);
 	}
 
 	/** True if the spot has solid ground at most {@link #MAX_DROP} blocks below it, and no liquid or fire in the way. */
@@ -230,11 +230,11 @@ public final class WolfSpearGoal extends Goal {
 			this.stepTicks--;
 			if (this.stepDirection == null || this.stepTicks <= 0
 				|| !this.safe(this.wolf.position().add(this.stepDirection.scale(LOOK_AHEAD)))) {
-				this.stepDirection = this.chooseStep(target);
+				this.stepDirection = chooseStep(this.wolf, target, this.targetMotion);
 				this.stepTicks = STEP_TICKS;
 			}
 			if (this.stepDirection != null) {
-				this.strafe(this.stepDirection);
+				strafe(this.wolf, this.control, this.stepDirection);
 			}
 		} else if (gap > min + TOO_FAR) {
 			if (this.pathCooldown <= 0) {

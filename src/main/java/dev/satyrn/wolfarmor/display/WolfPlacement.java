@@ -274,6 +274,12 @@ public final class WolfPlacement {
 	/** The weapon in the hands of the rider. The half turn about z undoes the flip of the model frame. */
 	public static Matrix4f riderItem(final float headYaw, final boolean trident, final boolean reload,
 		final boolean charge) {
+		return riderItem(headYaw, trident, reload, charge, 0.0F);
+	}
+
+	/** The same, with the forward slide of a spear in the thrust, in blocks. See {@link #jab}. */
+	public static Matrix4f riderItem(final float headYaw, final boolean trident, final boolean reload,
+		final boolean charge, final float jab) {
 		Matrix4f matrix = start().translate(0.0F, RIDER_SEAT_Y / 16.0F, RIDER_SEAT_Z / 16.0F).rotateY(rad(headYaw));
 		// The arms of the rider point straight forward in the item model, so the hands are at the end of the arms.
 		if (trident) {
@@ -289,7 +295,7 @@ public final class WolfPlacement {
 			// A spear in the charge points forward, along the arms. In the idle pose it stands up.
 			matrix.rotateX(rad(CHARGE_TILT));
 		}
-		return finish(matrix.rotateZ(PI));
+		return finish(matrix.rotateZ(PI).translate(0.0F, jab, 0.0F));
 	}
 
 	/** The charm that hangs from the collar, without the swing. */

@@ -356,7 +356,9 @@ public final class DisplayRig {
 		map.put(Slot.RIDER_ITEM, new Desired(held, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND,
 			WolfPlacement.riderItem(headYaw, rider.kind == MangudaiKind.TRIDENT,
 				rider.kind == MangudaiKind.CROSSBOW && rider.phase == MangudaiState.Phase.DRAW,
-				rider.kind == MangudaiKind.SPEAR && rider.phase == MangudaiState.Phase.DRAW)));
+				rider.kind == MangudaiKind.SPEAR && rider.phase != MangudaiState.Phase.WAIT,
+				rider.kind == MangudaiKind.SPEAR && rider.phase == MangudaiState.Phase.HOLD
+					? WolfPlacement.jab((float) progress) : 0.0F)));
 	}
 
 	/** A chest item with the item model of one pack. The resource pack has the model. */

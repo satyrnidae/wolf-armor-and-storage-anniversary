@@ -19,6 +19,18 @@ public final class MangudaiJson {
 	private MangudaiJson() {
 	}
 
+	/**
+	 * The pool that the pillager outpost chests get. It has a 3 in 100 chance of one Mangudai enchanted book.
+	 * DungeonLoot adds it to chests/pillager_outpost.
+	 */
+	public static JsonObject outpostPool() {
+		return obj("rolls", 1, "entries", array(
+			obj("type", "minecraft:empty", "weight", 97),
+			obj("type", "minecraft:item", "name", "minecraft:enchanted_book", "weight", 3,
+				"modifier", obj("type", "minecraft:set_components", "components",
+					obj("minecraft:stored_enchantments", obj("wolfarmor:mangudai", 1))))));
+	}
+
 	/** The enchantment file. It has no effect components. */
 	public static JsonObject enchantment() {
 		return obj(

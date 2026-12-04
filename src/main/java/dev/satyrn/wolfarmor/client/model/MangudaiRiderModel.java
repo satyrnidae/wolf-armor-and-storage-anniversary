@@ -147,8 +147,8 @@ public class MangudaiRiderModel extends EntityModel<WolfRenderState> {
 				}
 			}
 			case SPEAR -> {
-				// The goblin holds the spear forward with both hands, lower when the wolf does not charge.
-				boolean charge = phase == MangudaiState.Phase.DRAW;
+				// The goblin holds the spear forward with both hands in the charge and the thrust, lower when the wolf walks.
+				boolean charge = phase != MangudaiState.Phase.WAIT;
 				this.rightArm.xRot = (charge ? -(float) (Math.PI / 2.0D) : -0.9F) + pitch;
 				this.leftArm.xRot = (charge ? -1.4F : -0.9F) + pitch;
 				this.leftArm.yRot = 0.4F;
