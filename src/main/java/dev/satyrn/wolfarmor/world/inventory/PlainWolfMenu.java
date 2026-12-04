@@ -63,8 +63,8 @@ public final class PlainWolfMenu extends ChestMenu {
 			case GEAR:
 				return switch (cell.index()) {
 					case WolfMenu.GEAR_ARMOR -> this.single(i, x, y, stack -> stack.is(WolfActions.WOLF_ARMOR));
-					case WolfMenu.GEAR_WEAPON -> this.single(i, x, y, WolfMenu::fitsMainHand);
-					default -> this.single(i, x, y, WolfMenu::fitsOffhand);
+					case WolfMenu.GEAR_WEAPON -> this.single(i, x, y, WolfGearRules::fitsMainHand);
+					default -> this.single(i, x, y, WolfGearRules::fitsOffhand);
 				};
 			case INDICATOR:
 				return new Slot(this.view, i, x, y) {
@@ -123,7 +123,7 @@ public final class PlainWolfMenu extends ChestMenu {
 	@Override
 	public ItemStack quickMoveStack(Player player, int slotIndex) {
 		Slot from = this.slots.get(slotIndex);
-		if (slotIndex < PlainLayout.SLOTS || !from.hasItem() || !WolfMenu.isFood(from.getItem())) {
+		if (slotIndex < PlainLayout.SLOTS || !from.hasItem() || !WolfGearRules.isFood(from.getItem())) {
 			return super.quickMoveStack(player, slotIndex);
 		}
 		ItemStack stack = from.getItem();

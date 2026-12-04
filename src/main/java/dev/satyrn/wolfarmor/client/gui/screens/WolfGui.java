@@ -20,6 +20,7 @@ public final class WolfGui {
 
 	private static int pendingFood = -1;
 	private static int pendingAbsorption;
+	private static int pendingKind;
 
 	private static SimpleContainerData clientStats(int food, int absorption) {
 		SimpleContainerData stats = new SimpleContainerData(3);
@@ -29,7 +30,8 @@ public final class WolfGui {
 		return stats;
 	}
 
-	public static void expect(int containerId, int wolfId, int food, int absorption) {
+	public static void expect(int containerId, int wolfId, int food, int absorption, int kind) {
+		pendingKind = kind;
 		pendingFood = food;
 		pendingAbsorption = absorption;
 		pendingContainerId = containerId;

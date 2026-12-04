@@ -6,6 +6,7 @@ import dev.satyrn.wolfarmor.config.WolfConfig;
 import dev.satyrn.wolfarmor.network.ClientSupport;
 import dev.satyrn.wolfarmor.network.OpenWolfGuiPayload;
 import dev.satyrn.wolfarmor.network.WolfEffectsPayload;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfChestKind;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfGearContainer;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfHunger;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfInventory;
@@ -34,7 +35,7 @@ public final class WolfChest {
 			// The payload goes first on the same connection. The client uses it to replace the plain chest screen.
 			ServerPlayNetworking.send(player, new OpenWolfGuiPayload(containerId, wolf.getId(),
 				WolfConfig.hunger && wolf.isTame() ? WolfStorage.of(wolf).hunger.level() : -1,
-				Mth.ceil(wolf.getAbsorptionAmount())));
+				Mth.ceil(wolf.getAbsorptionAmount()), WolfChestKind.PLAIN.code()));
 			WolfMenu menu = new WolfMenu(MenuType.GENERIC_9x1, containerId, playerInventory, inventory,
 				new WolfGearContainer(wolf), () -> WolfStorage.of(wolf).chest, new ContainerData() {
 				@Override
