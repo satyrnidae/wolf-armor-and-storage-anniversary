@@ -1,0 +1,68 @@
+{
+	"credit": "Made with Blockbench",
+	"textureSize": [64, 64],
+	"texture": "skeleton_baby.png",
+	"models": [
+		{
+			"part": "head",
+			"id": "head",
+			"invertAxis": "xy",
+			"translate": [0, -8.75, 0],
+			"boxes": [
+				{"coordinates": [-3, 9, -3, 6, 6, 6], "textureOffset": [3, 3]},
+				{"coordinates": [-3, 8.9, -3, 6, 6, 6], "textureOffset": [35, 3], "sizeAdd": 0.25}
+			]
+		},
+		{
+			"part": "hat",
+			"id": "hat",
+			"invertAxis": "xy",
+			"translate": [0, 0, 0]
+		},
+		{
+			"part": "body",
+			"id": "body",
+			"invertAxis": "xy",
+			"translate": [0, -6.5, 0],
+			"boxes": [
+				{"coordinates": [-2, 4, -1, 4, 5, 2], "textureOffset": [16, 16]}
+			]
+		},
+		{
+			"part": "left_arm",
+			"id": "left_arm",
+			"invertAxis": "xy",
+			"translate": [3, -8.5, 0],
+			"boxes": [
+				{"coordinates": [-3, 4, -0.5, 1, 5, 1], "textureOffset": [30, 17]}
+			]
+		},
+		{
+			"part": "right_arm",
+			"id": "right_arm",
+			"invertAxis": "xy",
+			"translate": [-3, -8.5, 0],
+			"boxes": [
+				{"coordinates": [2, 4, -0.5, 1, 5, 1], "textureOffset": [38, 17]}
+			]
+		},
+		{
+			"part": "left_leg",
+			"id": "left_leg",
+			"invertAxis": "xy",
+			"translate": [1, -4, 0],
+			"boxes": [
+				{"coordinates": [-1.5, 0, -0.5, 1, 4, 1], "textureOffset": [2, 17]}
+			]
+		},
+		{
+			"part": "right_leg",
+			"id": "right_leg",
+			"invertAxis": "xy",
+			"translate": [-1, -4, 0],
+			"boxes": [
+				{"coordinates": [0.25, 0, -0.5, 1, 4, 1], "textureOffset": [10, 17]}
+			]
+		}
+	]
+}

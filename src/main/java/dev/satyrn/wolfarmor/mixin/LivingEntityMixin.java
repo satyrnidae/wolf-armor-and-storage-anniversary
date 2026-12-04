@@ -38,6 +38,31 @@ public abstract class LivingEntityMixin {
 		}
 	}
 
+	/**
+	 * A wolf that a friendly wolf hurts does not take it as the attacker. The wolf of the same owner may hit it by chance,
+	 * for example with an arrow of a Mangudai rider. The vanilla retaliation goal reads this field, so it stays empty.
+	 */
+	@Inject(method = "setLastHurtByMob", at = @At("HEAD"), cancellable = true)
+	private void wolfarmor$ignoreFriendlyWolf(LivingEntity hurtBy, CallbackInfo ci) {
+		if ((Object) this instanceof Wolf wolf && hurtBy instanceof Wolf other && wolf != other && wolf.isTame()
+			&& wolf.getOwner() != null && wolf.getOwner() == other.getOwner()) {
+			ci.cancel();
+		}
+	}
+
+	/**
+	 * A tamed wolf in a fight turns to the last entity that hurt it. The vanilla retaliation goal ranks below the owner
+	 * goals, so it never replaces a running target. The owner and the friendly wolves are not valid targets.
+	 */
+	@Inject(method = "setLastHurtByMob", at = @At("TAIL"))
+	private void wolfarmor$retargetAttacker(LivingEntity hurtBy, CallbackInfo ci) {
+		if ((Object) this instanceof Wolf wolf && hurtBy != null && hurtBy.isAlive() && !wolf.level().isClientSide()
+			&& wolf.isTame() && !wolf.isOrderedToSit() && wolf.getOwner() != null && hurtBy != wolf
+			&& hurtBy != wolf.getOwner() && wolf.getTarget() != hurtBy && wolf.wantsToAttack(hurtBy, wolf.getOwner())) {
+			wolf.setTarget(hurtBy);
+		}
+	}
+
 	/** A mod item in the body armor slot of a wolf awards armor_up at once, whichever way it got there. */
 	@Inject(method = "onEquipItem", at = @At("HEAD"))
 	private void wolfarmor$equipAdvancement(EquipmentSlot slot, ItemStack oldStack, ItemStack stack, CallbackInfo ci) {

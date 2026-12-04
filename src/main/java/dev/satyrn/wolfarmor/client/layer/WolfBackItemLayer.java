@@ -81,14 +81,23 @@ public class WolfBackItemLayer extends RenderLayer<WolfRenderState, WolfModel> {
 			this.getParentModel().root().getChild("body").translateAndRotate(poseStack);
 			// The weapon lies on the back. In this frame x is to the side, y points to the tail and z up. The front end is
 			// raised, so it clears the mane, which is higher than the body.
-			if (extras.crossbow()) {
-				poseStack.translate(CROSSBOW_X, CROSSBOW_Y, CROSSBOW_Z);
+			if (extras.polearm()) {
+				// A spear or a trident uses the long held model. It lies along the spine, turned a little from it.
+				poseStack.translate(WolfPlacement.POLEARM_X, WolfPlacement.POLEARM_Y, WolfPlacement.POLEARM_Z);
+				poseStack.rotateDegrees(Axis.XP, -SLUNG_PITCH);
+				poseStack.rotateDegrees(Axis.ZP, WolfPlacement.POLEARM_TURN);
+				poseStack.scale(WolfPlacement.POLEARM_SCALE, WolfPlacement.POLEARM_SCALE, WolfPlacement.POLEARM_SCALE);
+				poseStack.rotateDegrees(Axis.YP, WolfPlacement.POLEARM_ROLL);
 			} else {
-				poseStack.translate(SLUNG_X, SLUNG_Y, SLUNG_Z);
+				if (extras.crossbow()) {
+					poseStack.translate(CROSSBOW_X, CROSSBOW_Y, CROSSBOW_Z);
+				} else {
+					poseStack.translate(SLUNG_X, SLUNG_Y, SLUNG_Z);
+				}
+				poseStack.rotateDegrees(Axis.XP, -SLUNG_PITCH);
+				poseStack.rotateDegrees(Axis.ZP, extras.crossbow() ? CROSSBOW_TURN : BOW_TURN);
+				poseStack.scale(SLUNG_SCALE, SLUNG_SCALE, SLUNG_SCALE);
 			}
-			poseStack.rotateDegrees(Axis.XP, -SLUNG_PITCH);
-			poseStack.rotateDegrees(Axis.ZP, extras.crossbow() ? CROSSBOW_TURN : BOW_TURN);
-			poseStack.scale(SLUNG_SCALE, SLUNG_SCALE, SLUNG_SCALE);
 			extras.slung().submit(poseStack, submitNodeCollector, lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
 			poseStack.popPose();
 		}

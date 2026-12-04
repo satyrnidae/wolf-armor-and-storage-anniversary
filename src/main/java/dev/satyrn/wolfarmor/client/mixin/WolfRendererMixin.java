@@ -1,7 +1,12 @@
 package dev.satyrn.wolfarmor.client.mixin;
 
 import dev.satyrn.wolfarmor.client.ClientChestStore;
+import dev.satyrn.wolfarmor.client.ClientMangudaiStore;
 import dev.satyrn.wolfarmor.client.ClientWolfDisplay;
+import dev.satyrn.wolfarmor.client.MangudaiPose;
+import dev.satyrn.wolfarmor.net.MangudaiPayload;
+import dev.satyrn.wolfarmor.storage.MangudaiTiming;
+import net.minecraft.resources.Identifier;
 import dev.satyrn.wolfarmor.storage.WolfDisplay;
 import dev.satyrn.wolfarmor.client.TotemSwing;
 import dev.satyrn.wolfarmor.client.WolfExtras;
@@ -43,11 +48,12 @@ public class WolfRendererMixin {
 		WolfDisplay display = ClientWolfDisplay.get(entity.getId());
 		// A pickaxe, a shovel or a hoe is not a weapon of a wolf. It hangs from the side of the mane.
 		boolean hangs = mainHand.is(ItemTags.PICKAXES) || mainHand.is(ItemTags.SHOVELS) || mainHand.is(ItemTags.HOES);
-		// A bow or a crossbow lies on the back.
-		boolean slings = mainHand.is(Items.BOW) || mainHand.is(Items.CROSSBOW);
-		ItemStack shown = WolfGear.isBackItem(mainHand) || hangs || slings ? ItemStack.EMPTY : mainHand;
+		ItemStack shown = WolfGear.isBackItem(mainHand) || hangs ? ItemStack.EMPTY : mainHand;
 		ItemStackRenderState slung = new ItemStackRenderState();
-		resolver.updateForLiving(slung, display.slung(), ItemDisplayContext.GROUND, entity);
+		// A spear or a trident on the back uses the long held model.
+		boolean polearm = WolfGear.isPolearm(display.slung());
+		resolver.updateForLiving(slung, display.slung(),
+			polearm ? ItemDisplayContext.THIRD_PERSON_RIGHT_HAND : ItemDisplayContext.GROUND, entity);
 		ItemStackRenderState hung = new ItemStackRenderState();
 		resolver.updateForLiving(hung, display.side1(), ItemDisplayContext.GROUND, entity);
 		ItemStackRenderState hung2 = new ItemStackRenderState();
@@ -68,9 +74,27 @@ public class WolfRendererMixin {
 		resolver.updateForLiving(totem, display.charm(), ItemDisplayContext.GROUND, entity);
 		float[] swing = !display.charm().isEmpty() ? TotemSwing.get(entity, partialTicks) : new float[2];
 
+		MangudaiPose rider = null;
+		MangudaiPayload riderData = ClientMangudaiStore.get(entity.getId());
+		if (riderData != null && !entity.isBaby() && !riderData.held().isEmpty()) {
+			// The progress of the phase, with the partial tick. The pull stage of the weapon follows it.
+			float time = entity.level().getGameTime() + partialTicks;
+			float progress = riderData.phaseLength() <= 0 ? 1.0F
+				: Math.max(0.0F, Math.min(1.0F, (time - riderData.phaseStart()) / riderData.phaseLength()));
+			ItemStack riderItem = riderData.held().copy();
+			String stage = MangudaiTiming.stage(riderData.kind(), riderData.phase(), progress);
+			if (stage != null) {
+				riderItem.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath("wolfarmor", stage));
+			}
+			ItemStackRenderState riderState = new ItemStackRenderState();
+			resolver.updateForLiving(riderState, riderItem, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, entity);
+			rider = new MangudaiPose(riderData.kind(), riderData.phase(), progress, riderState, riderData.lookYaw(),
+					riderData.lookPitch());
+		}
+
 		((FabricRenderState) state).setData(WolfExtras.KEY,
 			new WolfExtras(hasChest, held, shield, totem, swing[0], swing[1], tool, spear, trident,
 				shown.is(ItemTags.AXES) || shown.is(Items.MACE), hung, hung2, entity.isLeftHanded(), slung,
-				display.slung().is(Items.CROSSBOW), spear ? WolfPlacement.jab(entity.getSwingAnimation(partialTicks)) : 0.0F));
+				display.slung().is(Items.CROSSBOW), spear ? WolfPlacement.jab(entity.getSwingAnimation(partialTicks)) : 0.0F, rider, polearm));
 	}
 }

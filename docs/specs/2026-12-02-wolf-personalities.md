@@ -61,6 +61,8 @@ The vanilla behavior. The mod changes nothing.
 - It attacks any hostile mob that targets the owner, or targets an ally of the owner, within about 16 blocks.
 - An ally is another tamed wolf of the same owner, or a player that the owner can harm no more than the owner (use
   the team and the trust rules of vanilla, see the design). Decide the exact definition in the design.
+- It protects the owner first. If 2 hostile mobs are candidates, it prefers the one that targets the owner over the
+  one that targets the wolf itself. A mob that targets an ally comes after both.
 - It does not start a fight with a hostile mob that targets nobody.
 - It does not target a tiny slime (size 1), because it cannot do damage. This holds even if the tiny slime targets
   the owner. A magma cube of size 1 can do damage, so the rule does not apply to it.
@@ -70,7 +72,12 @@ The vanilla behavior. The mod changes nothing.
 
 - It attacks any hostile mob within about 16 blocks, also a mob that does not target the owner or an ally. This is the
   difference from gallant, which attacks only a hostile mob that targets the owner or an ally.
+- It protects itself first. If 2 hostile mobs are candidates, it prefers the one that targets the wolf itself over the
+  one that targets the owner. A hostile mob that targets nobody comes after both.
 - It attacks a tiny slime too. This is the difference from gallant.
+- It does not start a fight with a zombified piglin that is not angry. A zombified piglin is neutral, so the scan
+  skips it until it is angry (`NeutralMob.isAngry`). This holds for the scan only (reason `PROXIMITY`). A zombified
+  piglin that hurts the wolf, or that the owner commands the wolf to attack, is a valid target as in vanilla.
 - It keeps the rules of the owner command, as vanilla.
 - It does not attack a mob that a player has made peaceful, and it does not attack a passive mob by itself.
 
@@ -89,6 +96,11 @@ in a plain class `WolfPersonality`.
 - The Creeper rule is the first check of `allows`. The vanilla `wantsToAttack` is the second.
 - The vanilla reasons map to the owner command (`OwnerHurtTargetGoal`) and to owner protection (`OwnerHurtByTargetGoal`).
 - New goals (gallant and aggressive scan, timid flight) need a goal each. Use a 20 tick scan.
+- Priority between candidates. The scan sorts the hostile mobs in range by the rank of their target. Gallant: the
+  owner, then the wolf itself, then an ally. Aggressive: the wolf itself, then the owner, then an ally, then no target.
+  Inside one rank, the nearest mob wins. The rank is a function of the personality, `WolfPersonality.rank(wolf, mob)`.
+- The priority also holds against the current target. A wolf that fights a mob of a lower rank switches to a mob of a
+  higher rank when the scan finds one. It does not switch inside one rank.
 
 ## How the player sets it
 
@@ -121,6 +133,10 @@ Open question. The options:
 
 - `WolfPersonality.allows`: every personality and every reason, against a Creeper (always refused), a hostile mob, a
   passive mob, a player, a tiny slime (refused for gallant only) and a tiny magma cube (not refused).
+- An aggressive wolf refuses a calm zombified piglin for `PROXIMITY` and accepts an angry one. It accepts a calm one
+  for `COMMAND` and for `HURT_BY`.
+- `WolfPersonality.rank`: a gallant wolf ranks a mob that targets the owner above a mob that targets the wolf. An
+  aggressive wolf ranks them the other way. Both rank a mob with no target last, and gallant refuses it.
 - Save and load of the personality in `WolfData`.
 - In game: a timid wolf runs from a zombie and fights when cornered. A cautious wolf stands by until the owner is hit.
   A gallant wolf attacks a skeleton that shoots the owner at 16 blocks. An aggressive wolf attacks a zombie at 16

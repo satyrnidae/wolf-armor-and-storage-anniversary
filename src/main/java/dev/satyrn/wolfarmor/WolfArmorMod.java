@@ -5,6 +5,8 @@ package dev.satyrn.wolfarmor;
 import dev.satyrn.wolfarmor.loot.DungeonLoot;
 import dev.satyrn.wolfarmor.display.DisplayRig;
 import dev.satyrn.wolfarmor.net.ChestSync;
+import dev.satyrn.wolfarmor.net.MangudaiPayload;
+import dev.satyrn.wolfarmor.net.MangudaiSync;
 import dev.satyrn.wolfarmor.net.OpenWolfGuiPayload;
 import dev.satyrn.wolfarmor.net.RemoveChestPayload;
 import dev.satyrn.wolfarmor.net.WolfChestPayload;
@@ -37,6 +39,7 @@ public final class WolfArmorMod implements ModInitializer {
 		PayloadTypeRegistry.clientboundPlay().register(WolfChestPayload.TYPE, WolfChestPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(WolfEffectsPayload.TYPE, WolfEffectsPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(WolfDisplayPayload.TYPE, WolfDisplayPayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(MangudaiPayload.TYPE, MangudaiPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(RemoveChestPayload.TYPE, RemoveChestPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(RemoveChestPayload.TYPE,
 			(payload, context) -> WolfActions.removeChestFromMenu(context.player(), payload.wolfId()));
@@ -44,6 +47,7 @@ public final class WolfArmorMod implements ModInitializer {
 			if (tracked instanceof Wolf wolf) {
 				ChestSync.send(player, wolf);
 				DisplaySync.send(player, wolf);
+				MangudaiSync.send(player, wolf);
 			}
 		});
 		EntityTrackingEvents.STOP_TRACKING.register((tracked, player) -> {

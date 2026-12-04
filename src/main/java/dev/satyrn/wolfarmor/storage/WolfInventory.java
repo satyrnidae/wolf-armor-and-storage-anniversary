@@ -22,6 +22,13 @@ public class WolfInventory extends SimpleContainer {
 		this.wolf = wolf;
 	}
 
+	/** A change of the chest makes the Mangudai rider check its source and its ammo at the next tick. */
+	@Override
+	public void setChanged() {
+		super.setChanged();
+		WolfStorage.of(this.wolf).mangudai.dirty = true;
+	}
+
 	@Override
 	public boolean stillValid(Player player) {
 		return this.wolf.isAlive() && this.wolf.distanceToSqr(player) <= MAX_DISTANCE_SQR;
@@ -36,6 +43,7 @@ public class WolfInventory extends SimpleContainer {
 		if (this.openers++ == 0) {
 			// The menu must show the real weapon, not the food of a meal.
 			WolfAutoEat.cancel(this.wolf);
+			WolfGear.evictLaunchers(this.wolf, WolfStorage.of(this.wolf));
 			this.sittingBefore = this.wolf.isOrderedToSit();
 			this.wolf.setOrderedToSit(true);
 			this.wolf.setInSittingPose(true);

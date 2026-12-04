@@ -1,0 +1,487 @@
+// The Mangudai rider of a wolf. A bow, a crossbow or a trident with the enchantment gives the wolf a small skeleton on its
+// back. The rider is not an entity. It is state of the wolf, and it shoots at the target of the wolf from its own eyes.
+// The rules: the rider needs a source item, an adult standing wolf with a target, no shield, no real passenger and ammo.
+// A change from yes to no sends the rider away with soul particles. The fire speeds are in MangudaiTiming.
+package dev.satyrn.wolfarmor.storage;
+
+import dev.satyrn.wolfarmor.config.WolfConfig;
+import dev.satyrn.wolfarmor.display.WolfPlacement;
+import dev.satyrn.wolfarmor.net.MangudaiSync;
+import java.util.List;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.component.AttackRange;
+import net.minecraft.world.item.component.KineticWeapon;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.entity.animal.wolf.Wolf;
+import net.minecraft.world.entity.projectile.FireworkRocketEntity;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.entity.projectile.arrow.ThrownTrident;
+import net.minecraft.world.item.ArrowItem;
+import net.minecraft.world.item.CrossbowItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
+
+public final class Mangudai {
+	public static final ResourceKey<Enchantment> KEY =
+		ResourceKey.create(Registries.ENCHANTMENT, Identifier.fromNamespaceAndPath("wolfarmor", "mangudai"));
+
+	/** The speed of every shot of a mob. */
+	private static final float SPEED = 1.6F;
+	/** The check of the source and the ammo runs each 20 ticks, and at once when the chest changes. */
+	private static final int CHECK_TICKS = 20;
+	/** The rider waits this long after it appears before its first draw. */
+	private static final int APPEAR_TICKS = 10;
+	/** An ally is hit if the line of the shot passes within this many blocks of its box. */
+	private static final double ALLY_MARGIN = 0.3D;
+
+	private Mangudai() {
+	}
+
+	/** The chest item that gives the rider a weapon. */
+	public record Source(int slot, ItemStack stack, MangudaiKind kind) {
+	}
+
+	private static Holder<Enchantment> holder(ServerLevel level) {
+		return level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).get(KEY).orElse(null);
+	}
+
+	private static boolean enchanted(ServerLevel level, ItemStack stack) {
+		Holder<Enchantment> holder = holder(level);
+		return holder != null && !stack.isEmpty() && EnchantmentHelper.getItemEnchantmentLevel(holder, stack) > 0;
+	}
+
+	/** True if the wolf holds an item with the enchantment in its main hand. The wolf fights with it, so it has no rider. */
+	public static boolean armed(Wolf wolf, WolfData data, ServerLevel level) {
+		return enchanted(level, data.swapped ? data.stash : wolf.getMainHandItem());
+	}
+
+	/** The first item with the enchantment in the chest, from the first slot. The main hand never gives a rider. */
+	public static Source find(Wolf wolf, WolfData data, ServerLevel level) {
+		for (int i = 0; i < data.inventory.getContainerSize(); i++) {
+			ItemStack stack = data.inventory.getItem(i);
+			MangudaiKind kind = MangudaiKind.of(stack);
+			if (kind != MangudaiKind.NONE && enchanted(level, stack)) {
+				return new Source(i, stack, kind);
+			}
+		}
+		return null;
+	}
+
+	/** The real stack that the rider holds, or empty if there is no rider. The display code reads it. */
+	public static ItemStack held(Wolf wolf, WolfData data) {
+		MangudaiState state = data.mangudai;
+		if (!state.present()) {
+			return ItemStack.EMPTY;
+		}
+		return data.inventory.getItem(state.slot);
+	}
+
+	/** The stack of the current source, or empty if it is gone or no longer qualifies. */
+	private static ItemStack current(Wolf wolf, WolfData data, ServerLevel level) {
+		MangudaiState state = data.mangudai;
+		ItemStack stack = data.inventory.getItem(state.slot);
+		return MangudaiKind.of(stack) == state.kind && enchanted(level, stack) ? stack : ItemStack.EMPTY;
+	}
+
+	/** True if the weapon has what it needs to fire. A trident needs nothing. */
+	private static boolean hasAmmo(WolfData data, MangudaiKind kind, ItemStack weapon) {
+		return kind == MangudaiKind.TRIDENT || kind == MangudaiKind.SPEAR || MangudaiAmmo.find(data, weapon) >= 0;
+	}
+
+	/** The rules of presence that need no search. */
+	private static boolean allowed(Wolf wolf, LivingEntity target) {
+		return WolfConfig.mangudai && wolf.isAlive() && !wolf.isBaby() && !wolf.isInSittingPose() && !wolf.isVehicle()
+			&& WolfGear.shieldSlot(wolf) == null && target != null && target.isAlive();
+	}
+
+	/** Runs once each tick on a server for a wolf. */
+	public static void tick(Wolf wolf, ServerLevel level, WolfData data) {
+		MangudaiState state = data.mangudai;
+		LivingEntity target = wolf.getTarget();
+		if (!allowed(wolf, target) || armed(wolf, data, level)) {
+			if (state.present()) {
+				dismiss(wolf, level, data);
+			}
+			state.checkTimer = 0;
+			return;
+		}
+		if (state.present()) {
+			if (state.dirty || --state.checkTimer <= 0) {
+				state.dirty = false;
+				state.checkTimer = CHECK_TICKS;
+				ItemStack weapon = current(wolf, data, level);
+				if (weapon.isEmpty() || !hasAmmo(data, state.kind, weapon)) {
+					dismiss(wolf, level, data);
+					return;
+				}
+			}
+		} else {
+			if (!state.dirty && --state.checkTimer > 0) {
+				return;
+			}
+			state.dirty = false;
+			state.checkTimer = CHECK_TICKS;
+			Source source = find(wolf, data, level);
+			if (source == null || !hasAmmo(data, source.kind(), source.stack())) {
+				return;
+			}
+			state.reset();
+			state.dirty = false;
+			state.checkTimer = CHECK_TICKS;
+			state.kind = source.kind();
+			state.slot = source.slot();
+			state.beginPhase(MangudaiState.Phase.WAIT, level.getGameTime(), APPEAR_TICKS);
+			level.playSound(null, wolf.getX(), wolf.getY(), wolf.getZ(), SoundEvents.SOUL_ESCAPE.value(),
+				wolf.getSoundSource(), 0.6F, 1.0F);
+			puff(wolf, level, data.mangudai.kind, ParticleTypes.SOUL, 8);
+		}
+		look(wolf, state, target);
+		step(wolf, level, data, target);
+		MangudaiSync.tick(wolf, data);
+	}
+
+	/**
+	 * The look vector of the rider. It starts at the muzzle, the eyes of the rider, and not at the eyes of the wolf. It ends at
+	 * the point of the target that the shots aim at, and it has the same lift as the shots.
+	 */
+	private static void look(Wolf wolf, MangudaiState state, LivingEntity target) {
+		if (state.kind == MangudaiKind.SPEAR && state.phase == MangudaiState.Phase.DRAW) {
+			// A charging spear rider looks to the front with the wolf and does not turn to the target.
+			state.lookYaw = wolf.yBodyRot;
+			state.lookPitch = 0.0F;
+			return;
+		}
+		Vec3 origin = WolfPlacement.riderEye(wolf.position(), wolf.yBodyRot, state.kind)
+			.subtract(0.0D, 0.1D, 0.0D);
+		double dx = target.getX() - origin.x;
+		double dz = target.getZ() - origin.z;
+		double flat = Math.sqrt(dx * dx + dz * dz);
+		double dy = aimDy(flat, target.getY(0.3333333333333333D) - origin.y);
+		state.lookYaw = (float) (Math.toDegrees(Math.atan2(dz, dx)) - 90.0D);
+		state.lookPitch = (float) -Math.toDegrees(Math.atan2(dy, flat));
+	}
+
+	/** The rider goes away with soul particles, as it came. */
+	public static void dismiss(Wolf wolf, ServerLevel level, WolfData data) {
+		puff(wolf, level, data.mangudai.kind, ParticleTypes.SOUL, 8);
+		data.mangudai.reset();
+		data.mangudai.dirty = true;
+		MangudaiSync.tick(wolf, data);
+	}
+
+	private static void puff(Wolf wolf, ServerLevel level, MangudaiKind kind,
+		net.minecraft.core.particles.SimpleParticleType type, int count) {
+		Vec3 eye = WolfPlacement.riderEye(wolf.position(), wolf.yBodyRot, kind);
+		level.sendParticles(type, eye.x, eye.y - 0.4D, eye.z, count, 0.15D, 0.2D, 0.15D, 0.01D);
+	}
+
+	/** Moves the cycle forward and fires when a phase ends. */
+	private static void step(Wolf wolf, ServerLevel level, WolfData data, LivingEntity target) {
+		MangudaiState state = data.mangudai;
+		long now = level.getGameTime();
+		if (now < state.phaseStart + state.phaseLength) {
+			return;
+		}
+		// The spear rider does not shoot. The goal of the wolf runs the charge and calls stab.
+		if (state.kind == MangudaiKind.SPEAR) {
+			return;
+		}
+		ItemStack weapon = current(wolf, data, level);
+		if (weapon.isEmpty()) {
+			return;
+		}
+		MangudaiKind kind = state.kind;
+		switch (state.phase) {
+			case WAIT -> beginDraw(wolf, level, state, weapon);
+			case DRAW -> {
+				if (kind == MangudaiKind.CROSSBOW) {
+					level.playSound(null, wolf.getX(), wolf.getY(), wolf.getZ(), SoundEvents.CROSSBOW_LOADING_END.value(),
+						wolf.getSoundSource(), 1.0F, 1.0F);
+					state.beginPhase(MangudaiState.Phase.HOLD, now, MangudaiTiming.hold(kind, wolf.getRandom().nextInt(
+						MangudaiTiming.CROSSBOW_HOLD_RANDOM)));
+				} else {
+					attempt(wolf, level, data, target, weapon);
+				}
+			}
+			case HOLD -> attempt(wolf, level, data, target, weapon);
+		}
+	}
+
+	private static void beginDraw(Wolf wolf, ServerLevel level, MangudaiState state, ItemStack weapon) {
+		int length = MangudaiTiming.draw(state.kind, state.kind == MangudaiKind.CROSSBOW
+			? CrossbowItem.getChargeDuration(weapon, wolf) : 0);
+		if (state.kind == MangudaiKind.CROSSBOW) {
+			level.playSound(null, wolf.getX(), wolf.getY(), wolf.getZ(), SoundEvents.CROSSBOW_LOADING_START.value(),
+				wolf.getSoundSource(), 0.5F, 1.0F);
+		}
+		state.beginPhase(MangudaiState.Phase.DRAW, level.getGameTime(), length);
+	}
+
+	/** Fires if the target is in range and the line is clear. Else the rider holds the shot and tries again next tick. */
+	private static void attempt(Wolf wolf, ServerLevel level, WolfData data, LivingEntity target, ItemStack weapon) {
+		MangudaiState state = data.mangudai;
+		MangudaiKind kind = state.kind;
+		Vec3 eye = WolfPlacement.riderEye(wolf.position(), wolf.yBodyRot, kind);
+		double dx = target.getX() - eye.x;
+		double dz = target.getZ() - eye.z;
+		double distance = Math.sqrt(dx * dx + dz * dz);
+		if (distance > MangudaiTiming.range(kind) || !lineClear(wolf, level, eye, target)) {
+			return;
+		}
+		Vec3 origin = eye.subtract(0.0D, 0.1D, 0.0D);
+		boolean fired = switch (kind) {
+			case BOW -> shootBow(wolf, level, data, weapon, target, origin, distance);
+			case CROSSBOW -> shootCrossbow(wolf, level, data, weapon, target, origin);
+			case TRIDENT -> shootTrident(wolf, level, weapon, target, origin);
+			case SPEAR, NONE -> false;
+		};
+		if (!fired) {
+			dismiss(wolf, level, data);
+			return;
+		}
+		state.shots++;
+		boolean[] broke = {false};
+		weapon.hurtAndBreak(1, level, null, item -> broke[0] = true);
+		data.inventory.setChanged();
+		if (broke[0]) {
+			level.playSound(null, wolf.getX(), wolf.getY(), wolf.getZ(), SoundEvents.ITEM_BREAK.value(),
+				wolf.getSoundSource(), 0.8F, 0.8F + wolf.getRandom().nextFloat() * 0.4F);
+			dismiss(wolf, level, data);
+			return;
+		}
+		long now = level.getGameTime();
+		if (kind == MangudaiKind.CROSSBOW) {
+			beginDraw(wolf, level, state, weapon);
+		} else {
+			state.beginPhase(MangudaiState.Phase.WAIT, now, MangudaiTiming.wait(kind, distance));
+		}
+	}
+
+	/**
+	 * A thrust of the spear rider at a target in reach. The hit is the damage of the wolf plus the kinetic boost of the
+	 * spear, which comes from the speed of the wolf along its look and against the speed of the target, as for a mob with
+	 * the spear. The spear needs the speed of its kinetic condition, so a wolf that walks does not hit. Returns true if it
+	 * hit. The spear wears and the rider goes away if it breaks.
+	 */
+	public static boolean stab(Wolf wolf, ServerLevel level, WolfData data, LivingEntity target) {
+		ItemStack weapon = current(wolf, data, level);
+		if (weapon.isEmpty() || data.mangudai.kind != MangudaiKind.SPEAR) {
+			return false;
+		}
+		AttackRange range = weapon.get(DataComponents.ATTACK_RANGE);
+		boolean inReach = wolf.isWithinMeleeAttackRange(target)
+			|| (range != null && range.isInRange(wolf, target.getBoundingBox(), 0.0D));
+		if (!inReach || !wolf.getSensing().hasLineOfSight(target)) {
+			return false;
+		}
+		KineticWeapon kinetic = weapon.get(DataComponents.KINETIC_WEAPON);
+		Vec3 look = wolf.getLookAngle();
+		double speed = look.dot(KineticWeapon.getMotion(wolf));
+		double relative = Math.max(0.0D, speed - look.dot(KineticWeapon.getMotion(target)));
+		float damage = (float) wolf.getAttributeBaseValue(Attributes.ATTACK_DAMAGE);
+		if (kinetic != null) {
+			// A mob has 0.2 of the action factor of a player in the conditions.
+			if (kinetic.damageConditions().isPresent() && !kinetic.damageConditions().get().test(0, speed, relative, 0.2D)) {
+				return false;
+			}
+			damage += Mth.floor(relative * kinetic.damageMultiplier());
+		}
+		if (!target.hurtServer(level, wolf.damageSources().mobAttack(wolf), damage)) {
+			return false;
+		}
+		if (kinetic != null) {
+			kinetic.makeSound(wolf);
+		}
+		data.mangudai.shots++;
+		boolean[] broke = {false};
+		weapon.hurtAndBreak(1, level, null, item -> broke[0] = true);
+		data.inventory.setChanged();
+		if (broke[0]) {
+			level.playSound(null, wolf.getX(), wolf.getY(), wolf.getZ(), SoundEvents.ITEM_BREAK.value(),
+				wolf.getSoundSource(), 0.8F, 0.8F + wolf.getRandom().nextFloat() * 0.4F);
+			dismiss(wolf, level, data);
+		}
+		return true;
+	}
+
+	/** True if no block and no ally is on the line from the eye to the target. */
+	static boolean lineClear(Wolf wolf, ServerLevel level, Vec3 eye, LivingEntity target) {
+		Vec3 aim = new Vec3(target.getX(), target.getY(0.3333333333333333D), target.getZ());
+		HitResult block = level.clip(new ClipContext(eye, aim, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, wolf));
+		if (block.getType() != HitResult.Type.MISS) {
+			return false;
+		}
+		LivingEntity owner = wolf.getOwner();
+		AABB area = new AABB(eye, aim).inflate(1.0D);
+		List<Entity> near = level.getEntities(wolf, area, entity -> entity != target && entity instanceof LivingEntity);
+		for (Entity entity : near) {
+			boolean ally = entity == owner || entity.isAlliedTo(wolf)
+				|| (entity instanceof OwnableEntity pet && owner != null && pet.getOwner() == owner);
+			if (ally && entity.getBoundingBox().inflate(ALLY_MARGIN).clip(eye, aim).isPresent()) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/**
+	 * The height of the shot vector for a target dy higher than the muzzle at a flat distance. The vanilla mobs add 0.2 of
+	 * the distance, which is more than the drop of an arrow, so a rider that fires from low on a wolf shoots over a big foe.
+	 * This steps the flight of the arrow (speed 1.6, drag 0.99, gravity 0.05) and corrects the height until it hits the point.
+	 */
+	static double aimDy(double flat, double dy) {
+		if (flat < 1.0E-3D) {
+			return dy;
+		}
+		double aim = dy;
+		for (int pass = 0; pass < 6; pass++) {
+			double length = Math.sqrt(flat * flat + aim * aim);
+			double vx = SPEED * flat / length;
+			double vy = SPEED * aim / length;
+			double x = 0.0D;
+			double y = 0.0D;
+			double hit = Double.NaN;
+			for (int tick = 0; tick < 120; tick++) {
+				double nextX = x + vx;
+				double nextY = y + vy;
+				if (nextX >= flat) {
+					hit = y + (nextY - y) * (flat - x) / (nextX - x);
+					break;
+				}
+				x = nextX;
+				y = nextY;
+				vx *= 0.99D;
+				vy = vy * 0.99D - 0.05D;
+			}
+			if (Double.isNaN(hit)) {
+				break;
+			}
+			aim += dy - hit;
+		}
+		return aim;
+	}
+
+	private static float uncertainty(ServerLevel level) {
+		return 14 - level.getDifficulty().getId() * 4;
+	}
+
+	private static void sound(Wolf wolf, ServerLevel level, SoundEvent sound) {
+		level.playSound(null, wolf.getX(), wolf.getY(), wolf.getZ(), sound, wolf.getSoundSource(), 1.0F,
+			1.0F / (wolf.getRandom().nextFloat() * 0.4F + 0.8F));
+	}
+
+	private static boolean shootBow(Wolf wolf, ServerLevel level, WolfData data, ItemStack weapon, LivingEntity target,
+		Vec3 origin, double distance) {
+		int slot = MangudaiAmmo.find(data, weapon);
+		if (slot < 0) {
+			return false;
+		}
+		List<ItemStack> drawn = MangudaiAmmo.draw(level, wolf, weapon, data, slot);
+		if (drawn.isEmpty()) {
+			return false;
+		}
+		float power = MangudaiTiming.power(MangudaiKind.BOW, distance);
+		for (ItemStack projectile : drawn) {
+			AbstractArrow arrow = ProjectileUtil.getMobArrow(wolf, projectile, power, weapon);
+			arrow.setPos(origin);
+			double dx = target.getX() - origin.x;
+			double dy = target.getY(0.3333333333333333D) - origin.y;
+			double dz = target.getZ() - origin.z;
+			double flat = Math.sqrt(dx * dx + dz * dz);
+			Projectile.spawnProjectileUsingShoot(arrow, level, projectile, dx, aimDy(flat, dy), dz, SPEED, uncertainty(level));
+		}
+		sound(wolf, level, SoundEvents.SKELETON_SHOOT);
+		return true;
+	}
+
+	private static boolean shootCrossbow(Wolf wolf, ServerLevel level, WolfData data, ItemStack weapon,
+		LivingEntity target, Vec3 origin) {
+		int slot = MangudaiAmmo.find(data, weapon);
+		if (slot < 0) {
+			return false;
+		}
+		List<ItemStack> drawn = MangudaiAmmo.draw(level, wolf, weapon, data, slot);
+		if (drawn.isEmpty()) {
+			return false;
+		}
+		float maxAngle = EnchantmentHelper.processProjectileSpread(level, weapon, wolf, 0.0F);
+		float step = drawn.size() == 1 ? 0.0F : 2.0F * maxAngle / (drawn.size() - 1);
+		float offset = (drawn.size() - 1) % 2 * step / 2.0F;
+		float direction = 1.0F;
+		for (int i = 0; i < drawn.size(); i++) {
+			ItemStack projectile = drawn.get(i);
+			float angle = offset + direction * ((i + 1) / 2) * step;
+			direction = -direction;
+			Projectile entity;
+			if (projectile.is(Items.FIREWORK_ROCKET)) {
+				entity = new FireworkRocketEntity(level, projectile, origin.x, origin.y, origin.z, true);
+				entity.setOwner(wolf);
+			} else {
+				ArrowItem item = projectile.getItem() instanceof ArrowItem arrow ? arrow : (ArrowItem) Items.ARROW;
+				AbstractArrow arrow = item.createArrow(level, projectile, wolf, weapon);
+				arrow.setPos(origin);
+				arrow.setSoundEvent(SoundEvents.CROSSBOW_HIT);
+				entity = arrow;
+			}
+			Vector3f shot = shotVector(wolf, target, origin, angle);
+			Projectile.spawnProjectile(entity, level, projectile,
+				p -> p.shoot(shot.x(), shot.y(), shot.z(), SPEED, uncertainty(level)));
+			float pitch = i == 0 ? 1.0F : (1.0F / (wolf.getRandom().nextFloat() * 0.5F + 1.8F) + ((i & 1) == 1 ? 0.63F : 0.43F));
+			level.playSound(null, wolf.getX(), wolf.getY(), wolf.getZ(), SoundEvents.CROSSBOW_SHOOT, wolf.getSoundSource(),
+				1.0F, pitch);
+		}
+		return true;
+	}
+
+	/** The direction of a crossbow shot, turned by the spread angle. This is the vector of CrossbowItem for a mob. */
+	private static Vector3f shotVector(Wolf wolf, LivingEntity target, Vec3 origin, float angle) {
+		double dx = target.getX() - origin.x;
+		double dz = target.getZ() - origin.z;
+		double flat = Math.sqrt(dx * dx + dz * dz);
+		double dy = aimDy(flat, target.getY(0.3333333333333333D) - origin.y);
+		Vector3f view = new Vector3f((float) dx, (float) dy, (float) dz).normalize();
+		Vector3f right = new Vector3f(view).cross(new Vector3f(0.0F, 1.0F, 0.0F));
+		if (right.lengthSquared() <= 1.0E-7F) {
+			Vec3 up = wolf.getUpVector(1.0F);
+			right = new Vector3f(view).cross(up.toVector3f());
+		}
+		Vector3f axis = new Vector3f(view).rotateAxis(1.5707964F, right.x, right.y, right.z);
+		return new Vector3f(view).rotateAxis(angle * 0.017453292F, axis.x, axis.y, axis.z);
+	}
+
+	private static boolean shootTrident(Wolf wolf, ServerLevel level, ItemStack weapon, LivingEntity target, Vec3 origin) {
+		// The thrown trident is a copy. It cannot be picked up, so the source never leaves the wolf.
+		ItemStack copy = weapon.copyWithCount(1);
+		ThrownTrident trident = new ThrownTrident(level, wolf, copy);
+		trident.setPos(origin);
+		double dx = target.getX() - origin.x;
+		double dy = target.getY(0.3333333333333333D) - origin.y;
+		double dz = target.getZ() - origin.z;
+		double flat = Math.sqrt(dx * dx + dz * dz);
+		Projectile.spawnProjectileUsingShoot(trident, level, copy, dx, aimDy(flat, dy), dz, SPEED, uncertainty(level));
+		sound(wolf, level, SoundEvents.DROWNED_SHOOT);
+		return true;
+	}
+}

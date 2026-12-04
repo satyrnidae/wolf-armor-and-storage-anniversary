@@ -1,0 +1,24 @@
+{
+  "sources": [
+    {
+      "type": "minecraft:single",
+      "resource": "wolfarmor:entity/wolf/mangudai/skeleton_baby"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "wolfarmor:entity/wolf/mangudai/pillager_baby"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "wolfarmor:entity/wolf/mangudai/goblin"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "minecraft:entity/zombie/drowned_baby"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "minecraft:entity/zombie/drowned_outer_layer_baby"
+    }
+  ]
+}

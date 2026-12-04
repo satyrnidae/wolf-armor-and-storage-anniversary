@@ -1,6 +1,6 @@
 // The items that a wolf shows on its body, found in all of its slots: the main hand, the off hand and the chest.
 // The server finds them and sends them to the clients with the mod, because the chest stays on the server.
-// Slung: the first bow or crossbow. Sides: the first 2 pickaxes, shovels or hoes, or axes in the chest. Charm: the totem in the off hand, or
+// Slung: the first bow, crossbow, sword, spear or trident in the chest. Sides: the first 2 pickaxes, shovels or hoes, or axes in the chest. Charm: the totem in the off hand, or
 // the first item of the tag wolfarmor:charms.
 package dev.satyrn.wolfarmor.storage;
 
@@ -10,9 +10,11 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.DeathProtection;
 
+/**
+ * The items of a wolf on its body. The chest item that the Mangudai rider holds is not the slung item.
+ */
 public record WolfDisplay(ItemStack slung, ItemStack side1, ItemStack side2, ItemStack charm) {
 	public static final WolfDisplay EMPTY =
 		new WolfDisplay(ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY);
@@ -39,7 +41,10 @@ public record WolfDisplay(ItemStack slung, ItemStack side1, ItemStack side2, Ite
 			// An axe in a hand is wielded in the mouth. It hangs from the side only when it is in the chest.
 			boolean sideTool = stack.is(ItemTags.PICKAXES) || stack.is(ItemTags.SHOVELS) || stack.is(ItemTags.HOES)
 				|| (i >= 2 && stack.is(ItemTags.AXES));
-			if (slung.isEmpty() && (stack.is(Items.BOW) || stack.is(Items.CROSSBOW))) {
+			// Only the chest counts for the back. The first 2 entries are the hands, where a sword or a spear is wielded.
+			// The rider holds its source item, so it does not lie on the back.
+			boolean riderItem = data.mangudai.present() && data.mangudai.slot == i - 2;
+			if (slung.isEmpty() && i >= 2 && WolfGear.isSlungWeapon(stack) && !riderItem) {
 				slung = stack.copyWithCount(1);
 			} else if (sides.size() < 2 && sideTool) {
 				sides.add(stack.copyWithCount(1));

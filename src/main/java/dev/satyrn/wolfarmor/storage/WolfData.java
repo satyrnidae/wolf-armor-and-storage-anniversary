@@ -27,6 +27,9 @@ public final class WolfData {
 	/** The display entities for the players without the mod. Null until a player without the mod tracks the wolf. */
 	public dev.satyrn.wolfarmor.display.DisplayRig rig;
 
+	/** The Mangudai rider. It is not saved. */
+	public final MangudaiState mangudai = new MangudaiState();
+
 	public final WolfHunger hunger = new WolfHunger();
 	/** Seconds until a wild wolf howls on a full moon night. Negative if no timer runs. */
 	public int howlTimer = -1;
@@ -34,11 +37,11 @@ public final class WolfData {
 	public net.minecraft.world.item.Item eatItem;
 	public int eatTime;
 	public int eatCooldown;
-	/** The danger check of the last 10 tick step. A meal does not start or continue while it is true. */
-	public boolean danger;
 	/** While the wolf eats, the food is in its main hand and its own main hand item waits here. */
 	public ItemStack stash = ItemStack.EMPTY;
 	public boolean swapped;
+	/** True while the wolf eats the food that a player put in its main hand. The food stays there until the meal ends. */
+	public boolean mouthMeal;
 
 	public WolfData(Wolf wolf) {
 		this.inventory = new WolfInventory(wolf);

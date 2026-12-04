@@ -32,15 +32,11 @@ Mangudai items.
 ## The enchantment
 
 - Id: `wolfarmor:mangudai`. Max level 1. It has no effect on a player. It works only in a wolf.
-- Items: tag `wolfarmor:mangudai_items` = bow, crossbow, trident. Datagen writes the tag and the enchantment.
+- Items: tag `wolfarmor:enchantable/mangudai` = bow, crossbow, trident. Datagen writes the tag and the enchantment.
 - Exclusive set: Loyalty and Riptide. Both conflict with Mangudai, because the rider throws the trident and the
   trident must stay in the hand of the rider. Datagen writes the exclusive set tag.
-- It appears only in an enchanting table with full power (15 bookshelves). The top slot costs 30 levels. The
-  enchantment has a minimum cost of 30, so no lower slot offers it. The enchanting table adds a random change to
-  the power of a slot, based on the enchantability of the item. The design must check that the top slot always
-  offers the enchantment for a bow, a crossbow and a trident, and may need a lower minimum cost to make sure of it.
-- It is in the tag `in_enchanting_table`, so the table can offer it. Decide the weight and the loot rules in the
-  design.
+- It is not in the tag `in_enchanting_table`, because it is too strong for the table. It is in the tags `treasure` and
+  `tradeable`. The `min_cost` and `max_cost` fields stay in the enchantment for a data pack that adds it to the table.
 
 ## When the rider appears
 
@@ -81,8 +77,8 @@ While the rider exists, it sometimes emits soul particles.
 
 ## Shooting
 
-The projectile starts at the hand of the rider, not at the mouth of the wolf. The aim is from the hand of the rider
-to the target. The rider uses the target of the wolf, and it shoots only if the target is in line of sight.
+The projectile starts at the eyes of the rider, as for a skeleton, not at the mouth of the wolf. The aim is from the
+eyes of the rider to the target. The rider uses the target of the wolf, and it shoots only if the target is in line of sight.
 
 | Source   | Projectile                | Ammo                                | Pose of the rider                    |
 |----------|---------------------------|-------------------------------------|--------------------------------------|
@@ -91,8 +87,8 @@ to the target. The rider uses the target of the wolf, and it shoots only if the 
 | trident  | thrown trident            | the trident itself, returns at once    | trident above the head, as Drowned   |
 
 - Arrows and the tipped arrow effects come from the real stack in the chest. The arrow keeps its potion effects.
-- Infinity: a bow shoots without ammo cost, as for a player. A bow with Infinity needs no arrow in the chest. A
-  spectral arrow or a tipped arrow still uses the ammo it needs, as vanilla does.
+- Infinity: a bow with Infinity needs at least 1 arrow in the chest, as for a player. A shot does not use the arrow.
+  The supply stays the same. A spectral arrow or a tipped arrow still uses the ammo it needs, as vanilla does.
 - Multishot: a crossbow fires 3 arrows and costs 1 arrow, as for a player.
 - Infinite trident: the rider throws the trident and does not lose it. The thrown trident is a visual and a hit
   only. A player cannot pick it up. It does not drop an item.
@@ -116,7 +112,7 @@ the design.
 
 ## The rider on a client with the mod
 
-- A render layer on the wolf draws a baby skeleton model with `mangudai_rider.png`. The model is
+- A render layer on the wolf draws a baby skeleton model with `mangudai/skeleton_baby.png`. The model is
   `mangudai_enchant_model.jem` (OptiFine JEM, easier to parse; the `.bbmodel` holds the same boxes). Parts: head
   with a hat box, body, 2 arms, 2 legs. The texture is 64 x 64.
 - The rider sits on the back, behind the shoulders, and it turns its head and aims with the wolf.
@@ -132,7 +128,7 @@ the design.
 
 - The rider is an item display approximation. It uses a custom item model, as the chest pack does: a chest item
   with `item_model` `wolfarmor:mangudai_rider`, `tooltip_display` hidden. Datagen writes the model with the
-  boxes of the bbmodel, and the texture is `mangudai_rider.png`.
+  boxes of the bbmodel, and the texture is `entity/wolf/mangudai/skeleton_baby.png`, used directly through the item atlas.
 - The item model has the boxes of the JEM, with the legs fixed in the sitting pose.
 - The rider can only swivel. The entity changes its yaw to the aim of the wolf. It has no arm animation.
 - The held item shows as a second item display in the hand place of the rider (bow, crossbow or trident), with
@@ -172,8 +168,8 @@ the design.
 
 - Datagen: the enchantment, the item tag and the exclusive set exist. Loyalty and Riptide are in the exclusive set.
 - `Mangudai`: source choice by the search order; dismissal on shield, no ammo, break and removal.
-- Ammo: a bow with Infinity takes no arrow. A crossbow with Multishot takes 1 arrow and fires 3. An infinite trident
+- Ammo: a bow with Infinity needs 1 arrow in the chest and does not use it. With no arrow, the rider goes away. A crossbow with Multishot takes 1 arrow and fires 3. An infinite trident
   stays in the hand.
 - Rig: slot list with a rider, with a rider and a shield (no rider), and with no source (no rider).
-- In game, with and without the mod: the rider appears, aims, shoots from its hand, and goes away with smoke on a
+- In game, with and without the mod: the rider appears, aims, shoots from its eyes, and goes away with smoke on a
   shield, on no ammo and on a break.

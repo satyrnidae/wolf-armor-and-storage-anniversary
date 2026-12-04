@@ -14,7 +14,29 @@ import java.util.Map;
 
 final class BoxModel {
 	/** A box of an entity model: texture offset, corner and size in model pixels. */
-	record Box(int texU, int texV, float x, float y, float z, int width, int height, int depth) {
+	record Box(int texU, int texV, float x, float y, float z, int width, int height, int depth, float grow,
+		boolean turned, String backface) {
+		Box(int texU, int texV, float x, float y, float z, int width, int height, int depth, float grow,
+			boolean turned) {
+			this(texU, texV, x, y, z, width, height, depth, grow, turned, "");
+		}
+
+		Box(int texU, int texV, float x, float y, float z, int width, int height, int depth, float grow) {
+			this(texU, texV, x, y, z, width, height, depth, grow, false, "");
+		}
+
+		Box(int texU, int texV, float x, float y, float z, int width, int height, int depth) {
+			this(texU, texV, x, y, z, width, height, depth, 0.0F, false, "");
+		}
+
+		/** The size of the box in the model: a turned limb lies along z, so its height and depth change places. */
+		float sizeY() {
+			return this.turned ? this.depth : this.height;
+		}
+
+		float sizeZ() {
+			return this.turned ? this.height : this.depth;
+		}
 	}
 
 	/**
@@ -82,8 +104,65 @@ final class BoxModel {
 		throw new IllegalStateException(face + " " + corner);
 	}
 
+	/**
+	 * For a turned limb: the face of the upright limb that a face of the turned limb comes from. The limb hangs down in the
+	 * entity model and lies forward in the item model, so its lower end (y) is its front end (-z).
+	 */
+	private static final Map<String, String> TURNED_FACES = Map.of(
+		"down", "north", "up", "south", "north", "up", "south", "down", "west", "west", "east", "east");
+
+	private static char flip(final char extent) {
+		return extent == 'n' ? 'x' : 'n';
+	}
+
+	/**
+	 * The faces of a turned limb. The box has the size of the upright limb: width x height x depth in the texture. In
+	 * the item model the limb is width x depth x height, along z. A corner of the turned limb is the corner of the upright
+	 * limb with y and z exchanged and the new y flipped. The picture area of a face is that of the upright face. The face
+	 * gets the rotation that makes the corners fit.
+	 */
+	private static JsonObject turnedFaces(final Box box, final int textureWidth, final int textureHeight) {
+		Box upright = new Box(box.texU(), box.texV(), 0, 0, 0, box.width(), box.height(), box.depth());
+		float scaleU = 16.0F / textureWidth;
+		float scaleV = 16.0F / textureHeight;
+		JsonObject faces = new JsonObject();
+		for (Map.Entry<String, String[]> entry : ITEM_FACES.entrySet()) {
+			String source = TURNED_FACES.get(entry.getKey());
+			String[] corners = entry.getValue();
+			float[][] uv = new float[4][];
+			for (int i = 0; i < 4; i++) {
+				String c = corners[i];
+				uv[i] = entityUv(source, "" + c.charAt(0) + flip(c.charAt(2)) + c.charAt(1), upright);
+			}
+			JsonObject face = null;
+			for (int quadrant = 0; quadrant < 4 && face == null; quadrant++) {
+				// The vertex i takes the corner (i + quadrant) % 4 of the area: 0 is (minU, minV), 1 is (minU, maxV),
+				// 2 is (maxU, maxV) and 3 is (maxU, minV).
+				float[] first = uv[(4 - quadrant) % 4];
+				float[] third = uv[(6 - quadrant) % 4];
+				float[] second = uv[(5 - quadrant) % 4];
+				float[] fourth = uv[(7 - quadrant) % 4];
+				if (second[0] == first[0] && second[1] == third[1] && fourth[0] == third[0] && fourth[1] == first[1]) {
+					face = obj("uv", array(first[0] * scaleU, first[1] * scaleV, third[0] * scaleU, third[1] * scaleV),
+						"texture", "#0");
+					if (quadrant != 0) {
+						face.addProperty("rotation", quadrant * 90);
+					}
+				}
+			}
+			if (face == null) {
+				throw new IllegalStateException("The turned face " + entry.getKey() + " fits no rotation.");
+			}
+			faces.add(entry.getKey(), face);
+		}
+		return faces;
+	}
+
 	/** The faces of one box, as the item model needs them. The texture size is in pixels. */
 	static JsonObject faces(final Box box, final int textureWidth, final int textureHeight) {
+		if (box.turned()) {
+			return turnedFaces(box, textureWidth, textureHeight);
+		}
 		JsonObject faces = new JsonObject();
 		for (Map.Entry<String, String[]> entry : ITEM_FACES.entrySet()) {
 			String face = entry.getKey();
@@ -104,14 +183,64 @@ final class BoxModel {
 		return faces;
 	}
 
-	/** The item model of some boxes of an entity model. */
+	/**
+	 * The item model of some boxes of an entity model. An entity model draws both sides of a face, but an item model draws
+	 * the outer side only. A box with the backface "all" also gets the inner side of its faces, so a clear part of the
+	 * texture shows the inside of the box. A box with no depth and the backface "north" or "south" has the picture on that
+	 * face only. The other face gets a mirrored copy of it.
+	 */
 	static JsonObject model(final String texture, final int textureWidth, final int textureHeight, final Box... boxes) {
 		JsonArray elements = new JsonArray();
 		for (Box box : boxes) {
-			elements.add(obj("from", array(box.x() + 8.0F, box.y() + 8.0F, box.z() + 8.0F),
-				"to", array(box.x() + box.width() + 8.0F, box.y() + box.height() + 8.0F, box.z() + box.depth() + 8.0F),
-				"faces", faces(box, textureWidth, textureHeight)));
+			float g = box.grow();
+			float[] from = {box.x() - g + 8.0F, box.y() - g + 8.0F, box.z() - g + 8.0F};
+			float[] to = {box.x() + box.width() + g + 8.0F, box.y() + box.sizeY() + g + 8.0F,
+				box.z() + box.sizeZ() + g + 8.0F};
+			JsonObject faces = faces(box, textureWidth, textureHeight);
+			boolean flat = !box.turned() && box.depth() == 0;
+			if (flat && (box.backface().equals("north") || box.backface().equals("south"))) {
+				String back = box.backface().equals("north") ? "south" : "north";
+				faces.add(back, mirrored(faces.getAsJsonObject(box.backface()), false));
+			}
+			elements.add(obj("from", array(from[0], from[1], from[2]), "to", array(to[0], to[1], to[2]),
+				"faces", faces));
+			if (box.backface().equals("all") && !box.turned() && box.depth() > 0) {
+				backElements(elements, from, to, faces);
+			}
 		}
 		return obj("textures", obj("0", texture, "particle", texture), "elements", elements);
+	}
+
+	/** A face with its picture mirrored on the u axis, or on the v axis if vertical is true. */
+	private static JsonObject mirrored(final JsonObject face, final boolean vertical) {
+		JsonArray uv = face.getAsJsonArray("uv");
+		float u0 = uv.get(0).getAsFloat();
+		float v0 = uv.get(1).getAsFloat();
+		float u1 = uv.get(2).getAsFloat();
+		float v1 = uv.get(3).getAsFloat();
+		return obj("uv", vertical ? array(u0, v1, u1, v0) : array(u1, v0, u0, v1), "texture", "#0");
+	}
+
+	/**
+	 * For each face of a box, a flat element on its plane with the face that looks the other way. The picture is mirrored, so
+	 * each point of the texture stays at the same place on the plane. The side faces change the u axis between opposite
+	 * sides. The top and the bottom face change the v axis.
+	 */
+	private static void backElements(final JsonArray elements, final float[] from, final float[] to,
+		final JsonObject faces) {
+		String[][] pairs = {{"west", "east"}, {"east", "west"}, {"down", "up"}, {"up", "down"}, {"north", "south"},
+			{"south", "north"}};
+		int[] axes = {0, 0, 1, 1, 2, 2};
+		for (int i = 0; i < pairs.length; i++) {
+			float[] flatFrom = from.clone();
+			float[] flatTo = to.clone();
+			float plane = i % 2 == 0 ? from[axes[i]] : to[axes[i]];
+			flatFrom[axes[i]] = plane;
+			flatTo[axes[i]] = plane;
+			boolean vertical = axes[i] == 1;
+			elements.add(obj("from", array(flatFrom[0], flatFrom[1], flatFrom[2]),
+				"to", array(flatTo[0], flatTo[1], flatTo[2]),
+				"faces", obj(pairs[i][1], mirrored(faces.getAsJsonObject(pairs[i][0]), vertical))));
+		}
 	}
 }

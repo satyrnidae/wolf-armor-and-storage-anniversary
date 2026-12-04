@@ -1,0 +1,22 @@
+{
+  "anvil_cost": 8,
+  "description": {
+    "fallback": "Mangudai",
+    "translate": "enchantment.wolfarmor.mangudai"
+  },
+  "exclusive_set": "#wolfarmor:exclusive_set/mangudai",
+  "max_cost": {
+    "base": 50,
+    "per_level_above_first": 0
+  },
+  "max_level": 1,
+  "min_cost": {
+    "base": 26,
+    "per_level_above_first": 0
+  },
+  "slots": [
+    "mainhand"
+  ],
+  "supported_items": "#wolfarmor:enchantable/mangudai",
+  "weight": 1
+}

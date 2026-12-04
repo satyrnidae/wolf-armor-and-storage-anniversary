@@ -1,6 +1,7 @@
 // What a player does to a wolf: attach or remove the chest, open the inventory.
 // Only the owner may do any of it, and a pup refuses all of it. The first matching action wins, in this order:
-// chest item attaches, axe removes the chest, any use while sneaking opens the inventory. Food is the exception:
+// chest item attaches, any use while sneaking opens the inventory. The wolf menu removes the chest.
+// Food is the exception:
 // the food of the wolf is fed, and other food gets the vanilla handling.
 package dev.satyrn.wolfarmor.storage;
 
@@ -14,7 +15,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.AgeableMob;
@@ -58,8 +58,6 @@ public final class WolfActions {
 
 		if (!data.chest && held.is(WOLF_CHESTS)) {
 			attachChest(player, wolf, data, held);
-		} else if (data.chest && held.is(ItemTags.AXES)) {
-			removeChest(player, wolf, data);
 		} else if (sneaking && !wolf.isFood(held)) {
 			WolfChest.open(player, wolf);
 		} else {

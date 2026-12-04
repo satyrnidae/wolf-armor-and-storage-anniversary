@@ -9,10 +9,15 @@ package dev.satyrn.wolfarmor.storage;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -162,19 +167,38 @@ public final class WolfSpearGoal extends Goal {
 
 	/** True if the spot has solid ground at most {@link #MAX_DROP} blocks below it, and no liquid or fire in the way. */
 	private boolean safe(Vec3 spot) {
-		Level level = this.wolf.level();
+		return safe(this.wolf, spot);
+	}
+
+	/**
+	 * The path types that hurt a wolf that stands there, as the vanilla path finder knows them: cactus, berry bush, fire,
+	 * lava, wither rose, dripstone, and the spots next to fire, lava and the damaging blocks.
+	 */
+	private static final Set<PathType> DANGEROUS = EnumSet.of(PathType.DAMAGING, PathType.DAMAGING_IN_NEIGHBOR,
+		PathType.FIRE, PathType.FIRE_IN_NEIGHBOR, PathType.LAVA, PathType.DAMAGE_CAUTIOUS, PathType.POWDER_SNOW,
+		PathType.ON_TOP_OF_POWDER_SNOW);
+
+	/** True if a wolf must not step on the spot. The vanilla path type of the block says so, and so do campfires and magma. */
+	private static boolean dangerous(Mob mob, BlockPos pos) {
+		return DANGEROUS.contains(WalkNodeEvaluator.getPathTypeStatic(mob, pos));
+	}
+
+	/** The same check for any goal that steps a wolf. */
+	static boolean safe(Mob mob, Vec3 spot) {
+		Level level = mob.level();
 		BlockPos feet = BlockPos.containing(spot);
 		for (int drop = 0; drop <= MAX_DROP; drop++) {
 			BlockPos at = feet.below(drop);
+			// The wolf falls through the blocks between the spot and the ground, so each one must be safe.
 			BlockState inside = level.getBlockState(at);
-			if (!inside.getFluidState().isEmpty() || inside.is(Blocks.FIRE) || inside.is(Blocks.SOUL_FIRE)
-				|| inside.is(Blocks.CACTUS) || inside.is(Blocks.SWEET_BERRY_BUSH)) {
+			if (!inside.getFluidState().isEmpty() || dangerous(mob, at) || dangerous(mob, at.above())) {
 				return false;
 			}
 			BlockPos support = at.below();
 			BlockState ground = level.getBlockState(support);
 			if (ground.isFaceSturdy(level, support, Direction.UP)) {
-				return !ground.is(Blocks.MAGMA_BLOCK) && !ground.is(Blocks.CAMPFIRE) && !ground.is(Blocks.SOUL_CAMPFIRE);
+				return !ground.is(Blocks.MAGMA_BLOCK) && !ground.is(BlockTags.CAMPFIRES) && !ground.is(BlockTags.FIRE)
+					&& !ground.is(Blocks.CACTUS) && !ground.is(Blocks.SWEET_BERRY_BUSH);
 			}
 		}
 		return false;

@@ -3,7 +3,9 @@ package dev.satyrn.wolfarmor.client;
 
 import dev.satyrn.wolfarmor.client.layer.WolfBackItemLayer;
 import dev.satyrn.wolfarmor.client.layer.WolfChestLayer;
+import dev.satyrn.wolfarmor.client.layer.WolfMangudaiLayer;
 import dev.satyrn.wolfarmor.client.layer.WolfMouthItemLayer;
+import dev.satyrn.wolfarmor.net.MangudaiPayload;
 import dev.satyrn.wolfarmor.net.OpenWolfGuiPayload;
 import dev.satyrn.wolfarmor.net.WolfChestPayload;
 import dev.satyrn.wolfarmor.net.WolfDisplayPayload;
@@ -22,6 +24,7 @@ public final class WolfArmorClient implements ClientModInitializer {
 				helper.register(new WolfChestLayer(wolfRenderer));
 				helper.register(new WolfMouthItemLayer(wolfRenderer));
 				helper.register(new WolfBackItemLayer(wolfRenderer));
+				helper.register(new WolfMangudaiLayer(wolfRenderer));
 			}
 		});
 		ClientPlayNetworking.registerGlobalReceiver(WolfChestPayload.TYPE,
@@ -31,6 +34,8 @@ public final class WolfArmorClient implements ClientModInitializer {
 				payload.absorption()));
 		ClientPlayNetworking.registerGlobalReceiver(WolfDisplayPayload.TYPE,
 			(payload, context) -> ClientWolfDisplay.set(payload.wolfId(), payload.display()));
+		ClientPlayNetworking.registerGlobalReceiver(MangudaiPayload.TYPE,
+			(payload, context) -> ClientMangudaiStore.set(payload));
 		ClientPlayNetworking.registerGlobalReceiver(WolfEffectsPayload.TYPE,
 			(payload, context) -> ClientWolfEffects.set(payload.wolfId(), payload.effects(),
 				context.client().level == null ? 0L : context.client().level.getGameTime()));
@@ -39,6 +44,7 @@ public final class WolfArmorClient implements ClientModInitializer {
 			ClientChestStore.clear();
 			ClientWolfEffects.clear();
 			ClientWolfDisplay.clear();
+			ClientMangudaiStore.clear();
 			TotemSwing.clear();
 		});
 	}

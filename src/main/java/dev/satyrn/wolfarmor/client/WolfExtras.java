@@ -23,10 +23,13 @@ import net.minecraft.client.renderer.item.ItemStackRenderState;
  * @param slung a bow or a crossbow. It lies on the back of the wolf
  * @param crossbow true if the slung item is a crossbow. It has its own turn on the back
  * @param jab the forward slide of the spear in blocks during an attack, see WolfPlacement.jab
+ * @param mangudai the pose of the Mangudai rider, or null if the wolf has no rider
+ * @param polearm true if the slung item is a spear or a trident. It uses the held model and lies along the spine
  */
 public record WolfExtras(boolean hasChest, ItemStackRenderState heldItem, ItemStackRenderState shield,
 	ItemStackRenderState totem, float swingPitch, float swingRoll,
 	boolean tool, boolean spear, boolean trident, boolean axe, ItemStackRenderState hung, ItemStackRenderState hung2, boolean leftHanded,
-	ItemStackRenderState slung, boolean crossbow, float jab) {
+	ItemStackRenderState slung, boolean crossbow, float jab, MangudaiPose mangudai,
+	boolean polearm) {
 	public static final RenderStateDataKey<WolfExtras> KEY = RenderStateDataKey.create(() -> "wolfarmor:extras");
 }

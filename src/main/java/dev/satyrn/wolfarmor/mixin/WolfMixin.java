@@ -6,12 +6,16 @@ import dev.satyrn.wolfarmor.config.WolfConfig;
 import dev.satyrn.wolfarmor.display.DisplayRig;
 import dev.satyrn.wolfarmor.net.DisplaySync;
 import dev.satyrn.wolfarmor.net.NameSync;
+import dev.satyrn.wolfarmor.storage.Mangudai;
 import dev.satyrn.wolfarmor.storage.WildWolfFoodGoal;
 import dev.satyrn.wolfarmor.storage.WolfAutoEat;
 import dev.satyrn.wolfarmor.storage.WolfData;
+import dev.satyrn.wolfarmor.storage.WolfEatStrafeGoal;
+import dev.satyrn.wolfarmor.storage.WolfGear;
 import dev.satyrn.wolfarmor.storage.WolfHowl;
 import dev.satyrn.wolfarmor.storage.WolfHungerTick;
 import dev.satyrn.wolfarmor.storage.WolfInventoryIO;
+import dev.satyrn.wolfarmor.storage.WolfMangudaiGoal;
 import dev.satyrn.wolfarmor.storage.WolfMoveControl;
 import dev.satyrn.wolfarmor.storage.WolfSpearGoal;
 import dev.satyrn.wolfarmor.storage.WolfStorage;
@@ -47,6 +51,8 @@ public abstract class WolfMixin implements WolfStorage {
 	@Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
 	private void wolfarmor$load(ValueInput input, CallbackInfo ci) {
 		WolfInventoryIO.load(input, this.wolfarmor$data());
+		// A bow or a crossbow in a hand moves to the chest. The overflow drops at the next tick.
+		WolfGear.evictLaunchers((Wolf) (Object) this, this.wolfarmor$data());
 	}
 
 	/** A wolf that dies in a meal gets its own main hand item back first, so the food does not drop in its place. */
@@ -64,7 +70,9 @@ public abstract class WolfMixin implements WolfStorage {
 		((MobAccessor) this).wolfarmor$goalSelector().addGoal(5, new WildWolfFoodGoal((Wolf) (Object) this));
 		WolfMoveControl control = new WolfMoveControl((Wolf) (Object) this);
 		((MobAccessor) this).wolfarmor$setMoveControl(control);
+		((MobAccessor) this).wolfarmor$goalSelector().addGoal(2, new WolfEatStrafeGoal((Wolf) (Object) this, control));
 		((MobAccessor) this).wolfarmor$goalSelector().addGoal(3, new WolfSpearGoal((Wolf) (Object) this, control));
+		((MobAccessor) this).wolfarmor$goalSelector().addGoal(3, new WolfMangudaiGoal((Wolf) (Object) this, control));
 	}
 
 	@Inject(method = "aiStep", at = @At("HEAD"))
@@ -84,6 +92,7 @@ public abstract class WolfMixin implements WolfStorage {
 				WolfAutoEat.tick(wolf, level, data);
 			}
 			NameSync.tick(wolf, level);
+			Mangudai.tick(wolf, level, data);
 			DisplaySync.tick(wolf);
 			DisplayRig.tick(wolf);
 		}

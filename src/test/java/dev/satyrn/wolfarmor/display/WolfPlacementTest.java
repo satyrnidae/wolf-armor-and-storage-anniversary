@@ -23,7 +23,10 @@ class WolfPlacementTest {
 			WolfPlacement.mouth(20.0F, -15.0F, 30.0F, true, false, false, false, true),
 			WolfPlacement.mouth(0.0F, 0.0F, 0.0F, false, true, true, false, false),
 			WolfPlacement.mouth(0.0F, 0.0F, 0.0F, true, true, false, true, false),
-			WolfPlacement.chestPack(false, true), WolfPlacement.chestPack(true, false));
+			WolfPlacement.chestPack(false, true), WolfPlacement.chestPack(true, false),
+			WolfPlacement.rider(0.0F), WolfPlacement.rider(-30.0F),
+			WolfPlacement.riderItem(0.0F, false, false, false), WolfPlacement.riderItem(20.0F, true, false, false),
+				WolfPlacement.riderItem(0.0F, false, true, false), WolfPlacement.riderItem(0.0F, false, false, true));
 	}
 
 	@Test
@@ -55,6 +58,20 @@ class WolfPlacementTest {
 		assertEquals(0.0F, WolfPlacement.jab(0.0F), 0.001F);
 		assertEquals(WolfPlacement.SPEAR_JAB, WolfPlacement.jab(0.5F), 0.001F);
 		assertEquals(0.0F, WolfPlacement.jab(1.0F), 0.001F);
+	}
+
+	@Test
+	void riderEyeIsAboveTheBackAndBehindTheMiddle() {
+		var wolf = new net.minecraft.world.phys.Vec3(10.0, 64.0, 20.0);
+		// Yaw 0 faces +z, so behind the middle is -z.
+		var eye = WolfPlacement.riderEye(wolf, 0.0F);
+		assertEquals(10.0, eye.x, 1.0E-6);
+		assertEquals(64.0 + WolfPlacement.RIDER_SEAT + WolfPlacement.RIDER_EYE, eye.y, 1.0E-6);
+		assertEquals(20.0 + WolfPlacement.RIDER_BACK, eye.z, 1.0E-6);
+		// Yaw 90 faces -x, so behind the middle is +x.
+		var turned = WolfPlacement.riderEye(wolf, 90.0F);
+		assertEquals(10.0 - WolfPlacement.RIDER_BACK, turned.x, 1.0E-6);
+		assertEquals(20.0, turned.z, 1.0E-6);
 	}
 
 	@Test

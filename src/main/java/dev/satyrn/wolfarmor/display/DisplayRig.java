@@ -8,6 +8,10 @@ import com.mojang.math.Transformation;
 import dev.satyrn.wolfarmor.config.WolfConfig;
 import dev.satyrn.wolfarmor.net.ClientSupport;
 import dev.satyrn.wolfarmor.net.NameRewrite;
+import dev.satyrn.wolfarmor.storage.Mangudai;
+import dev.satyrn.wolfarmor.storage.MangudaiKind;
+import dev.satyrn.wolfarmor.storage.MangudaiState;
+import dev.satyrn.wolfarmor.storage.MangudaiTiming;
 import dev.satyrn.wolfarmor.storage.WolfData;
 import dev.satyrn.wolfarmor.storage.WolfDisplay;
 import dev.satyrn.wolfarmor.storage.WolfGear;
@@ -63,7 +67,7 @@ public final class DisplayRig {
 
 	/** One place on the wolf. */
 	enum Slot {
-		MOUTH, SHIELD, SLUNG, SIDE_1, SIDE_2, CHARM, CHEST_LEFT, CHEST_RIGHT
+		MOUTH, SHIELD, SLUNG, SIDE_1, SIDE_2, CHARM, CHEST_LEFT, CHEST_RIGHT, RIDER, RIDER_ITEM
 	}
 
 	/** What a slot must show: the item, how the item is drawn and where it sits. */
@@ -268,8 +272,7 @@ public final class DisplayRig {
 		// The rules are the rules of the extract step of the client, WolfRendererMixin.
 		ItemStack main = wolf.getMainHandItem();
 		boolean hangs = main.is(ItemTags.PICKAXES) || main.is(ItemTags.SHOVELS) || main.is(ItemTags.HOES);
-		boolean slings = main.is(Items.BOW) || main.is(Items.CROSSBOW);
-		ItemStack shown = WolfGear.isBackItem(main) || hangs || slings ? ItemStack.EMPTY : main;
+		ItemStack shown = WolfGear.isBackItem(main) || hangs ? ItemStack.EMPTY : main;
 		if (!shown.isEmpty()) {
 			boolean trident = shown.is(Items.TRIDENT);
 			boolean spear = !trident && shown.is(ItemTags.SPEARS);
@@ -290,8 +293,14 @@ public final class DisplayRig {
 				WolfPlacement.shield(sitting)));
 		}
 		if (!display.slung().isEmpty()) {
-			map.put(Slot.SLUNG, new Desired(display.slung(), ItemDisplayContext.GROUND,
-				WolfPlacement.slung(sitting, display.slung().is(Items.CROSSBOW))));
+			if (WolfGear.isPolearm(display.slung())) {
+				// A spear or a trident on the back uses the long held model.
+				map.put(Slot.SLUNG, new Desired(display.slung(), ItemDisplayContext.THIRD_PERSON_RIGHT_HAND,
+					WolfPlacement.slungPolearm(sitting)));
+			} else {
+				map.put(Slot.SLUNG, new Desired(display.slung(), ItemDisplayContext.GROUND,
+					WolfPlacement.slung(sitting, display.slung().is(Items.CROSSBOW))));
+			}
 		}
 		// The first tool hangs on the side of the hand of the wolf. The second tool hangs on the other side.
 		if (!display.side1().isEmpty()) {
@@ -311,7 +320,38 @@ public final class DisplayRig {
 			map.put(Slot.CHEST_RIGHT, new Desired(pack("wolf_chest_right"), ItemDisplayContext.NONE,
 				WolfPlacement.chestPack(sitting, false)));
 		}
+		this.rider(wolf, data, map);
 		return map;
+	}
+
+	/**
+	 * The Mangudai rider and the weapon in its hands. The rider turns with the head of the wolf and has no arm animation.
+	 * The weapon shows the pull stage of the phase with an item model of the resource pack.
+	 */
+	private void rider(Wolf wolf, WolfData data, Map<Slot, Desired> map) {
+		MangudaiState rider = data.mangudai;
+		if (!rider.present()) {
+			return;
+		}
+		float headYaw = step(Mth.wrapDegrees(wolf.getYHeadRot() - wolf.yBodyRot));
+		// The rider has the glint of an enchanted item.
+		ItemStack body = pack(RiderBoxes.modelName(rider.kind));
+		body.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+		map.put(Slot.RIDER, new Desired(body, ItemDisplayContext.NONE, WolfPlacement.rider(headYaw)));
+		ItemStack held = Mangudai.held(wolf, data).copyWithCount(1);
+		if (held.isEmpty()) {
+			return;
+		}
+		double progress = rider.phaseLength <= 0 ? 1.0D
+			: (wolf.level().getGameTime() - rider.phaseStart) / (double) rider.phaseLength;
+		String stage = MangudaiTiming.stage(rider.kind, rider.phase, progress);
+		if (stage != null) {
+			held.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath("wolfarmor", stage));
+		}
+		map.put(Slot.RIDER_ITEM, new Desired(held, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND,
+			WolfPlacement.riderItem(headYaw, rider.kind == MangudaiKind.TRIDENT,
+				rider.kind == MangudaiKind.CROSSBOW && rider.phase == MangudaiState.Phase.DRAW,
+				rider.kind == MangudaiKind.SPEAR && rider.phase == MangudaiState.Phase.DRAW)));
 	}
 
 	/** A chest item with the item model of one pack. The resource pack has the model. */

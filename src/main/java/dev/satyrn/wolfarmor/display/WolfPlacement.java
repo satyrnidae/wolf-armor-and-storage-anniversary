@@ -150,7 +150,50 @@ public final class WolfPlacement {
 	private static final float HEAD_Y = 13.5F;
 	private static final float HEAD_Z = -7.0F;
 
+	// Mangudai rider
+	// The rider sits on the back of the wolf, at the middle of the body box. The seat is in model pixels from the model
+	// origin: the body part is at y 14 and z 2 and its box is turned flat, so the top of the back is at y 11 and the middle
+	// of the body is at z 4. The numbers in blocks follow from them. The eye is above the seat. The back offset is from the
+	// middle of the wolf to the seat, along the spine, and it is negative to the rear. Tune these by eye.
+	public static final float RIDER_SEAT_Y = 11.0F;
+	public static final float RIDER_SEAT_Z = 4.0F;
+	public static final float RIDER_BACK = -RIDER_SEAT_Z / 16.0F;
+	public static final float RIDER_SEAT = 1.501F - RIDER_SEAT_Y / 16.0F;
+	public static final float RIDER_EYE = RiderBoxes.EYE_HEIGHT / 16.0F;
+	// In the item model the arms of the rider point straight forward. The weapon is in the hands, at the end of the arms. The
+	// trident is in the right hand. The numbers are in blocks from the seat. y is down and the front is -z.
+	public static final float RIDER_HAND_Y = -4.0F / 16.0F;
+	public static final float RIDER_HAND_FRONT = 5.0F / 16.0F;
+	/** The turn in degrees about x that points a crossbow down in the reload, for the rig. Flip the sign if it points up. */
+	public static final float RELOAD_TILT = 70.0F;
+	/** The turn in degrees about x that points a spear forward in the charge, for the rig. Flip the sign if it points back. */
+	public static final float CHARGE_TILT = 90.0F;
+	public static final float RIDER_TRIDENT_X = -3.0F / 16.0F;
+
 	private WolfPlacement() {
+	}
+
+	/**
+	 * The eye of the rider in the world. A rider shoots from here, as a skeleton shoots from its eyes. The body yaw is in
+	 * degrees, with 0 facing +z, as the yaw of an entity.
+	 */
+	public static net.minecraft.world.phys.Vec3 riderEye(final net.minecraft.world.phys.Vec3 wolf, final float bodyYaw) {
+		return riderEye(wolf, bodyYaw, RIDER_EYE);
+	}
+
+	/** The eye of the rider of a kind. Each rider has its own height of the eyes, see RiderBoxes.eyeHeight. */
+	public static net.minecraft.world.phys.Vec3 riderEye(final net.minecraft.world.phys.Vec3 wolf, final float bodyYaw,
+		final dev.satyrn.wolfarmor.storage.MangudaiKind kind) {
+		return riderEye(wolf, bodyYaw, RiderBoxes.eyeHeight(kind) / 16.0F);
+	}
+
+	private static net.minecraft.world.phys.Vec3 riderEye(final net.minecraft.world.phys.Vec3 wolf, final float bodyYaw,
+		final float eyeHeight) {
+		double yaw = Math.toRadians(bodyYaw);
+		double forwardX = -Math.sin(yaw);
+		double forwardZ = Math.cos(yaw);
+		return new net.minecraft.world.phys.Vec3(wolf.x + forwardX * RIDER_BACK, wolf.y + RIDER_SEAT + eyeHeight,
+			wolf.z + forwardZ * RIDER_BACK);
 	}
 
 	private static float rad(final float degrees) {
@@ -187,6 +230,22 @@ public final class WolfPlacement {
 			.scale(SHIELD_SCALE));
 	}
 
+	// A spear or a trident on the back uses the held model, which is long. It lies along the spine, turned a little from it.
+	// Tune these by eye. The held model stands upright in its own frame, and the long axis of the body frame is y.
+	public static final float POLEARM_X = -0.05F;
+	public static final float POLEARM_Y = 0.0F;
+	public static final float POLEARM_Z = 4.8F / 16.0F;
+	public static final float POLEARM_TURN = 20.0F;
+	public static final float POLEARM_SCALE = 0.8F;
+	/** The turn in degrees about the long axis of the polearm. */
+	public static final float POLEARM_ROLL = 90.0F;
+
+	/** A spear or a trident that lies along the back. It uses the held model. */
+	public static Matrix4f slungPolearm(final boolean sitting) {
+		return finish(body(sitting).translate(POLEARM_X, POLEARM_Y, POLEARM_Z).rotateX(rad(-SLUNG_PITCH))
+			.rotateZ(rad(POLEARM_TURN)).scale(POLEARM_SCALE).rotateY(rad(POLEARM_ROLL)));
+	}
+
 	/** The bow or the crossbow that lies across the back. */
 	public static Matrix4f slung(final boolean sitting, final boolean crossbow) {
 		Matrix4f matrix = body(sitting);
@@ -197,6 +256,32 @@ public final class WolfPlacement {
 		}
 		return finish(matrix.rotateX(rad(-SLUNG_PITCH)).rotateZ(rad(crossbow ? CROSSBOW_TURN : BOW_TURN))
 			.scale(SLUNG_SCALE));
+	}
+
+	/** The rider on the back of the wolf. The head yaw is in degrees against the body. The rider turns with the head. */
+	public static Matrix4f rider(final float headYaw) {
+		return finish(start().translate(0.0F, RIDER_SEAT_Y / 16.0F, RIDER_SEAT_Z / 16.0F).rotateY(rad(headYaw)));
+	}
+
+	/** The weapon in the hands of the rider. The half turn about z undoes the flip of the model frame. */
+	public static Matrix4f riderItem(final float headYaw, final boolean trident, final boolean reload,
+		final boolean charge) {
+		Matrix4f matrix = start().translate(0.0F, RIDER_SEAT_Y / 16.0F, RIDER_SEAT_Z / 16.0F).rotateY(rad(headYaw));
+		// The arms of the rider point straight forward in the item model, so the hands are at the end of the arms.
+		if (trident) {
+			matrix.translate(RIDER_TRIDENT_X, RIDER_HAND_Y, -RIDER_HAND_FRONT);
+		} else {
+			matrix.translate(0.0F, RIDER_HAND_Y, -RIDER_HAND_FRONT);
+		}
+		if (reload) {
+			// The arms are fixed here. A crossbow that is reloaded points down at the ground, as in the arm pose.
+			matrix.rotateX(rad(RELOAD_TILT));
+		}
+		if (charge) {
+			// A spear in the charge points forward, along the arms. In the idle pose it stands up.
+			matrix.rotateX(rad(CHARGE_TILT));
+		}
+		return finish(matrix.rotateZ(PI));
 	}
 
 	/** The charm that hangs from the collar, without the swing. */

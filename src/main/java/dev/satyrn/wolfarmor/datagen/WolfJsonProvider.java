@@ -69,10 +69,17 @@ public final class WolfJsonProvider implements DataProvider {
 		// Items that hang from the collar of a wolf. A data pack may add more.
 		this.save(cache, saves, data, "tags/item", "wolfarmor", "charms", tag(
 			"minecraft:totem_of_undying", "minecraft:bell"));
-		this.save(cache, saves, data, "tags/item", "wolfarmor", "wolf_food", tag(
-			"minecraft:beef", "minecraft:cooked_beef", "minecraft:chicken", "minecraft:cooked_chicken",
-			"minecraft:mutton", "minecraft:cooked_mutton", "minecraft:porkchop", "minecraft:cooked_porkchop",
-			"minecraft:rabbit", "minecraft:cooked_rabbit", "minecraft:rotten_flesh"));
+
+		// Mangudai. It is a treasure enchantment that villagers may trade. It is not in in_enchanting_table: it is too strong.
+		this.save(cache, saves, data, "enchantment", "wolfarmor", "mangudai", MangudaiJson.enchantment());
+		this.save(cache, saves, data, "tags/item/enchantable", "wolfarmor", "mangudai", MangudaiJson.tag(
+			"minecraft:bow", "minecraft:crossbow", "minecraft:trident", "#minecraft:spears"));
+		this.save(cache, saves, data, "tags/enchantment/exclusive_set", "wolfarmor", "mangudai", MangudaiJson.tag(
+			"minecraft:loyalty", "minecraft:riptide"));
+		this.save(cache, saves, data, "tags/enchantment", "minecraft", "treasure", MangudaiJson.tag(
+			"wolfarmor:mangudai"));
+		this.save(cache, saves, data, "tags/enchantment", "minecraft", "tradeable", MangudaiJson.tag(
+			"wolfarmor:mangudai"));
 
 		// WolfAdvancements awards both. The trigger is impossible, so nothing else can.
 		this.save(cache, saves, data, "advancement", "wolfarmor", "armor_up",
@@ -128,6 +135,21 @@ public final class WolfJsonProvider implements DataProvider {
 				obj("model", obj("type", "minecraft:model", "model", "wolfarmor:item/" + pack)));
 		}
 
+		// The Mangudai rider for a client without the mod: a model with the boxes of RiderBoxes, and the pull stages of
+		// the weapon that it holds. The models use the entity textures directly.
+		for (dev.satyrn.wolfarmor.storage.MangudaiKind kind : MangudaiJson.RIDERS) {
+			String name = dev.satyrn.wolfarmor.display.RiderBoxes.modelName(kind);
+			this.save(cache, saves, assets, "models/item", "wolfarmor", name, MangudaiJson.riderModel(kind, false));
+			if (!dev.satyrn.wolfarmor.display.RiderBoxes.outerParts(kind).isEmpty()) {
+				this.save(cache, saves, assets, "models/item", "wolfarmor", name + "_outer", MangudaiJson.riderModel(kind, true));
+			}
+			this.save(cache, saves, assets, "items", "wolfarmor", name, MangudaiJson.riderDefinition(kind));
+		}
+		// The item atlas needs the entity textures of the riders as single sources.
+		this.save(cache, saves, assets, "atlases", "minecraft", "items", MangudaiJson.itemAtlas());
+		MangudaiJson.PULL_MODELS.forEach((name, model) ->
+			this.save(cache, saves, assets, "items", "wolfarmor", name, MangudaiJson.definition(model)));
+
 		// Wolf howl. It is an own sound event, because minecraft:entity.wolf.howl no longer exists.
 		JsonArray sounds = new JsonArray();
 		HOWLS.forEach(name -> sounds.add("wolfarmor:wolf/" + name));
@@ -136,7 +158,7 @@ public final class WolfJsonProvider implements DataProvider {
 		saves.add(DataProvider.saveStable(cache, obj("wolf.howl", howl),
 			this.output.getOutputFolder(assets).resolve("wolfarmor/sounds.json")));
 		this.save(cache, saves, assets, "lang", "wolfarmor", "en_us",
-			obj("subtitles.wolfarmor.wolf_howl", "Wolf howls"));
+			obj("subtitles.wolfarmor.wolf_howl", "Wolf howls", "enchantment.wolfarmor.mangudai", "Mangudai"));
 	}
 
 	/**

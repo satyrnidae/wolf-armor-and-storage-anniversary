@@ -10,9 +10,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.wolf.Wolf;
-import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -23,15 +21,15 @@ import net.minecraft.world.phys.Vec3;
 
 public final class WolfAutoEat {
 	private static final int EAT_TICKS = 32;
-	private static final int DANGER_COOLDOWN = 40;
-	private static final int DANGER_MEMORY = 100;
-	private static final double DANGER_RANGE = 8.0D;
 
 	private WolfAutoEat() {
 	}
 
 	/** Runs once per tick on a server for a tamed wolf. */
 	public static void tick(Wolf wolf, ServerLevel level, WolfData data) {
+		if (WolfConfig.autoEat && !data.swapped && mouthMeal(wolf, level, data)) {
+			return;
+		}
 		if (!WolfConfig.autoEat || !data.chest) {
 			cancel(wolf);
 			return;
@@ -43,23 +41,12 @@ public final class WolfAutoEat {
 		if (data.eatCooldown > 0) {
 			--data.eatCooldown;
 		}
-		// One danger check each 10 ticks. A meal starts and stops by this same value. If a start used a newer value
-		// than the stop, the wolf would start a meal and stop it again and again.
-		if (wolf.tickCount % 10 == 0) {
-			data.danger = inDanger(wolf, level);
-		}
+		// A wolf eats in a fight too. WolfEatStrafeGoal then moves it to the side and back while it eats.
 		if (data.eatItem != null) {
-			if (data.danger) {
-				// The wolf leaves the food and keeps it. It may try again after 2 seconds.
-				cancel(wolf);
-				data.eatCooldown = DANGER_COOLDOWN;
-				return;
-			}
 			eat(wolf, level, data);
 			return;
 		}
-		if (data.eatCooldown > 0 || wolf.hurtTime > 0 || data.inventory.isOpen()
-			|| data.danger) {
+		if (data.eatCooldown > 0 || data.inventory.isOpen()) {
 			return;
 		}
 		ItemStack food = pick(wolf, data);
@@ -72,6 +59,50 @@ public final class WolfAutoEat {
 			data.eatTime = EAT_TICKS;
 			data.eatCooldown = EAT_TICKS + wolf.getRandom().nextInt(EAT_TICKS);
 		}
+	}
+
+	/**
+	 * Food that a player put in the main hand of the wolf. The wolf eats it, with or without a chest. The meal takes the same
+	 * time as a meal from the chest, and the wolf leaves it for an open menu or a changed hand. Returns true while
+	 * the meal runs or starts, so the chest meal waits.
+	 */
+	private static boolean mouthMeal(Wolf wolf, ServerLevel level, WolfData data) {
+		ItemStack hand = wolf.getMainHandItem();
+		FoodProperties food = hand.get(DataComponents.FOOD);
+		if (data.mouthMeal) {
+			if (data.inventory.isOpen() || food == null || !hand.is(data.eatItem)) {
+				data.mouthMeal = false;
+				data.eatItem = null;
+				data.eatTime = 0;
+				data.eatCooldown = EAT_TICKS;
+				return false;
+			}
+			--data.eatTime;
+			if (data.eatTime % 4 == 0 && data.eatTime > 0) {
+				for (int i = 0; i < 3; i++) {
+					particle(wolf, level, data.eatItem);
+				}
+				wolf.playSound(SoundEvents.GENERIC_EAT.value(), 0.5F,
+					(wolf.getRandom().nextFloat() - wolf.getRandom().nextFloat()) * 0.2F + 1.0F);
+			}
+			if (data.eatTime <= 0) {
+				data.mouthMeal = false;
+				data.eatItem = null;
+				apply(wolf, data, food);
+				applyConsumeEffects(wolf, level, hand);
+				hand.shrink(1);
+				data.eatCooldown = EAT_TICKS;
+			}
+			return true;
+		}
+		if (data.eatItem != null || food == null || !wolf.isFood(hand) || data.inventory.isOpen()
+			|| data.eatCooldown > 0) {
+			return false;
+		}
+		data.mouthMeal = true;
+		data.eatItem = hand.getItem();
+		data.eatTime = EAT_TICKS;
+		return true;
 	}
 
 	private static void eat(Wolf wolf, ServerLevel level, WolfData data) {
@@ -102,23 +133,12 @@ public final class WolfAutoEat {
 		}
 	}
 
-	/** True if the wolf fights, was hurt by a mob in the last 5 seconds, or has a hostile mob within 8 blocks. */
-	private static boolean inDanger(Wolf wolf, ServerLevel level) {
-		if (wolf.getTarget() != null) {
-			return true;
-		}
-		if (wolf.getLastHurtByMob() != null && wolf.tickCount - wolf.getLastHurtByMobTimestamp() < DANGER_MEMORY) {
-			return true;
-		}
-		return !level.getEntitiesOfClass(Mob.class, wolf.getBoundingBox().inflate(DANGER_RANGE),
-			mob -> mob instanceof Enemy && mob.isAlive()).isEmpty();
-	}
-
 	/** Ends a meal at once, and gives the main hand item back. Safe to call if the wolf does not eat. */
 	public static void cancel(Wolf wolf) {
 		WolfData data = WolfStorage.of(wolf);
 		data.eatItem = null;
 		data.eatTime = 0;
+		data.mouthMeal = false;
 		restore(wolf, data);
 	}
 
