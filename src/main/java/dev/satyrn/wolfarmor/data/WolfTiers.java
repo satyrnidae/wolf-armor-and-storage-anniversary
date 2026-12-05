@@ -224,6 +224,20 @@ public final class WolfTiers {
 			new Object[][] {{"diamond", 40}});
 	}
 
+	/**
+	 * The pool that the bastion treasure chests get. It has 1 roll, with nothing at weight 50 and golden armor at 50. The
+	 * armor gets enchantments at levels 30 to 39.
+	 */
+	public static JsonObject bastionTreasurePool() {
+		return enchantedPool(50, obj("type", "minecraft:uniform", "min", 30, "max", 39),
+			new Object[][] {{"golden", 50}});
+	}
+
+	/** The pool that the ancient city chests get. It has 1 roll, with nothing at weight 70 and diamond armor at 30. */
+	public static JsonObject ancientCityPool() {
+		return enchantedPool(70, 20, new Object[][] {{"diamond", 30}});
+	}
+
 	/** A pool of one roll. A null levels value leaves the armor un-enchanted. */
 	private static JsonObject enchantedPool(int emptyWeight, Object levels, Object[][] rows) {
 		JsonArray entries = array(obj("type", "minecraft:empty", "weight", emptyWeight));
