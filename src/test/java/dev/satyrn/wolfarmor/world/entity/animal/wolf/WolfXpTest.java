@@ -18,6 +18,13 @@ class WolfXpTest {
 	}
 
 	@Test
+	void onlyAPlainChestCountsForRepair() {
+		assertTrue(WolfXp.chestRepairs(true, WolfChestKind.PLAIN));
+		assertFalse(WolfXp.chestRepairs(true, WolfChestKind.ENDER));
+		assertFalse(WolfXp.chestRepairs(false, WolfChestKind.PLAIN));
+	}
+
+	@Test
 	void repairStepRepairsTwoDurabilityForEachPoint() {
 		// An orb of 10 on a stack with 4 damage repairs 4 and uses 2 points. 8 points remain.
 		WolfXp.Step step = WolfXp.repairStep(10, 4, 20);

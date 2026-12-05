@@ -3,7 +3,8 @@
 // decisions are plain methods that JUnit tests. The orb mixin only calls this class.
 package dev.satyrn.wolfarmor.world.entity.animal.wolf;
 
-import java.util.Optional;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityReference;
@@ -161,26 +162,55 @@ public final class WolfXp {
 		return orb.getBoundingBox().intersects(wolf.getBoundingBox());
 	}
 
-	/** True if a damaged item sits in a slot that its repair enchantment accepts. The check equals that of absorb. */
-	public static boolean needsXp(Wolf wolf) {
-		return EnchantmentHelper.getRandomItemWith(EnchantmentEffectComponents.REPAIR_WITH_XP, wolf, ItemStack::isDamaged)
-				.isPresent();
+	/** True if the chest of the wolf repairs. An ender chest is the chest of the owner, so it does not. */
+	public static boolean chestRepairs(boolean chest, WolfChestKind kind) {
+		return chest && kind == WolfChestKind.PLAIN;
 	}
 
-	/** Repairs the items of an entity with the vanilla algorithm. Returns the points that the repair did not use. */
+	/** The damaged stacks in the plain chest of the wolf that have a repair enchantment. */
+	private static List<ItemStack> chestStacks(Wolf wolf) {
+		WolfData data = WolfStorage.of(wolf);
+		List<ItemStack> stacks = new ArrayList<>();
+		if (chestRepairs(data.chest, WolfChestKind.of(data))) {
+			for (ItemStack stack : data.inventory.getItems()) {
+				if (stack.isDamaged() && EnchantmentHelper.has(stack, EnchantmentEffectComponents.REPAIR_WITH_XP)) {
+					stacks.add(stack);
+				}
+			}
+		}
+		return stacks;
+	}
+
+	/** True if a damaged item of the wolf has a repair enchantment. The items are the worn items and the chest. */
+	public static boolean needsXp(Wolf wolf) {
+		return EnchantmentHelper.getRandomItemWith(EnchantmentEffectComponents.REPAIR_WITH_XP, wolf, ItemStack::isDamaged)
+				.isPresent() || !chestStacks(wolf).isEmpty();
+	}
+
+	/**
+	 * Repairs the items of an entity with the vanilla algorithm. A wolf also repairs the items in its plain chest.
+	 * Returns the points that the repair did not use.
+	 */
 	public static int absorb(LivingEntity entity, int amount) {
 		if (!(entity.level() instanceof ServerLevel level)) {
 			return amount;
 		}
-		Optional<EnchantedItemInUse> selected = EnchantmentHelper.getRandomItemWith(
-				EnchantmentEffectComponents.REPAIR_WITH_XP, entity, ItemStack::isDamaged);
-		if (selected.isEmpty()) {
+		List<ItemStack> candidates = new ArrayList<>();
+		EnchantmentHelper.getRandomItemWith(EnchantmentEffectComponents.REPAIR_WITH_XP, entity, ItemStack::isDamaged)
+				.map(EnchantedItemInUse::itemStack).ifPresent(candidates::add);
+		if (entity instanceof Wolf wolf) {
+			candidates.addAll(chestStacks(wolf));
+		}
+		if (candidates.isEmpty()) {
 			return amount;
 		}
-		ItemStack stack = selected.get().itemStack();
+		ItemStack stack = candidates.get(entity.getRandom().nextInt(candidates.size()));
 		int durability = EnchantmentHelper.modifyDurabilityToRepairFromXp(level, stack, amount);
 		Step step = repairStep(amount, stack.getDamageValue(), durability);
 		stack.setDamageValue(stack.getDamageValue() - step.repaired());
+		if (entity instanceof Wolf wolf) {
+			WolfStorage.of(wolf).inventory.setChanged();
+		}
 		// Vanilla recurses with the remainder after a repair, and stops after a repair of 0.
 		return step.repaired() > 0 && step.remainder() > 0 ? absorb(entity, step.remainder()) : 0;
 	}
