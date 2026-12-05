@@ -8,6 +8,7 @@ import dev.satyrn.wolfarmor.client.multiplayer.ClientWolfDisplay;
 import dev.satyrn.wolfarmor.network.MangudaiPayload;
 import dev.satyrn.wolfarmor.world.entity.WolfPlacement;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.mangudai.MangudaiTiming;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfActions;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfDisplay;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfGear;
 import net.minecraft.client.Minecraft;
@@ -25,6 +26,20 @@ public final class WolfExtrasBuilder {
 	private WolfExtrasBuilder() {
 	}
 
+	/**
+	 * True if the mouth layer holds the item like an axe. An axe and a mace do. A tool of another kind does too, which
+	 * is the fallback for a tool that a data pack adds to the tag of the main hand. A sword, a spear and a trident keep
+	 * their own pose. An item that is no tool uses the food pose.
+	 */
+	static boolean usesAxePose(boolean axe, boolean mace, boolean tool, boolean sword, boolean spear, boolean trident) {
+		return axe || mace || tool && !sword && !spear && !trident;
+	}
+
+	/** True if the main hand item hangs from the mane. Only a dig tool outside the main hand tag hangs. */
+	static boolean hangs(boolean digTool, boolean inMainHandTag) {
+		return digTool && !inMainHandTag;
+	}
+
 	public static WolfExtras build(final Wolf entity, final float partialTicks) {
 		boolean hasChest = ClientChestStore.has(entity.getId());
 
@@ -35,8 +50,10 @@ public final class WolfExtrasBuilder {
 		ItemStack mainHand = entity.getMainHandItem();
 		// The server found the bow, the side tools and the charm in all slots of the wolf, the chest too.
 		WolfDisplay display = ClientWolfDisplay.get(entity.getId());
-		// A pickaxe, a shovel or a hoe is not a weapon of a wolf. It hangs from the side of the mane.
-		boolean hangs = mainHand.is(ItemTags.PICKAXES) || mainHand.is(ItemTags.SHOVELS) || mainHand.is(ItemTags.HOES);
+		// A pickaxe, a shovel or a hoe is not a weapon of a wolf. It hangs from the side of the mane, unless a data pack
+		// puts it in the tag of the main hand. Then the wolf holds it in the mouth.
+		boolean hangs = hangs(mainHand.is(ItemTags.PICKAXES) || mainHand.is(ItemTags.SHOVELS)
+			|| mainHand.is(ItemTags.HOES), mainHand.is(WolfActions.VALID_MAIN_HAND_ITEMS));
 		ItemStack shown = WolfGear.isBackItem(mainHand) || hangs ? ItemStack.EMPTY : mainHand;
 		ItemStackRenderState slung = new ItemStackRenderState();
 		// A spear or a trident on the back uses the long held model.
@@ -53,6 +70,8 @@ public final class WolfExtrasBuilder {
 		resolver.updateForLiving(held, shown,
 			spear || trident ? ItemDisplayContext.THIRD_PERSON_RIGHT_HAND : ItemDisplayContext.GROUND, entity);
 		boolean tool = shown.has(DataComponents.TOOL) || shown.has(DataComponents.WEAPON);
+		boolean axePose = usesAxePose(shown.is(ItemTags.AXES), shown.is(Items.MACE), tool, shown.is(ItemTags.SWORDS),
+			spear, trident);
 
 		ItemStackRenderState shield = new ItemStackRenderState();
 		EquipmentSlot shieldSlot = WolfGear.shieldSlot(entity);
@@ -82,7 +101,7 @@ public final class WolfExtrasBuilder {
 		}
 
 		return new WolfExtras(hasChest, held, shield, totem, swing[0], swing[1], tool, spear, trident,
-				shown.is(ItemTags.AXES) || shown.is(Items.MACE), hung, hung2, entity.isLeftHanded(), slung,
+				axePose, hung, hung2, entity.isLeftHanded(), slung,
 				display.slung().is(Items.CROSSBOW),
 			spear ? WolfPlacement.jab(entity.getSwingAnimation(partialTicks)) : 0.0F, rider, polearm,
 			hasChest && ClientChestStore.isEnder(entity.getId()));
