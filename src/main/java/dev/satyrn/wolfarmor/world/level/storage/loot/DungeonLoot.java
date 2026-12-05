@@ -1,10 +1,12 @@
-// Adds wolf armor to the dungeon chests and Mangudai books to the pillager outpost chests. The corridor and crossing
-// chests of the stronghold and the chests of the nether fortress get enchanted wolf armor. A loot table event adds one
-// pool to each table. The village weaponsmith chests get iron and golden wolf armor at enchantment level 15.
-// WolfTiers.dungeonPool, WolfTiers.enchantedPool, WolfTiers.blacksmithPool and MangudaiJson.outpostPool define the
-// pools, and this class reads them
-// with the loot pool codec. This replaces the raycast of the datapack that searched for the chest after the game filled
-// it.
+// Adds wolf armor to loot tables and Mangudai books to the pillager outpost chests. A loot table event adds one pool to
+// each table. These tables get wolf armor:
+// - The dungeon chests.
+// - The corridor and crossing chests of the stronghold, and the nether fortress chests. The armor has enchantments.
+// - The four common and rare reward tables of the trial chambers. The ominous tables have enchantments.
+// - The village armorer chests, with iron and golden armor at enchantment level 15.
+// - The village tannery chests, with leather armor.
+// WolfTiers and MangudaiJson define the pools. This class reads them with the loot pool codec. It replaces the raycast
+// of the datapack that searched for the chest after the game filled it.
 package dev.satyrn.wolfarmor.world.level.storage.loot;
 
 import com.mojang.serialization.JsonOps;
@@ -28,7 +30,17 @@ public final class DungeonLoot {
 			} else if (key.equals(BuiltInLootTables.STRONGHOLD_CORRIDOR) || key.equals(BuiltInLootTables.STRONGHOLD_CROSSING)
 				|| key.equals(BuiltInLootTables.NETHER_BRIDGE)) {
 				json = WolfTiers.enchantedPool();
-			} else if (key.equals(BuiltInLootTables.VILLAGE_WEAPONSMITH)) {
+			} else if (key.equals(BuiltInLootTables.TRIAL_CHAMBERS_REWARD_COMMON)) {
+				json = WolfTiers.vaultCommonPool();
+			} else if (key.equals(BuiltInLootTables.TRIAL_CHAMBERS_REWARD_OMINOUS_COMMON)) {
+				json = WolfTiers.vaultOminousCommonPool();
+			} else if (key.equals(BuiltInLootTables.TRIAL_CHAMBERS_REWARD_RARE)) {
+				json = WolfTiers.vaultRarePool();
+			} else if (key.equals(BuiltInLootTables.TRIAL_CHAMBERS_REWARD_OMINOUS_RARE)) {
+				json = WolfTiers.vaultOminousRarePool();
+			} else if (key.equals(BuiltInLootTables.VILLAGE_TANNERY)) {
+				json = WolfTiers.tanneryPool();
+			} else if (key.equals(BuiltInLootTables.VILLAGE_ARMORER)) {
 				json = WolfTiers.blacksmithPool();
 			} else if (key.equals(BuiltInLootTables.PILLAGER_OUTPOST)) {
 				json = MangudaiJson.outpostPool();

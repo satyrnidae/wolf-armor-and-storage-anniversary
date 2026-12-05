@@ -2,6 +2,7 @@
 package dev.satyrn.wolfarmor.data;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonObject;
@@ -41,6 +42,46 @@ class WolfEnchantedPoolTest {
 			assertEquals(15, modifier.get(1).getAsJsonObject().get("levels").getAsInt());
 		}
 		assertEquals(List.of("iron", "golden"), tiers);
+	}
+
+	private static List<String> tiersOf(JsonObject pool) {
+		List<String> tiers = new ArrayList<>();
+		for (var entry : pool.getAsJsonArray("entries")) {
+			JsonObject e = entry.getAsJsonObject();
+			if (!e.get("type").getAsString().equals("minecraft:empty")) {
+				tiers.add(e.getAsJsonArray("modifier").get(0).getAsJsonObject().getAsJsonObject("components")
+					.getAsJsonObject("minecraft:custom_data").get("tier").getAsString());
+			}
+		}
+		return tiers;
+	}
+
+	private static boolean enchants(JsonObject pool) {
+		for (var entry : pool.getAsJsonArray("entries")) {
+			var modifier = entry.getAsJsonObject().getAsJsonArray("modifier");
+			if (modifier != null && modifier.size() > 1) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	@Test
+	void vaultPoolsHoldTheRequestedTiersAndEnchantOnlyWhenOminous() {
+		assertEquals(List.of("leather", "copper", "chainmail"), tiersOf(WolfTiers.vaultCommonPool()));
+		assertEquals(List.of("leather", "copper", "chainmail"), tiersOf(WolfTiers.vaultOminousCommonPool()));
+		assertEquals(List.of("golden", "iron", "diamond"), tiersOf(WolfTiers.vaultRarePool()));
+		assertEquals(List.of("golden", "iron", "diamond"), tiersOf(WolfTiers.vaultOminousRarePool()));
+		assertFalse(enchants(WolfTiers.vaultCommonPool()));
+		assertFalse(enchants(WolfTiers.vaultRarePool()));
+		assertTrue(enchants(WolfTiers.vaultOminousCommonPool()));
+		assertTrue(enchants(WolfTiers.vaultOminousRarePool()));
+	}
+
+	@Test
+	void tanneryPoolHasUnenchantedLeatherOnly() {
+		assertEquals(List.of("leather"), tiersOf(WolfTiers.tanneryPool()));
+		assertFalse(enchants(WolfTiers.tanneryPool()));
 	}
 
 	@Test
