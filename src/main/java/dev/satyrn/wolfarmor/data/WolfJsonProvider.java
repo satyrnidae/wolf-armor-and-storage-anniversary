@@ -60,15 +60,65 @@ public final class WolfJsonProvider implements DataProvider {
 		this.save(cache, saves, data, "recipe", "minecraft", "netherite_horse_armor_smithing",
 			WolfTiers.netheriteSmithing());
 
-		this.save(cache, saves, data, "tags/item", "wolfarmor", "wolf_armor", tag(
+		// The armorer sells iron, chainmail and diamond wolf armor. Each trade sits in the tag of its villager level.
+		// The leatherworker sells leather wolf armor at the level of the vanilla leather horse armor trade.
+		for (int level : WolfTiers.LEATHERWORKER_LEVELS) {
+			String path = "leatherworker/" + level + "/emerald_dyed_leather_wolf_armor";
+			this.save(cache, saves, data, "villager_trade", "wolfarmor", path, WolfTiers.leatherworkerTrade());
+			this.save(cache, saves, data, "tags/villager_trade", "minecraft", "leatherworker/level_" + level,
+				tag("wolfarmor:" + path));
+		}
+		for (int level = 1; level <= 5; level += 2) {
+			List<String> trades = new ArrayList<>();
+			for (String tierId : WolfTiers.ARMORER_TIERS) {
+				if (WolfTiers.armorerLevel(tierId) == level) {
+					String path = "armorer/" + level + "/emerald_" + tierId + "_wolf_armor";
+					this.save(cache, saves, data, "villager_trade", "wolfarmor", path, WolfTiers.armorerTrade(tierId));
+					trades.add("wolfarmor:" + path);
+				}
+			}
+			this.save(cache, saves, data, "tags/villager_trade", "minecraft", "armorer/level_" + level,
+				tag(trades.toArray(String[]::new)));
+		}
+
+		this.save(cache, saves, data, "tags/item", "wolfarmor", "equipment/armor", tag(
 			"minecraft:wolf_armor", "minecraft:leather_horse_armor", "minecraft:copper_horse_armor",
 			"minecraft:iron_horse_armor", "minecraft:golden_horse_armor", "minecraft:diamond_horse_armor",
 			"minecraft:netherite_horse_armor"));
-		this.save(cache, saves, data, "tags/item", "wolfarmor", "wolf_chests", tag(
-			"minecraft:chest", "minecraft:trapped_chest"));
+		this.save(cache, saves, data, "tags/item", "wolfarmor", "equipment/chest", tag(
+			"minecraft:chest", "minecraft:trapped_chest", "minecraft:ender_chest"));
+		// The items that the main hand slot of a wolf accepts. A data pack may add more.
+		this.save(cache, saves, data, "tags/item", "wolfarmor", "equipment/main_hand", tag(
+			"#minecraft:axes", "#minecraft:swords", "#minecraft:spears", "minecraft:trident", "minecraft:mace",
+			"#minecraft:wolf_food"));
+		// How the wolf holds an item and how the item lies on its back. A data pack may add more.
+		this.save(cache, saves, data, "tags/item", "wolfarmor", "equipment/held/as_sword", tag("#minecraft:swords"));
+		this.save(cache, saves, data, "tags/item", "wolfarmor", "equipment/held/as_spear", tag("#minecraft:spears"));
+		this.save(cache, saves, data, "tags/item", "wolfarmor", "equipment/held/as_trident", tag("minecraft:trident"));
+		// How an item lies on the back of the wolf. A data pack may add more. A bow or crossbow from a mod that no tag
+		// lists lies like a bow.
+		this.save(cache, saves, data, "tags/item", "wolfarmor", "equipment/on_back/slung", tag(
+			"minecraft:bow", "#minecraft:swords", "minecraft:mace"));
+		this.save(cache, saves, data, "tags/item", "wolfarmor", "equipment/on_back/polearm", tag(
+			"#minecraft:spears", "minecraft:trident"));
+		this.save(cache, saves, data, "tags/item", "wolfarmor", "equipment/on_back/shield", tag("minecraft:shield"));
+		this.save(cache, saves, data, "tags/item", "wolfarmor", "equipment/on_back/angle_offset_slung", tag(
+			"minecraft:crossbow"));
+		// The items that the off hand slot of a wolf accepts. A data pack may add more.
+		this.save(cache, saves, data, "tags/item", "wolfarmor", "equipment/off_hand", tag(
+			"#wolfarmor:equipment/charms", "minecraft:shield"));
+		// The items that the wolf holds by the handle in its mouth, like an axe. A data pack may add more.
+		this.save(cache, saves, data, "tags/item", "wolfarmor", "equipment/held/by_handle", tag(
+			"#minecraft:axes", "#minecraft:pickaxes", "#minecraft:shovels", "#minecraft:hoes", "minecraft:mace"));
+		// The items in the chest that hang from the side of the wolf. A data pack may add more.
+		this.save(cache, saves, data, "tags/item", "wolfarmor", "equipment/on_back/hung_from_side", tag(
+			"#minecraft:axes", "#minecraft:pickaxes", "#minecraft:shovels", "#minecraft:hoes"));
 		// Items that hang from the collar of a wolf. A data pack may add more.
-		this.save(cache, saves, data, "tags/item", "wolfarmor", "charms", tag(
+		this.save(cache, saves, data, "tags/item", "wolfarmor", "equipment/charms", tag(
 			"minecraft:totem_of_undying", "minecraft:bell"));
+
+		// The enchantments that a wolf armor stack accepts. WolfEnchantments reads this tag. A data pack may add more.
+		this.save(cache, saves, data, "tags/enchantment", "wolfarmor", "wolf_armor", wolfArmorEnchantments());
 
 		// Mangudai. It is a treasure enchantment that villagers may trade. It is not in in_enchanting_table, because it is
 		// too strong.
@@ -124,17 +174,20 @@ public final class WolfJsonProvider implements DataProvider {
 		}
 
 		// The chest of a wolf for a client without the mod. It has one item model for each pack, with the boxes of
-		// WolfChestModel. The texture is a copy of entity/wolf/chest.png in the item folder, because an item model needs it
-		// in the atlas.
-		this.save(cache, saves, assets, "models/item", "wolfarmor", "wolf_chest_right", BoxModel.model(
-			"wolfarmor:item/wolf_chest", 16, 32, new BoxModel.Box(0, 0, 3, -2, 0, 2, 2, 5),
-			new BoxModel.Box(0, 7, 3, 0, 0, 3, 4, 5)));
-		this.save(cache, saves, assets, "models/item", "wolfarmor", "wolf_chest_left", BoxModel.model(
-			"wolfarmor:item/wolf_chest", 16, 32, new BoxModel.Box(0, 16, -5, -2, 0, 2, 2, 5),
-			new BoxModel.Box(0, 23, -6, 0, 0, 3, 4, 5)));
-		for (String pack : List.of("wolf_chest_right", "wolf_chest_left")) {
-			this.save(cache, saves, assets, "items", "wolfarmor", pack,
-				obj("model", obj("type", "minecraft:model", "model", "wolfarmor:item/" + pack)));
+		// WolfChestModel. The ender chest has its own models. The models use the entity textures directly, through the
+		// item atlas.
+		for (String kind : List.of("wolf_chest", "wolf_ender_chest")) {
+			String texture = kind.equals("wolf_chest") ? "wolfarmor:entity/wolf/chest" : "wolfarmor:entity/wolf/ender_chest";
+			this.save(cache, saves, assets, "models/item", "wolfarmor", kind + "_right", BoxModel.model(
+				texture, 16, 32, new BoxModel.Box(0, 0, 3, -2, 0, 2, 2, 5),
+				new BoxModel.Box(0, 7, 3, 0, 0, 3, 4, 5)));
+			this.save(cache, saves, assets, "models/item", "wolfarmor", kind + "_left", BoxModel.model(
+				texture, 16, 32, new BoxModel.Box(0, 16, -5, -2, 0, 2, 2, 5),
+				new BoxModel.Box(0, 23, -6, 0, 0, 3, 4, 5)));
+			for (String pack : List.of(kind + "_right", kind + "_left")) {
+				this.save(cache, saves, assets, "items", "wolfarmor", pack,
+					obj("model", obj("type", "minecraft:model", "model", "wolfarmor:item/" + pack)));
+			}
 		}
 
 		// The Mangudai rider for a client without the mod. It has a model with the boxes of RiderBoxes, and the pull stages
@@ -178,6 +231,17 @@ public final class WolfJsonProvider implements DataProvider {
 	static JsonObject placeholderDefinition(String texture) {
 		return obj("oversized_in_gui", true,
 			"model", obj("type", "minecraft:model", "model", "wolfarmor:" + PLACEHOLDER_PATH + texture));
+	}
+
+	/**
+	 * The tag of the enchantments that wolf armor accepts. Aqua Affinity and Swift Sneak are out, because a wolf has no
+	 * attribute for them. Weapon and tool enchantments are out of scope.
+	 */
+	public static JsonObject wolfArmorEnchantments() {
+		return tag("minecraft:protection", "minecraft:fire_protection", "minecraft:blast_protection",
+			"minecraft:projectile_protection", "minecraft:feather_falling", "minecraft:thorns", "minecraft:respiration",
+			"minecraft:depth_strider", "minecraft:frost_walker", "minecraft:soul_speed", "minecraft:unbreaking",
+			"minecraft:mending", "minecraft:vanishing_curse", "minecraft:binding_curse");
 	}
 
 	private static JsonObject tag(String... values) {

@@ -21,16 +21,17 @@ import net.minecraft.client.renderer.item.ItemStackRenderState;
  * @param hung a pickaxe, a shovel or a hoe. The wolf cannot use it, so it hangs from the side of the mane
  * @param hung2 the second hung tool, on the other side of the mane than the first
  * @param leftHanded true if the wolf is left handed. Items in the mouth and the hung tool use the mirror side
- * @param slung a bow or a crossbow. It lies on the back of the wolf
- * @param crossbow true if the slung item is a crossbow. It has its own turn on the back
+ * @param slung a bow, a crossbow, a sword, a spear or a trident. It lies on the back of the wolf
+ * @param slungBack the back pose of the slung item. A spear or a trident uses the long held model and lies along the
+ *     spine. A crossbow has its own angle
  * @param jab the forward slide of the spear in blocks during an attack, see WolfPlacement.jab
  * @param mangudai the pose of the Mangudai rider, or null if the wolf has no rider
- * @param polearm true if the slung item is a spear or a trident. It uses the held model and lies along the spine
+ * @param enderChest true if the chest of the wolf is an ender chest. The chest layer then draws the ender texture
  */
 public record WolfExtras(boolean hasChest, ItemStackRenderState heldItem, ItemStackRenderState shield,
 	ItemStackRenderState totem, float swingPitch, float swingRoll,
 	boolean tool, boolean spear, boolean trident, boolean axe, ItemStackRenderState hung, ItemStackRenderState hung2, boolean leftHanded,
-	ItemStackRenderState slung, boolean crossbow, float jab, MangudaiPose mangudai,
-	boolean polearm) {
+	ItemStackRenderState slung, dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfGear.Back slungBack, float jab,
+	MangudaiPose mangudai, boolean enderChest) {
 	public static final RenderStateDataKey<WolfExtras> KEY = RenderStateDataKey.create(() -> "wolfarmor:extras");
 }

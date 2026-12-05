@@ -3,17 +3,12 @@
 // hand of the wolf.
 package dev.satyrn.wolfarmor.world.entity.animal.wolf;
 
+import dev.satyrn.wolfarmor.tags.WolfArmorItemTags;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.Identifier;
-import net.minecraft.tags.ItemTags;
-import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.item.component.CustomData;
 
@@ -21,13 +16,10 @@ public final class WolfGear {
 	private WolfGear() {
 	}
 
+	/** True for an item of the tag shield_back_items or an item with the blocking component. */
 	public static boolean isShield(ItemStack stack) {
-		return stack.has(DataComponents.BLOCKS_ATTACKS);
+		return stack.is(WolfArmorItemTags.ON_BACK_SHIELD) || stack.has(DataComponents.BLOCKS_ATTACKS);
 	}
-
-	/** Items that hang from the collar of a wolf. The default items are the totem of undying and the bell. */
-	public static final TagKey<Item> CHARMS =
-		TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("wolfarmor", "charms"));
 
 	/** The custom data that marks an item as a charm: {wolfarmor: {is_charm: 1b}}. */
 	private static final CompoundTag CHARM_DATA = new CompoundTag();
@@ -40,7 +32,7 @@ public final class WolfGear {
 
 	/** True if the item is in the charm tag or has the custom data {wolfarmor: {is_charm: 1b}}. */
 	public static boolean isCharm(ItemStack stack) {
-		if (stack.is(CHARMS)) {
+		if (stack.is(WolfArmorItemTags.CHARMS)) {
 			return true;
 		}
 		CustomData data = stack.get(DataComponents.CUSTOM_DATA);
@@ -62,14 +54,55 @@ public final class WolfGear {
 		return stack.getItem() instanceof ProjectileWeaponItem;
 	}
 
+	/** How a wolf holds an item in its mouth. The tags in equipment/held decide. */
+	public enum Held {
+		NONE,
+		SWORD,
+		SPEAR,
+		TRIDENT
+	}
+
+	/** How an item lies on the back of the wolf, besides the shield. The back tags decide. */
+	public enum Back {
+		NONE,
+		/** The pose of a bow. A sword uses it too. */
+		SLUNG,
+		/** The pose of a spear or a trident. The item uses the long held model. */
+		POLEARM,
+		/** The pose of a crossbow, at another angle than the bow. */
+		ANGLE_OFFSET
+	}
+
+	/** The back pose of an item, from the tags in equipment/on_back. */
+	public static Back back(ItemStack stack) {
+		return back(stack.is(WolfArmorItemTags.ON_BACK_SLUNG), stack.is(WolfArmorItemTags.ON_BACK_POLEARM),
+			stack.is(WolfArmorItemTags.ON_BACK_ANGLE_OFFSET_SLUNG), isLauncher(stack));
+	}
+
+	/** The pose from the tag flags. A launcher that no tag lists lies like a bow. A pack tag wins over the fallback. */
+	public static Back back(boolean slung, boolean polearm, boolean angleOffset, boolean launcher) {
+		return angleOffset ? Back.ANGLE_OFFSET : polearm ? Back.POLEARM : slung || launcher ? Back.SLUNG : Back.NONE;
+	}
+
+	/** The kind of an item, from the tags sword_held_items, spear_held_items and trident_held_items. */
+	public static Held held(ItemStack stack) {
+		return held(stack.is(WolfArmorItemTags.HELD_AS_SWORD), stack.is(WolfArmorItemTags.HELD_AS_SPEAR),
+			stack.is(WolfArmorItemTags.HELD_AS_TRIDENT));
+	}
+
+	/** The kind from the three tag flags. An item in several tags takes the longest reach: trident, spear, sword. */
+	public static Held held(boolean sword, boolean spear, boolean trident) {
+		return trident ? Held.TRIDENT : spear ? Held.SPEAR : sword ? Held.SWORD : Held.NONE;
+	}
+
 	/** True for a spear or a trident. These use the held model, which is long, so they lie on the back differently. */
 	public static boolean isPolearm(ItemStack stack) {
-		return stack.is(ItemTags.SPEARS) || stack.is(Items.TRIDENT);
+		return back(stack) == Back.POLEARM;
 	}
 
 	/** True for a launcher, a sword, a spear or a trident. The first one in the chest lies on the back of the wolf. */
 	public static boolean isSlungWeapon(ItemStack stack) {
-		return isLauncher(stack) || stack.is(ItemTags.SWORDS) || stack.is(ItemTags.SPEARS) || stack.is(Items.TRIDENT);
+		return back(stack) != Back.NONE;
 	}
 
 	/**

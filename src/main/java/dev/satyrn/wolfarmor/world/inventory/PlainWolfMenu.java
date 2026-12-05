@@ -1,12 +1,16 @@
-// The plain menu of a wolf for a client without the mod. The menu is always generic_9x3, and PlainLayout says what each
-// slot is. A plain slot takes any item, so each slot gets a replacement with the rule of its place. A placeholder slot
-// takes and gives no item. A click on the chest slot of a wolf with a chest removes the chest. A chest item put in the
-// chest slot of a wolf without a chest attaches it. The view then shows the chest slots at the next broadcast.
+// The plain menu of a wolf for a client without the mod. The menu is generic_9x3, or generic_9x6 for an ender chest
+// wolf. PlainLayout says what each slot is. A plain slot takes any item, so each slot gets a replacement with the rule
+// of its place. A placeholder slot takes and gives no item. A click on the chest slot of a wolf with a chest removes
+// the chest. A chest item put in the chest slot of a wolf without a chest attaches it. The view then shows the chest
+// slots at the next broadcast. An ender chest has other slots, so the menu reopens as the ender menu after the click.
 package dev.satyrn.wolfarmor.world.inventory;
 
+import dev.satyrn.wolfarmor.tags.WolfArmorItemTags;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfActions;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfChestKind;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfStorage;
 import dev.satyrn.wolfarmor.world.inventory.PlainLayout.Cell;
+import dev.satyrn.wolfarmor.world.item.enchantment.WolfEnchantments;
 import java.util.function.Predicate;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.animal.wolf.Wolf;
@@ -18,17 +22,25 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
-public final class PlainWolfMenu extends ChestMenu {
+public class PlainWolfMenu extends ChestMenu {
 	private final Wolf wolf;
 	private final PlainWolfView view;
 	private final Player viewer;
+	/** True after the player attached an ender chest. The click handler then opens the ender menu. */
+	private boolean reopen;
 
 	public PlainWolfMenu(int containerId, Inventory inventory, Wolf wolf) {
 		this(containerId, inventory, wolf, new PlainWolfView(wolf));
 	}
 
 	private PlainWolfMenu(int containerId, Inventory inventory, Wolf wolf, PlainWolfView view) {
-		super(MenuType.GENERIC_9x3, containerId, inventory, view, 3);
+		this(MenuType.GENERIC_9x3, 3, containerId, inventory, wolf, view);
+	}
+
+	/** The rows are 3 for a plain chest wolf and 6 for an ender chest wolf. The view must have 9 slots in each row. */
+	protected PlainWolfMenu(MenuType<?> type, int rows, int containerId, Inventory inventory, Wolf wolf,
+		PlainWolfView view) {
+		super(type, containerId, inventory, view, rows);
 		this.wolf = wolf;
 		this.view = view;
 		this.viewer = inventory.player;
@@ -43,10 +55,20 @@ public final class PlainWolfMenu extends ChestMenu {
 
 	/** A slot that holds one item and takes only the items that pass the test. */
 	private Slot single(int i, int x, int y, Predicate<ItemStack> accepts) {
+		return this.single(i, x, y, accepts, false);
+	}
+
+	/** As above. If binding is true, Curse of Binding keeps the stack in the slot, except for a creative player. */
+	private Slot single(int i, int x, int y, Predicate<ItemStack> accepts, boolean binding) {
 		return new Slot(this.view, i, x, y) {
 			@Override
 			public boolean mayPlace(ItemStack stack) {
 				return accepts.test(stack);
+			}
+
+			@Override
+			public boolean mayPickup(Player player) {
+				return !binding || WolfEnchantments.canRemove(this.getItem(), player);
 			}
 
 			@Override
@@ -62,15 +84,15 @@ public final class PlainWolfMenu extends ChestMenu {
 		switch (cell.kind()) {
 			case GEAR:
 				return switch (cell.index()) {
-					case WolfMenu.GEAR_ARMOR -> this.single(i, x, y, stack -> stack.is(WolfActions.WOLF_ARMOR));
-					case WolfMenu.GEAR_WEAPON -> this.single(i, x, y, WolfMenu::fitsMainHand);
-					default -> this.single(i, x, y, WolfMenu::fitsOffhand);
+					case WolfMenu.GEAR_ARMOR -> this.single(i, x, y, stack -> stack.is(WolfArmorItemTags.ARMOR), true);
+					case WolfMenu.GEAR_WEAPON -> this.single(i, x, y, WolfGearRules::fitsMainHand);
+					default -> this.single(i, x, y, WolfGearRules::fitsOffhand);
 				};
 			case INDICATOR:
 				return new Slot(this.view, i, x, y) {
 					@Override
 					public boolean mayPlace(ItemStack stack) {
-						return !WolfStorage.of(wolf).chest && stack.is(WolfActions.WOLF_CHESTS);
+						return !WolfStorage.of(wolf).chest && WolfActions.isChestItem(stack);
 					}
 
 					@Override
@@ -89,6 +111,7 @@ public final class PlainWolfMenu extends ChestMenu {
 						if (!stack.isEmpty() && this.mayPlace(stack)
 							&& PlainWolfMenu.this.viewer instanceof ServerPlayer player) {
 							WolfActions.attachChestFromMenu(player, wolf, stack);
+							PlainWolfMenu.this.reopen = WolfChestKind.of(WolfStorage.of(wolf)) == WolfChestKind.ENDER;
 						}
 					}
 				};
@@ -96,12 +119,12 @@ public final class PlainWolfMenu extends ChestMenu {
 				return new Slot(this.view, i, x, y) {
 					@Override
 					public boolean mayPlace(ItemStack stack) {
-						return WolfStorage.of(wolf).chest;
+						return PlainWolfMenu.this.view.hasChestSlots();
 					}
 
 					@Override
 					public boolean mayPickup(Player player) {
-						return WolfStorage.of(wolf).chest;
+						return PlainWolfMenu.this.view.hasChestSlots();
 					}
 				};
 			default:
@@ -123,14 +146,16 @@ public final class PlainWolfMenu extends ChestMenu {
 	@Override
 	public ItemStack quickMoveStack(Player player, int slotIndex) {
 		Slot from = this.slots.get(slotIndex);
-		if (slotIndex < PlainLayout.SLOTS || !from.hasItem() || !WolfMenu.isFood(from.getItem())) {
+		if (slotIndex < this.view.getContainerSize() || !from.hasItem() || !WolfGearRules.isFood(from.getItem())) {
 			return super.quickMoveStack(player, slotIndex);
 		}
 		ItemStack stack = from.getItem();
 		ItemStack moved = stack.copy();
 		boolean any = false;
-		for (int i = 0; i < PlainLayout.SLOTS && !stack.isEmpty(); i++) {
-			if (PlainLayout.cell(i).kind() == PlainLayout.Kind.CHEST) {
+		for (int i = 0; i < this.view.getContainerSize() && !stack.isEmpty(); i++) {
+			// The food goes to the chest slots, or to the ender slots of an ender chest wolf.
+			PlainLayout.Kind kind = PlainLayout.cell(i).kind();
+			if (kind == PlainLayout.Kind.CHEST || kind == PlainLayout.Kind.ENDER) {
 				any |= this.moveItemStackTo(stack, i, i + 1, false);
 			}
 		}
@@ -161,5 +186,12 @@ public final class PlainWolfMenu extends ChestMenu {
 			}
 		}
 		super.clicked(slotIndex, button, input, player);
+		if (this.reopen) {
+			// The click is done, so the menu may close. The new menu has the ender slots of the new chest.
+			this.reopen = false;
+			if (player instanceof ServerPlayer serverPlayer && WolfStorage.of(this.wolf).chest) {
+				WolfChest.open(serverPlayer, this.wolf);
+			}
+		}
 	}
 }

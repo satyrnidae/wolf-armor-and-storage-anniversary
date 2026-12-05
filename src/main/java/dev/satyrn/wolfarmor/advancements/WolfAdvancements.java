@@ -29,7 +29,7 @@ public final class WolfAdvancements {
 	}
 
 	/** True if the stack is an item of this mod. Its custom data has the wolfarmor_item key. */
-	static boolean isModArmor(ItemStack stack) {
+	public static boolean isModArmor(ItemStack stack) {
 		CustomData custom = stack.get(DataComponents.CUSTOM_DATA);
 		return custom != null && custom.copyTag().contains("wolfarmor_item");
 	}

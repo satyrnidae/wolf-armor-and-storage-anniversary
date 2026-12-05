@@ -1,0 +1,34 @@
+// The kind of chest that a wolf carries. The kind comes from the item that attached the chest, so no new data is saved.
+// An empty chest item belongs to a chest of an old save, which is a plain chest.
+package dev.satyrn.wolfarmor.world.entity.animal.wolf;
+
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+
+public enum WolfChestKind {
+	PLAIN,
+	ENDER;
+
+	/** The payload code of the kind. The open and the chest payloads send it as a varint. */
+	public int code() {
+		return this.ordinal();
+	}
+
+	/** The kind for a payload code. An unknown code is a plain chest. */
+	public static WolfChestKind fromCode(int code) {
+		return code == ENDER.ordinal() ? ENDER : PLAIN;
+	}
+
+	public static WolfChestKind of(Item chestItem) {
+		return chestItem == Items.ENDER_CHEST ? ENDER : PLAIN;
+	}
+
+	public static WolfChestKind of(ItemStack chestItem) {
+		return of(chestItem.getItem());
+	}
+
+	public static WolfChestKind of(WolfData data) {
+		return of(data.chestItem);
+	}
+}

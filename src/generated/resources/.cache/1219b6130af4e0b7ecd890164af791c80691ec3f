@@ -1,8 +1,8 @@
 // 26.3	-999999999-01-01T00:00:00	Wolf Armor and Storage/Wolf Armor give functions
-6cdd2711e7aec79e35553fba94d133463461f319 data/wolfarmor/function/give/chainmail.mcfunction
-c1410427070711a3263171d52e2eba3ae3f28452 data/wolfarmor/function/give/copper.mcfunction
-448f13552e92491b771fa785b9a5fab6fa0b2975 data/wolfarmor/function/give/diamond.mcfunction
-395e274693215088302d39b40f0bad4528a3ceff data/wolfarmor/function/give/golden.mcfunction
-cf30517aef619ec3e9ef4b922d64595f82ef6e73 data/wolfarmor/function/give/iron.mcfunction
-991450263c4cb6e7462426c2c6bb31b78a8b9def data/wolfarmor/function/give/leather.mcfunction
-2c553c6a1c390eb8e0ff5e193d46283b7afc3dea data/wolfarmor/function/give/netherite.mcfunction
+fe1b004344c16ace359c0d0802ea942dd3f603da data/wolfarmor/function/give/chainmail.mcfunction
+592dbb9c13ef3a9c6bea176ce335d644f281b107 data/wolfarmor/function/give/copper.mcfunction
+9caaafaf844278e7ac437d24d684d3b7ea9a2750 data/wolfarmor/function/give/diamond.mcfunction
+3f2dc4fa3ce3ae1d8a49a2afcd9ab63ada264486 data/wolfarmor/function/give/golden.mcfunction
+16b692fadee3ad3e644aa6d49ea8e121be002771 data/wolfarmor/function/give/iron.mcfunction
+447ece77eb6b4e45901cc17b6fc4ab44f606c3f7 data/wolfarmor/function/give/leather.mcfunction
+0bc691690d8e0583932ba3be1505140d8addbe2c data/wolfarmor/function/give/netherite.mcfunction

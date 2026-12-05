@@ -21,7 +21,11 @@ import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfHowl;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfHungerTick;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfInventoryIO;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfStorage;
+import dev.satyrn.wolfarmor.world.item.enchantment.WolfEnchantments;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.level.storage.ValueInput;
@@ -55,6 +59,15 @@ public abstract class WolfMixin implements WolfStorage {
 		WolfInventoryIO.load(input, this.wolfarmor$data());
 		// A bow or a crossbow in a hand moves to the chest. The overflow drops at the next tick.
 		WolfGear.evictLaunchers((Wolf) (Object) this, this.wolfarmor$data());
+	}
+
+	/** Curse of Binding. Shears do not take cursed armor off a wolf, unless the player is in creative mode. */
+	@Inject(method = "canShearEquipment", at = @At("HEAD"), cancellable = true)
+	private void wolfarmor$binding(Player player, CallbackInfoReturnable<Boolean> cir) {
+		ItemStack armor = ((Wolf) (Object) this).getBodyArmorItem();
+		if (!WolfEnchantments.canRemove(armor, player)) {
+			cir.setReturnValue(false);
+		}
 	}
 
 	/** A wolf that dies in a meal gets its own main hand item back first, so the food does not drop in its place. */
