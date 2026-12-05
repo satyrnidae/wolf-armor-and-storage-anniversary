@@ -11,7 +11,9 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
 import net.minecraft.data.CachedOutput;
@@ -132,6 +134,10 @@ public final class WolfJsonProvider implements DataProvider {
 		this.save(cache, saves, data, "tags/enchantment", "minecraft", "tradeable", MangudaiJson.tag(
 			"wolfarmor:mangudai"));
 
+		// Recipe advancements. They have no display, so a vanilla client sees only the recipe in its recipe book.
+		recipeAdvancements().forEach((path, json) ->
+			this.save(cache, saves, data, "advancement", "wolfarmor", path, json));
+
 		// WolfAdvancements awards both. The trigger is impossible, so nothing else can.
 		this.save(cache, saves, data, "advancement", "wolfarmor", "armor_up",
 			advancement("minecraft:wolf_armor", "Armor Up!", "Equip a wolf with armor", "wolf_equipped"));
@@ -231,6 +237,21 @@ public final class WolfJsonProvider implements DataProvider {
 	static JsonObject placeholderDefinition(String texture) {
 		return obj("oversized_in_gui", true,
 			"model", obj("type", "minecraft:model", "model", "wolfarmor:" + PLACEHOLDER_PATH + texture));
+	}
+
+	/**
+	 * The recipe advancements by path, inside the advancement folder. The path follows the vanilla rule
+	 * recipes/category/name. The smithing recipe is a vanilla recipe, so its file keeps the tier name.
+	 */
+	static Map<String, JsonObject> recipeAdvancements() {
+		Map<String, JsonObject> files = new LinkedHashMap<>();
+		for (Tier tier : WolfTiers.TIERS) {
+			if (tier.craft() != null) {
+				files.put("recipes/equipment/" + tier.item(), WolfTiers.recipeAdvancement(tier));
+			}
+		}
+		files.put("recipes/equipment/" + WolfTiers.tier("netherite").item(), WolfTiers.smithingAdvancement());
+		return files;
 	}
 
 	/**
