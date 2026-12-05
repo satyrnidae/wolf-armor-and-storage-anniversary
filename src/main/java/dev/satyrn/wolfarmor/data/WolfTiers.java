@@ -169,13 +169,25 @@ public final class WolfTiers {
 	 * DungeonLoot adds it to the tables of both structures.
 	 */
 	public static JsonObject enchantedPool() {
-		JsonArray entries = array(obj("type", "minecraft:empty", "weight", 70));
-		for (Object[] row : new Object[][] {{"iron", 15}, {"golden", 10}, {"diamond", 5}}) {
+		return enchantedPool(70, obj("type", "minecraft:uniform", "min", 20, "max", 39),
+			new Object[][] {{"iron", 15}, {"golden", 10}, {"diamond", 5}});
+	}
+
+	/**
+	 * The pool that the village weaponsmith chests get. It has 1 roll, with nothing at weight 75, iron armor at 15 and
+	 * golden armor at 10. The armor gets random enchantments at level 15. DungeonLoot adds it to the table.
+	 */
+	public static JsonObject blacksmithPool() {
+		return enchantedPool(75, 15, new Object[][] {{"iron", 15}, {"golden", 10}});
+	}
+
+	private static JsonObject enchantedPool(int emptyWeight, Object levels, Object[][] rows) {
+		JsonArray entries = array(obj("type", "minecraft:empty", "weight", emptyWeight));
+		for (Object[] row : rows) {
 			Tier t = tier((String) row[0]);
 			entries.add(obj("type", "minecraft:item", "name", t.base(), "weight", row[1],
 				"modifier", array(obj("type", "minecraft:set_components", "components", components(t)),
-					obj("type", "minecraft:enchant_with_levels", "levels",
-						obj("type", "minecraft:uniform", "min", 20, "max", 39),
+					obj("type", "minecraft:enchant_with_levels", "levels", levels,
 						"options", "#minecraft:on_random_loot"))));
 		}
 		return obj("rolls", 1, "entries", entries);

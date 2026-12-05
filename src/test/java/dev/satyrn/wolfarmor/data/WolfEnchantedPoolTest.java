@@ -28,6 +28,22 @@ class WolfEnchantedPoolTest {
 	}
 
 	@Test
+	void blacksmithPoolHasIronAndGoldenAtLevel15() {
+		List<String> tiers = new ArrayList<>();
+		for (var entry : WolfTiers.blacksmithPool().getAsJsonArray("entries")) {
+			JsonObject e = entry.getAsJsonObject();
+			if (e.get("type").getAsString().equals("minecraft:empty")) {
+				continue;
+			}
+			var modifier = e.getAsJsonArray("modifier");
+			tiers.add(modifier.get(0).getAsJsonObject().getAsJsonObject("components")
+				.getAsJsonObject("minecraft:custom_data").get("tier").getAsString());
+			assertEquals(15, modifier.get(1).getAsJsonObject().get("levels").getAsInt());
+		}
+		assertEquals(List.of("iron", "golden"), tiers);
+	}
+
+	@Test
 	void everyArmorEntryEnchantsAfterItSetsTheComponents() {
 		for (var entry : WolfTiers.enchantedPool().getAsJsonArray("entries")) {
 			JsonObject e = entry.getAsJsonObject();

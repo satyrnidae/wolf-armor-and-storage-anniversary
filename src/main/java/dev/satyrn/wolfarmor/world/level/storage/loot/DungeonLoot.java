@@ -1,7 +1,8 @@
 // Adds wolf armor to the dungeon chests and Mangudai books to the pillager outpost chests. The corridor and crossing
 // chests of the stronghold and the chests of the nether fortress get enchanted wolf armor. A loot table event adds one
-// pool to each table. WolfTiers.dungeonPool, WolfTiers.enchantedPool and MangudaiJson.outpostPool define the pools,
-// and this class reads them
+// pool to each table. The village weaponsmith chests get iron and golden wolf armor at enchantment level 15.
+// WolfTiers.dungeonPool, WolfTiers.enchantedPool, WolfTiers.blacksmithPool and MangudaiJson.outpostPool define the
+// pools, and this class reads them
 // with the loot pool codec. This replaces the raycast of the datapack that searched for the chest after the game filled
 // it.
 package dev.satyrn.wolfarmor.world.level.storage.loot;
@@ -27,6 +28,8 @@ public final class DungeonLoot {
 			} else if (key.equals(BuiltInLootTables.STRONGHOLD_CORRIDOR) || key.equals(BuiltInLootTables.STRONGHOLD_CROSSING)
 				|| key.equals(BuiltInLootTables.NETHER_BRIDGE)) {
 				json = WolfTiers.enchantedPool();
+			} else if (key.equals(BuiltInLootTables.VILLAGE_WEAPONSMITH)) {
+				json = WolfTiers.blacksmithPool();
 			} else if (key.equals(BuiltInLootTables.PILLAGER_OUTPOST)) {
 				json = MangudaiJson.outpostPool();
 			} else {
