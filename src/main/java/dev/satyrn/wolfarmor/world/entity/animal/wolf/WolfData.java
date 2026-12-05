@@ -55,6 +55,8 @@ public final class WolfData {
 	public boolean swapped;
 	/** True while the wolf eats the food that a player put in its main hand. The food stays there until the meal ends. */
 	public boolean mouthMeal;
+	/** The food in the main hand while the wolf eats from the ground. It is never saved and never drops. */
+	public final WolfMouthFood<ItemStack> mouthFood = new WolfMouthFood<>();
 
 	public WolfData(Wolf wolf) {
 		this.inventory = new WolfInventory(wolf);
