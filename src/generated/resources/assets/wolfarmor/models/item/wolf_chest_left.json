@@ -138,7 +138,7 @@
     }
   ],
   "textures": {
-    "0": "wolfarmor:item/wolf_chest",
-    "particle": "wolfarmor:item/wolf_chest"
+    "0": "wolfarmor:entity/wolf/chest",
+    "particle": "wolfarmor:entity/wolf/chest"
   }
 }

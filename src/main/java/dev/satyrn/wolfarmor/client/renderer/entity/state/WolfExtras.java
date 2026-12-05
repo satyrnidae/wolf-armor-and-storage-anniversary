@@ -26,11 +26,12 @@ import net.minecraft.client.renderer.item.ItemStackRenderState;
  * @param jab the forward slide of the spear in blocks during an attack, see WolfPlacement.jab
  * @param mangudai the pose of the Mangudai rider, or null if the wolf has no rider
  * @param polearm true if the slung item is a spear or a trident. It uses the held model and lies along the spine
+ * @param enderChest true if the chest of the wolf is an ender chest. The chest layer then draws the ender texture
  */
 public record WolfExtras(boolean hasChest, ItemStackRenderState heldItem, ItemStackRenderState shield,
 	ItemStackRenderState totem, float swingPitch, float swingRoll,
 	boolean tool, boolean spear, boolean trident, boolean axe, ItemStackRenderState hung, ItemStackRenderState hung2, boolean leftHanded,
 	ItemStackRenderState slung, boolean crossbow, float jab, MangudaiPose mangudai,
-	boolean polearm) {
+	boolean polearm, boolean enderChest) {
 	public static final RenderStateDataKey<WolfExtras> KEY = RenderStateDataKey.create(() -> "wolfarmor:extras");
 }
