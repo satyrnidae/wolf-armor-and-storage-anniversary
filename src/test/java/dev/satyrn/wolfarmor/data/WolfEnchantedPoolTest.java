@@ -127,6 +127,28 @@ class WolfEnchantedPoolTest {
 	}
 
 	@Test
+	void mansionPoolHasUnenchantedDiamondOnly() {
+		assertEquals(List.of("diamond"), tiersOf(WolfTiers.mansionPool()));
+		assertFalse(enchants(WolfTiers.mansionPool()));
+	}
+
+	@Test
+	void armorerTradesMirrorTheVanillaChestplateTrades() {
+		assertEquals(List.of(1, 3, 5), WolfTiers.ARMORER_TIERS.stream().map(WolfTiers::armorerLevel).toList());
+		assertEquals(9, WolfTiers.armorerTrade("iron").getAsJsonObject("wants").get("count").getAsInt());
+		assertEquals(4, WolfTiers.armorerTrade("chainmail").getAsJsonObject("wants").get("count").getAsInt());
+		JsonObject diamond = WolfTiers.armorerTrade("diamond");
+		assertEquals(16, diamond.getAsJsonObject("wants").get("count").getAsInt());
+		assertEquals(3, diamond.get("max_uses").getAsInt());
+		assertEquals("minecraft:enchant_with_levels",
+			diamond.getAsJsonArray("given_item_modifier").get(0).getAsJsonObject().get("type").getAsString());
+		assertFalse(WolfTiers.armorerTrade("iron").has("given_item_modifier"));
+		for (String id : WolfTiers.ARMORER_TIERS) {
+			assertEquals(1, WolfTiers.armorerTrade(id).getAsJsonObject("gives").get("count").getAsInt());
+		}
+	}
+
+	@Test
 	void tanneryPoolHasUnenchantedLeatherOnly() {
 		assertEquals(List.of("leather"), tiersOf(WolfTiers.tanneryPool()));
 		assertFalse(enchants(WolfTiers.tanneryPool()));

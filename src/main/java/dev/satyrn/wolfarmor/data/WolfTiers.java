@@ -248,6 +248,59 @@ public final class WolfTiers {
 		return enchantedPool(60, 10, new Object[][] {{"leather", 40}});
 	}
 
+	/** The pool that the woodland mansion chests get. It has 1 roll, with nothing at weight 70 and diamond armor at 30. */
+	public static JsonObject mansionPool() {
+		return enchantedPool(70, null, new Object[][] {{"diamond", 30}});
+	}
+
+	/** The tiers that the armorer sells, in the order of the villager level. Each one mirrors a vanilla chestplate trade. */
+	public static final List<String> ARMORER_TIERS = List.of("iron", "chainmail", "diamond");
+
+	/** The villager level of the armorer trade of a tier. Iron is 1, chainmail is 3 and diamond is 5. */
+	public static int armorerLevel(String tierId) {
+		return switch (tierId) {
+			case "iron" -> 1;
+			case "chainmail" -> 3;
+			case "diamond" -> 5;
+			default -> throw new IllegalArgumentException("The armorer has no trade for " + tierId);
+		};
+	}
+
+	/**
+	 * The armorer trade of a tier. It has the price, the uses and the experience of the vanilla chestplate trade of the
+	 * same villager level. The diamond armor has random enchantments, as the vanilla diamond chestplate has.
+	 */
+	public static JsonObject armorerTrade(String tierId) {
+		Tier t = tier(tierId);
+		JsonObject trade = obj("gives", stack(t), "reputation_discount", 0.2);
+		switch (tierId) {
+			case "iron" -> {
+				trade.add("wants", obj("id", "minecraft:emerald", "count", 9));
+				trade.addProperty("max_uses", 12);
+			}
+			case "chainmail" -> {
+				trade.add("wants", obj("id", "minecraft:emerald", "count", 4));
+				trade.addProperty("max_uses", 12);
+				trade.addProperty("xp", 10);
+			}
+			case "diamond" -> {
+				trade.add("wants", obj("id", "minecraft:emerald", "count", 16));
+				trade.addProperty("max_uses", 3);
+				trade.addProperty("xp", 30);
+				trade.add("given_item_modifier", array(
+					obj("type", "minecraft:enchant_with_levels", "include_additional_cost_component", true,
+						"levels", obj("type", "minecraft:uniform", "min", 5, "max", 19),
+						"options", "#minecraft:on_traded_equipment"),
+					obj("type", "minecraft:filtered",
+						"item_filter", obj("items", t.base(), "predicates",
+							obj("minecraft:enchantments", array(new JsonObject()))),
+						"on_fail", obj("type", "minecraft:discard"))));
+			}
+			default -> throw new IllegalArgumentException("The armorer has no trade for " + tierId);
+		}
+		return trade;
+	}
+
 	/** A pool of one roll. A null levels value leaves the armor un-enchanted. */
 	private static JsonObject enchantedPool(int emptyWeight, Object levels, Object[][] rows) {
 		JsonArray entries = array(obj("type", "minecraft:empty", "weight", emptyWeight));

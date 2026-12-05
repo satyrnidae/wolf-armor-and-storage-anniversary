@@ -5,6 +5,7 @@
 // - The four common and rare reward tables of the trial chambers. The ominous tables have enchantments.
 // - The village armorer chests, with iron and golden armor at enchantment level 15.
 // - The village tannery chests, with leather armor.
+// - The woodland mansion chests, with diamond armor.
 // - The ruined portal chests, with golden armor at enchantment level 15.
 // - The end city chests, with diamond armor at enchantment levels 30 to 39.
 // - The bastion treasure chests, with golden armor at enchantment levels 30 to 39.
@@ -53,6 +54,8 @@ public final class DungeonLoot {
 				json = WolfTiers.campCommonPool();
 			} else if (key.equals(BuiltInLootTables.ABANDONED_CAMP_SECRET_CHEST)) {
 				json = WolfTiers.campSecretPool();
+			} else if (key.equals(BuiltInLootTables.WOODLAND_MANSION)) {
+				json = WolfTiers.mansionPool();
 			} else if (key.equals(BuiltInLootTables.RUINED_PORTAL)) {
 				json = WolfTiers.ruinedPortalPool();
 			} else if (key.equals(BuiltInLootTables.VILLAGE_TANNERY)) {

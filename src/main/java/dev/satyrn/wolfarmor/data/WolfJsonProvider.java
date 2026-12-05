@@ -60,6 +60,20 @@ public final class WolfJsonProvider implements DataProvider {
 		this.save(cache, saves, data, "recipe", "minecraft", "netherite_horse_armor_smithing",
 			WolfTiers.netheriteSmithing());
 
+		// The armorer sells iron, chainmail and diamond wolf armor. Each trade sits in the tag of its villager level.
+		for (int level = 1; level <= 5; level += 2) {
+			List<String> trades = new ArrayList<>();
+			for (String tierId : WolfTiers.ARMORER_TIERS) {
+				if (WolfTiers.armorerLevel(tierId) == level) {
+					String path = "armorer/" + level + "/emerald_" + tierId + "_wolf_armor";
+					this.save(cache, saves, data, "villager_trade", "wolfarmor", path, WolfTiers.armorerTrade(tierId));
+					trades.add("wolfarmor:" + path);
+				}
+			}
+			this.save(cache, saves, data, "tags/villager_trade", "minecraft", "armorer/level_" + level,
+				tag(trades.toArray(String[]::new)));
+		}
+
 		this.save(cache, saves, data, "tags/item", "wolfarmor", "wolf_armor", tag(
 			"minecraft:wolf_armor", "minecraft:leather_horse_armor", "minecraft:copper_horse_armor",
 			"minecraft:iron_horse_armor", "minecraft:golden_horse_armor", "minecraft:diamond_horse_armor",
