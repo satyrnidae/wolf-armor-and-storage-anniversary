@@ -2,6 +2,14 @@
   "sources": [
     {
       "type": "minecraft:single",
+      "resource": "wolfarmor:entity/wolf/chest"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "wolfarmor:entity/wolf/ender_chest"
+    },
+    {
+      "type": "minecraft:single",
       "resource": "wolfarmor:entity/wolf/mangudai/skeleton_baby"
     },
     {

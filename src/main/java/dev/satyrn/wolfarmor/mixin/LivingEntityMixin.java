@@ -27,6 +27,7 @@ public abstract class LivingEntityMixin {
 		CallbackInfo ci) {
 		if ((Object) this instanceof Wolf wolf) {
 			WolfStorage.dropAll(wolf, level);
+			WolfStorage.dropEnderChest(wolf, level);
 		}
 	}
 

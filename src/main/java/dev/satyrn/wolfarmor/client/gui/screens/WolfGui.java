@@ -2,12 +2,16 @@
 // open-screen packet has that id, the client builds the wolf menu and screen itself, the way MenuScreens.create does.
 package dev.satyrn.wolfarmor.client.gui.screens;
 
+import dev.satyrn.wolfarmor.client.gui.screens.inventory.WolfEnderScreen;
 import dev.satyrn.wolfarmor.client.gui.screens.inventory.WolfScreen;
 import dev.satyrn.wolfarmor.client.multiplayer.ClientChestStore;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfChestKind;
+import dev.satyrn.wolfarmor.world.inventory.WolfEnderMenu;
 import dev.satyrn.wolfarmor.world.inventory.WolfMenu;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.MenuType;
 
@@ -20,6 +24,7 @@ public final class WolfGui {
 
 	private static int pendingFood = -1;
 	private static int pendingAbsorption;
+	private static int pendingKind;
 
 	private static SimpleContainerData clientStats(int food, int absorption) {
 		SimpleContainerData stats = new SimpleContainerData(3);
@@ -29,7 +34,8 @@ public final class WolfGui {
 		return stats;
 	}
 
-	public static void expect(int containerId, int wolfId, int food, int absorption) {
+	public static void expect(int containerId, int wolfId, int food, int absorption, int kind) {
+		pendingKind = kind;
 		pendingFood = food;
 		pendingAbsorption = absorption;
 		pendingContainerId = containerId;
@@ -44,17 +50,27 @@ public final class WolfGui {
 
 	/** True if this open-screen packet is for the wolf screen. It opens the screen and the caller cancels the packet. */
 	public static boolean tryOpen(Minecraft minecraft, int containerId, MenuType<?> type, Component title) {
-		if (containerId != pendingContainerId || type != MenuType.GENERIC_9x1 || minecraft.player == null) {
+		boolean ender = pendingKind == WolfChestKind.ENDER.code();
+		if (containerId != pendingContainerId || minecraft.player == null
+			|| type != (ender ? MenuType.GENERIC_9x6 : MenuType.GENERIC_9x1)) {
 			return false;
 		}
 		pendingContainerId = -1;
 		int wolfId = pendingWolfId;
-		WolfMenu menu = new WolfMenu(type, containerId, minecraft.player.getInventory(),
+		Inventory inventory = minecraft.player.getInventory();
+		if (ender) {
+			WolfEnderMenu menu = new WolfEnderMenu(type, containerId, inventory,
+				new SimpleContainer(WolfEnderMenu.ENDER_SLOTS), new SimpleContainer(WolfMenu.GEAR_SLOTS),
+				clientStats(pendingFood, pendingAbsorption));
+			minecraft.player.containerMenu = menu;
+			minecraft.gui.setScreen(new WolfEnderScreen(menu, inventory, title, wolfId));
+			return true;
+		}
+		WolfMenu menu = new WolfMenu(type, containerId, inventory,
 			new SimpleContainer(WolfMenu.CHEST_SLOTS), new SimpleContainer(WolfMenu.GEAR_SLOTS),
 			() -> ClientChestStore.has(wolfId), clientStats(pendingFood, pendingAbsorption));
-		WolfScreen screen = new WolfScreen(menu, minecraft.player.getInventory(), title, wolfId);
 		minecraft.player.containerMenu = menu;
-		minecraft.gui.setScreen(screen);
+		minecraft.gui.setScreen(new WolfScreen(menu, inventory, title, wolfId));
 		return true;
 	}
 }

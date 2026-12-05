@@ -55,9 +55,9 @@ public final class Mangudai {
 	/** The check of the source and the ammo runs each 20 ticks, and at once when the chest changes. */
 	private static final int CHECK_TICKS = 20;
 	/** The rider stays about this many ticks after the target clears, in case the wolf picks a new target. */
-	private static final int GRACE_TICKS = 40;
+	private static final int GRACE_TICKS = 100;
 	/** The wait changes by up to this many ticks, up or down, each time. */
-	private static final int GRACE_SPREAD = 5;
+	private static final int GRACE_SPREAD = 20;
 	/** The rider waits this long after it appears before its first draw. */
 	private static final int APPEAR_TICKS = 10;
 	/** A protected entity is hit if the line of a shot passes within this many blocks of its box. */
