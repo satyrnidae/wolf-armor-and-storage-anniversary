@@ -12,6 +12,9 @@ public interface MobAccessor {
 	@Accessor("goalSelector")
 	GoalSelector wolfarmor$goalSelector();
 
+	@Accessor("targetSelector")
+	GoalSelector wolfarmor$targetSelector();
+
 	@Accessor("moveControl")
 	void wolfarmor$setMoveControl(MoveControl control);
 }
