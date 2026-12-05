@@ -79,11 +79,15 @@ class WolfEnchantedPoolTest {
 	}
 
 	@Test
-	void rareVaultPoolsHoldTheRequestedTiersAndEnchantInTheBandOfTheVaultGear() {
-		assertEquals(List.of("diamond"), tiersOf(WolfTiers.vaultRarePool()));
-		assertEquals(List.of("diamond"), tiersOf(WolfTiers.vaultOminousRarePool()));
-		assertEquals(List.of(5, 15), levelBand(WolfTiers.vaultRarePool()));
-		assertEquals(List.of(10, 20), levelBand(WolfTiers.vaultOminousRarePool()));
+	void rareVaultEntriesAreDiamondAndEnchantInTheBandOfTheVaultGear() {
+		JsonObject rare = WolfTiers.obj("entries", WolfTiers.array(WolfTiers.vaultRareEntry()));
+		JsonObject ominous = WolfTiers.obj("entries", WolfTiers.array(WolfTiers.vaultOminousRareEntry()));
+		assertEquals(List.of("diamond"), tiersOf(rare));
+		assertEquals(List.of("diamond"), tiersOf(ominous));
+		assertEquals(List.of(5, 15), levelBand(rare));
+		assertEquals(List.of(10, 20), levelBand(ominous));
+		assertEquals(2, WolfTiers.vaultRareEntry().get("weight").getAsInt());
+		assertEquals(3, WolfTiers.vaultOminousRareEntry().get("weight").getAsInt());
 	}
 
 	@Test
@@ -143,6 +147,7 @@ class WolfEnchantedPoolTest {
 	@Test
 	void armorerTradesMirrorTheVanillaChestplateTrades() {
 		assertEquals(List.of(1, 3, 5), WolfTiers.ARMORER_TIERS.stream().map(WolfTiers::armorerLevel).toList());
+		assertEquals(List.of("chainmail", "iron", "diamond"), WolfTiers.ARMORER_TIERS);
 		assertEquals(9, WolfTiers.armorerTrade("iron").getAsJsonObject("wants").get("count").getAsInt());
 		assertEquals(4, WolfTiers.armorerTrade("chainmail").getAsJsonObject("wants").get("count").getAsInt());
 		JsonObject diamond = WolfTiers.armorerTrade("diamond");

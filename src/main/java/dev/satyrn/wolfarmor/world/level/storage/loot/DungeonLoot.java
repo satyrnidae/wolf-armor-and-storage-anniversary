@@ -3,7 +3,8 @@
 // - The dungeon chests.
 // - The corridor and crossing chests of the stronghold. The armor has enchantments.
 // - The nether fortress chests. The armor has no enchantments, as no other item in that table has.
-// - The two rare reward tables of the trial chambers. The ominous table has enchantments.
+// - The two rare reward tables of the trial chambers. The armor is an entry of the vanilla pool, so a roll gives one
+//   item. The ominous table has higher enchantment levels.
 // - The village armorer chests, with iron and golden armor at enchantment level 15.
 // - The village tannery chests, with leather armor.
 // - The woodland mansion chests, with diamond armor.
@@ -24,13 +25,49 @@ import com.google.gson.JsonObject;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootPool;
+import net.minecraft.world.level.storage.loot.entries.LootPoolEntries;
+import net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer;
 
 public final class DungeonLoot {
 	private DungeonLoot() {
 	}
 
+	/** An entry of the game that a pool builder takes as it is. */
+	private static final class FixedEntry extends LootPoolEntryContainer.Builder<FixedEntry> {
+		private final LootPoolEntryContainer container;
+
+		FixedEntry(LootPoolEntryContainer container) {
+			this.container = container;
+		}
+
+		@Override
+		protected FixedEntry getThis() {
+			return this;
+		}
+
+		@Override
+		public LootPoolEntryContainer build() {
+			return this.container;
+		}
+	}
+
 	public static void register() {
 		LootTableEvents.MODIFY.register((key, table, source, registries) -> {
+			JsonObject entry = null;
+			if (key.equals(BuiltInLootTables.TRIAL_CHAMBERS_REWARD_RARE)) {
+				entry = WolfTiers.vaultRareEntry();
+			} else if (key.equals(BuiltInLootTables.TRIAL_CHAMBERS_REWARD_OMINOUS_RARE)) {
+				entry = WolfTiers.vaultOminousRareEntry();
+			}
+			if (entry != null) {
+				// A vault gives the items of one pool, one for each roll. An entry in that pool makes the armor one of
+				// the possible items. A new pool would give the armor in addition to the vanilla item.
+				LootPoolEntries.CODEC.parse(registries.createSerializationContext(JsonOps.INSTANCE), entry)
+					.ifError(error -> WolfArmorMod.LOGGER.warn("Loot entry of {}: {}", key.identifier(), error.message()))
+					.result()
+					.ifPresent(container -> table.modifyPools(pool -> pool.add(new FixedEntry(container))));
+				return;
+			}
 			JsonObject json;
 			if (key.equals(BuiltInLootTables.SIMPLE_DUNGEON)) {
 				json = WolfTiers.dungeonPool();
@@ -38,10 +75,6 @@ public final class DungeonLoot {
 				json = WolfTiers.enchantedPool();
 			} else if (key.equals(BuiltInLootTables.NETHER_BRIDGE)) {
 				json = WolfTiers.netherBridgePool();
-			} else if (key.equals(BuiltInLootTables.TRIAL_CHAMBERS_REWARD_RARE)) {
-				json = WolfTiers.vaultRarePool();
-			} else if (key.equals(BuiltInLootTables.TRIAL_CHAMBERS_REWARD_OMINOUS_RARE)) {
-				json = WolfTiers.vaultOminousRarePool();
 			} else if (key.equals(BuiltInLootTables.END_CITY_TREASURE)) {
 				json = WolfTiers.endCityPool();
 			} else if (key.equals(BuiltInLootTables.BASTION_TREASURE)) {

@@ -183,19 +183,18 @@ public final class WolfTiers {
 	}
 
 	/**
-	 * The pools of the rare trial chamber vault tables. Each has 1 roll, with nothing at weight 80 and diamond armor at
-	 * 20. Diamond is the only wolf armor from trial chambers. The armor has enchantments in the band of the diamond gear
-	 * of the same table, at levels 5 to 15, and at levels 10 to 20 in the ominous pool. The common vault tables get no
-	 * wolf armor.
+	 * The entries of the rare trial chamber vault tables. DungeonLoot adds the entry to the vanilla pool, so one roll
+	 * gives one item, and the wolf armor competes with the other items. The armor has weight 2 in the rare table and 3
+	 * in the ominous table, as the vanilla gear has. Diamond is the only wolf armor from trial chambers. The armor has
+	 * enchantments in the band of the diamond gear of the same table, at levels 5 to 15, and at levels 10 to 20 in the
+	 * ominous table. The common vault tables get no wolf armor.
 	 */
-	public static JsonObject vaultRarePool() {
-		return enchantedPool(80, obj("type", "minecraft:uniform", "min", 5, "max", 15),
-			new Object[][] {{"diamond", 20}});
+	public static JsonObject vaultRareEntry() {
+		return armorEntry(tier("diamond"), 2, obj("type", "minecraft:uniform", "min", 5, "max", 15));
 	}
 
-	public static JsonObject vaultOminousRarePool() {
-		return enchantedPool(80, obj("type", "minecraft:uniform", "min", 10, "max", 20),
-			new Object[][] {{"diamond", 20}});
+	public static JsonObject vaultOminousRareEntry() {
+		return armorEntry(tier("diamond"), 3, obj("type", "minecraft:uniform", "min", 10, "max", 20));
 	}
 
 	/** The pool that the village tannery chests get. It has 1 roll, with nothing at weight 70 and leather armor at 30. */
@@ -255,13 +254,13 @@ public final class WolfTiers {
 	}
 
 	/** The tiers that the armorer sells, in the order of the villager level. Each one mirrors a vanilla chestplate trade. */
-	public static final List<String> ARMORER_TIERS = List.of("iron", "chainmail", "diamond");
+	public static final List<String> ARMORER_TIERS = List.of("chainmail", "iron", "diamond");
 
-	/** The villager level of the armorer trade of a tier. Iron is 1, chainmail is 3 and diamond is 5. */
+	/** The villager level of the armorer trade of a tier. Chainmail is 1, iron is 3 and diamond is 5. */
 	public static int armorerLevel(String tierId) {
 		return switch (tierId) {
-			case "iron" -> 1;
-			case "chainmail" -> 3;
+			case "chainmail" -> 1;
+			case "iron" -> 3;
 			case "diamond" -> 5;
 			default -> throw new IllegalArgumentException("The armorer has no trade for " + tierId);
 		};
@@ -269,7 +268,8 @@ public final class WolfTiers {
 
 	/**
 	 * The armorer trade of a tier. It has the price, the uses and the experience of the vanilla chestplate trade of the
-	 * same villager level. The diamond armor has random enchantments, as the vanilla diamond chestplate has.
+	 * same material. The villager level is not the level of that trade. The diamond armor has random enchantments, as
+	 * the vanilla diamond chestplate has.
 	 */
 	public static JsonObject armorerTrade(String tierId) {
 		Tier t = tier(tierId);
@@ -306,15 +306,19 @@ public final class WolfTiers {
 	private static JsonObject enchantedPool(int emptyWeight, Object levels, Object[][] rows) {
 		JsonArray entries = array(obj("type", "minecraft:empty", "weight", emptyWeight));
 		for (Object[] row : rows) {
-			Tier t = tier((String) row[0]);
-			JsonArray modifier = array(obj("type", "minecraft:set_components", "components", components(t)));
-			if (levels != null) {
-				modifier.add(obj("type", "minecraft:enchant_with_levels", "levels", levels,
-					"options", "#minecraft:on_random_loot"));
-			}
-			entries.add(obj("type", "minecraft:item", "name", t.base(), "weight", row[1], "modifier", modifier));
+			entries.add(armorEntry(tier((String) row[0]), row[1], levels));
 		}
 		return obj("rolls", 1, "entries", entries);
+	}
+
+	/** A loot entry of one armor stack of the tier. A null levels value leaves the armor un-enchanted. */
+	private static JsonObject armorEntry(Tier t, Object weight, Object levels) {
+		JsonArray modifier = array(obj("type", "minecraft:set_components", "components", components(t)));
+		if (levels != null) {
+			modifier.add(obj("type", "minecraft:enchant_with_levels", "levels", levels,
+				"options", "#minecraft:on_random_loot"));
+		}
+		return obj("type", "minecraft:item", "name", t.base(), "weight", weight, "modifier", modifier);
 	}
 
 	/**
