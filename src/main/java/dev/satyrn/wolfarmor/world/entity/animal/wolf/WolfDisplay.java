@@ -1,10 +1,11 @@
 // The items that a wolf shows on its body. The code finds them in all slots of the wolf. The slots are the main hand,
 // the off hand and the chest. The server finds them and sends them to the clients with the mod, because the chest stays
 // on the server. Slung: the first bow, crossbow, sword, spear or trident in the chest. Sides: the first 2 items of
-// the tag wolfarmor:chest_side_mount_items. Charm: the totem in the off hand, or the first item of the tag
-// wolfarmor:charms.
+// the tag wolfarmor:equipment/on_back/hung_from_side. Charm: the totem in the off hand, or the first item of
+// the tag wolfarmor:equipment/charms.
 package dev.satyrn.wolfarmor.world.entity.animal.wolf;
 
+import dev.satyrn.wolfarmor.tags.WolfArmorItemTags;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.component.DataComponents;
@@ -47,8 +48,8 @@ public record WolfDisplay(ItemStack slung, ItemStack side1, ItemStack side2, Ite
 		for (int i = 0; i < toolOrder.size(); i++) {
 			ItemStack stack = toolOrder.get(i);
 			// The wolf wields an axe from a hand in its mouth. It hangs from the side only when it is in the chest.
-			boolean sideTool = sideMounted(stack.is(WolfActions.CHEST_SIDE_MOUNT_ITEMS),
-				stack.is(WolfActions.VALID_MAIN_HAND_ITEMS), i >= 2);
+			boolean sideTool = sideMounted(stack.is(WolfArmorItemTags.ON_BACK_HUNG_FROM_SIDE),
+				stack.is(WolfArmorItemTags.MAIN_HAND), i >= 2);
 			// Only the chest counts for the back. The first 2 entries are the hands, where the wolf wields a sword or a spear.
 			// The rider holds its source item, so it does not lie on the back.
 			boolean riderItem = data.mangudai.present() && data.mangudai.slot == i - 2;

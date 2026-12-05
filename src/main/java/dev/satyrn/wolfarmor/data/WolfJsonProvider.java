@@ -81,23 +81,40 @@ public final class WolfJsonProvider implements DataProvider {
 				tag(trades.toArray(String[]::new)));
 		}
 
-		this.save(cache, saves, data, "tags/item", "wolfarmor", "wolf_armor", tag(
+		this.save(cache, saves, data, "tags/item", "wolfarmor", "equipment/armor", tag(
 			"minecraft:wolf_armor", "minecraft:leather_horse_armor", "minecraft:copper_horse_armor",
 			"minecraft:iron_horse_armor", "minecraft:golden_horse_armor", "minecraft:diamond_horse_armor",
 			"minecraft:netherite_horse_armor"));
-		this.save(cache, saves, data, "tags/item", "wolfarmor", "wolf_chests", tag(
+		this.save(cache, saves, data, "tags/item", "wolfarmor", "equipment/chest", tag(
 			"minecraft:chest", "minecraft:trapped_chest", "minecraft:ender_chest"));
 		// The items that the main hand slot of a wolf accepts. A data pack may add more.
-		this.save(cache, saves, data, "tags/item", "wolfarmor", "valid_main_hand_items", tag(
-			"#minecraft:axes", "#minecraft:swords", "#minecraft:spears", "minecraft:trident", "#minecraft:wolf_food"));
+		this.save(cache, saves, data, "tags/item", "wolfarmor", "equipment/main_hand", tag(
+			"#minecraft:axes", "#minecraft:swords", "#minecraft:spears", "minecraft:trident", "minecraft:mace",
+			"#minecraft:wolf_food"));
+		// How the wolf holds an item and how the item lies on its back. A data pack may add more.
+		this.save(cache, saves, data, "tags/item", "wolfarmor", "equipment/held/as_sword", tag("#minecraft:swords"));
+		this.save(cache, saves, data, "tags/item", "wolfarmor", "equipment/held/as_spear", tag("#minecraft:spears"));
+		this.save(cache, saves, data, "tags/item", "wolfarmor", "equipment/held/as_trident", tag("minecraft:trident"));
+		// How an item lies on the back of the wolf. A data pack may add more. A bow or crossbow from a mod that no tag
+		// lists lies like a bow.
+		this.save(cache, saves, data, "tags/item", "wolfarmor", "equipment/on_back/slung", tag(
+			"minecraft:bow", "#minecraft:swords", "minecraft:mace"));
+		this.save(cache, saves, data, "tags/item", "wolfarmor", "equipment/on_back/polearm", tag(
+			"#minecraft:spears", "minecraft:trident"));
+		this.save(cache, saves, data, "tags/item", "wolfarmor", "equipment/on_back/shield", tag("minecraft:shield"));
+		this.save(cache, saves, data, "tags/item", "wolfarmor", "equipment/on_back/angle_offset_slung", tag(
+			"minecraft:crossbow"));
+		// The items that the off hand slot of a wolf accepts. A data pack may add more.
+		this.save(cache, saves, data, "tags/item", "wolfarmor", "equipment/off_hand", tag(
+			"#wolfarmor:equipment/charms", "minecraft:shield"));
 		// The items that the wolf holds by the handle in its mouth, like an axe. A data pack may add more.
-		this.save(cache, saves, data, "tags/item", "wolfarmor", "handle_held_items", tag(
+		this.save(cache, saves, data, "tags/item", "wolfarmor", "equipment/held/by_handle", tag(
 			"#minecraft:axes", "#minecraft:pickaxes", "#minecraft:shovels", "#minecraft:hoes", "minecraft:mace"));
 		// The items in the chest that hang from the side of the wolf. A data pack may add more.
-		this.save(cache, saves, data, "tags/item", "wolfarmor", "chest_side_mount_items", tag(
+		this.save(cache, saves, data, "tags/item", "wolfarmor", "equipment/on_back/hung_from_side", tag(
 			"#minecraft:axes", "#minecraft:pickaxes", "#minecraft:shovels", "#minecraft:hoes"));
 		// Items that hang from the collar of a wolf. A data pack may add more.
-		this.save(cache, saves, data, "tags/item", "wolfarmor", "charms", tag(
+		this.save(cache, saves, data, "tags/item", "wolfarmor", "equipment/charms", tag(
 			"minecraft:totem_of_undying", "minecraft:bell"));
 
 		// The enchantments that a wolf armor stack accepts. WolfEnchantments reads this tag. A data pack may add more.

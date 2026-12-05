@@ -4,6 +4,7 @@
 // of the wolf, and other food gets the vanilla handling.
 package dev.satyrn.wolfarmor.world.entity.animal.wolf;
 
+import dev.satyrn.wolfarmor.tags.WolfArmorItemTags;
 import dev.satyrn.wolfarmor.advancements.WolfAdvancements;
 import dev.satyrn.wolfarmor.config.WolfConfig;
 import dev.satyrn.wolfarmor.world.inventory.WolfChest;
@@ -11,49 +12,25 @@ import dev.satyrn.wolfarmor.world.inventory.WolfEnderMenu;
 import dev.satyrn.wolfarmor.world.inventory.WolfEnderView;
 import dev.satyrn.wolfarmor.world.inventory.WolfMenu;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.world.food.FoodProperties;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.animal.wolf.Wolf;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 public final class WolfActions {
-	/** Items that attach a chest. The datapack of the mod defines the tag. */
-	public static final TagKey<Item> WOLF_CHESTS =
-		TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("wolfarmor", "wolf_chests"));
-
-	/** Items that fit the body armor slot of the wolf menu. The datapack of the mod defines the tag. */
-	public static final TagKey<Item> WOLF_ARMOR =
-		TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("wolfarmor", "wolf_armor"));
-
-	/** Items that fit the main hand slot of the wolf menu. The datapack of the mod defines the tag. */
-	public static final TagKey<Item> VALID_MAIN_HAND_ITEMS =
-		TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("wolfarmor", "valid_main_hand_items"));
-
-	/** Items that the wolf holds by the handle in its mouth, like an axe. The datapack of the mod defines the tag. */
-	public static final TagKey<Item> HANDLE_HELD_ITEMS =
-		TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("wolfarmor", "handle_held_items"));
-
-	/** Items in the chest that hang from the side of the wolf. The datapack of the mod defines the tag. */
-	public static final TagKey<Item> CHEST_SIDE_MOUNT_ITEMS =
-		TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("wolfarmor", "chest_side_mount_items"));
-
 	private WolfActions() {
 	}
 
 	/** True if the item attaches a chest. An ender chest needs the server option. */
 	public static boolean isChestItem(ItemStack stack) {
-		return stack.is(WOLF_CHESTS) && (WolfConfig.enderChests || !stack.is(Items.ENDER_CHEST));
+		return stack.is(WolfArmorItemTags.CHEST) && (WolfConfig.enderChests || !stack.is(Items.ENDER_CHEST));
 	}
 
 	/** True if the wolf is an adult wolf of this player. The code refuses tamed pups and wolves of others. */

@@ -2,6 +2,7 @@
 // pose. The render mixin calls it once for each wolf and frame, so the logic is here and not in the mixin.
 package dev.satyrn.wolfarmor.client.renderer.entity.state;
 
+import dev.satyrn.wolfarmor.tags.WolfArmorItemTags;
 import dev.satyrn.wolfarmor.client.multiplayer.ClientChestStore;
 import dev.satyrn.wolfarmor.client.multiplayer.ClientMangudaiStore;
 import dev.satyrn.wolfarmor.client.multiplayer.ClientWolfDisplay;
@@ -47,25 +48,27 @@ public final class WolfExtrasBuilder {
 		WolfDisplay display = ClientWolfDisplay.get(entity.getId());
 		// An item of the side mount tag that the main hand refuses hangs from the side of the mane. If a data pack puts
 		// it in the main hand tag, the wolf holds it in the mouth.
-		boolean hangs = WolfDisplay.sideMounted(mainHand.is(WolfActions.CHEST_SIDE_MOUNT_ITEMS),
-			mainHand.is(WolfActions.VALID_MAIN_HAND_ITEMS), false);
+		boolean hangs = WolfDisplay.sideMounted(mainHand.is(WolfArmorItemTags.ON_BACK_HUNG_FROM_SIDE),
+			mainHand.is(WolfArmorItemTags.MAIN_HAND), false);
 		ItemStack shown = WolfGear.isBackItem(mainHand) || hangs ? ItemStack.EMPTY : mainHand;
 		ItemStackRenderState slung = new ItemStackRenderState();
 		// A spear or a trident on the back uses the long held model.
-		boolean polearm = WolfGear.isPolearm(display.slung());
+		WolfGear.Back slungBack = WolfGear.back(display.slung());
+		boolean polearm = slungBack == WolfGear.Back.POLEARM;
 		resolver.updateForLiving(slung, display.slung(),
 			polearm ? ItemDisplayContext.THIRD_PERSON_RIGHT_HAND : ItemDisplayContext.GROUND, entity);
 		ItemStackRenderState hung = new ItemStackRenderState();
 		resolver.updateForLiving(hung, display.side1(), ItemDisplayContext.GROUND, entity);
 		ItemStackRenderState hung2 = new ItemStackRenderState();
 		resolver.updateForLiving(hung2, display.side2(), ItemDisplayContext.GROUND, entity);
-		boolean trident = shown.is(Items.TRIDENT);
-		boolean spear = !trident && shown.is(ItemTags.SPEARS);
+		WolfGear.Held shownHeld = WolfGear.held(shown);
+		boolean trident = shownHeld == WolfGear.Held.TRIDENT;
+		boolean spear = shownHeld == WolfGear.Held.SPEAR;
 		// A spear or a trident uses the model of the player hand, which has the pose that points the tip forward.
 		resolver.updateForLiving(held, shown,
 			spear || trident ? ItemDisplayContext.THIRD_PERSON_RIGHT_HAND : ItemDisplayContext.GROUND, entity);
 		boolean tool = shown.has(DataComponents.TOOL) || shown.has(DataComponents.WEAPON);
-		boolean axePose = usesHandlePose(shown.is(WolfActions.HANDLE_HELD_ITEMS), tool, shown.is(ItemTags.SWORDS), spear,
+		boolean axePose = usesHandlePose(shown.is(WolfArmorItemTags.HELD_BY_HANDLE), tool, shownHeld == WolfGear.Held.SWORD, spear,
 			trident);
 
 		ItemStackRenderState shield = new ItemStackRenderState();
@@ -96,9 +99,8 @@ public final class WolfExtrasBuilder {
 		}
 
 		return new WolfExtras(hasChest, held, shield, totem, swing[0], swing[1], tool, spear, trident,
-				axePose, hung, hung2, entity.isLeftHanded(), slung,
-				display.slung().is(Items.CROSSBOW),
-			spear ? WolfPlacement.jab(entity.getSwingAnimation(partialTicks)) : 0.0F, rider, polearm,
+				axePose, hung, hung2, entity.isLeftHanded(), slung, slungBack,
+			spear ? WolfPlacement.jab(entity.getSwingAnimation(partialTicks)) : 0.0F, rider,
 			hasChest && ClientChestStore.isEnder(entity.getId()));
 	}
 }

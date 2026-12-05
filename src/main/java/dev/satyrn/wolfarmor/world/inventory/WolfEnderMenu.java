@@ -4,6 +4,7 @@
 // the same class, so the slot packets of the server fit the client.
 package dev.satyrn.wolfarmor.world.inventory;
 
+import dev.satyrn.wolfarmor.tags.WolfArmorItemTags;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfActions;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.Container;
@@ -52,7 +53,7 @@ public class WolfEnderMenu extends AbstractContainerMenu implements WolfStatsMen
 
 			@Override
 			public boolean mayPlace(ItemStack stack) {
-				return stack.is(WolfActions.WOLF_ARMOR);
+				return stack.is(WolfArmorItemTags.ARMOR);
 			}
 
 			@Override
@@ -132,7 +133,7 @@ public class WolfEnderMenu extends AbstractContainerMenu implements WolfStatsMen
 			if (!this.moveItemStackTo(stack, PLAYER_START, GEAR_START, true)) {
 				return ItemStack.EMPTY;
 			}
-		} else if (stack.is(WolfActions.WOLF_ARMOR) && !this.slots.get(GEAR_START).hasItem()) {
+		} else if (stack.is(WolfArmorItemTags.ARMOR) && !this.slots.get(GEAR_START).hasItem()) {
 			if (!this.moveItemStackTo(stack, GEAR_START, GEAR_START + 1, false)) {
 				return ItemStack.EMPTY;
 			}

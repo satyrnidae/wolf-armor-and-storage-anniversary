@@ -2,6 +2,7 @@
 // has no game state.
 package dev.satyrn.wolfarmor.world.inventory;
 
+import dev.satyrn.wolfarmor.tags.WolfArmorItemTags;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfActions;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfGear;
 import net.minecraft.core.component.DataComponents;
@@ -13,12 +14,12 @@ public final class WolfGearRules {
 	}
 
 	/**
-	 * True if the stack is in the tag wolfarmor:valid_main_hand_items. The tag holds axes, swords, spears, tridents and
-	 * wolf food. A data pack may add more. A bow and a crossbow never fit. They live in the chest, where the rider of
-	 * Mangudai uses them.
+	 * True if the stack is in the tag wolfarmor:equipment/main_hand. The tag holds axes, swords, spears, tridents
+	 * and wolf food. A data pack may add more. A bow and a crossbow never fit. They live in the chest, where the rider
+	 * of Mangudai uses them.
 	 */
 	public static boolean fitsMainHand(ItemStack stack) {
-		return fitsMainHand(WolfGear.isLauncher(stack), stack.is(WolfActions.VALID_MAIN_HAND_ITEMS));
+		return fitsMainHand(WolfGear.isLauncher(stack), stack.is(WolfArmorItemTags.MAIN_HAND));
 	}
 
 	/** The main hand rule on plain flags. */
@@ -31,8 +32,17 @@ public final class WolfGearRules {
 		return stack.is(ItemTags.WOLF_FOOD) || stack.has(DataComponents.FOOD);
 	}
 
-	/** True if the stack is a totem or a shield, found by component. A modded item with the component also fits. */
+	/**
+	 * True if the stack is in the tag wolfarmor:equipment/off_hand, which holds charms and shields. A totem or a
+	 * shield that a mod adds also fits, found by component.
+	 */
 	public static boolean fitsOffhand(ItemStack stack) {
-		return !WolfGear.isLauncher(stack) && (WolfGear.isBackItem(stack) || stack.has(DataComponents.DEATH_PROTECTION));
+		return fitsOffhand(WolfGear.isLauncher(stack), stack.is(WolfArmorItemTags.OFF_HAND),
+			WolfGear.isBackItem(stack) || stack.has(DataComponents.DEATH_PROTECTION));
+	}
+
+	/** The off hand rule on plain flags. */
+	static boolean fitsOffhand(boolean launcher, boolean inTag, boolean byComponent) {
+		return !launcher && (inTag || byComponent);
 	}
 }
