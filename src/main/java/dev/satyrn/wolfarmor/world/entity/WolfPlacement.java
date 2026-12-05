@@ -248,7 +248,7 @@ public final class WolfPlacement {
 	/** The turn in degrees about the long axis of the polearm. */
 	public static final float POLEARM_ROLL = 90.0F;
 
-	/** A spear or a trident that lies along the back. It uses the held model. */
+	/** An item that lies along the back, like a spear or a trident. It uses the held model. */
 	public static Matrix4f slungPolearm(final boolean sitting) {
 		return finish(body(sitting).translate(POLEARM_X, POLEARM_Y, POLEARM_Z).rotateX(rad(-SLUNG_PITCH))
 			.rotateZ(rad(POLEARM_TURN)).scale(POLEARM_SCALE).rotateY(rad(POLEARM_ROLL)));
