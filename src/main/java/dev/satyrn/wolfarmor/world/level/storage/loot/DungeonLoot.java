@@ -9,6 +9,7 @@
 // - The end city chests, with diamond armor at enchantment levels 30 to 39.
 // - The bastion treasure chests, with golden armor at enchantment levels 30 to 39.
 // - The ancient city chests, with diamond armor at enchantment level 20.
+// - The abandoned camp common chests, with leather armor, and the secret chests, with leather armor at level 10.
 // WolfTiers and MangudaiJson define the pools. This class reads them with the loot pool codec. It replaces the raycast
 // of the datapack that searched for the chest after the game filled it.
 package dev.satyrn.wolfarmor.world.level.storage.loot;
@@ -48,6 +49,10 @@ public final class DungeonLoot {
 				json = WolfTiers.bastionTreasurePool();
 			} else if (key.equals(BuiltInLootTables.ANCIENT_CITY)) {
 				json = WolfTiers.ancientCityPool();
+			} else if (key.equals(BuiltInLootTables.ABANDONED_CAMP_COMMON_CHEST)) {
+				json = WolfTiers.campCommonPool();
+			} else if (key.equals(BuiltInLootTables.ABANDONED_CAMP_SECRET_CHEST)) {
+				json = WolfTiers.campSecretPool();
 			} else if (key.equals(BuiltInLootTables.RUINED_PORTAL)) {
 				json = WolfTiers.ruinedPortalPool();
 			} else if (key.equals(BuiltInLootTables.VILLAGE_TANNERY)) {

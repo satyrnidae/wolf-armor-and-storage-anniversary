@@ -238,6 +238,16 @@ public final class WolfTiers {
 		return enchantedPool(70, 20, new Object[][] {{"diamond", 30}});
 	}
 
+	/** The pool that the common chests of an abandoned camp get. It has 1 roll, with nothing at 70 and leather at 30. */
+	public static JsonObject campCommonPool() {
+		return enchantedPool(70, null, new Object[][] {{"leather", 30}});
+	}
+
+	/** The pool that the secret chests of an abandoned camp get. It has 1 roll, with nothing at 60 and leather at 40. */
+	public static JsonObject campSecretPool() {
+		return enchantedPool(60, 10, new Object[][] {{"leather", 40}});
+	}
+
 	/** A pool of one roll. A null levels value leaves the armor un-enchanted. */
 	private static JsonObject enchantedPool(int emptyWeight, Object levels, Object[][] rows) {
 		JsonArray entries = array(obj("type", "minecraft:empty", "weight", emptyWeight));

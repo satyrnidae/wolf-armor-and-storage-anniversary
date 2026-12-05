@@ -113,6 +113,20 @@ class WolfEnchantedPoolTest {
 	}
 
 	@Test
+	void campPoolsHoldLeatherAndEnchantOnlyInTheSecretChest() {
+		assertEquals(List.of("leather"), tiersOf(WolfTiers.campCommonPool()));
+		assertEquals(List.of("leather"), tiersOf(WolfTiers.campSecretPool()));
+		assertFalse(enchants(WolfTiers.campCommonPool()));
+		assertTrue(enchants(WolfTiers.campSecretPool()));
+		for (var entry : WolfTiers.campSecretPool().getAsJsonArray("entries")) {
+			var modifier = entry.getAsJsonObject().getAsJsonArray("modifier");
+			if (modifier != null) {
+				assertEquals(10, modifier.get(1).getAsJsonObject().get("levels").getAsInt());
+			}
+		}
+	}
+
+	@Test
 	void tanneryPoolHasUnenchantedLeatherOnly() {
 		assertEquals(List.of("leather"), tiersOf(WolfTiers.tanneryPool()));
 		assertFalse(enchants(WolfTiers.tanneryPool()));
