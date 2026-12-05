@@ -89,6 +89,7 @@ ee2faa6744ade89df1ee0c3ce6fa777b76f1763d data/wolfarmor/loot_table/item/netherit
 71bbba71018fc380d7da9828a074fd103a7319a1 data/wolfarmor/recipe/leather_wolf_armor.json
 e459d315d9f533b748e819eea1ff7bfc6ed2b85b data/wolfarmor/tags/enchantment/exclusive_set/mangudai.json
 91f9d6f54d8087e34cb3d6d84c3c6150052080d8 data/wolfarmor/tags/enchantment/wolf_armor.json
+1f95bea1b4bddd53506530dfe9962dbd95dbd044 data/wolfarmor/tags/entity_type/aggressive_wolf_ignores.json
 ff61c8b50fccf3e45101c74f9108e6e6d978401a data/wolfarmor/tags/item/charms.json
 dfe10f467bdc5ec56566087d66f7e3a22bbd13b7 data/wolfarmor/tags/item/enchantable/mangudai.json
 aa5e505c6236a08290cbc700084dd776ee3032b8 data/wolfarmor/tags/item/wolf_armor.json

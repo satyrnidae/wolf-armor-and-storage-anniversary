@@ -91,6 +91,11 @@ public final class WolfJsonProvider implements DataProvider {
 		this.save(cache, saves, data, "tags/item", "wolfarmor", "charms", tag(
 			"minecraft:totem_of_undying", "minecraft:bell"));
 
+		// Hostile mobs that an aggressive wolf does not scan for, because it cannot win. A command, an attack on the owner
+		// and an attack on the wolf still make the wolf fight. A data pack may add more.
+		this.save(cache, saves, data, "tags/entity_type", "wolfarmor", "aggressive_wolf_ignores", tag(
+			"minecraft:warden", "minecraft:wither", "minecraft:ender_dragon", "minecraft:elder_guardian"));
+
 		// The enchantments that a wolf armor stack accepts. WolfEnchantments reads this tag. A data pack may add more.
 		this.save(cache, saves, data, "tags/enchantment", "wolfarmor", "wolf_armor", wolfArmorEnchantments());
 

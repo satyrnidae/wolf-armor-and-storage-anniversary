@@ -1,6 +1,10 @@
 # Wolf personalities
 
-Status: deferred. Do not implement without direction. Scope: server code, and a way for the player to set the personality.
+Status: implemented for the server (issue 3). The player sets it with `/wolfarmor personality <value>`. The option
+`personalities` in `config/wolfarmor.json` turns it off. The stats panel, the screen button and the name display are
+not done. The reason `OWNER_HURT` of the target section is not used. `OWNER_HURT_BY` is owner protection, and `COMMAND`
+is the owner attack. The filter infers the reason, so no vanilla goal changes. Timid and cautious wolves never target a
+skeleton, so the code does not remove the vanilla skeleton goal.
 
 ## Goal
 
@@ -135,6 +139,8 @@ Open question. The options:
   passive mob, a player, a tiny slime (refused for gallant only) and a tiny magma cube (not refused).
 - An aggressive wolf refuses a calm zombified piglin for `PROXIMITY` and accepts an angry one. It accepts a calm one
   for `COMMAND` and for `HURT_BY`.
+- An aggressive wolf refuses a target in the tag `wolfarmor:aggressive_wolf_ignores` for `PROXIMITY` only. The tag
+  holds the warden, the wither, the ender dragon and the elder guardian.
 - `WolfPersonality.rank`: a gallant wolf ranks a mob that targets the owner above a mob that targets the wolf. An
   aggressive wolf ranks them the other way. Both rank a mob with no target last, and gallant refuses it.
 - Save and load of the personality in `WolfData`.

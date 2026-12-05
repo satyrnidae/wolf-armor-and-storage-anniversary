@@ -34,6 +34,9 @@ public final class WolfConfig {
 	/** A wolf with a Mangudai item gets a rider that shoots at its target. */
 	public static boolean mangudai = true;
 
+	/** A tamed adult wolf has a personality that changes its fights. If false, every wolf is normal. */
+	public static boolean personalities = true;
+
 	/** A wolf accepts an ender chest. A wolf that already has one keeps it if this is false. */
 	public static boolean enderChests = true;
 
@@ -55,6 +58,8 @@ public final class WolfConfig {
 				boolean newHowl = bool(json, "howl", howl);
 				boolean newDisplayEntities = bool(json, "display_entities", displayEntities);
 				boolean newMangudai = bool(json, "mangudai", mangudai);
+				boolean newPersonalities = bool(json, "personalities", personalities);
+				personalities = newPersonalities;
 				boolean newEnderChests = bool(json, "ender_chests", enderChests);
 				hunger = newHunger;
 				autoEat = newAutoEat;
@@ -71,6 +76,7 @@ public final class WolfConfig {
 			}
 		}
 		JsonObject out = new JsonObject();
+		out.addProperty("personalities", personalities);
 		out.addProperty("hunger", hunger);
 		out.addProperty("auto_eat", autoEat);
 		out.addProperty("starvation", starvation);
