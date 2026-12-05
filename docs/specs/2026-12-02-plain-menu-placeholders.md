@@ -8,7 +8,7 @@ A client without the mod shows a plain chest menu. This spec replaces the 9x1 an
 Placeholder items cover every unused slot, so the menu looks like the wolf screen of the modded client.
 The player cannot take a placeholder.
 
-Reference mockup: `assets/wolfarmor/textures/gui/mockup/wolfarmor_unmodded.png` (not used at run time).
+Reference mockup: `docs/mockups/wolf-chest/wolfarmor_unmodded.png` (not used at run time).
 
 ## Layout
 

@@ -13,6 +13,7 @@ import dev.satyrn.wolfarmor.world.entity.animal.wolf.mangudai.Mangudai;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.mangudai.MangudaiKind;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.mangudai.MangudaiState;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.mangudai.MangudaiTiming;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfChestKind;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfData;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfDisplay;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfGear;
@@ -320,9 +321,10 @@ public final class DisplayRig {
 			map.put(Slot.CHARM, new Desired(display.charm(), ItemDisplayContext.GROUND, WolfPlacement.charm(sitting)));
 		}
 		if (data.chest) {
-			map.put(Slot.CHEST_LEFT, new Desired(pack("wolf_chest_left"), ItemDisplayContext.NONE,
+			String chest = WolfChestKind.of(data) == WolfChestKind.ENDER ? "wolf_ender_chest" : "wolf_chest";
+			map.put(Slot.CHEST_LEFT, new Desired(pack(chest + "_left"), ItemDisplayContext.NONE,
 				WolfPlacement.chestPack(sitting, true)));
-			map.put(Slot.CHEST_RIGHT, new Desired(pack("wolf_chest_right"), ItemDisplayContext.NONE,
+			map.put(Slot.CHEST_RIGHT, new Desired(pack(chest + "_right"), ItemDisplayContext.NONE,
 				WolfPlacement.chestPack(sitting, false)));
 		}
 		this.rider(wolf, data, map);

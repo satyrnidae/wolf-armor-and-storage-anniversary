@@ -84,6 +84,7 @@ public final class WolfExtrasBuilder {
 		return new WolfExtras(hasChest, held, shield, totem, swing[0], swing[1], tool, spear, trident,
 				shown.is(ItemTags.AXES) || shown.is(Items.MACE), hung, hung2, entity.isLeftHanded(), slung,
 				display.slung().is(Items.CROSSBOW),
-			spear ? WolfPlacement.jab(entity.getSwingAnimation(partialTicks)) : 0.0F, rider, polearm);
+			spear ? WolfPlacement.jab(entity.getSwingAnimation(partialTicks)) : 0.0F, rider, polearm,
+			hasChest && ClientChestStore.isEnder(entity.getId()));
 	}
 }
