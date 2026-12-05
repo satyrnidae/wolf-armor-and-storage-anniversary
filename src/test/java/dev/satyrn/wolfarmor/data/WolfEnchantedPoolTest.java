@@ -79,6 +79,17 @@ class WolfEnchantedPoolTest {
 	}
 
 	@Test
+	void ruinedPortalPoolHasGoldenAtLevel15() {
+		assertEquals(List.of("golden"), tiersOf(WolfTiers.ruinedPortalPool()));
+		for (var entry : WolfTiers.ruinedPortalPool().getAsJsonArray("entries")) {
+			var modifier = entry.getAsJsonObject().getAsJsonArray("modifier");
+			if (modifier != null) {
+				assertEquals(15, modifier.get(1).getAsJsonObject().get("levels").getAsInt());
+			}
+		}
+	}
+
+	@Test
 	void tanneryPoolHasUnenchantedLeatherOnly() {
 		assertEquals(List.of("leather"), tiersOf(WolfTiers.tanneryPool()));
 		assertFalse(enchants(WolfTiers.tanneryPool()));

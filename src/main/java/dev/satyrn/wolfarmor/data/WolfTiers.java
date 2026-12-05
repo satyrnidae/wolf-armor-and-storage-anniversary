@@ -210,6 +210,11 @@ public final class WolfTiers {
 		return enchantedPool(70, null, new Object[][] {{"leather", 30}});
 	}
 
+	/** The pool that the ruined portal chests get. It has 1 roll, with nothing at weight 60 and golden armor at 40. */
+	public static JsonObject ruinedPortalPool() {
+		return enchantedPool(60, 15, new Object[][] {{"golden", 40}});
+	}
+
 	/** A pool of one roll. A null levels value leaves the armor un-enchanted. */
 	private static JsonObject enchantedPool(int emptyWeight, Object levels, Object[][] rows) {
 		JsonArray entries = array(obj("type", "minecraft:empty", "weight", emptyWeight));
