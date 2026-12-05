@@ -215,6 +215,15 @@ public final class WolfTiers {
 		return enchantedPool(60, 15, new Object[][] {{"golden", 40}});
 	}
 
+	/**
+	 * The pool that the end city chests get. It has 1 roll, with nothing at weight 60 and diamond armor at 40. The armor
+	 * gets enchantments at levels 30 to 39.
+	 */
+	public static JsonObject endCityPool() {
+		return enchantedPool(60, obj("type", "minecraft:uniform", "min", 30, "max", 39),
+			new Object[][] {{"diamond", 40}});
+	}
+
 	/** A pool of one roll. A null levels value leaves the armor un-enchanted. */
 	private static JsonObject enchantedPool(int emptyWeight, Object levels, Object[][] rows) {
 		JsonArray entries = array(obj("type", "minecraft:empty", "weight", emptyWeight));

@@ -90,6 +90,12 @@ class WolfEnchantedPoolTest {
 	}
 
 	@Test
+	void endCityPoolHasEnchantedDiamondOnly() {
+		assertEquals(List.of("diamond"), tiersOf(WolfTiers.endCityPool()));
+		assertTrue(enchants(WolfTiers.endCityPool()));
+	}
+
+	@Test
 	void tanneryPoolHasUnenchantedLeatherOnly() {
 		assertEquals(List.of("leather"), tiersOf(WolfTiers.tanneryPool()));
 		assertFalse(enchants(WolfTiers.tanneryPool()));

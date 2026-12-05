@@ -6,6 +6,7 @@
 // - The village armorer chests, with iron and golden armor at enchantment level 15.
 // - The village tannery chests, with leather armor.
 // - The ruined portal chests, with golden armor at enchantment level 15.
+// - The end city chests, with diamond armor at enchantment levels 30 to 39.
 // WolfTiers and MangudaiJson define the pools. This class reads them with the loot pool codec. It replaces the raycast
 // of the datapack that searched for the chest after the game filled it.
 package dev.satyrn.wolfarmor.world.level.storage.loot;
@@ -39,6 +40,8 @@ public final class DungeonLoot {
 				json = WolfTiers.vaultRarePool();
 			} else if (key.equals(BuiltInLootTables.TRIAL_CHAMBERS_REWARD_OMINOUS_RARE)) {
 				json = WolfTiers.vaultOminousRarePool();
+			} else if (key.equals(BuiltInLootTables.END_CITY_TREASURE)) {
+				json = WolfTiers.endCityPool();
 			} else if (key.equals(BuiltInLootTables.RUINED_PORTAL)) {
 				json = WolfTiers.ruinedPortalPool();
 			} else if (key.equals(BuiltInLootTables.VILLAGE_TANNERY)) {
