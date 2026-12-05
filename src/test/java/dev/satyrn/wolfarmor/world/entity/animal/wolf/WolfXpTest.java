@@ -9,6 +9,13 @@ import org.junit.jupiter.api.Test;
 
 class WolfXpTest {
 	@Test
+	void usedIsFalseWhenNothingRepaired() {
+		assertFalse(WolfXp.used(7, 7));
+		assertTrue(WolfXp.used(7, 3));
+		assertTrue(WolfXp.used(7, 0));
+	}
+
+	@Test
 	void wantsNeedsTameAliveAwakeAndDamagedGear() {
 		assertTrue(WolfXp.wants(true, true, false, true));
 		assertFalse(WolfXp.wants(false, true, false, true));

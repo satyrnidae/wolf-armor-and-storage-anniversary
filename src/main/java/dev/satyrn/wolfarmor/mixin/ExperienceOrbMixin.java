@@ -47,7 +47,11 @@ public abstract class ExperienceOrbMixin {
 		if (wolf == null || orb.level().isClientSide() || orb.isRemoved() || !WolfXp.touches(orb, wolf)) {
 			return;
 		}
-		WolfXp.collect(wolf, orb);
+		if (!WolfXp.collect(wolf, orb)) {
+			// The wolf does not want this orb now. The orb searches again on its next search tick.
+			wolfarmor$wolf = null;
+			return;
+		}
 		if (--count <= 0) {
 			orb.discard();
 		}

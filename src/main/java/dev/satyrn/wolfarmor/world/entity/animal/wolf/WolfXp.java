@@ -224,17 +224,25 @@ public final class WolfXp {
 		return level.getServer().getPlayerList().getPlayer(owner.getUUID());
 	}
 
+	/** True if the repair used some of the amount. A wolf that used nothing must not take the orb. */
+	public static boolean used(int amount, int remainder) {
+		return remainder < amount;
+	}
+
 	/**
-	 * One pickup of one orb of a stack. The wolf shows the take animation and repairs its items. The owner gets the
-	 * rest,
-	 * or the rest becomes new orbs if the owner is offline. The caller lowers the count of the orb.
+	 * One pickup of one orb of a stack. The wolf repairs its items, then shows the take animation. The owner gets the
+	 * rest, or the rest becomes new orbs if the owner is offline. Returns false and changes nothing if the wolf does not
+	 * want orbs or if the repair uses none of the orb. The caller lowers the count of the orb only after a true result.
 	 */
-	public static void collect(Wolf wolf, ExperienceOrb orb) {
-		if (!(wolf.level() instanceof ServerLevel level)) {
-			return;
+	public static boolean collect(Wolf wolf, ExperienceOrb orb) {
+		if (!(wolf.level() instanceof ServerLevel level) || !wants(wolf)) {
+			return false;
+		}
+		int remainder = absorb(wolf, orb.getValue());
+		if (!used(orb.getValue(), remainder)) {
+			return false;
 		}
 		wolf.take(orb, 1);
-		int remainder = absorb(wolf, orb.getValue());
 		ServerPlayer owner = ownerOnline(wolf);
 		switch (route(remainder, owner != null)) {
 			case OWNER -> {
@@ -247,5 +255,6 @@ public final class WolfXp {
 			case NONE -> {
 			}
 		}
+		return true;
 	}
 }
