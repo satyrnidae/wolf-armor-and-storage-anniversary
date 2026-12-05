@@ -78,14 +78,14 @@ The rig is transient. It is not saved with the wolf.
 - Start tracking: for each non-mod player, send add-entity and set-entity-data for each used slot, in one bundle.
 - Item change or pose change: send set-entity-data for the changed entity. Add or remove entities if a slot
   fills or empties.
-- Movement: send a teleport packet for each entity when the wolf position or the body yaw changes. The entity
-  data sets `teleport_duration` to 3 ticks, so the client smooths the move.
+- Movement: each entity rides the wolf on the client, so it follows the position of the wolf. The rig sends a
+  passenger packet after the add-entity packets. A change of the body yaw sends a yaw-only teleport packet.
+  The design is in issue 6.
 - Stop tracking, wolf removed, wolf death, change of dimension, player leaves: send remove-entities.
 - The check runs in the same tick hook as `DisplaySync.tick`. A slot sends only if its state changed.
 - Entity ids come from the vanilla counter, so they never collide with real entities.
 
-Do not use passengers. A passenger follows the position of the wolf, but not the yaw. The check is to confirm this
-in the 26.3 source before the design.
+A passenger follows the position of the wolf, but not the yaw. The rig sends the yaw itself.
 
 ## Limits
 
