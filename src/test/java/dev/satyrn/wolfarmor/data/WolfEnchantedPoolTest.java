@@ -56,6 +56,18 @@ class WolfEnchantedPoolTest {
 		return tiers;
 	}
 
+	/** The minimum and the maximum of the uniform levels of the first armor entry. */
+	private static List<Integer> levelBand(JsonObject pool) {
+		for (var entry : pool.getAsJsonArray("entries")) {
+			var modifier = entry.getAsJsonObject().getAsJsonArray("modifier");
+			if (modifier != null && modifier.size() > 1) {
+				JsonObject levels = modifier.get(1).getAsJsonObject().getAsJsonObject("levels");
+				return List.of(levels.get("min").getAsInt(), levels.get("max").getAsInt());
+			}
+		}
+		return List.of();
+	}
+
 	private static boolean enchants(JsonObject pool) {
 		for (var entry : pool.getAsJsonArray("entries")) {
 			var modifier = entry.getAsJsonObject().getAsJsonArray("modifier");
@@ -67,15 +79,11 @@ class WolfEnchantedPoolTest {
 	}
 
 	@Test
-	void vaultPoolsHoldTheRequestedTiersAndEnchantOnlyWhenOminous() {
-		assertEquals(List.of("leather", "copper", "chainmail"), tiersOf(WolfTiers.vaultCommonPool()));
-		assertEquals(List.of("leather", "copper", "chainmail"), tiersOf(WolfTiers.vaultOminousCommonPool()));
-		assertEquals(List.of("golden", "iron", "diamond"), tiersOf(WolfTiers.vaultRarePool()));
-		assertEquals(List.of("golden", "iron", "diamond"), tiersOf(WolfTiers.vaultOminousRarePool()));
-		assertFalse(enchants(WolfTiers.vaultCommonPool()));
-		assertFalse(enchants(WolfTiers.vaultRarePool()));
-		assertTrue(enchants(WolfTiers.vaultOminousCommonPool()));
-		assertTrue(enchants(WolfTiers.vaultOminousRarePool()));
+	void rareVaultPoolsHoldTheRequestedTiersAndEnchantInTheBandOfTheVaultGear() {
+		assertEquals(List.of("copper", "golden", "iron", "diamond"), tiersOf(WolfTiers.vaultRarePool()));
+		assertEquals(List.of("copper", "golden", "iron", "diamond"), tiersOf(WolfTiers.vaultOminousRarePool()));
+		assertEquals(List.of(5, 15), levelBand(WolfTiers.vaultRarePool()));
+		assertEquals(List.of(10, 20), levelBand(WolfTiers.vaultOminousRarePool()));
 	}
 
 	@Test

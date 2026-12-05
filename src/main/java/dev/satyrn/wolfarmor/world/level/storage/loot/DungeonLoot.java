@@ -3,7 +3,7 @@
 // - The dungeon chests.
 // - The corridor and crossing chests of the stronghold. The armor has enchantments.
 // - The nether fortress chests. The armor has no enchantments, as no other item in that table has.
-// - The four common and rare reward tables of the trial chambers. The ominous tables have enchantments.
+// - The two rare reward tables of the trial chambers. The ominous table has enchantments.
 // - The village armorer chests, with iron and golden armor at enchantment level 15.
 // - The village tannery chests, with leather armor.
 // - The woodland mansion chests, with diamond armor.
@@ -38,10 +38,6 @@ public final class DungeonLoot {
 				json = WolfTiers.enchantedPool();
 			} else if (key.equals(BuiltInLootTables.NETHER_BRIDGE)) {
 				json = WolfTiers.netherBridgePool();
-			} else if (key.equals(BuiltInLootTables.TRIAL_CHAMBERS_REWARD_COMMON)) {
-				json = WolfTiers.vaultCommonPool();
-			} else if (key.equals(BuiltInLootTables.TRIAL_CHAMBERS_REWARD_OMINOUS_COMMON)) {
-				json = WolfTiers.vaultOminousCommonPool();
 			} else if (key.equals(BuiltInLootTables.TRIAL_CHAMBERS_REWARD_RARE)) {
 				json = WolfTiers.vaultRarePool();
 			} else if (key.equals(BuiltInLootTables.TRIAL_CHAMBERS_REWARD_OMINOUS_RARE)) {

@@ -2,8 +2,8 @@
 // generators and the runtime code read the same table, so the code defines a stack once. Defense, toughness and
 // knockback mirror WolfArmorItem.java. Defense is the sum of the four player slots. Toughness and knockback resistance
 // are 4 times that sum. A tier uses a vanilla base item. Leather uses leather horse armor, the dyeable one. Nothing
-// else is in #dyeable, so the player cannot dye anything else. Chainmail has no recipe, it comes only from trial chamber
-// vaults, and it uses iron horse armor.
+// else is in #dyeable, so the player cannot dye anything else. Chainmail has no recipe, it comes only from the
+// armorer, and it uses iron horse armor.
 package dev.satyrn.wolfarmor.data;
 
 import com.google.gson.JsonArray;
@@ -35,8 +35,8 @@ public final class WolfTiers {
 		new Tier("copper", "Copper Wolf Armor", "minecraft:copper_horse_armor", 10, 0, 0, 143, 8, "minecraft:copper_ingot",
 			"minecraft:item.armor.equip_copper", false, false,
 			new Craft("minecraft:copper_ingot", "minecraft:copper_helmet", "minecraft:copper_boots")),
-		// Other animal armor has no chainmail, so the tier has no recipe. It drops from trial chamber vaults, and it
-		// stays available for give and the loot table.
+		// Other animal armor has no chainmail, so the tier has no recipe. The armorer sells it, and it stays
+		// available for give and the loot table.
 		new Tier("chainmail", "Chainmail Wolf Armor", "minecraft:iron_horse_armor", 12, 0, 0, 195, 12, "minecraft:iron_ingot",
 			"minecraft:item.armor.equip_chain", false, false, null),
 		new Tier("iron", "Iron Wolf Armor", "minecraft:iron_horse_armor", 15, 0, 0, 195, 9, "minecraft:iron_ingot",
@@ -183,26 +183,18 @@ public final class WolfTiers {
 	}
 
 	/**
-	 * The pools of the trial chamber vault tables. Each has 1 roll. The common pool has leather, copper and chainmail
-	 * at weight 15 each, with nothing at weight 60. The rare pool has golden and iron at 12 and diamond at 6, with
-	 * nothing at weight 70. The ominous pools enchant the armor, at levels 15 to 30 for common and 25 to 39 for rare.
+	 * The pools of the rare trial chamber vault tables. Each has 1 roll, with nothing at weight 70, copper, golden and
+	 * iron armor at 12 and diamond armor at 6. The armor has enchantments in the band of the diamond gear of the same
+	 * table, at levels 5 to 15, and at levels 10 to 20 in the ominous pool. The common vault tables get no wolf armor.
 	 */
-	public static JsonObject vaultCommonPool() {
-		return enchantedPool(60, null, new Object[][] {{"leather", 15}, {"copper", 15}, {"chainmail", 15}});
-	}
-
-	public static JsonObject vaultOminousCommonPool() {
-		return enchantedPool(60, obj("type", "minecraft:uniform", "min", 15, "max", 30),
-			new Object[][] {{"leather", 15}, {"copper", 15}, {"chainmail", 15}});
-	}
-
 	public static JsonObject vaultRarePool() {
-		return enchantedPool(70, null, new Object[][] {{"golden", 12}, {"iron", 12}, {"diamond", 6}});
+		return enchantedPool(70, obj("type", "minecraft:uniform", "min", 5, "max", 15),
+			new Object[][] {{"copper", 12}, {"golden", 12}, {"iron", 12}, {"diamond", 6}});
 	}
 
 	public static JsonObject vaultOminousRarePool() {
-		return enchantedPool(70, obj("type", "minecraft:uniform", "min", 25, "max", 39),
-			new Object[][] {{"golden", 12}, {"iron", 12}, {"diamond", 6}});
+		return enchantedPool(70, obj("type", "minecraft:uniform", "min", 10, "max", 20),
+			new Object[][] {{"copper", 12}, {"golden", 12}, {"iron", 12}, {"diamond", 6}});
 	}
 
 	/** The pool that the village tannery chests get. It has 1 roll, with nothing at weight 70 and leather armor at 30. */
