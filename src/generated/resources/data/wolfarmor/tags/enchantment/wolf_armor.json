@@ -1,0 +1,19 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:protection",
+    "minecraft:fire_protection",
+    "minecraft:blast_protection",
+    "minecraft:projectile_protection",
+    "minecraft:feather_falling",
+    "minecraft:thorns",
+    "minecraft:respiration",
+    "minecraft:depth_strider",
+    "minecraft:frost_walker",
+    "minecraft:soul_speed",
+    "minecraft:unbreaking",
+    "minecraft:mending",
+    "minecraft:vanishing_curse",
+    "minecraft:binding_curse"
+  ]
+}

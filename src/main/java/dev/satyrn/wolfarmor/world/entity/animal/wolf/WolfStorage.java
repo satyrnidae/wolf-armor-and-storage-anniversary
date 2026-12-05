@@ -22,6 +22,19 @@ public interface WolfStorage {
 		data.overflow.clear();
 	}
 
+	/**
+	 * Drops the chest item of a wolf that dies with an ender chest. The ender inventory belongs to the owner, so nothing
+	 * of it drops. The chest of a plain wolf does not drop, as before.
+	 */
+	static void dropEnderChest(Wolf wolf, ServerLevel level) {
+		WolfData data = of(wolf);
+		if (data.chest && WolfChestKind.of(data) == WolfChestKind.ENDER) {
+			wolf.spawnAtLocation(level, data.chestItem.copy());
+			data.chestItem = ItemStack.EMPTY;
+			data.chest = false;
+		}
+	}
+
 	/** Drops every stack of the chest inventory and the overflow at the wolf, and empties both. */
 	static void dropAll(Wolf wolf, ServerLevel level) {
 		WolfData data = of(wolf);

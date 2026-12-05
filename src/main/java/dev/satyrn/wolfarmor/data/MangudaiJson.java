@@ -97,9 +97,11 @@ public final class MangudaiJson {
 	public static final java.util.List<MangudaiKind> RIDERS =
 		java.util.List.of(MangudaiKind.BOW, MangudaiKind.CROSSBOW, MangudaiKind.TRIDENT, MangudaiKind.SPEAR);
 
-	/** The atlas file of the items. It adds the entity textures of the riders as single sources. */
+	/** The atlas file of the items. It adds the entity textures of the riders and the chests as single sources. */
 	static JsonObject itemAtlas() {
 		return obj("sources", array(
+			obj("type", "minecraft:single", "resource", "wolfarmor:entity/wolf/chest"),
+			obj("type", "minecraft:single", "resource", "wolfarmor:entity/wolf/ender_chest"),
 			obj("type", "minecraft:single", "resource", "wolfarmor:entity/wolf/mangudai/skeleton_baby"),
 			obj("type", "minecraft:single", "resource", "wolfarmor:entity/wolf/mangudai/pillager_baby"),
 			obj("type", "minecraft:single", "resource", "wolfarmor:entity/wolf/mangudai/goblin"),

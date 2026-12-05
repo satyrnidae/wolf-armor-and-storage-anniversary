@@ -1,5 +1,5 @@
 // Writes one give function for each tier, /function wolfarmor:give/<tier>. A function is a text file, so the JSON
-// providers cannot write it. The stack comes from the same tier table as the recipes and the loot tables.
+// providers cannot write it. The function runs loot give on the loot table of the tier, so the stack has one source.
 package dev.satyrn.wolfarmor.data;
 
 import com.google.common.hash.Hashing;
@@ -26,7 +26,7 @@ public final class GiveFunctionProvider implements DataProvider {
 	public CompletableFuture<?> run(CachedOutput cache) {
 		return CompletableFuture.allOf(WolfTiers.TIERS.stream().map(tier -> CompletableFuture.runAsync(() -> {
 			Path path = this.functions.file(Identifier.fromNamespaceAndPath("wolfarmor", "give/" + tier.id()), "mcfunction");
-			byte[] bytes = ("give @s " + WolfTiers.giveStack(tier) + "\n").getBytes(StandardCharsets.UTF_8);
+			byte[] bytes = ("loot give @s loot wolfarmor:item/" + tier.item() + "\n").getBytes(StandardCharsets.UTF_8);
 			try {
 				cache.writeIfNeeded(path, bytes, Hashing.sha1().hashBytes(bytes));
 			} catch (IOException e) {

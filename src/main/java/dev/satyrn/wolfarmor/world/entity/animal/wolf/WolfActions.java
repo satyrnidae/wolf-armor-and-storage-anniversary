@@ -7,6 +7,8 @@ package dev.satyrn.wolfarmor.world.entity.animal.wolf;
 import dev.satyrn.wolfarmor.advancements.WolfAdvancements;
 import dev.satyrn.wolfarmor.config.WolfConfig;
 import dev.satyrn.wolfarmor.world.inventory.WolfChest;
+import dev.satyrn.wolfarmor.world.inventory.WolfEnderMenu;
+import dev.satyrn.wolfarmor.world.inventory.WolfEnderView;
 import dev.satyrn.wolfarmor.world.inventory.WolfMenu;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
@@ -19,6 +21,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -36,9 +39,23 @@ public final class WolfActions {
 	private WolfActions() {
 	}
 
+	/** True if the item attaches a chest. An ender chest needs the server option. */
+	public static boolean isChestItem(ItemStack stack) {
+		return stack.is(WOLF_CHESTS) && (WolfConfig.enderChests || !stack.is(Items.ENDER_CHEST));
+	}
+
 	/** True if the wolf is an adult wolf of this player. The code refuses tamed pups and wolves of others. */
 	public static boolean mayUse(ServerPlayer player, Wolf wolf) {
 		return wolf.isTame() && !wolf.isBaby() && wolf.isOwnedBy(player);
+	}
+
+	/**
+	 * True if a use of the wolf opens the menu. The player must sneak. Food and armor that the wolf can wear go to
+	 * vanilla. The client runs the vanilla equip as a prediction, so a menu here would leave the client with armor that
+	 * the server never equipped.
+	 */
+	public static boolean opensMenu(boolean sneaking, boolean food, boolean equippableArmor) {
+		return sneaking && !food && !equippableArmor;
 	}
 
 	/** Runs the action for a use of the main hand on a wolf. PASS means the game continues as in vanilla. */
@@ -57,9 +74,10 @@ public final class WolfActions {
 			WolfAutoEat.cancel(wolf);
 		}
 
-		if (!data.chest && held.is(WOLF_CHESTS)) {
+		if (!data.chest && isChestItem(held)) {
 			attachChest(player, wolf, data, held);
-		} else if (sneaking && !wolf.isFood(held)) {
+		} else if (opensMenu(sneaking, wolf.isFood(held),
+			wolf.isEquippableInSlot(held, EquipmentSlot.BODY) && !wolf.isWearingBodyArmor())) {
 			WolfChest.open(player, wolf);
 		} else {
 			return InteractionResult.PASS;
@@ -131,12 +149,14 @@ public final class WolfActions {
 	 * the wolf must have a chest. The menu closes after the code removes the chest.
 	 */
 	public static void removeChestFromMenu(ServerPlayer player, int wolfId) {
-		if (!(player.containerMenu instanceof WolfMenu menu)
-			|| !(player.level().getEntity(wolfId) instanceof Wolf wolf)) {
+		if (!(player.level().getEntity(wolfId) instanceof Wolf wolf)) {
 			return;
 		}
 		WolfData data = WolfStorage.of(wolf);
-		if (menu.chestContainer() != data.inventory || !data.chest || !mayUse(player, wolf)) {
+		boolean ownMenu = player.containerMenu instanceof WolfMenu menu && menu.chestContainer() == data.inventory
+			|| player.containerMenu instanceof WolfEnderMenu ender
+				&& ender.enderContainer() instanceof WolfEnderView view && view.viewsWolf(data.inventory);
+		if (!ownMenu || !data.chest || !mayUse(player, wolf)) {
 			return;
 		}
 		removeChest(player, wolf, data);
@@ -146,7 +166,7 @@ public final class WolfActions {
 	/** A chest item put in the chest slot of the plain menu. The item is already used up. */
 	public static void attachChestFromMenu(ServerPlayer player, Wolf wolf, ItemStack item) {
 		WolfData data = WolfStorage.of(wolf);
-		if (!data.chest && mayUse(player, wolf)) {
+		if (!data.chest && mayUse(player, wolf) && isChestItem(item)) {
 			data.chest = true;
 			data.chestItem = item.copyWithCount(1);
 			WolfAdvancements.onChest(wolf);
