@@ -183,14 +183,15 @@ public final class WolfTiers {
 	}
 
 	/**
-	 * The entries of the rare trial chamber vault tables. DungeonLoot adds the entry to the vanilla pool, so one roll
-	 * gives one item, and the wolf armor competes with the other items. The armor has weight 2 in the rare table and 3
-	 * in the ominous table, as the vanilla gear has. Diamond is the only wolf armor from trial chambers. The armor has
-	 * enchantments in the band of the diamond gear of the same table, at levels 5 to 15, and at levels 10 to 20 in the
-	 * ominous table. The common vault tables get no wolf armor.
+	 * The entries of the rare trial chamber vault tables. DungeonLoot adds the entries to the vanilla pool, so one roll
+	 * gives one item, and the wolf armor competes with the other items. The rare table gets iron armor and diamond
+	 * armor at weight 2. The ominous table gets diamond armor at weight 3. The armor has enchantments in the band of the
+	 * vanilla gear of the same material in the same table. These are levels 0 to 10 for iron, levels 5 to 15 for diamond
+	 * and levels 10 to 20 for diamond in the ominous table. The common vault tables get no wolf armor.
 	 */
-	public static JsonObject vaultRareEntry() {
-		return armorEntry(tier("diamond"), 2, obj("type", "minecraft:uniform", "min", 5, "max", 15));
+	public static List<JsonObject> vaultRareEntries() {
+		return List.of(armorEntry(tier("iron"), 2, obj("type", "minecraft:uniform", "min", 0, "max", 10)),
+			armorEntry(tier("diamond"), 2, obj("type", "minecraft:uniform", "min", 5, "max", 15)));
 	}
 
 	public static JsonObject vaultOminousRareEntry() {

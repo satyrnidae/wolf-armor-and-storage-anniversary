@@ -79,14 +79,17 @@ class WolfEnchantedPoolTest {
 	}
 
 	@Test
-	void rareVaultEntriesAreDiamondAndEnchantInTheBandOfTheVaultGear() {
-		JsonObject rare = WolfTiers.obj("entries", WolfTiers.array(WolfTiers.vaultRareEntry()));
+	void rareVaultEntriesEnchantInTheBandOfTheVaultGear() {
+		var rareEntries = WolfTiers.vaultRareEntries();
+		JsonObject rare = WolfTiers.obj("entries", WolfTiers.array(rareEntries.toArray()));
 		JsonObject ominous = WolfTiers.obj("entries", WolfTiers.array(WolfTiers.vaultOminousRareEntry()));
-		assertEquals(List.of("diamond"), tiersOf(rare));
+		assertEquals(List.of("iron", "diamond"), tiersOf(rare));
 		assertEquals(List.of("diamond"), tiersOf(ominous));
-		assertEquals(List.of(5, 15), levelBand(rare));
+		assertEquals(List.of(0, 10), levelBand(WolfTiers.obj("entries", WolfTiers.array(rareEntries.get(0)))));
+		assertEquals(List.of(5, 15), levelBand(WolfTiers.obj("entries", WolfTiers.array(rareEntries.get(1)))));
 		assertEquals(List.of(10, 20), levelBand(ominous));
-		assertEquals(2, WolfTiers.vaultRareEntry().get("weight").getAsInt());
+		assertEquals(2, rareEntries.get(0).get("weight").getAsInt());
+		assertEquals(2, rareEntries.get(1).get("weight").getAsInt());
 		assertEquals(3, WolfTiers.vaultOminousRareEntry().get("weight").getAsInt());
 	}
 

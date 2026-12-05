@@ -22,6 +22,7 @@ import dev.satyrn.wolfarmor.WolfArmorMod;
 import dev.satyrn.wolfarmor.data.MangudaiJson;
 import dev.satyrn.wolfarmor.data.WolfTiers;
 import com.google.gson.JsonObject;
+import java.util.List;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootPool;
@@ -53,19 +54,22 @@ public final class DungeonLoot {
 
 	public static void register() {
 		LootTableEvents.MODIFY.register((key, table, source, registries) -> {
-			JsonObject entry = null;
+			List<JsonObject> entries = List.of();
 			if (key.equals(BuiltInLootTables.TRIAL_CHAMBERS_REWARD_RARE)) {
-				entry = WolfTiers.vaultRareEntry();
+				entries = WolfTiers.vaultRareEntries();
 			} else if (key.equals(BuiltInLootTables.TRIAL_CHAMBERS_REWARD_OMINOUS_RARE)) {
-				entry = WolfTiers.vaultOminousRareEntry();
+				entries = List.of(WolfTiers.vaultOminousRareEntry());
 			}
-			if (entry != null) {
+			if (!entries.isEmpty()) {
 				// A vault gives the items of one pool, one for each roll. An entry in that pool makes the armor one of
 				// the possible items. A new pool would give the armor in addition to the vanilla item.
-				LootPoolEntries.CODEC.parse(registries.createSerializationContext(JsonOps.INSTANCE), entry)
-					.ifError(error -> WolfArmorMod.LOGGER.warn("Loot entry of {}: {}", key.identifier(), error.message()))
-					.result()
-					.ifPresent(container -> table.modifyPools(pool -> pool.add(new FixedEntry(container))));
+				for (JsonObject entry : entries) {
+					LootPoolEntries.CODEC.parse(registries.createSerializationContext(JsonOps.INSTANCE), entry)
+						.ifError(error -> WolfArmorMod.LOGGER.warn("Loot entry of {}: {}", key.identifier(),
+							error.message()))
+						.result()
+						.ifPresent(container -> table.modifyPools(pool -> pool.add(new FixedEntry(container))));
+				}
 				return;
 			}
 			JsonObject json;
