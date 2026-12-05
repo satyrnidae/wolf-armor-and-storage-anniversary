@@ -19,6 +19,8 @@ import dev.satyrn.wolfarmor.world.entity.DisplayRig;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfActions;
 import dev.satyrn.wolfarmor.world.level.storage.loot.DungeonLoot;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import dev.satyrn.wolfarmor.world.item.enchantment.WolfEnchantments;
+import net.fabricmc.fabric.api.event.lifecycle.v1.CommonLifecycleEvents;
 import net.fabricmc.fabric.api.networking.v1.EntityTrackingEvents;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
@@ -39,6 +41,7 @@ public final class WolfArmorMod implements ModInitializer {
 	public void onInitialize() {
 		WolfConfig.load();
 		DungeonLoot.register();
+		CommonLifecycleEvents.TAGS_LOADED.register((registries, client) -> WolfEnchantments.reload(registries));
 		PayloadTypeRegistry.clientboundPlay().register(OpenWolfGuiPayload.TYPE, OpenWolfGuiPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(WolfChestPayload.TYPE, WolfChestPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(WolfEffectsPayload.TYPE, WolfEffectsPayload.CODEC);

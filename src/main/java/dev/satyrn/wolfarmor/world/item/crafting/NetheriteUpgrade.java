@@ -14,6 +14,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 
 public final class NetheriteUpgrade {
 	private NetheriteUpgrade() {
@@ -33,6 +34,8 @@ public final class NetheriteUpgrade {
 		}
 		// The damage of the base carries over, so the wear stays.
 		upgraded.setDamageValue(result.getDamageValue());
+		// The enchantments of the base carry over, as in the vanilla smithing recipe.
+		upgraded.set(DataComponents.ENCHANTMENTS, result.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY));
 		return upgraded;
 	}
 

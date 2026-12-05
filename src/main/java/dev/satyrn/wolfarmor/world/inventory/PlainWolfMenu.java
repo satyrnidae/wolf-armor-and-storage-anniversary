@@ -9,6 +9,7 @@ import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfActions;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfChestKind;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfStorage;
 import dev.satyrn.wolfarmor.world.inventory.PlainLayout.Cell;
+import dev.satyrn.wolfarmor.world.item.enchantment.WolfEnchantments;
 import java.util.function.Predicate;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.animal.wolf.Wolf;
@@ -53,10 +54,20 @@ public class PlainWolfMenu extends ChestMenu {
 
 	/** A slot that holds one item and takes only the items that pass the test. */
 	private Slot single(int i, int x, int y, Predicate<ItemStack> accepts) {
+		return this.single(i, x, y, accepts, false);
+	}
+
+	/** As above. If binding is true, Curse of Binding keeps the stack in the slot, except for a creative player. */
+	private Slot single(int i, int x, int y, Predicate<ItemStack> accepts, boolean binding) {
 		return new Slot(this.view, i, x, y) {
 			@Override
 			public boolean mayPlace(ItemStack stack) {
 				return accepts.test(stack);
+			}
+
+			@Override
+			public boolean mayPickup(Player player) {
+				return !binding || WolfEnchantments.canRemove(this.getItem(), player);
 			}
 
 			@Override
@@ -72,7 +83,7 @@ public class PlainWolfMenu extends ChestMenu {
 		switch (cell.kind()) {
 			case GEAR:
 				return switch (cell.index()) {
-					case WolfMenu.GEAR_ARMOR -> this.single(i, x, y, stack -> stack.is(WolfActions.WOLF_ARMOR));
+					case WolfMenu.GEAR_ARMOR -> this.single(i, x, y, stack -> stack.is(WolfActions.WOLF_ARMOR), true);
 					case WolfMenu.GEAR_WEAPON -> this.single(i, x, y, WolfGearRules::fitsMainHand);
 					default -> this.single(i, x, y, WolfGearRules::fitsOffhand);
 				};
