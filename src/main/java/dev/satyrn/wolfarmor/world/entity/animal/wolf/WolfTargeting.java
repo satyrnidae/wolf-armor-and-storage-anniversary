@@ -6,7 +6,11 @@ import dev.satyrn.wolfarmor.config.WolfConfig;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfPersonality.Reason;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfPersonality.Target;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfPersonality.Threat;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.NeutralMob;
@@ -20,6 +24,10 @@ import net.minecraft.world.entity.player.Player;
 public final class WolfTargeting {
 	/** An attack of the owner counts as a command for this many ticks. */
 	private static final int COMMAND_TICKS = 100;
+
+	/** Hostile entity types that an aggressive wolf does not scan for. A data pack may change the tag. */
+	public static final TagKey<EntityType<?>> AGGRESSIVE_IGNORES =
+		TagKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("wolfarmor", "aggressive_wolf_ignores"));
 
 	private WolfTargeting() {
 	}
@@ -89,6 +97,7 @@ public final class WolfTargeting {
 			player,
 			target instanceof Slime slime && slime.getSize() == 1,
 			target instanceof NeutralMob neutral && !neutral.isAngry(),
+			target.is(AGGRESSIVE_IGNORES),
 			threat(wolf, target));
 	}
 

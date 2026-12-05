@@ -11,14 +11,15 @@ import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfPersonality.Threat;
 import org.junit.jupiter.api.Test;
 
 class WolfPersonalityTest {
-	private static final Target CREEPER = new Target(true, false, true, false, false, false, false, Threat.OWNER);
-	private static final Target SKELETON = new Target(false, true, true, false, false, false, false, Threat.OWNER);
-	private static final Target HOSTILE = new Target(false, false, true, false, false, false, false, Threat.OWNER);
-	private static final Target HOSTILE_IDLE = new Target(false, false, true, false, false, false, false, Threat.NONE);
-	private static final Target PASSIVE = new Target(false, false, false, true, false, false, false, Threat.NONE);
-	private static final Target PLAYER = new Target(false, false, false, false, true, false, false, Threat.NONE);
-	private static final Target TINY_SLIME = new Target(false, false, true, false, false, true, false, Threat.OWNER);
-	private static final Target CALM_PIGLIN = new Target(false, false, true, false, false, false, true, Threat.NONE);
+	private static final Target CREEPER = new Target(true, false, true, false, false, false, false, false, Threat.OWNER);
+	private static final Target SKELETON = new Target(false, true, true, false, false, false, false, false, Threat.OWNER);
+	private static final Target HOSTILE = new Target(false, false, true, false, false, false, false, false, Threat.OWNER);
+	private static final Target HOSTILE_IDLE = new Target(false, false, true, false, false, false, false, false, Threat.NONE);
+	private static final Target PASSIVE = new Target(false, false, false, true, false, false, false, false, Threat.NONE);
+	private static final Target PLAYER = new Target(false, false, false, false, true, false, false, false, Threat.NONE);
+	private static final Target TINY_SLIME = new Target(false, false, true, false, false, true, false, false, Threat.OWNER);
+	private static final Target IGNORED = new Target(false, false, true, false, false, false, false, true, Threat.NONE);
+	private static final Target CALM_PIGLIN = new Target(false, false, true, false, false, false, true, false, Threat.NONE);
 
 	@Test
 	void noPersonalityAttacksACreeper() {
@@ -102,6 +103,14 @@ class WolfPersonalityTest {
 		assertFalse(WolfPersonality.AGGRESSIVE.allows(Reason.PROXIMITY, CALM_PIGLIN, false));
 		assertTrue(WolfPersonality.AGGRESSIVE.allows(Reason.COMMAND, CALM_PIGLIN, false));
 		assertTrue(WolfPersonality.AGGRESSIVE.allows(Reason.HURT_BY, CALM_PIGLIN, false));
+	}
+
+	@Test
+	void aggressiveSkipsATaggedMobOnlyForTheScan() {
+		assertFalse(WolfPersonality.AGGRESSIVE.allows(Reason.PROXIMITY, IGNORED, false));
+		assertTrue(WolfPersonality.AGGRESSIVE.allows(Reason.COMMAND, IGNORED, false));
+		assertTrue(WolfPersonality.AGGRESSIVE.allows(Reason.HURT_BY, IGNORED, false));
+		assertTrue(WolfPersonality.AGGRESSIVE.allows(Reason.OWNER_HURT_BY, IGNORED, false));
 	}
 
 	@Test

@@ -139,6 +139,8 @@ Open question. The options:
   passive mob, a player, a tiny slime (refused for gallant only) and a tiny magma cube (not refused).
 - An aggressive wolf refuses a calm zombified piglin for `PROXIMITY` and accepts an angry one. It accepts a calm one
   for `COMMAND` and for `HURT_BY`.
+- An aggressive wolf refuses a target in the tag `wolfarmor:aggressive_wolf_ignores` for `PROXIMITY` only. The tag
+  holds the warden, the wither, the ender dragon and the elder guardian.
 - `WolfPersonality.rank`: a gallant wolf ranks a mob that targets the owner above a mob that targets the wolf. An
   aggressive wolf ranks them the other way. Both rank a mob with no target last, and gallant refuses it.
 - Save and load of the personality in `WolfData`.

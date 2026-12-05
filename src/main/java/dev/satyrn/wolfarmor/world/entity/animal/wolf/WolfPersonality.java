@@ -42,10 +42,11 @@ public enum WolfPersonality {
 	 * @param player     the target is a player
 	 * @param tinySlime  the target is a slime of size 1. A magma cube is not a tiny slime.
 	 * @param calmNeutral the target is a neutral mob that is not angry
+	 * @param ignored    the target is in the entity type tag that aggressive wolves do not scan for
 	 * @param threat     whom the target attacks now
 	 */
 	public record Target(boolean creeper, boolean skeleton, boolean hostile, boolean passive, boolean player,
-						 boolean tinySlime, boolean calmNeutral, Threat threat) {
+						 boolean tinySlime, boolean calmNeutral, boolean ignored, Threat threat) {
 	}
 
 	/** The rank of a mob that has the given threat. A lower number comes first. */
@@ -89,7 +90,8 @@ public enum WolfPersonality {
 			};
 			case GALLANT -> !target.tinySlime() && (reason != Reason.PROXIMITY
 				|| target.hostile() && target.threat() != Threat.NONE);
-			case AGGRESSIVE -> reason != Reason.PROXIMITY || target.hostile() && !target.calmNeutral();
+			case AGGRESSIVE -> reason != Reason.PROXIMITY
+				|| target.hostile() && !target.calmNeutral() && !target.ignored();
 		};
 	}
 
