@@ -163,6 +163,25 @@ public final class WolfTiers {
 	}
 
 	/**
+	 * The pool that the stronghold and nether fortress chests get. It has 1 roll, with nothing at weight 70, iron armor at
+	 * 15, golden armor at 10 and diamond armor at 5. The armor gets random enchantments at levels 20 to 39, from the
+	 * enchantments that vanilla allows in random loot. Only the enchantments of the tag wolfarmor:wolf_armor apply.
+	 * DungeonLoot adds it to the tables of both structures.
+	 */
+	public static JsonObject enchantedPool() {
+		JsonArray entries = array(obj("type", "minecraft:empty", "weight", 70));
+		for (Object[] row : new Object[][] {{"iron", 15}, {"golden", 10}, {"diamond", 5}}) {
+			Tier t = tier((String) row[0]);
+			entries.add(obj("type", "minecraft:item", "name", t.base(), "weight", row[1],
+				"modifier", array(obj("type", "minecraft:set_components", "components", components(t)),
+					obj("type", "minecraft:enchant_with_levels", "levels",
+						obj("type", "minecraft:uniform", "min", 20, "max", 39),
+						"options", "#minecraft:on_random_loot"))));
+		}
+		return obj("rolls", 1, "entries", entries);
+	}
+
+	/**
 	 * Override of the vanilla netherite horse armor smithing recipe. The result has no components, so the recipe copies
 	 * the components of the base. NetheriteUpgrade turns a wolf armor result into the netherite tier.
 	 */
