@@ -93,8 +93,8 @@ public class JsonConfigMigrationTest {
 	void serverKeysMatchTheOldJsonKeys() {
 		List<String> keys = ConfigSchema.of(WolfConfig.class).options().stream()
 			.map(ConfigSchema.Option::key).toList();
-		assertEquals(List.of("hunger", "auto_eat", "starvation", "show_health", "howl", "display_entities", "mangudai"),
-			keys);
+		assertEquals(List.of("hunger", "auto_eat", "starvation", "show_health", "howl", "display_entities", "mangudai",
+			"ender_chests"), keys);
 	}
 
 	@Test

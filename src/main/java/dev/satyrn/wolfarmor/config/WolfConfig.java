@@ -37,6 +37,10 @@ public final class WolfConfig {
 	@ConfigOption
 	public static boolean mangudai = true;
 
+	/** A wolf accepts an ender chest. A wolf that already has one keeps it if this is false. */
+	@ConfigOption
+	public static boolean enderChests = true;
+
 	private WolfConfig() {
 	}
 
