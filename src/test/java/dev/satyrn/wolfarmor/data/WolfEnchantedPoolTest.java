@@ -208,7 +208,7 @@ class WolfEnchantedPoolTest {
 	@Test
 	void leatherworkerTradeMirrorsTheVanillaLeatherChestplateTrade() {
 		JsonObject trade = WolfTiers.leatherworkerTrade();
-		assertEquals(List.of(1, 3), WolfTiers.LEATHERWORKER_LEVELS);
+		assertEquals(List.of(5), WolfTiers.LEATHERWORKER_LEVELS);
 		assertEquals(7, trade.getAsJsonObject("wants").get("count").getAsInt());
 		assertEquals(12, trade.get("max_uses").getAsInt());
 		assertEquals("minecraft:set_random_dyes",

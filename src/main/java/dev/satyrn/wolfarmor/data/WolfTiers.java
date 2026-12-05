@@ -341,8 +341,8 @@ public final class WolfTiers {
 		return trade;
 	}
 
-	/** The villager levels of the leatherworker trade. The vanilla leather chestplate trade exists at both levels. */
-	public static final List<Integer> LEATHERWORKER_LEVELS = List.of(1, 3);
+	/** The villager level of the leatherworker trade. It is the master level, the highest villager level. */
+	public static final List<Integer> LEATHERWORKER_LEVELS = List.of(5);
 
 	/**
 	 * The leatherworker trade of the leather armor. It has the price, the uses and the random dyes of the vanilla dyed
