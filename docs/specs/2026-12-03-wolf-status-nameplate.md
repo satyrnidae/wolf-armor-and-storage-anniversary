@@ -61,14 +61,14 @@ the resource pack of the mod. A name tag has 1 line, so the status is one part o
   while the player looks at the wolf, as for a name tag item.
 - Sync: `NameSync` sends the name again when the values change. A change of the hearts alone sends at most once every
   5 ticks.
-- Option: a server option `show_health` in `config/wolfarmor.json`, default true. It turns the hearts off.
+- Option: a server option `show_health` in `config/wolfarmor.yaml`, default true. It turns the hearts off.
 - The text display label of the earlier design is removed.
 
 ### Clients with the mod
 
 The client draws the stats. The server does not rewrite the name for this client.
 
-- Option: `status_in_nameplate` in `config/wolfarmor-client.json`, default false, as in the legacy mod.
+- Option: `status_in_nameplate` in `config/wolfarmor-client.yaml`, default false, as in the legacy mod.
 - Condition: the legacy condition. Use `EntityRenderDispatcher.crosshairPickEntity` for the wolf under the crosshair.
   Use the distance check of the name tag, 64 blocks, and `Options.hideGui`.
 - Hook: a client mixin on the wolf renderer, after the name tag. It uses the name tag attachment point of the wolf. The

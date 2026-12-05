@@ -1,4 +1,8 @@
 {
   "enchantment.wolfarmor.mangudai": "Mangudai",
-  "subtitles.wolfarmor.wolf_howl": "Wolf howls"
+  "subtitles.wolfarmor.wolf_howl": "Wolf howls",
+  "wolfarmor.config.client": "Client options",
+  "wolfarmor.config.remote": "The server owns its options. Edit the config file on the server.",
+  "wolfarmor.config.server": "Server options",
+  "wolfarmor.config.title": "Wolf Armor and Storage"
 }
