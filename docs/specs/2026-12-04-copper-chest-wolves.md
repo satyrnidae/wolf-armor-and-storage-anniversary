@@ -18,7 +18,7 @@ it takes items from a copper chest block.
 - The weathering step never changes while the chest is on the wolf.
 - The wolf never uses or shows an item of the copper chest.
 - The Mangudai weapon is the main hand item. A wolf with a copper or an ender chest can have a rider.
-- The off hand can hold ammo, and it shows as a quiver. A chest charm no longer works.
+- Ammo in the off hand or the plain chest shows as a quiver. A chest charm no longer works.
 
 ## Rules
 
@@ -169,14 +169,18 @@ This reverses the "Main hand rule" of `2026-12-02-mangudai-enchantment.md` and t
 
 Render:
 
-- A bow, a crossbow, a spear or a trident in the main hand shows on the back, as the slung item does now. It does not
-  show in the mouth. A sword, an axe or another item in the main hand shows in the mouth as now.
-- The rule applies to a spear and a trident without the enchantment. Only the render changes. The attribute modifiers of
-  the main hand item still apply, so the damage of the wolf stays as it is now.
+- A bow or a crossbow in the main hand always shows on the back, with or without the enchantment, because it has no mouth
+  model. A spear or a trident with the Mangudai enchantment shows on the back. A spear or a trident without the
+  enchantment shows in the mouth, as now. A sword, an axe or another item in the main hand shows in the mouth as now.
+- A Mangudai item uses the back placement of the slung item and not the placement of the main hand. A bow or a crossbow
+  uses `WolfPlacement.slung`. A spear or a trident uses `WolfPlacement.slungPolearm`. A wolf with a Mangudai item in the
+  main hand and no rider (sitting, shield, meal or pup rules) shows the item there.
+- Only the render changes. The attribute modifiers of the main hand item still apply, so the damage of the wolf stays as
+  it is now.
 - While the rider exists, the rider holds the item and the back shows nothing for it, as now.
 - `WolfDisplay.of` takes the slung item from the main hand first and then from the plain chest, as the chest order is
-  now. The hand entries no longer skip the slung rule. `DisplayRig` and `WolfRendererMixin` lose the mouth case for these
-  4 kinds.
+  now. The hand entries no longer skip the slung rule. `DisplayRig` and `WolfRendererMixin` lose the mouth case for a bow, a
+  crossbow and an enchanted spear or trident.
 
 ### 8. Ammo in the off hand and the quiver
 
@@ -192,12 +196,33 @@ Render:
   then checks the plain chest.
 - The off hand ammo changes the slot rules in `WolfMenu.fitsOffhand`, the shift click, the empty slot icon and the plain
   menu. A shift click of ammo goes to the off hand if the slot is empty and the item fits, and else to the chest.
-- The off hand ammo shows as a quiver on the wolf. The user makes the quiver model. The builder uses a placeholder and
-  marks it:
-  - Item model `wolfarmor:wolf_quiver`, for a client with the mod (a layer) and for a vanilla client (a display entity).
-  - One model for every item of the tag. The model does not show the arrows.
-  - The place of the quiver on the wolf is a call of the builder, with a check against the weapon on the back.
-- A quiver shows while the off hand holds ammo, also without a rider.
+- Ammo shows as a quiver on the wolf. The user made the model and the texture. They are in the main worktree:
+  - `src/main/resources/quiver.bbmodel` and `src/main/resources/quiver.jem` hold the boxes.
+  - `src/main/resources/assets/wolfarmor/textures/entity/wolf/quiver.png` is the texture.
+  - The model has the quiver body and three arrows. The arrows use the vanilla arrow texture.
+  - The builder commits these files and does not change them.
+- A new entity layer, `WolfQuiverLayer`, draws the quiver. The layer follows `WolfChestLayer`.
+  - A hand coded `EntityModel`, `WolfQuiverModel`, copies the boxes of `quiver.jem`, as `MangudaiRiderModel` does.
+  - The layer uses the translate and the rotate of the part `quiver`, relative to the body of the wolf.
+  - The layer is a client only feature. A vanilla client sees no quiver.
+- The ammo count is the sum of the stack sizes of all items of
+  `wolfarmor:offhand_projectiles` in the off hand and in the plain chest.
+- The ammo count sets the number of arrows in the quiver:
+
+  | Ammo count | Arrows shown |
+  |---|---|
+  | 0 | none, and a quiver only if the main hand holds a bow or a crossbow |
+  | 1 to 20 | 1 |
+  | 21 to 40 | 2 |
+  | 41 or more | 3 |
+
+- The model has three arrow parts: `arrow`, `arrow2` and `arrow3`. The layer draws the first N parts for N arrows.
+- A copper chest or an ender chest never counts or shows a quiver, because the wolf does not use their items.
+- The quiver shows without a rider and with a rider. Rockets count as ammo for the number of arrows.
+- The quiver shows if the ammo count is 1 or more. If the count is 0, the quiver shows empty only if the main hand holds
+  a bow or a crossbow. Else no quiver shows.
+- The layer reads a state from the synced wolf data: hidden, or 0 to 3 arrows. The server recomputes the state when the
+  off hand, the plain chest or the main hand changes. The state adds 3 bits to the data that the client already receives.
 
 ### 9. The chest charm ends
 
@@ -235,7 +260,7 @@ The conversation did not settle these points. Each one may change.
 - The copper chest reuses the ender GUI texture and the ender button sprites.
 - A golem does not make the wolf stand up or sit. The wolf stays as it is.
 - The names of the options `copperChests` and `golemPickup`.
-- A spear or a trident without the enchantment shows on the back and not in the mouth. Only the render changes.
+- A bow or a crossbow in the main hand shows on the back. A spear or a trident shows on the back only with the enchantment.
 - The chest charm ends. The off hand and the main hand still give a charm. The user said "from the base wolf chest".
 - The off hand holds one stack, so a quiver, a shield and a totem exclude each other.
 - The off hand ammo comes before the plain chest ammo.
@@ -270,7 +295,7 @@ The conversation did not settle these points. Each one may change.
 - JUnit: `Mangudai.find` returns the main hand item only. A weapon in the chest gives no rider.
 - JUnit: the ammo order. Off hand first, then the plain chest. A copper or an ender wolf uses the off hand only.
 - JUnit: `WolfDisplay.charmSource` ignores a totem in the chest.
-- JUnit: the slung rule for a main hand bow, crossbow, spear and trident, with and without the enchantment.
+- JUnit: the back rule. A main hand bow and crossbow go to the back. A spear and a trident go to the back with the enchantment and to the mouth without it.
 - JUnit: the codec round trip of `WolfChestPayload` and `OpenWolfGuiPayload` with kind 2 and every step.
 - JUnit: the layout of the plain menu for a copper wolf has 54 cells and the same cells as the ender wolf.
 - Game test: a player attaches each of the 8 items. The kind is `COPPER` and the step is right. A non-owner cannot.
