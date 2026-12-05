@@ -90,7 +90,9 @@ ee2faa6744ade89df1ee0c3ce6fa777b76f1763d data/wolfarmor/loot_table/item/netherit
 e459d315d9f533b748e819eea1ff7bfc6ed2b85b data/wolfarmor/tags/enchantment/exclusive_set/mangudai.json
 91f9d6f54d8087e34cb3d6d84c3c6150052080d8 data/wolfarmor/tags/enchantment/wolf_armor.json
 ff61c8b50fccf3e45101c74f9108e6e6d978401a data/wolfarmor/tags/item/charms.json
+d4085eac34d398bbcbf45bf14be7c8f373ed11cf data/wolfarmor/tags/item/chest_side_mount_items.json
 dfe10f467bdc5ec56566087d66f7e3a22bbd13b7 data/wolfarmor/tags/item/enchantable/mangudai.json
+d9c1f2d0a9e02e76834eb5e97b43bcd8b1f42e5d data/wolfarmor/tags/item/handle_held_items.json
 0c88c59057ab03f40a348cf9c4eb4e519d24bc1f data/wolfarmor/tags/item/valid_main_hand_items.json
 aa5e505c6236a08290cbc700084dd776ee3032b8 data/wolfarmor/tags/item/wolf_armor.json
 2070527e2cd2fb19c33e9507af06689a1e2e505a data/wolfarmor/tags/item/wolf_chests.json

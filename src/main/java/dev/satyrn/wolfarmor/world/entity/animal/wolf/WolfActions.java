@@ -40,6 +40,14 @@ public final class WolfActions {
 	public static final TagKey<Item> VALID_MAIN_HAND_ITEMS =
 		TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("wolfarmor", "valid_main_hand_items"));
 
+	/** Items that the wolf holds by the handle in its mouth, like an axe. The datapack of the mod defines the tag. */
+	public static final TagKey<Item> HANDLE_HELD_ITEMS =
+		TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("wolfarmor", "handle_held_items"));
+
+	/** Items in the chest that hang from the side of the wolf. The datapack of the mod defines the tag. */
+	public static final TagKey<Item> CHEST_SIDE_MOUNT_ITEMS =
+		TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("wolfarmor", "chest_side_mount_items"));
+
 	private WolfActions() {
 	}
 

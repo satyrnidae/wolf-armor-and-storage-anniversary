@@ -15,6 +15,7 @@ import dev.satyrn.wolfarmor.world.entity.animal.wolf.mangudai.MangudaiState;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.mangudai.MangudaiTiming;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfChestKind;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfData;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfActions;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfDisplay;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfGear;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfStorage;
@@ -277,13 +278,15 @@ public final class DisplayRig {
 
 		// The rules are the rules of the extract step of the client, WolfRendererMixin.
 		ItemStack main = wolf.getMainHandItem();
-		boolean hangs = main.is(ItemTags.PICKAXES) || main.is(ItemTags.SHOVELS) || main.is(ItemTags.HOES);
+		boolean hangs = WolfDisplay.sideMounted(main.is(WolfActions.CHEST_SIDE_MOUNT_ITEMS),
+			main.is(WolfActions.VALID_MAIN_HAND_ITEMS), false);
 		ItemStack shown = WolfGear.isBackItem(main) || hangs ? ItemStack.EMPTY : main;
 		if (!shown.isEmpty()) {
 			boolean trident = shown.is(Items.TRIDENT);
 			boolean spear = !trident && shown.is(ItemTags.SPEARS);
 			boolean tool = shown.has(DataComponents.TOOL) || shown.has(DataComponents.WEAPON);
-			boolean axe = shown.is(ItemTags.AXES) || shown.is(Items.MACE);
+			boolean axe = shown.is(WolfActions.HANDLE_HELD_ITEMS)
+				|| tool && !shown.is(ItemTags.SWORDS) && !spear && !trident;
 			float headYaw = step(Mth.wrapDegrees(wolf.getYHeadRot() - wolf.yBodyRot));
 			float headPitch = step(wolf.getXRot());
 			float headRoll = step((float) Math.toDegrees(wolf.getHeadRollAngle(1.0F)));
