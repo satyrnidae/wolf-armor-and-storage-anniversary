@@ -3,6 +3,8 @@
 	"package": "dev.satyrn.wolfarmor.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
+		"EnchantmentHelperMixin",
+		"EnchantmentMixin",
 		"EntityAccessor",
 		"LivingEntityMixin",
 		"MobAccessor",
