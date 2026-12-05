@@ -36,6 +36,10 @@ public final class WolfActions {
 	public static final TagKey<Item> WOLF_ARMOR =
 		TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("wolfarmor", "wolf_armor"));
 
+	/** Items that fit the main hand slot of the wolf menu. The datapack of the mod defines the tag. */
+	public static final TagKey<Item> VALID_MAIN_HAND_ITEMS =
+		TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("wolfarmor", "valid_main_hand_items"));
+
 	private WolfActions() {
 	}
 

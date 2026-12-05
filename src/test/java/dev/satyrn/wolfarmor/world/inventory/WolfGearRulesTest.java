@@ -8,25 +8,18 @@ import org.junit.jupiter.api.Test;
 
 class WolfGearRulesTest {
 	@Test
-	void foodWeaponAndAxeFit() {
-		assertTrue(WolfGearRules.fitsMainHand(false, true, false, false, false));
-		assertTrue(WolfGearRules.fitsMainHand(false, false, true, false, false));
-		assertTrue(WolfGearRules.fitsMainHand(false, false, false, true, false));
+	void anItemOfTheTagFits() {
+		assertTrue(WolfGearRules.fitsMainHand(false, true));
 	}
 
 	@Test
 	void aLauncherNeverFits() {
-		assertFalse(WolfGearRules.fitsMainHand(true, true, true, true, false));
+		assertFalse(WolfGearRules.fitsMainHand(true, true));
 	}
 
 	@Test
-	void pickaxesShovelsAndHoesNeverFit() {
-		// These tools carry the weapon component, but they are no weapons for a wolf.
-		assertFalse(WolfGearRules.fitsMainHand(false, false, true, false, true));
-	}
-
-	@Test
-	void otherItemsDoNotFit() {
-		assertFalse(WolfGearRules.fitsMainHand(false, false, false, false, false));
+	void anItemOutsideTheTagDoesNotFit() {
+		// A pickaxe, a shovel, a hoe and a mace carry the weapon component, but they are not in the tag.
+		assertFalse(WolfGearRules.fitsMainHand(false, false));
 	}
 }

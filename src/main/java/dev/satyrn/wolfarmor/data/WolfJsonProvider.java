@@ -87,6 +87,9 @@ public final class WolfJsonProvider implements DataProvider {
 			"minecraft:netherite_horse_armor"));
 		this.save(cache, saves, data, "tags/item", "wolfarmor", "wolf_chests", tag(
 			"minecraft:chest", "minecraft:trapped_chest", "minecraft:ender_chest"));
+		// The items that the main hand slot of a wolf accepts. A data pack may add more.
+		this.save(cache, saves, data, "tags/item", "wolfarmor", "valid_main_hand_items", tag(
+			"#minecraft:axes", "#minecraft:swords", "#minecraft:spears", "minecraft:trident", "#minecraft:wolf_food"));
 		// Items that hang from the collar of a wolf. A data pack may add more.
 		this.save(cache, saves, data, "tags/item", "wolfarmor", "charms", tag(
 			"minecraft:totem_of_undying", "minecraft:bell"));
