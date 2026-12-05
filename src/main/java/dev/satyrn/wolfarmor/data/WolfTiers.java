@@ -255,13 +255,13 @@ public final class WolfTiers {
 	}
 
 	/** The tiers that the armorer sells, in the order of the villager level. Each one mirrors a vanilla chestplate trade. */
-	public static final List<String> ARMORER_TIERS = List.of("chainmail", "iron", "diamond");
+	public static final List<String> ARMORER_TIERS = List.of("iron", "chainmail", "diamond");
 
-	/** The villager level of the armorer trade of a tier. Chainmail is 1, iron is 3 and diamond is 5. */
+	/** The villager level of the armorer trade of a tier. Iron is 1, chainmail is 3 and diamond is 5. */
 	public static int armorerLevel(String tierId) {
 		return switch (tierId) {
-			case "chainmail" -> 1;
-			case "iron" -> 3;
+			case "iron" -> 1;
+			case "chainmail" -> 3;
 			case "diamond" -> 5;
 			default -> throw new IllegalArgumentException("The armorer has no trade for " + tierId);
 		};
@@ -269,8 +269,7 @@ public final class WolfTiers {
 
 	/**
 	 * The armorer trade of a tier. It has the price, the uses and the experience of the vanilla chestplate trade of the
-	 * same material. The villager level is not the level of that trade. The diamond armor has random enchantments, as
-	 * the vanilla diamond chestplate has.
+	 * same villager level. The diamond armor has random enchantments, as the vanilla diamond chestplate has.
 	 */
 	public static JsonObject armorerTrade(String tierId) {
 		Tier t = tier(tierId);

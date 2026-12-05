@@ -150,7 +150,7 @@ class WolfEnchantedPoolTest {
 	@Test
 	void armorerTradesMirrorTheVanillaChestplateTrades() {
 		assertEquals(List.of(1, 3, 5), WolfTiers.ARMORER_TIERS.stream().map(WolfTiers::armorerLevel).toList());
-		assertEquals(List.of("chainmail", "iron", "diamond"), WolfTiers.ARMORER_TIERS);
+		assertEquals(List.of("iron", "chainmail", "diamond"), WolfTiers.ARMORER_TIERS);
 		assertEquals(9, WolfTiers.armorerTrade("iron").getAsJsonObject("wants").get("count").getAsInt());
 		assertEquals(4, WolfTiers.armorerTrade("chainmail").getAsJsonObject("wants").get("count").getAsInt());
 		JsonObject diamond = WolfTiers.armorerTrade("diamond");
