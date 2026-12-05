@@ -341,19 +341,19 @@ public final class WolfTiers {
 		return trade;
 	}
 
-	/** The villager level of the leatherworker trade. It is the master level, the highest villager level. */
-	public static final List<Integer> LEATHERWORKER_LEVELS = List.of(5);
+	/** The villager level of the leatherworker trade. The vanilla dyed leather horse armor trade sits at this level. */
+	public static final List<Integer> LEATHERWORKER_LEVELS = List.of(4);
 
 	/**
 	 * The leatherworker trade of the leather armor. It has the price, the uses and the random dyes of the vanilla dyed
-	 * leather chestplate trade. The stack has no dyed color, so the random dyes do not mix with the default brown.
+	 * leather horse armor trade. The stack has no dyed color, so the random dyes do not mix with the default brown.
 	 */
 	public static JsonObject leatherworkerTrade() {
 		Tier t = tier("leather");
 		JsonObject gives = stack(t);
 		gives.getAsJsonObject("components").remove("minecraft:dyed_color");
 		return obj("gives", gives, "max_uses", 12, "reputation_discount", 0.2,
-			"wants", obj("id", "minecraft:emerald", "count", 7),
+			"wants", obj("id", "minecraft:emerald", "count", 6),
 			"given_item_modifier", array(
 				obj("type", "minecraft:set_random_dyes", "number_of_dyes", obj("type", "minecraft:add", "inputs",
 					array(1, obj("type", "minecraft:binomial", "n", 2, "p", 0.75)))),

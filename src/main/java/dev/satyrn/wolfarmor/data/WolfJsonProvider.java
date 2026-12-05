@@ -61,7 +61,7 @@ public final class WolfJsonProvider implements DataProvider {
 			WolfTiers.netheriteSmithing());
 
 		// The armorer sells iron, chainmail and diamond wolf armor. Each trade sits in the tag of its villager level.
-		// The leatherworker sells leather wolf armor at the master level only.
+		// The leatherworker sells leather wolf armor at the level of the vanilla leather horse armor trade.
 		for (int level : WolfTiers.LEATHERWORKER_LEVELS) {
 			String path = "leatherworker/" + level + "/emerald_dyed_leather_wolf_armor";
 			this.save(cache, saves, data, "villager_trade", "wolfarmor", path, WolfTiers.leatherworkerTrade());
