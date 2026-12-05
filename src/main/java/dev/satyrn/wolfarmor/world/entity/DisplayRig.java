@@ -4,6 +4,7 @@
 // changes to each player that tracks the wolf and has no mod. The rig is not saved with the wolf.
 package dev.satyrn.wolfarmor.world.entity;
 
+import dev.satyrn.wolfarmor.tags.WolfArmorItemTags;
 import com.mojang.math.Transformation;
 import dev.satyrn.wolfarmor.WolfArmorMod;
 import dev.satyrn.wolfarmor.config.WolfConfig;
@@ -15,6 +16,7 @@ import dev.satyrn.wolfarmor.world.entity.animal.wolf.mangudai.MangudaiState;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.mangudai.MangudaiTiming;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfChestKind;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfData;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfActions;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfDisplay;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfGear;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfStorage;
@@ -277,13 +279,16 @@ public final class DisplayRig {
 
 		// The rules are the rules of the extract step of the client, WolfRendererMixin.
 		ItemStack main = wolf.getMainHandItem();
-		boolean hangs = main.is(ItemTags.PICKAXES) || main.is(ItemTags.SHOVELS) || main.is(ItemTags.HOES);
+		boolean hangs = WolfDisplay.sideMounted(main.is(WolfArmorItemTags.ON_BACK_HUNG_FROM_SIDE),
+			main.is(WolfArmorItemTags.MAIN_HAND), false);
 		ItemStack shown = WolfGear.isBackItem(main) || hangs ? ItemStack.EMPTY : main;
 		if (!shown.isEmpty()) {
-			boolean trident = shown.is(Items.TRIDENT);
-			boolean spear = !trident && shown.is(ItemTags.SPEARS);
+			WolfGear.Held shownHeld = WolfGear.held(shown);
+			boolean trident = shownHeld == WolfGear.Held.TRIDENT;
+			boolean spear = shownHeld == WolfGear.Held.SPEAR;
 			boolean tool = shown.has(DataComponents.TOOL) || shown.has(DataComponents.WEAPON);
-			boolean axe = shown.is(ItemTags.AXES) || shown.is(Items.MACE);
+			boolean axe = shown.is(WolfArmorItemTags.HELD_BY_HANDLE)
+				|| tool && shownHeld != WolfGear.Held.SWORD && !spear && !trident;
 			float headYaw = step(Mth.wrapDegrees(wolf.getYHeadRot() - wolf.yBodyRot));
 			float headPitch = step(wolf.getXRot());
 			float headRoll = step((float) Math.toDegrees(wolf.getHeadRollAngle(1.0F)));
@@ -299,13 +304,14 @@ public final class DisplayRig {
 				WolfPlacement.shield(sitting)));
 		}
 		if (!display.slung().isEmpty()) {
-			if (WolfGear.isPolearm(display.slung())) {
+			WolfGear.Back slungBack = WolfGear.back(display.slung());
+			if (slungBack == WolfGear.Back.POLEARM) {
 				// A spear or a trident on the back uses the long held model.
 				map.put(Slot.SLUNG, new Desired(display.slung(), ItemDisplayContext.THIRD_PERSON_RIGHT_HAND,
 					WolfPlacement.slungPolearm(sitting)));
 			} else {
 				map.put(Slot.SLUNG, new Desired(display.slung(), ItemDisplayContext.GROUND,
-					WolfPlacement.slung(sitting, display.slung().is(Items.CROSSBOW))));
+					WolfPlacement.slung(sitting, slungBack == WolfGear.Back.ANGLE_OFFSET)));
 			}
 		}
 		// The first tool hangs on the side of the hand of the wolf. The second tool hangs on the other side.

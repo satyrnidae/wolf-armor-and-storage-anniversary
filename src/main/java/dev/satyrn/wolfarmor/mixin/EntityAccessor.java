@@ -16,6 +16,10 @@ public interface EntityAccessor {
 		throw new AssertionError();
 	}
 
+	/** Makes the server send the position and motion of the entity at the next sync. */
+	@Accessor("needsSync")
+	void wolfarmor$setNeedsSync(boolean needsSync);
+
 	@Accessor("DATA_CUSTOM_NAME_VISIBLE")
 	static EntityDataAccessor<Boolean> wolfarmor$customNameVisible() {
 		throw new AssertionError();
