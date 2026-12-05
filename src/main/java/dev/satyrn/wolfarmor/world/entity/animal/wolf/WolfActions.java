@@ -21,6 +21,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -48,6 +49,15 @@ public final class WolfActions {
 		return wolf.isTame() && !wolf.isBaby() && wolf.isOwnedBy(player);
 	}
 
+	/**
+	 * True if a use of the wolf opens the menu. The player must sneak. Food and armor that the wolf can wear go to
+	 * vanilla. The client runs the vanilla equip as a prediction, so a menu here would leave the client with armor that
+	 * the server never equipped.
+	 */
+	public static boolean opensMenu(boolean sneaking, boolean food, boolean equippableArmor) {
+		return sneaking && !food && !equippableArmor;
+	}
+
 	/** Runs the action for a use of the main hand on a wolf. PASS means the game continues as in vanilla. */
 	public static InteractionResult use(ServerPlayer player, Wolf wolf) {
 		if (feed(player, wolf)) {
@@ -66,7 +76,8 @@ public final class WolfActions {
 
 		if (!data.chest && isChestItem(held)) {
 			attachChest(player, wolf, data, held);
-		} else if (sneaking && !wolf.isFood(held)) {
+		} else if (opensMenu(sneaking, wolf.isFood(held),
+			wolf.isEquippableInSlot(held, EquipmentSlot.BODY) && !wolf.isWearingBodyArmor())) {
 			WolfChest.open(player, wolf);
 		} else {
 			return InteractionResult.PASS;
