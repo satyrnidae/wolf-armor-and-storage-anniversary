@@ -149,6 +149,12 @@ class WolfEnchantedPoolTest {
 	}
 
 	@Test
+	void netherBridgePoolHasUnenchantedIronGoldenAndDiamond() {
+		assertEquals(List.of("iron", "golden", "diamond"), tiersOf(WolfTiers.netherBridgePool()));
+		assertFalse(enchants(WolfTiers.netherBridgePool()));
+	}
+
+	@Test
 	void tanneryPoolHasUnenchantedLeatherOnly() {
 		assertEquals(List.of("leather"), tiersOf(WolfTiers.tanneryPool()));
 		assertFalse(enchants(WolfTiers.tanneryPool()));

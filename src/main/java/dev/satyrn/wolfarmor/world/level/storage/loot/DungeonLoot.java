@@ -1,7 +1,8 @@
 // Adds wolf armor to loot tables and Mangudai books to the pillager outpost chests. A loot table event adds one pool to
 // each table. These tables get wolf armor:
 // - The dungeon chests.
-// - The corridor and crossing chests of the stronghold, and the nether fortress chests. The armor has enchantments.
+// - The corridor and crossing chests of the stronghold. The armor has enchantments.
+// - The nether fortress chests. The armor has no enchantments, as no other item in that table has.
 // - The four common and rare reward tables of the trial chambers. The ominous tables have enchantments.
 // - The village armorer chests, with iron and golden armor at enchantment level 15.
 // - The village tannery chests, with leather armor.
@@ -33,9 +34,10 @@ public final class DungeonLoot {
 			JsonObject json;
 			if (key.equals(BuiltInLootTables.SIMPLE_DUNGEON)) {
 				json = WolfTiers.dungeonPool();
-			} else if (key.equals(BuiltInLootTables.STRONGHOLD_CORRIDOR) || key.equals(BuiltInLootTables.STRONGHOLD_CROSSING)
-				|| key.equals(BuiltInLootTables.NETHER_BRIDGE)) {
+			} else if (key.equals(BuiltInLootTables.STRONGHOLD_CORRIDOR) || key.equals(BuiltInLootTables.STRONGHOLD_CROSSING)) {
 				json = WolfTiers.enchantedPool();
+			} else if (key.equals(BuiltInLootTables.NETHER_BRIDGE)) {
+				json = WolfTiers.netherBridgePool();
 			} else if (key.equals(BuiltInLootTables.TRIAL_CHAMBERS_REWARD_COMMON)) {
 				json = WolfTiers.vaultCommonPool();
 			} else if (key.equals(BuiltInLootTables.TRIAL_CHAMBERS_REWARD_OMINOUS_COMMON)) {

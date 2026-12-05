@@ -164,10 +164,10 @@ public final class WolfTiers {
 	}
 
 	/**
-	 * The pool that the stronghold and nether fortress chests get. It has 1 roll, with nothing at weight 70, iron armor at
+	 * The pool that the stronghold corridor and crossing chests get. It has 1 roll, with nothing at weight 70, iron armor at
 	 * 15, golden armor at 10 and diamond armor at 5. The armor gets random enchantments at levels 20 to 39, from the
 	 * enchantments that vanilla allows in random loot. Only the enchantments of the tag wolfarmor:wolf_armor apply.
-	 * DungeonLoot adds it to the tables of both structures.
+	 * DungeonLoot adds it to both tables.
 	 */
 	public static JsonObject enchantedPool() {
 		return enchantedPool(70, obj("type", "minecraft:uniform", "min", 20, "max", 39),
@@ -246,6 +246,14 @@ public final class WolfTiers {
 	/** The pool that the secret chests of an abandoned camp get. It has 1 roll, with nothing at 60 and leather at 40. */
 	public static JsonObject campSecretPool() {
 		return enchantedPool(60, 10, new Object[][] {{"leather", 40}});
+	}
+
+	/**
+	 * The pool that the nether fortress chests get. It has 1 roll, with nothing at weight 70, iron armor at 15, golden
+	 * armor at 10 and diamond armor at 5. The armor has no enchantments, because the vanilla table has no enchanted item.
+	 */
+	public static JsonObject netherBridgePool() {
+		return enchantedPool(70, null, new Object[][] {{"iron", 15}, {"golden", 10}, {"diamond", 5}});
 	}
 
 	/** The pool that the woodland mansion chests get. It has 1 roll, with nothing at weight 70 and diamond armor at 30. */
