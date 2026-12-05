@@ -80,8 +80,8 @@ class WolfEnchantedPoolTest {
 
 	@Test
 	void rareVaultPoolsHoldTheRequestedTiersAndEnchantInTheBandOfTheVaultGear() {
-		assertEquals(List.of("copper", "golden", "iron", "diamond"), tiersOf(WolfTiers.vaultRarePool()));
-		assertEquals(List.of("copper", "golden", "iron", "diamond"), tiersOf(WolfTiers.vaultOminousRarePool()));
+		assertEquals(List.of("diamond"), tiersOf(WolfTiers.vaultRarePool()));
+		assertEquals(List.of("diamond"), tiersOf(WolfTiers.vaultOminousRarePool()));
 		assertEquals(List.of(5, 15), levelBand(WolfTiers.vaultRarePool()));
 		assertEquals(List.of(10, 20), levelBand(WolfTiers.vaultOminousRarePool()));
 	}

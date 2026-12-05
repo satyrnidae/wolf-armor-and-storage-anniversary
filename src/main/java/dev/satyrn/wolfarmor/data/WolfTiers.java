@@ -183,18 +183,19 @@ public final class WolfTiers {
 	}
 
 	/**
-	 * The pools of the rare trial chamber vault tables. Each has 1 roll, with nothing at weight 70, copper, golden and
-	 * iron armor at 12 and diamond armor at 6. The armor has enchantments in the band of the diamond gear of the same
-	 * table, at levels 5 to 15, and at levels 10 to 20 in the ominous pool. The common vault tables get no wolf armor.
+	 * The pools of the rare trial chamber vault tables. Each has 1 roll, with nothing at weight 80 and diamond armor at
+	 * 20. Diamond is the only wolf armor from trial chambers. The armor has enchantments in the band of the diamond gear
+	 * of the same table, at levels 5 to 15, and at levels 10 to 20 in the ominous pool. The common vault tables get no
+	 * wolf armor.
 	 */
 	public static JsonObject vaultRarePool() {
-		return enchantedPool(70, obj("type", "minecraft:uniform", "min", 5, "max", 15),
-			new Object[][] {{"copper", 12}, {"golden", 12}, {"iron", 12}, {"diamond", 6}});
+		return enchantedPool(80, obj("type", "minecraft:uniform", "min", 5, "max", 15),
+			new Object[][] {{"diamond", 20}});
 	}
 
 	public static JsonObject vaultOminousRarePool() {
-		return enchantedPool(70, obj("type", "minecraft:uniform", "min", 10, "max", 20),
-			new Object[][] {{"copper", 12}, {"golden", 12}, {"iron", 12}, {"diamond", 6}});
+		return enchantedPool(80, obj("type", "minecraft:uniform", "min", 10, "max", 20),
+			new Object[][] {{"diamond", 20}});
 	}
 
 	/** The pool that the village tannery chests get. It has 1 roll, with nothing at weight 70 and leather armor at 30. */
