@@ -19,9 +19,6 @@ public abstract class ExperienceOrbMixin {
 	private int count;
 	@Shadow
 	private Player followingPlayer;
-	@Shadow
-	public boolean needsSync;
-
 	@Unique
 	private WeakReference<Wolf> wolfarmor$wolf;
 
@@ -38,7 +35,7 @@ public abstract class ExperienceOrbMixin {
 			followingPlayer = null;
 			WolfXp.pull(orb, wolf);
 			// The client orb follows the local player only, so the server sends each change of motion.
-			needsSync = true;
+			((EntityAccessor) orb).wolfarmor$setNeedsSync(true);
 			ci.cancel();
 		}
 	}
