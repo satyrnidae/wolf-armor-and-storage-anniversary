@@ -55,7 +55,10 @@ Jobs (the first job feeds the others):
    - `./gradlew build`. This compiles `common`, `fabric` and `neoforge`, runs JUnit, runs the Fabric and the NeoForge
      server game tests, and builds the jars and the resource pack.
    - Upload the JUnit reports and the game test reports (always, also on failure).
-   - Upload the 3 files as a workflow artifact with a retention of 7 days.
+   - Upload the 2 jars as the workflow artifact `jars` with a retention of 7 days.
+   - Upload the resource pack zip as its own workflow artifact `wolfarmor-resourcepack`, with a retention of 7 days. The
+     artifact holds the file `build/packs/wolfarmor-resourcepack-<version>.zip` and nothing else. A tester can download
+     the pack without the jars.
 2. `datagen-clean`
    - `./gradlew :fabric:runDatagen`, then `git diff --exit-code -- common/src/generated`. A change in the output fails
      the job. This keeps the committed data equal to the providers.
@@ -93,7 +96,10 @@ Steps:
      the jar names carry the release version.
    - Make the release notes from the commits since the last tag, with the generated notes of GitHub. The notes start
      with the list of the loaders and the Minecraft version.
-   - `gh release create <tag> --verify-tag --generate-notes --title <tag>` with the 3 files. A tag with a major version
+   - `gh release create <tag> --verify-tag --generate-notes --title <tag>` with the 3 files. The resource pack zip is a
+     release attachment, next to the 2 jars. The file name is the same as in the artifact.
+   - Upload the resource pack zip also as the workflow artifact `wolfarmor-resourcepack` of the release run, with a
+     retention of 90 days, so the file stays if a person deletes the release. A tag with a major version
      of 0 is marked as a pre-release.
    - Write a checksum file `SHA256SUMS` and attach it.
 4. The release job does not push, does not edit the tag, and does not publish to another site.
@@ -142,6 +148,10 @@ Steps:
 - A pull request that breaks a JUnit test, a Fabric game test and a NeoForge game test fails `build`. Check each with a
   draft branch.
 - A pull request that changes a provider without running datagen fails `datagen-clean`.
+- The `build` run has an artifact `wolfarmor-resourcepack` with 1 zip file. The zip has `pack.mcmeta` and the `assets`
+  folder.
+- The release has 3 attachments (2 jars and the zip), and the run has the artifact of the pack. The attachment and the
+  artifact have the same SHA-256 hash.
 - Tags: `v1`, `v1.2`, `v1.2.3` pass the pattern. `v1.2.3.4`, `1.2.3`, `v1.x` and `v-1` fail.
 - A release in a fork or a test repository, with a tag on `main`, makes the release with 4 files and the right versions
   (`1.0.0` for `v1`). A tag on a branch that is not `main` fails. An unsigned tag fails.

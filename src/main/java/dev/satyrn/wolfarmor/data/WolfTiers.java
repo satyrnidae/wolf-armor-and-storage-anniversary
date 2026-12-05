@@ -2,14 +2,14 @@
 // generators and the runtime code read the same table, so the code defines a stack once. Defense, toughness and
 // knockback mirror WolfArmorItem.java. Defense is the sum of the four player slots. Toughness and knockback resistance
 // are 4 times that sum. A tier uses a vanilla base item. Leather uses leather horse armor, the dyeable one. Nothing
-// else is in #dyeable, so the player cannot dye anything else. Chainmail is unobtainable and uses iron horse armor.
+// else is in #dyeable, so the player cannot dye anything else. Chainmail has no recipe, it comes only from the
+// armorer, and it uses iron horse armor.
 package dev.satyrn.wolfarmor.data;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.util.List;
-import java.util.Map;
 
 public final class WolfTiers {
 	/** Crafting ingredients of a tier: the ingredient item, the helmet and the boots. */
@@ -17,7 +17,7 @@ public final class WolfTiers {
 	}
 
 	public record Tier(String id, String name, String base, int defense, int toughness, double knockback, int durability,
-		String repair, String equipSound, boolean dyeable, boolean fireproof, Craft craft) {
+		int enchantability, String repair, String equipSound, boolean dyeable, boolean fireproof, Craft craft) {
 		public String item() {
 			return this.id + "_wolf_armor";
 		}
@@ -29,29 +29,29 @@ public final class WolfTiers {
 	private static final int LEATHER_DYE = 10511680;
 
 	public static final List<Tier> TIERS = List.of(
-		new Tier("leather", "Leather Wolf Armor", "minecraft:leather_horse_armor", 7, 0, 0, 65, "minecraft:leather",
+		new Tier("leather", "Leather Wolf Armor", "minecraft:leather_horse_armor", 7, 0, 0, 65, 15, "minecraft:leather",
 			"minecraft:item.armor.equip_leather", true, false,
 			new Craft("minecraft:leather", "minecraft:leather_helmet", "minecraft:leather_boots")),
-		new Tier("copper", "Copper Wolf Armor", "minecraft:copper_horse_armor", 10, 0, 0, 143, "minecraft:copper_ingot",
+		new Tier("copper", "Copper Wolf Armor", "minecraft:copper_horse_armor", 10, 0, 0, 143, 8, "minecraft:copper_ingot",
 			"minecraft:item.armor.equip_copper", false, false,
 			new Craft("minecraft:copper_ingot", "minecraft:copper_helmet", "minecraft:copper_boots")),
-		// Unobtainable on purpose, other animal armor has no chainmail. No recipe or dungeon loot, but the tier stays
-		// for give and the loot table.
-		new Tier("chainmail", "Chainmail Wolf Armor", "minecraft:iron_horse_armor", 12, 0, 0, 195, "minecraft:iron_ingot",
+		// Other animal armor has no chainmail, so the tier has no recipe. The armorer sells it, and it stays
+		// available for give and the loot table.
+		new Tier("chainmail", "Chainmail Wolf Armor", "minecraft:iron_horse_armor", 12, 0, 0, 195, 12, "minecraft:iron_ingot",
 			"minecraft:item.armor.equip_chain", false, false, null),
-		new Tier("iron", "Iron Wolf Armor", "minecraft:iron_horse_armor", 15, 0, 0, 195, "minecraft:iron_ingot",
+		new Tier("iron", "Iron Wolf Armor", "minecraft:iron_horse_armor", 15, 0, 0, 195, 9, "minecraft:iron_ingot",
 			"minecraft:item.armor.equip_iron", false, false,
 			new Craft("minecraft:iron_ingot", "minecraft:iron_helmet", "minecraft:iron_boots")),
-		new Tier("golden", "Golden Wolf Armor", "minecraft:golden_horse_armor", 11, 0, 0, 91, "minecraft:gold_ingot",
+		new Tier("golden", "Golden Wolf Armor", "minecraft:golden_horse_armor", 11, 0, 0, 91, 25, "minecraft:gold_ingot",
 			"minecraft:item.armor.equip_gold", false, false,
 			new Craft("minecraft:gold_ingot", "minecraft:golden_helmet", "minecraft:golden_boots")),
-		new Tier("diamond", "Diamond Wolf Armor", "minecraft:diamond_horse_armor", 20, 8, 0, 429, "minecraft:diamond",
+		new Tier("diamond", "Diamond Wolf Armor", "minecraft:diamond_horse_armor", 20, 8, 0, 429, 10, "minecraft:diamond",
 			"minecraft:item.armor.equip_diamond", false, false,
 			new Craft("minecraft:diamond", "minecraft:diamond_helmet", "minecraft:diamond_boots")),
 		// No crafting recipe, give and loot only. The one route in the game is the vanilla netherite horse armor smithing
 		// recipe, see NetheriteUpgrade. It uses netherite horse armor, so that recipe, which takes diamond horse armor,
 		// cannot take a finished one back.
-		new Tier("netherite", "Netherite Wolf Armor", "minecraft:netherite_horse_armor", 20, 12, 0.4, 481,
+		new Tier("netherite", "Netherite Wolf Armor", "minecraft:netherite_horse_armor", 20, 12, 0.4, 481, 15,
 			"minecraft:netherite_ingot", "minecraft:item.armor.equip_netherite", false, true, null));
 
 	private WolfTiers() {
@@ -104,6 +104,7 @@ public final class WolfTiers {
 		// An item only counts as damageable with both of these. Horse armor bases carry neither by default.
 		c.addProperty("minecraft:damage", 0);
 		c.add("minecraft:repairable", obj("items", t.repair()));
+		c.add("minecraft:enchantable", obj("value", t.enchantability()));
 		// The stack has no equip_on_interact. That path skips vanilla checks, so a player could armor a pup or a wolf that
 		// nobody owns. Without it, the interact code of the wolf equips the armor. That code wants a tamed adult wolf of the
 		// player.
@@ -130,17 +131,6 @@ public final class WolfTiers {
 
 	public static JsonObject stack(Tier t) {
 		return obj("id", t.base(), "count", 1, "components", components(t));
-	}
-
-	/** The stack in the syntax of the give command. A JSON key and a JSON value are valid SNBT. */
-	public static String giveStack(Tier t) {
-		StringBuilder text = new StringBuilder(t.base()).append('[');
-		boolean first = true;
-		for (Map.Entry<String, JsonElement> entry : components(t).entrySet()) {
-			text.append(first ? "" : ",").append(entry.getKey()).append('=').append(entry.getValue());
-			first = false;
-		}
-		return text.append(']').toString();
 	}
 
 	public static JsonObject recipe(Tier t) {
@@ -221,6 +211,245 @@ public final class WolfTiers {
 				"modifier", obj("type", "minecraft:set_components", "components", components(t))));
 		}
 		return obj("rolls", obj("type", "minecraft:uniform", "min", 1, "max", 3), "entries", entries);
+	}
+
+	/**
+	 * The pool that the stronghold corridor and crossing chests get. It has 1 roll, with nothing at weight 70, iron armor at
+	 * 15, golden armor at 10 and diamond armor at 5. The armor gets random enchantments at levels 20 to 39, from the
+	 * enchantments that vanilla allows in random loot. Only the enchantments of the tag wolfarmor:wolf_armor apply.
+	 * DungeonLoot adds it to both tables.
+	 */
+	public static JsonObject enchantedPool() {
+		return enchantedPool(70, obj("type", "minecraft:uniform", "min", 20, "max", 39),
+			new Object[][] {{"iron", 15}, {"golden", 10}, {"diamond", 5}});
+	}
+
+	/**
+	 * The pool that the village armorer chests get. It has 1 roll, with nothing at weight 75, iron armor at 15 and
+	 * golden armor at 10. The armor has no enchantments. DungeonLoot adds it to the table.
+	 */
+	public static JsonObject blacksmithPool() {
+		return enchantedPool(75, null, new Object[][] {{"iron", 15}, {"golden", 10}});
+	}
+
+	/**
+	 * The entries of the rare trial chamber vault tables. DungeonLoot adds the entries to the vanilla pool, so one roll
+	 * gives one item, and the wolf armor competes with the other items. The rare table gets iron armor and diamond
+	 * armor at weight 2. The ominous table gets diamond armor at weight 3. The armor has enchantments in the band of the
+	 * vanilla gear of the same material in the same table. These are levels 0 to 10 for iron, levels 5 to 15 for diamond
+	 * and levels 10 to 20 for diamond in the ominous table. The common vault tables get no wolf armor.
+	 */
+	public static List<JsonObject> vaultRareEntries() {
+		return List.of(armorEntry(tier("iron"), 2, obj("type", "minecraft:uniform", "min", 0, "max", 10)),
+			armorEntry(tier("diamond"), 2, obj("type", "minecraft:uniform", "min", 5, "max", 15)));
+	}
+
+	public static JsonObject vaultOminousRareEntry() {
+		return armorEntry(tier("diamond"), 3, obj("type", "minecraft:uniform", "min", 10, "max", 20));
+	}
+
+	/** The pool that the village tannery chests get. It has 1 roll, with nothing at weight 70 and leather armor at 30. */
+	public static JsonObject tanneryPool() {
+		return enchantedPool(70, null, new Object[][] {{"leather", 30}});
+	}
+
+	/** The pool that the ruined portal chests get. It has 1 roll, with nothing at weight 60 and golden armor at 40. */
+	public static JsonObject ruinedPortalPool() {
+		return enchantedPool(60, 15, new Object[][] {{"golden", 40}});
+	}
+
+	/**
+	 * The pool that the end city chests get. It has 1 roll, with nothing at weight 60, iron armor at 20 and diamond armor
+	 * at 40. The iron armor gets enchantments at levels 20 to 39, as the vanilla iron gear of that table. The diamond
+	 * armor gets enchantments at levels 30 to 39.
+	 */
+	public static JsonObject endCityPool() {
+		JsonArray entries = array(obj("type", "minecraft:empty", "weight", 60),
+			armorEntry(tier("iron"), 20, obj("type", "minecraft:uniform", "min", 20, "max", 39)),
+			armorEntry(tier("diamond"), 40, obj("type", "minecraft:uniform", "min", 30, "max", 39)));
+		return obj("rolls", 1, "entries", entries);
+	}
+
+	/**
+	 * The pool that the bastion treasure chests get. It has 1 roll, with nothing at weight 50 and diamond armor at 50. The
+	 * armor has random damage of 80% to 100% and random enchantments, as the vanilla diamond armor of that table has.
+	 */
+	public static JsonObject bastionTreasurePool() {
+		return bastionPool("diamond", 0.8, 1.0, true);
+	}
+
+	/**
+	 * The pool that the bastion bridge chests get. It has 1 roll, with nothing at weight 50 and golden armor at 50. The
+	 * armor has random enchantments and no damage, as the vanilla golden armor of that table has.
+	 */
+	public static JsonObject bastionBridgePool() {
+		return bastionPool("golden", -1, -1, true);
+	}
+
+	/**
+	 * The pool that the other bastion chests get. It has 1 roll, with nothing at weight 50 and un-enchanted golden armor at
+	 * 50. The armor has random damage of 10% to 90%, as the other damaged items of that table have.
+	 */
+	public static JsonObject bastionOtherPool() {
+		return bastionPool("golden", 0.1, 0.9, false);
+	}
+
+	/** A bastion pool. A negative minDamage leaves the armor undamaged. If enchant is true, the enchantments are random. */
+	private static JsonObject bastionPool(String tierId, double minDamage, double maxDamage, boolean enchant) {
+		Tier t = tier(tierId);
+		JsonArray modifier = array(obj("type", "minecraft:set_components", "components", components(t)));
+		if (minDamage >= 0) {
+			modifier.add(obj("type", "minecraft:set_damage",
+				"damage", obj("type", "minecraft:uniform", "min", minDamage, "max", maxDamage)));
+		}
+		if (enchant) {
+			modifier.add(obj("type", "minecraft:enchant_randomly", "options", "#minecraft:on_random_loot"));
+		}
+		return obj("rolls", 1, "entries", array(obj("type", "minecraft:empty", "weight", 50),
+			obj("type", "minecraft:item", "name", t.base(), "weight", 50, "modifier", modifier)));
+	}
+
+	/** The pool that the ancient city chests get. It has 1 roll, with nothing at weight 70 and diamond armor at 30. */
+	public static JsonObject ancientCityPool() {
+		return enchantedPool(70, 20, new Object[][] {{"diamond", 30}});
+	}
+
+	/**
+	 * The pool that the common chests of an abandoned camp get. It has 1 roll, with nothing at 70 and leather at 30. The
+	 * leather armor has random dyes.
+	 */
+	public static JsonObject campCommonPool() {
+		return enchantedPool(70, null, true, new Object[][] {{"leather", 30}});
+	}
+
+	/**
+	 * The pool that the secret chests of an abandoned camp get. It has 1 roll, with nothing at 60 and copper at 40. The
+	 * copper armor has enchantments at level 10.
+	 */
+	public static JsonObject campSecretPool() {
+		return enchantedPool(60, 10, new Object[][] {{"copper", 40}});
+	}
+
+	/**
+	 * The pool that the nether fortress chests get. It has 1 roll, with nothing at weight 70, iron armor at 15, golden
+	 * armor at 10 and diamond armor at 5. The armor has no enchantments, because the vanilla table has no enchanted item.
+	 */
+	public static JsonObject netherBridgePool() {
+		return enchantedPool(70, null, new Object[][] {{"iron", 15}, {"golden", 10}, {"diamond", 5}});
+	}
+
+	/** The pool that the woodland mansion chests get. It has 1 roll, with nothing at weight 70 and diamond armor at 30. */
+	public static JsonObject mansionPool() {
+		return enchantedPool(70, null, new Object[][] {{"diamond", 30}});
+	}
+
+	/** The tiers that the armorer sells, in the order of the villager level. Each one mirrors a vanilla chestplate trade. */
+	public static final List<String> ARMORER_TIERS = List.of("iron", "chainmail", "diamond");
+
+	/** The villager level of the armorer trade of a tier. Iron is 1, chainmail is 3 and diamond is 5. */
+	public static int armorerLevel(String tierId) {
+		return switch (tierId) {
+			case "iron" -> 1;
+			case "chainmail" -> 3;
+			case "diamond" -> 5;
+			default -> throw new IllegalArgumentException("The armorer has no trade for " + tierId);
+		};
+	}
+
+	/**
+	 * The armorer trade of a tier. It has the price, the uses and the experience of the vanilla chestplate trade of the
+	 * same villager level. The diamond armor has random enchantments, as the vanilla diamond chestplate has.
+	 */
+	public static JsonObject armorerTrade(String tierId) {
+		Tier t = tier(tierId);
+		JsonObject trade = obj("gives", stack(t), "reputation_discount", 0.2);
+		switch (tierId) {
+			case "iron" -> {
+				trade.add("wants", obj("id", "minecraft:emerald", "count", 9));
+				trade.addProperty("max_uses", 12);
+			}
+			case "chainmail" -> {
+				trade.add("wants", obj("id", "minecraft:emerald", "count", 4));
+				trade.addProperty("max_uses", 12);
+				trade.addProperty("xp", 10);
+			}
+			case "diamond" -> {
+				trade.add("wants", obj("id", "minecraft:emerald", "count", 16));
+				trade.addProperty("max_uses", 3);
+				trade.addProperty("xp", 30);
+				trade.add("given_item_modifier", array(
+					obj("type", "minecraft:enchant_with_levels", "include_additional_cost_component", true,
+						"levels", obj("type", "minecraft:uniform", "min", 5, "max", 19),
+						"options", "#minecraft:on_traded_equipment"),
+					obj("type", "minecraft:filtered",
+						"item_filter", obj("items", t.base(), "predicates",
+							obj("minecraft:enchantments", array(new JsonObject()))),
+						"on_fail", obj("type", "minecraft:discard"))));
+			}
+			default -> throw new IllegalArgumentException("The armorer has no trade for " + tierId);
+		}
+		return trade;
+	}
+
+	/** The villager level of the leatherworker trade. The vanilla dyed leather horse armor trade sits at this level. */
+	public static final List<Integer> LEATHERWORKER_LEVELS = List.of(4);
+
+	/**
+	 * The leatherworker trade of the leather armor. It has the price, the uses and the random dyes of the vanilla dyed
+	 * leather horse armor trade. The stack has no dyed color, so the random dyes do not mix with the default brown.
+	 */
+	public static JsonObject leatherworkerTrade() {
+		Tier t = tier("leather");
+		JsonObject gives = stack(t);
+		gives.getAsJsonObject("components").remove("minecraft:dyed_color");
+		return obj("gives", gives, "max_uses", 12, "reputation_discount", 0.2,
+			"wants", obj("id", "minecraft:emerald", "count", 6),
+			"given_item_modifier", array(
+				obj("type", "minecraft:set_random_dyes", "number_of_dyes", obj("type", "minecraft:add", "inputs",
+					array(1, obj("type", "minecraft:binomial", "n", 2, "p", 0.75)))),
+				obj("type", "minecraft:filtered",
+					"item_filter", obj("items", t.base(), "predicates", obj("minecraft:dyed_color", new JsonObject())),
+					"on_fail", obj("type", "minecraft:discard"))));
+	}
+
+	/** A pool of one roll. A null levels value leaves the armor un-enchanted. */
+	private static JsonObject enchantedPool(int emptyWeight, Object levels, Object[][] rows) {
+		return enchantedPool(emptyWeight, levels, false, rows);
+	}
+
+	/** As above. If randomDyes is true, a dyeable armor gets random dyes. */
+	private static JsonObject enchantedPool(int emptyWeight, Object levels, boolean randomDyes, Object[][] rows) {
+		JsonArray entries = array(obj("type", "minecraft:empty", "weight", emptyWeight));
+		for (Object[] row : rows) {
+			entries.add(armorEntry(tier((String) row[0]), row[1], levels, randomDyes));
+		}
+		return obj("rolls", 1, "entries", entries);
+	}
+
+	/** A loot entry of one armor stack of the tier. A null levels value leaves the armor un-enchanted. */
+	private static JsonObject armorEntry(Tier t, Object weight, Object levels) {
+		return armorEntry(t, weight, levels, false);
+	}
+
+	/**
+	 * A loot entry of one armor stack of the tier. If randomDyes is true, the stack has no default dye and gets 1 to 3
+	 * random dyes, as the vanilla leatherworker trade gives them.
+	 */
+	private static JsonObject armorEntry(Tier t, Object weight, Object levels, boolean randomDyes) {
+		JsonObject components = components(t);
+		if (randomDyes) {
+			components.remove("minecraft:dyed_color");
+		}
+		JsonArray modifier = array(obj("type", "minecraft:set_components", "components", components));
+		if (randomDyes) {
+			modifier.add(obj("type", "minecraft:set_random_dyes", "number_of_dyes",
+				obj("type", "minecraft:add", "inputs", array(1, obj("type", "minecraft:binomial", "n", 2, "p", 0.75)))));
+		}
+		if (levels != null) {
+			modifier.add(obj("type", "minecraft:enchant_with_levels", "levels", levels,
+				"options", "#minecraft:on_random_loot"));
+		}
+		return obj("type", "minecraft:item", "name", t.base(), "weight", weight, "modifier", modifier);
 	}
 
 	/**

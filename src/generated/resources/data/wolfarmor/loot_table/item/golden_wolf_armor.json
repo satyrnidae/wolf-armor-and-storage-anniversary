@@ -24,6 +24,9 @@
                 "wolfarmor_item": 1
               },
               "minecraft:damage": 0,
+              "minecraft:enchantable": {
+                "value": 25
+              },
               "minecraft:equippable": {
                 "allowed_entities": "minecraft:wolf",
                 "asset_id": "wolfarmor:golden",

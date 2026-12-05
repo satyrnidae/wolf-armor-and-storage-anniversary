@@ -16,6 +16,9 @@ import net.minecraft.resources.Identifier;
 public class WolfChestLayer extends RenderLayer<WolfRenderState, WolfModel> {
 	private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath("wolfarmor", "textures/entity/wolf/chest.png");
 
+	private static final Identifier ENDER_TEXTURE =
+		Identifier.fromNamespaceAndPath("wolfarmor", "textures/entity/wolf/ender_chest.png");
+
 	private final WolfChestModel model = new WolfChestModel(WolfChestModel.createLayer().bakeRoot());
 
 	public WolfChestLayer(final RenderLayerParent<WolfRenderState, WolfModel> renderer) {
@@ -36,6 +39,6 @@ public class WolfChestLayer extends RenderLayer<WolfRenderState, WolfModel> {
 			return;
 		}
 		this.model.setupAnim(state);
-		coloredCutoutModelCopyLayerRender(this.model, TEXTURE, poseStack, submitNodeCollector, lightCoords, state, -1, 1);
+		coloredCutoutModelCopyLayerRender(this.model, extras.enderChest() ? ENDER_TEXTURE : TEXTURE, poseStack, submitNodeCollector, lightCoords, state, -1, 1);
 	}
 }

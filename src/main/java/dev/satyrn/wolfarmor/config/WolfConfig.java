@@ -34,6 +34,9 @@ public final class WolfConfig {
 	/** A wolf with a Mangudai item gets a rider that shoots at its target. */
 	public static boolean mangudai = true;
 
+	/** A wolf accepts an ender chest. A wolf that already has one keeps it if this is false. */
+	public static boolean enderChests = true;
+
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
 	private WolfConfig() {
@@ -52,6 +55,7 @@ public final class WolfConfig {
 				boolean newHowl = bool(json, "howl", howl);
 				boolean newDisplayEntities = bool(json, "display_entities", displayEntities);
 				boolean newMangudai = bool(json, "mangudai", mangudai);
+				boolean newEnderChests = bool(json, "ender_chests", enderChests);
 				hunger = newHunger;
 				autoEat = newAutoEat;
 				starvation = newStarvation;
@@ -59,6 +63,7 @@ public final class WolfConfig {
 				howl = newHowl;
 				displayEntities = newDisplayEntities;
 				mangudai = newMangudai;
+				enderChests = newEnderChests;
 			} catch (IOException | RuntimeException e) {
 				// The file stays as it is, so the admin can fix it. The write below would replace it with defaults.
 				WolfArmorMod.LOGGER.warn("The file {} is not valid. The default options apply.", path, e);
@@ -73,6 +78,7 @@ public final class WolfConfig {
 		out.addProperty("howl", howl);
 		out.addProperty("display_entities", displayEntities);
 		out.addProperty("mangudai", mangudai);
+		out.addProperty("ender_chests", enderChests);
 		try (Writer writer = Files.newBufferedWriter(path)) {
 			GSON.toJson(out, writer);
 		} catch (IOException e) {

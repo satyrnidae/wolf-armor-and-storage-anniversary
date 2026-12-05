@@ -37,10 +37,10 @@ public final class WolfArmorClient implements ClientModInitializer {
 			}
 		});
 		ClientPlayNetworking.registerGlobalReceiver(WolfChestPayload.TYPE,
-			(payload, context) -> ClientChestStore.set(payload.wolfId(), payload.chest()));
+			(payload, context) -> ClientChestStore.set(payload.wolfId(), payload.chest(), payload.kind()));
 		ClientPlayNetworking.registerGlobalReceiver(OpenWolfGuiPayload.TYPE,
 			(payload, context) -> WolfGui.expect(payload.containerId(), payload.wolfId(), payload.foodLevel(),
-				payload.absorption()));
+				payload.absorption(), payload.kind()));
 		ClientPlayNetworking.registerGlobalReceiver(WolfDisplayPayload.TYPE,
 			(payload, context) -> ClientWolfDisplay.set(payload.wolfId(), payload.display()));
 		ClientPlayNetworking.registerGlobalReceiver(MangudaiPayload.TYPE,
