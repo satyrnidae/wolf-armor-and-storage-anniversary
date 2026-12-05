@@ -110,7 +110,7 @@ The mod writes the file after each read, so new options appear in old files. Thi
 - The mod writes only if the new text differs from the file text. An unchanged file keeps its modification time.
 - The mod owns the comments. A comment that an admin typed is replaced by the Javadoc comment on the next write. The
   header comment of each file says so.
-- Unknown keys are written after the known options, under the comment `# Not a wolfarmor option. Kept as it is.`
+- Unknown keys are written after the known options, under the comment `# Not a known option. Kept as it is.`
 - A write error is logged. It never throws.
 
 ### 5. Files and migration
@@ -145,8 +145,8 @@ list of options of its own.
   - Client options always show and apply at once.
   - Server options show only if the client is on the title screen or in a single-player world. Edits apply to the fields
     of the same JVM. In a remote world the screen hides the server section and shows 1 line that says why.
-  - A server option that the code reads only at world load gets the tag "applies after rejoining the world". The builder
-    audits each option for this.
+  - A server option that the code reads only at world load gets the tag "applies after rejoining the world". The audit found
+    no such option. Every server option is read at each use.
 
 ### 7. Mod Menu
 
