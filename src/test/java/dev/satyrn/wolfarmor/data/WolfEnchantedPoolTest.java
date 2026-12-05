@@ -29,7 +29,7 @@ class WolfEnchantedPoolTest {
 	}
 
 	@Test
-	void blacksmithPoolHasIronAndGoldenAtLevel15() {
+	void blacksmithPoolHasUnenchantedIronAndGolden() {
 		List<String> tiers = new ArrayList<>();
 		for (var entry : WolfTiers.blacksmithPool().getAsJsonArray("entries")) {
 			JsonObject e = entry.getAsJsonObject();
@@ -39,7 +39,7 @@ class WolfEnchantedPoolTest {
 			var modifier = e.getAsJsonArray("modifier");
 			tiers.add(modifier.get(0).getAsJsonObject().getAsJsonObject("components")
 				.getAsJsonObject("minecraft:custom_data").get("tier").getAsString());
-			assertEquals(15, modifier.get(1).getAsJsonObject().get("levels").getAsInt());
+			assertEquals(1, modifier.size());
 		}
 		assertEquals(List.of("iron", "golden"), tiers);
 	}
@@ -71,8 +71,13 @@ class WolfEnchantedPoolTest {
 	private static boolean enchants(JsonObject pool) {
 		for (var entry : pool.getAsJsonArray("entries")) {
 			var modifier = entry.getAsJsonObject().getAsJsonArray("modifier");
-			if (modifier != null && modifier.size() > 1) {
-				return true;
+			if (modifier == null) {
+				continue;
+			}
+			for (var function : modifier) {
+				if (function.getAsJsonObject().get("type").getAsString().equals("minecraft:enchant_with_levels")) {
+					return true;
+				}
 			}
 		}
 		return false;
@@ -105,15 +110,38 @@ class WolfEnchantedPoolTest {
 	}
 
 	@Test
-	void endCityPoolHasEnchantedDiamondOnly() {
-		assertEquals(List.of("diamond"), tiersOf(WolfTiers.endCityPool()));
+	void endCityPoolHasEnchantedIronAndDiamond() {
+		assertEquals(List.of("iron", "diamond"), tiersOf(WolfTiers.endCityPool()));
 		assertTrue(enchants(WolfTiers.endCityPool()));
+		var entries = WolfTiers.endCityPool().getAsJsonArray("entries");
+		assertEquals(List.of(20, 39), levelBand(WolfTiers.obj("entries", WolfTiers.array(entries.get(1)))));
+		assertEquals(List.of(30, 39), levelBand(WolfTiers.obj("entries", WolfTiers.array(entries.get(2)))));
+	}
+
+	private static List<String> functionTypes(JsonObject pool) {
+		List<String> types = new ArrayList<>();
+		for (var entry : pool.getAsJsonArray("entries")) {
+			var modifier = entry.getAsJsonObject().getAsJsonArray("modifier");
+			if (modifier != null) {
+				for (var function : modifier) {
+					types.add(function.getAsJsonObject().get("type").getAsString());
+				}
+			}
+		}
+		return types;
 	}
 
 	@Test
-	void bastionTreasurePoolHasEnchantedGoldenOnly() {
-		assertEquals(List.of("golden"), tiersOf(WolfTiers.bastionTreasurePool()));
-		assertTrue(enchants(WolfTiers.bastionTreasurePool()));
+	void bastionPoolsMatchTheDamageAndEnchantmentsOfTheirTables() {
+		assertEquals(List.of("diamond"), tiersOf(WolfTiers.bastionTreasurePool()));
+		assertEquals(List.of("minecraft:set_components", "minecraft:set_damage", "minecraft:enchant_randomly"),
+			functionTypes(WolfTiers.bastionTreasurePool()));
+		assertEquals(List.of("golden"), tiersOf(WolfTiers.bastionBridgePool()));
+		assertEquals(List.of("minecraft:set_components", "minecraft:enchant_randomly"),
+			functionTypes(WolfTiers.bastionBridgePool()));
+		assertEquals(List.of("golden"), tiersOf(WolfTiers.bastionOtherPool()));
+		assertEquals(List.of("minecraft:set_components", "minecraft:set_damage"),
+			functionTypes(WolfTiers.bastionOtherPool()));
 	}
 
 	@Test
@@ -128,11 +156,18 @@ class WolfEnchantedPoolTest {
 	}
 
 	@Test
-	void campPoolsHoldLeatherAndEnchantOnlyInTheSecretChest() {
+	void campPoolsHoldLeatherWithDyesAndEnchantedCopperInTheSecretChest() {
 		assertEquals(List.of("leather"), tiersOf(WolfTiers.campCommonPool()));
-		assertEquals(List.of("leather"), tiersOf(WolfTiers.campSecretPool()));
+		assertEquals(List.of("copper"), tiersOf(WolfTiers.campSecretPool()));
 		assertFalse(enchants(WolfTiers.campCommonPool()));
 		assertTrue(enchants(WolfTiers.campSecretPool()));
+		for (var entry : WolfTiers.campCommonPool().getAsJsonArray("entries")) {
+			var modifier = entry.getAsJsonObject().getAsJsonArray("modifier");
+			if (modifier != null) {
+				assertFalse(modifier.get(0).getAsJsonObject().getAsJsonObject("components").has("minecraft:dyed_color"));
+				assertEquals("minecraft:set_random_dyes", modifier.get(1).getAsJsonObject().get("type").getAsString());
+			}
+		}
 		for (var entry : WolfTiers.campSecretPool().getAsJsonArray("entries")) {
 			var modifier = entry.getAsJsonObject().getAsJsonArray("modifier");
 			if (modifier != null) {
@@ -168,6 +203,20 @@ class WolfEnchantedPoolTest {
 	void netherBridgePoolHasUnenchantedIronGoldenAndDiamond() {
 		assertEquals(List.of("iron", "golden", "diamond"), tiersOf(WolfTiers.netherBridgePool()));
 		assertFalse(enchants(WolfTiers.netherBridgePool()));
+	}
+
+	@Test
+	void leatherworkerTradeMirrorsTheVanillaLeatherChestplateTrade() {
+		JsonObject trade = WolfTiers.leatherworkerTrade();
+		assertEquals(List.of(1, 3), WolfTiers.LEATHERWORKER_LEVELS);
+		assertEquals(7, trade.getAsJsonObject("wants").get("count").getAsInt());
+		assertEquals(12, trade.get("max_uses").getAsInt());
+		assertEquals("minecraft:set_random_dyes",
+			trade.getAsJsonArray("given_item_modifier").get(0).getAsJsonObject().get("type").getAsString());
+		assertFalse(trade.getAsJsonObject("gives").getAsJsonObject("components").has("minecraft:dyed_color"));
+		assertEquals("leather",
+			trade.getAsJsonObject("gives").getAsJsonObject("components").getAsJsonObject("minecraft:custom_data")
+				.get("tier").getAsString());
 	}
 
 	@Test

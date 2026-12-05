@@ -176,10 +176,10 @@ public final class WolfTiers {
 
 	/**
 	 * The pool that the village armorer chests get. It has 1 roll, with nothing at weight 75, iron armor at 15 and
-	 * golden armor at 10. The armor gets random enchantments at level 15. DungeonLoot adds it to the table.
+	 * golden armor at 10. The armor has no enchantments. DungeonLoot adds it to the table.
 	 */
 	public static JsonObject blacksmithPool() {
-		return enchantedPool(75, 15, new Object[][] {{"iron", 15}, {"golden", 10}});
+		return enchantedPool(75, null, new Object[][] {{"iron", 15}, {"golden", 10}});
 	}
 
 	/**
@@ -209,21 +209,54 @@ public final class WolfTiers {
 	}
 
 	/**
-	 * The pool that the end city chests get. It has 1 roll, with nothing at weight 60 and diamond armor at 40. The armor
-	 * gets enchantments at levels 30 to 39.
+	 * The pool that the end city chests get. It has 1 roll, with nothing at weight 60, iron armor at 20 and diamond armor
+	 * at 40. The iron armor gets enchantments at levels 20 to 39, as the vanilla iron gear of that table. The diamond
+	 * armor gets enchantments at levels 30 to 39.
 	 */
 	public static JsonObject endCityPool() {
-		return enchantedPool(60, obj("type", "minecraft:uniform", "min", 30, "max", 39),
-			new Object[][] {{"diamond", 40}});
+		JsonArray entries = array(obj("type", "minecraft:empty", "weight", 60),
+			armorEntry(tier("iron"), 20, obj("type", "minecraft:uniform", "min", 20, "max", 39)),
+			armorEntry(tier("diamond"), 40, obj("type", "minecraft:uniform", "min", 30, "max", 39)));
+		return obj("rolls", 1, "entries", entries);
 	}
 
 	/**
-	 * The pool that the bastion treasure chests get. It has 1 roll, with nothing at weight 50 and golden armor at 50. The
-	 * armor gets enchantments at levels 30 to 39.
+	 * The pool that the bastion treasure chests get. It has 1 roll, with nothing at weight 50 and diamond armor at 50. The
+	 * armor has random damage of 80% to 100% and random enchantments, as the vanilla diamond armor of that table has.
 	 */
 	public static JsonObject bastionTreasurePool() {
-		return enchantedPool(50, obj("type", "minecraft:uniform", "min", 30, "max", 39),
-			new Object[][] {{"golden", 50}});
+		return bastionPool("diamond", 0.8, 1.0, true);
+	}
+
+	/**
+	 * The pool that the bastion bridge chests get. It has 1 roll, with nothing at weight 50 and golden armor at 50. The
+	 * armor has random enchantments and no damage, as the vanilla golden armor of that table has.
+	 */
+	public static JsonObject bastionBridgePool() {
+		return bastionPool("golden", -1, -1, true);
+	}
+
+	/**
+	 * The pool that the other bastion chests get. It has 1 roll, with nothing at weight 50 and un-enchanted golden armor at
+	 * 50. The armor has random damage of 10% to 90%, as the other damaged items of that table have.
+	 */
+	public static JsonObject bastionOtherPool() {
+		return bastionPool("golden", 0.1, 0.9, false);
+	}
+
+	/** A bastion pool. A negative minDamage leaves the armor undamaged. If enchant is true, the enchantments are random. */
+	private static JsonObject bastionPool(String tierId, double minDamage, double maxDamage, boolean enchant) {
+		Tier t = tier(tierId);
+		JsonArray modifier = array(obj("type", "minecraft:set_components", "components", components(t)));
+		if (minDamage >= 0) {
+			modifier.add(obj("type", "minecraft:set_damage",
+				"damage", obj("type", "minecraft:uniform", "min", minDamage, "max", maxDamage)));
+		}
+		if (enchant) {
+			modifier.add(obj("type", "minecraft:enchant_randomly", "options", "#minecraft:on_random_loot"));
+		}
+		return obj("rolls", 1, "entries", array(obj("type", "minecraft:empty", "weight", 50),
+			obj("type", "minecraft:item", "name", t.base(), "weight", 50, "modifier", modifier)));
 	}
 
 	/** The pool that the ancient city chests get. It has 1 roll, with nothing at weight 70 and diamond armor at 30. */
@@ -231,14 +264,20 @@ public final class WolfTiers {
 		return enchantedPool(70, 20, new Object[][] {{"diamond", 30}});
 	}
 
-	/** The pool that the common chests of an abandoned camp get. It has 1 roll, with nothing at 70 and leather at 30. */
+	/**
+	 * The pool that the common chests of an abandoned camp get. It has 1 roll, with nothing at 70 and leather at 30. The
+	 * leather armor has random dyes.
+	 */
 	public static JsonObject campCommonPool() {
-		return enchantedPool(70, null, new Object[][] {{"leather", 30}});
+		return enchantedPool(70, null, true, new Object[][] {{"leather", 30}});
 	}
 
-	/** The pool that the secret chests of an abandoned camp get. It has 1 roll, with nothing at 60 and leather at 40. */
+	/**
+	 * The pool that the secret chests of an abandoned camp get. It has 1 roll, with nothing at 60 and copper at 40. The
+	 * copper armor has enchantments at level 10.
+	 */
 	public static JsonObject campSecretPool() {
-		return enchantedPool(60, 10, new Object[][] {{"leather", 40}});
+		return enchantedPool(60, 10, new Object[][] {{"copper", 40}});
 	}
 
 	/**
@@ -302,18 +341,60 @@ public final class WolfTiers {
 		return trade;
 	}
 
+	/** The villager levels of the leatherworker trade. The vanilla leather chestplate trade exists at both levels. */
+	public static final List<Integer> LEATHERWORKER_LEVELS = List.of(1, 3);
+
+	/**
+	 * The leatherworker trade of the leather armor. It has the price, the uses and the random dyes of the vanilla dyed
+	 * leather chestplate trade. The stack has no dyed color, so the random dyes do not mix with the default brown.
+	 */
+	public static JsonObject leatherworkerTrade() {
+		Tier t = tier("leather");
+		JsonObject gives = stack(t);
+		gives.getAsJsonObject("components").remove("minecraft:dyed_color");
+		return obj("gives", gives, "max_uses", 12, "reputation_discount", 0.2,
+			"wants", obj("id", "minecraft:emerald", "count", 7),
+			"given_item_modifier", array(
+				obj("type", "minecraft:set_random_dyes", "number_of_dyes", obj("type", "minecraft:add", "inputs",
+					array(1, obj("type", "minecraft:binomial", "n", 2, "p", 0.75)))),
+				obj("type", "minecraft:filtered",
+					"item_filter", obj("items", t.base(), "predicates", obj("minecraft:dyed_color", new JsonObject())),
+					"on_fail", obj("type", "minecraft:discard"))));
+	}
+
 	/** A pool of one roll. A null levels value leaves the armor un-enchanted. */
 	private static JsonObject enchantedPool(int emptyWeight, Object levels, Object[][] rows) {
+		return enchantedPool(emptyWeight, levels, false, rows);
+	}
+
+	/** As above. If randomDyes is true, a dyeable armor gets random dyes. */
+	private static JsonObject enchantedPool(int emptyWeight, Object levels, boolean randomDyes, Object[][] rows) {
 		JsonArray entries = array(obj("type", "minecraft:empty", "weight", emptyWeight));
 		for (Object[] row : rows) {
-			entries.add(armorEntry(tier((String) row[0]), row[1], levels));
+			entries.add(armorEntry(tier((String) row[0]), row[1], levels, randomDyes));
 		}
 		return obj("rolls", 1, "entries", entries);
 	}
 
 	/** A loot entry of one armor stack of the tier. A null levels value leaves the armor un-enchanted. */
 	private static JsonObject armorEntry(Tier t, Object weight, Object levels) {
-		JsonArray modifier = array(obj("type", "minecraft:set_components", "components", components(t)));
+		return armorEntry(t, weight, levels, false);
+	}
+
+	/**
+	 * A loot entry of one armor stack of the tier. If randomDyes is true, the stack has no default dye and gets 1 to 3
+	 * random dyes, as the vanilla leatherworker trade gives them.
+	 */
+	private static JsonObject armorEntry(Tier t, Object weight, Object levels, boolean randomDyes) {
+		JsonObject components = components(t);
+		if (randomDyes) {
+			components.remove("minecraft:dyed_color");
+		}
+		JsonArray modifier = array(obj("type", "minecraft:set_components", "components", components));
+		if (randomDyes) {
+			modifier.add(obj("type", "minecraft:set_random_dyes", "number_of_dyes",
+				obj("type", "minecraft:add", "inputs", array(1, obj("type", "minecraft:binomial", "n", 2, "p", 0.75)))));
+		}
 		if (levels != null) {
 			modifier.add(obj("type", "minecraft:enchant_with_levels", "levels", levels,
 				"options", "#minecraft:on_random_loot"));

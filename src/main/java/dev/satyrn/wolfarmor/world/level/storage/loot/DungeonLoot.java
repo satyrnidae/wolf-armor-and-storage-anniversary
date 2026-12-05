@@ -5,14 +5,16 @@
 // - The nether fortress chests. The armor has no enchantments, as no other item in that table has.
 // - The two rare reward tables of the trial chambers. The armor is an entry of the vanilla pool, so a roll gives one
 //   item. The ominous table has higher enchantment levels.
-// - The village armorer chests, with iron and golden armor at enchantment level 15.
+// - The village armorer chests, with iron and golden armor.
 // - The village tannery chests, with leather armor.
 // - The woodland mansion chests, with diamond armor.
 // - The ruined portal chests, with golden armor at enchantment level 15.
-// - The end city chests, with diamond armor at enchantment levels 30 to 39.
-// - The bastion treasure chests, with golden armor at enchantment levels 30 to 39.
+// - The end city chests, with iron armor at enchantment levels 20 to 39 and diamond armor at levels 30 to 39.
+// - The bastion treasure chests, with damaged and enchanted diamond armor. The bridge chests have enchanted golden
+//   armor. The other chests have damaged golden armor without enchantments.
 // - The ancient city chests, with diamond armor at enchantment level 20.
-// - The abandoned camp common chests, with leather armor, and the secret chests, with leather armor at level 10.
+// - The abandoned camp common chests, with leather armor that has random dyes, and the secret chests, with copper
+//   armor at enchantment level 10.
 // WolfTiers and MangudaiJson define the pools. This class reads them with the loot pool codec. It replaces the raycast
 // of the datapack that searched for the chest after the game filled it.
 package dev.satyrn.wolfarmor.world.level.storage.loot;
@@ -83,6 +85,10 @@ public final class DungeonLoot {
 				json = WolfTiers.endCityPool();
 			} else if (key.equals(BuiltInLootTables.BASTION_TREASURE)) {
 				json = WolfTiers.bastionTreasurePool();
+			} else if (key.equals(BuiltInLootTables.BASTION_BRIDGE)) {
+				json = WolfTiers.bastionBridgePool();
+			} else if (key.equals(BuiltInLootTables.BASTION_OTHER)) {
+				json = WolfTiers.bastionOtherPool();
 			} else if (key.equals(BuiltInLootTables.ANCIENT_CITY)) {
 				json = WolfTiers.ancientCityPool();
 			} else if (key.equals(BuiltInLootTables.ABANDONED_CAMP_COMMON_CHEST)) {
