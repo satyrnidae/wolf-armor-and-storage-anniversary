@@ -5,6 +5,7 @@
 // hand. A player without the mod gets the plain chest menu, which has no gear slots.
 package dev.satyrn.wolfarmor.world.inventory;
 
+import dev.satyrn.wolfarmor.tags.WolfArmorItemTags;
 import java.util.function.BooleanSupplier;
 
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfActions;
@@ -78,7 +79,7 @@ public class WolfMenu extends AbstractContainerMenu implements WolfStatsMenu {
 
 			@Override
 			public boolean mayPlace(ItemStack stack) {
-				return stack.is(WolfActions.WOLF_ARMOR);
+				return stack.is(WolfArmorItemTags.ARMOR);
 			}
 
 			/** Curse of Binding. Click, shift click and swap all call this, so a cursed stack stays. */
@@ -164,7 +165,7 @@ public class WolfMenu extends AbstractContainerMenu implements WolfStatsMenu {
 			if (!this.moveItemStackTo(stack, CHEST_SLOTS, GEAR_START, true)) {
 				return ItemStack.EMPTY;
 			}
-		} else if (stack.is(WolfActions.WOLF_ARMOR) && !this.slots.get(GEAR_START).hasItem()) {
+		} else if (stack.is(WolfArmorItemTags.ARMOR) && !this.slots.get(GEAR_START).hasItem()) {
 			if (!this.moveItemStackTo(stack, GEAR_START, GEAR_START + 1, false)) {
 				return ItemStack.EMPTY;
 			}

@@ -26,7 +26,7 @@ public final class WolfPlacement {
 	public static final float SLUNG_X = 0.15F;
 	// The bow overlaps the mane, which is in front of the body (y below -2) and 1 pixel higher, so z is higher too.
 	public static final float SLUNG_Y = -1.0F / 16.0F;
-	public static final float SLUNG_Z = 4.8F / 16.0F;
+	public static final float SLUNG_Z = 4F / 16.0F;
 	public static final float SLUNG_PITCH = 6.0F;
 	public static final float BOW_TURN = 65.0F;
 	// The crossbow lies in the middle of the back. The arc of the prod, at the front end of the sprite, faces the back of
@@ -36,7 +36,7 @@ public final class WolfPlacement {
 	// Negative x is to the right of the wolf.
 	public static final float CROSSBOW_X = -0.1F;
 	public static final float CROSSBOW_Y = 0.5F / 16.0F;
-	public static final float CROSSBOW_Z = 4.2F / 16.0F;
+	public static final float CROSSBOW_Z = 4F / 16.0F;
 	public static final float SLUNG_SCALE = 1.3F;
 	public static final float TOTEM_X = 1.0F / 16.0F;
 	public static final float TOTEM_Y = -2.5F / 16.0F;
@@ -242,13 +242,13 @@ public final class WolfPlacement {
 	// it. Tune these by eye. The held model stands upright in its own frame, and the long axis of the body frame is y.
 	public static final float POLEARM_X = -0.05F;
 	public static final float POLEARM_Y = 0.0F;
-	public static final float POLEARM_Z = 4.8F / 16.0F;
+	public static final float POLEARM_Z = 4F / 16.0F;
 	public static final float POLEARM_TURN = 20.0F;
 	public static final float POLEARM_SCALE = 0.8F;
 	/** The turn in degrees about the long axis of the polearm. */
 	public static final float POLEARM_ROLL = 90.0F;
 
-	/** A spear or a trident that lies along the back. It uses the held model. */
+	/** An item that lies along the back, like a spear or a trident. It uses the held model. */
 	public static Matrix4f slungPolearm(final boolean sitting) {
 		return finish(body(sitting).translate(POLEARM_X, POLEARM_Y, POLEARM_Z).rotateX(rad(-SLUNG_PITCH))
 			.rotateZ(rad(POLEARM_TURN)).scale(POLEARM_SCALE).rotateY(rad(POLEARM_ROLL)));

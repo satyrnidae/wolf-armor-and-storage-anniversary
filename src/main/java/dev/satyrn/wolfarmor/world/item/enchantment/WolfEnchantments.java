@@ -4,6 +4,7 @@
 // a set. The set is rebuilt when tags load. An empty set refuses all.
 package dev.satyrn.wolfarmor.world.item.enchantment;
 
+import dev.satyrn.wolfarmor.tags.WolfArmorEnchantmentTags;
 import dev.satyrn.wolfarmor.advancements.WolfAdvancements;
 import java.util.Collection;
 import java.util.Collections;
@@ -13,8 +14,6 @@ import java.util.Set;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
-import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.player.Player;
@@ -24,9 +23,6 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantment;
 
 public final class WolfEnchantments {
-	public static final TagKey<Enchantment> TAG =
-		TagKey.create(Registries.ENCHANTMENT, Identifier.fromNamespaceAndPath("wolfarmor", "wolf_armor"));
-
 	private static volatile Set<Object> accepted = Set.of();
 
 	private WolfEnchantments() {
@@ -46,7 +42,7 @@ public final class WolfEnchantments {
 
 	/** Rebuilds the allow list from the tag. Call it when tags load. */
 	public static void reload(HolderLookup.Provider registries) {
-		reload(registries.lookupOrThrow(Registries.ENCHANTMENT).get(TAG).map(set -> set.stream().map(Holder::value).toList())
+		reload(registries.lookupOrThrow(Registries.ENCHANTMENT).get(WolfArmorEnchantmentTags.WOLF_ARMOR).map(set -> set.stream().map(Holder::value).toList())
 			.orElse(List.of()));
 	}
 
