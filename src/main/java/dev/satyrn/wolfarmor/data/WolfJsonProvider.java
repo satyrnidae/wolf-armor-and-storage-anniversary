@@ -218,7 +218,22 @@ public final class WolfJsonProvider implements DataProvider {
 		saves.add(DataProvider.saveStable(cache, obj("wolf.howl", howl),
 			this.output.getOutputFolder(assets).resolve("wolfarmor/sounds.json")));
 		this.save(cache, saves, assets, "lang", "wolfarmor", "en_us",
-			obj("subtitles.wolfarmor.wolf_howl", "Wolf howls", "enchantment.wolfarmor.mangudai", "Mangudai"));
+			obj("subtitles.wolfarmor.wolf_howl", "Wolf howls", "enchantment.wolfarmor.mangudai", "Mangudai",
+				// The config screen. An option label and tooltip are optional. The screen shows the key and the Javadoc.
+				"wolfarmor.config.title", "Wolf Armor and Storage",
+				"wolfarmor.config.common", "Common options",
+				"wolfarmor.config.remote", "The server owns its options. Edit the config file on the server.",
+				"wolfarmor.config.reset", "Reset",
+				"wolfarmor.config.failed", "Save failed",
+				"wolfarmor.config.option.hunger", "Hunger",
+				"wolfarmor.config.option.auto_eat", "Auto Eat",
+				"wolfarmor.config.option.starvation", "Starvation",
+				"wolfarmor.config.option.show_health", "Show Health",
+				"wolfarmor.config.option.status_in_nameplate", "Status In Name",
+				"wolfarmor.config.option.howl", "Full Moon Howls",
+				"wolfarmor.config.option.display_entities", "Display Entities",
+				"wolfarmor.config.option.mangudai", "Mangudai",
+				"wolfarmor.config.option.ender_chests", "Ender Chests"));
 	}
 
 	/**

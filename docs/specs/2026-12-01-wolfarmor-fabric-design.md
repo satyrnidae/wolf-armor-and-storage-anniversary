@@ -188,7 +188,7 @@ Phase 7 ports both from the legacy mod, `wolf-armor-and-storage-legacy`.
   saves it with the other wolf state, and adds exhaustion for actions.
 - Auto eat: the prototype heals a wolf from the first `#minecraft:wolf_food` stack in the chest. Phase 7 reads the
   inventory directly and feeds the hunger data, with the eat sound and the item particles at the mouth.
-- Config: `config/wolfarmor.json` has `hunger` (default true), `auto_eat` (default true) and `starvation` (default
+- Config: the `common` section of `config/wolfarmor.yaml` (JSON until `2026-12-04-yaml-config.md`) has `hunger` (default true), `auto_eat` (default true) and `starvation` (default
   false). When `hunger` is off, a wolf has no hunger state, food heals the wolf directly, and its name has no hunger
   part. When `auto_eat` is off, a wolf does not eat from the chest.
 - Name: the vanilla client name ends with `<number>x` and the hunger sprite `hud/food_full` from the `gui` atlas,

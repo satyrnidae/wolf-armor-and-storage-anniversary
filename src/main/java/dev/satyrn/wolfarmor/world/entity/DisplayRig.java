@@ -37,6 +37,7 @@ import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundBundlePacket;
 import net.minecraft.network.protocol.game.ClientboundRemoveEntitiesPacket;
 import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
+import net.minecraft.network.protocol.game.ClientboundSetPassengersPacket;
 import net.minecraft.network.protocol.game.ClientboundTeleportEntityPacket;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.Identifier;
@@ -49,6 +50,7 @@ import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.PositionMoveRotation;
+import net.minecraft.world.entity.Relative;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -59,13 +61,15 @@ import net.minecraft.world.phys.Vec3;
 public final class DisplayRig {
 	/** The rig checks the wolf each tick. */
 	private static final int INTERVAL = 1;
-	/** The client smooths a move over this many ticks. */
+	/** The client smooths a turn over this many ticks. */
 	private static final int TELEPORT_TICKS = 1;
 	/**
-	 * The entities show the place where the wolf was this many ticks ago. The client moves a wolf with a delay, because
-	 * the server sends its move each 3 ticks and the client smooths it. Without this delay, the items move first.
+	 * The entities show the yaw that the wolf had this many ticks ago. The client turns the body of a wolf with a delay,
+	 * because the server sends its turn each 3 ticks and the client smooths it. Without this delay, the items turn first.
 	 */
 	private static final int DELAY_TICKS = 2;
+	/** The rig sends the passenger packet in this many ticks after a change. */
+	private static final int PASSENGER_SENDS = 2;
 	/** The head angle that the mouth item follows has this step in degrees. A small step costs many packets. */
 	private static final float HEAD_STEP = 2.5F;
 
@@ -76,10 +80,6 @@ public final class DisplayRig {
 
 	/** What a slot must show. That is the item, how to draw the item and where it sits. */
 	private record Desired(ItemStack stack, ItemDisplayContext context, org.joml.Matrix4f matrix) {
-	}
-
-	/** A place of the wolf in one tick. */
-	private record Sample(Vec3 position, float yaw) {
 	}
 
 	private static final class Entry {
@@ -94,10 +94,13 @@ public final class DisplayRig {
 	private final Map<Slot, Entry> entries = new EnumMap<>(Slot.class);
 	/** The players that have the entities now. */
 	private final Set<UUID> viewers = new HashSet<>();
-	/** The place of the wolf in the last ticks, the oldest first. */
-	private final java.util.ArrayDeque<Sample> samples = new java.util.ArrayDeque<>();
-	private Vec3 sentPosition;
-	private float sentYaw;
+	/** The yaw of the wolf in the last ticks, the oldest first. */
+	private final java.util.ArrayDeque<Float> yaws = new java.util.ArrayDeque<>();
+	private float sentYaw = Float.NaN;
+	/** The passenger ids that the viewers have now. A change of them needs a new passenger packet. */
+	private int[] sentPassengers = new int[0];
+	/** The number of ticks in which the rig still sends the passenger packet. */
+	private int passengerRepeats;
 
 	/** Runs once each tick on the server for a wolf. */
 	public static void tick(Wolf wolf) {
@@ -113,8 +116,8 @@ public final class DisplayRig {
 		}
 		if (targets.isEmpty() && (data.rig == null || data.rig.viewers.isEmpty())) {
 			if (data.rig != null) {
-				// Old places must not delay the first view.
-				data.rig.samples.clear();
+				// Old angles must not delay the first view.
+				data.rig.yaws.clear();
 			}
 			return;
 		}
@@ -136,11 +139,13 @@ public final class DisplayRig {
 	}
 
 	private void update(Wolf wolf, ServerLevel level, List<ServerPlayer> targets) {
-		this.samples.addLast(new Sample(wolf.position(), wolf.yBodyRot));
-		while (this.samples.size() > DELAY_TICKS + 1) {
-			this.samples.removeFirst();
+		this.yaws.addLast(wolf.yBodyRot);
+		while (this.yaws.size() > DELAY_TICKS + 1) {
+			this.yaws.removeFirst();
 		}
-		Sample at = this.samples.peekFirst();
+		float yaw = this.yaws.peekFirst();
+		Vec3 seat = WolfRide.seat(wolf, wolf);
+		Vec3 at = wolf.position().add(seat);
 		Set<UUID> present = new HashSet<>();
 		for (ServerPlayer player : targets) {
 			present.add(player.getUUID());
@@ -157,7 +162,7 @@ public final class DisplayRig {
 		}
 
 		Map<Slot, Desired> desired = wolf.isAlive() && !wolf.isBaby() && !wolf.isInvisible()
-			? this.desired(wolf) : Map.of();
+			? this.desired(wolf, seat) : Map.of();
 		List<Packet<? super ClientGamePacketListener>> changes = new ArrayList<>();
 		for (Slot slot : Slot.values()) {
 			Entry entry = this.entries.get(slot);
@@ -174,7 +179,7 @@ public final class DisplayRig {
 					continue;
 				}
 				this.entries.put(slot, created);
-				changes.addAll(this.spawnPackets(created, at));
+				changes.addAll(this.spawnPackets(created, at, yaw));
 			} else if (!same(entry.shown, want)) {
 				apply(entry, want, level);
 				List<SynchedEntityData.DataValue<?>> dirty = entry.entity.getEntityData().packDirty();
@@ -183,14 +188,23 @@ public final class DisplayRig {
 				}
 			}
 		}
-		Vec3 position = at.position();
-		float yaw = at.yaw();
-		if (this.sentPosition == null || this.sentPosition.distanceToSqr(position) > 1.0E-6D || this.sentYaw != yaw) {
+		// A display rides the wolf, so the client moves it. Only a turn needs a packet.
+		if (yawDue(this.sentYaw, yaw)) {
 			for (Entry entry : this.entries.values()) {
-				changes.add(teleport(entry, position, yaw));
+				changes.add(yawPacket(entry.entity.getId(), yaw));
 			}
-			this.sentPosition = position;
 			this.sentYaw = yaw;
+		}
+		// The passenger packet of the server removes the displays on the client, so the rig sends its own packet again.
+		// The server may send its packet after the rig in the same tick, so the rig sends once more in the next tick.
+		int[] passengers = this.passengerIds(wolf);
+		if (!java.util.Arrays.equals(passengers, this.sentPassengers)) {
+			this.passengerRepeats = passengers.length > 0 || this.sentPassengers.length > 0 ? PASSENGER_SENDS : 0;
+			this.sentPassengers = passengers;
+		}
+		if (this.passengerRepeats > 0) {
+			this.passengerRepeats--;
+			changes.add(this.passengersPacket(wolf));
 		}
 		if (!changes.isEmpty()) {
 			ClientboundBundlePacket bundle = new ClientboundBundlePacket(changes);
@@ -207,8 +221,9 @@ public final class DisplayRig {
 			if (this.viewers.add(player.getUUID()) && !this.entries.isEmpty()) {
 				List<Packet<? super ClientGamePacketListener>> spawn = new ArrayList<>();
 				for (Entry entry : this.entries.values()) {
-					spawn.addAll(this.spawnPackets(entry, at));
+					spawn.addAll(this.spawnPackets(entry, at, yaw));
 				}
+				spawn.add(this.passengersPacket(wolf));
 				player.connection.send(new ClientboundBundlePacket(spawn));
 			}
 		}
@@ -218,11 +233,28 @@ public final class DisplayRig {
 		return new ClientboundRemoveEntitiesPacket(this.entries.values().stream().mapToInt(e -> e.entity.getId()).toArray());
 	}
 
-	private List<Packet<? super ClientGamePacketListener>> spawnPackets(Entry entry, Sample at) {
+	private int[] displayIds() {
+		return this.entries.values().stream().mapToInt(e -> e.entity.getId()).toArray();
+	}
+
+	/** The ids of the real passengers and the displays, in the order of the passenger packet. */
+	private int[] passengerIds(Wolf wolf) {
+		int[] real = wolf.getPassengers().stream().mapToInt(net.minecraft.world.entity.Entity::getId).toArray();
+		int[] shown = this.displayIds();
+		int[] all = java.util.Arrays.copyOf(real, real.length + shown.length);
+		System.arraycopy(shown, 0, all, real.length, shown.length);
+		return all;
+	}
+
+	private ClientboundSetPassengersPacket passengersPacket(Wolf wolf) {
+		return WolfRide.passengersPacket(wolf, this.displayIds());
+	}
+
+	private List<Packet<? super ClientGamePacketListener>> spawnPackets(Entry entry, Vec3 at, float yaw) {
 		Display.ItemDisplay entity = entry.entity;
 		List<Packet<? super ClientGamePacketListener>> packets = new ArrayList<>();
-		packets.add(new ClientboundAddEntityPacket(entity.getId(), entity.getUUID(), at.position().x, at.position().y,
-			at.position().z, 0.0F, at.yaw(), entity.getType(), 0, Vec3.ZERO, 0.0D));
+		packets.add(new ClientboundAddEntityPacket(entity.getId(), entity.getUUID(), at.x, at.y, at.z, 0.0F, yaw,
+			entity.getType(), 0, Vec3.ZERO, 0.0D));
 		List<SynchedEntityData.DataValue<?>> values = entity.getEntityData().getNonDefaultValues();
 		if (values != null) {
 			packets.add(new ClientboundSetEntityDataPacket(entity.getId(), values));
@@ -230,9 +262,14 @@ public final class DisplayRig {
 		return packets;
 	}
 
-	private static Packet<? super ClientGamePacketListener> teleport(Entry entry, Vec3 position, float yaw) {
-		return ClientboundTeleportEntityPacket.teleport(entry.entity.getId(),
-			new PositionMoveRotation(position, Vec3.ZERO, yaw, 0.0F), Set.of(), false);
+	/** A packet that sets only the yaw. The relative flags keep the position that the ride gives. */
+	static ClientboundTeleportEntityPacket yawPacket(int id, float yaw) {
+		return ClientboundTeleportEntityPacket.teleport(id, new PositionMoveRotation(Vec3.ZERO, Vec3.ZERO, yaw, 0.0F),
+			Set.of(Relative.X, Relative.Y, Relative.Z), false);
+	}
+
+	static boolean yawDue(float sent, float yaw) {
+		return Float.isNaN(sent) || sent != yaw;
 	}
 
 	private static boolean same(Desired a, Desired b) {
@@ -270,7 +307,7 @@ public final class DisplayRig {
 		return Math.round(angle / HEAD_STEP) * HEAD_STEP;
 	}
 
-	private Map<Slot, Desired> desired(Wolf wolf) {
+	private Map<Slot, Desired> desired(Wolf wolf, Vec3 seat) {
 		WolfData data = WolfStorage.of(wolf);
 		WolfDisplay display = WolfDisplay.of(wolf);
 		boolean sitting = wolf.isInSittingPose();
@@ -334,6 +371,7 @@ public final class DisplayRig {
 				WolfPlacement.chestPack(sitting, false)));
 		}
 		this.rider(wolf, data, map);
+		map.replaceAll((slot, want) -> new Desired(want.stack, want.context, WolfRide.moved(want.matrix, seat)));
 		return map;
 	}
 

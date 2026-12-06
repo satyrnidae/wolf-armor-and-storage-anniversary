@@ -1,4 +1,18 @@
 {
   "enchantment.wolfarmor.mangudai": "Mangudai",
-  "subtitles.wolfarmor.wolf_howl": "Wolf howls"
+  "subtitles.wolfarmor.wolf_howl": "Wolf howls",
+  "wolfarmor.config.common": "Common options",
+  "wolfarmor.config.failed": "Save failed",
+  "wolfarmor.config.option.auto_eat": "Auto Eat",
+  "wolfarmor.config.option.display_entities": "Display Entities",
+  "wolfarmor.config.option.ender_chests": "Ender Chests",
+  "wolfarmor.config.option.howl": "Full Moon Howls",
+  "wolfarmor.config.option.hunger": "Hunger",
+  "wolfarmor.config.option.mangudai": "Mangudai",
+  "wolfarmor.config.option.show_health": "Show Health",
+  "wolfarmor.config.option.starvation": "Starvation",
+  "wolfarmor.config.option.status_in_nameplate": "Status In Name",
+  "wolfarmor.config.remote": "The server owns its options. Edit the config file on the server.",
+  "wolfarmor.config.reset": "Reset",
+  "wolfarmor.config.title": "Wolf Armor and Storage"
 }

@@ -24,10 +24,36 @@ loom {
 	}
 }
 
+repositories {
+	// Mod Menu. The mod compiles against it and does not bundle it.
+	maven {
+		name = "TerraformersMC"
+		url = "https://maven.terraformersmc.com/releases/"
+		content {
+			includeGroup "com.terraformersmc"
+		}
+	}
+}
+
+sourceSets {
+	// The Javadoc comment processor. It compiles before the main source set. It is not part of the mod jar.
+	processor
+}
+
 dependencies {
+	annotationProcessor sourceSets.processor.output
+	testImplementation sourceSets.processor.output
+
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	compileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
+	runtimeOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
+
+	// YAML reader of the config serializer. The jar ships inside the mod jar.
+	implementation "org.snakeyaml:snakeyaml-engine:${project.snakeyaml_engine_version}"
+	include "org.snakeyaml:snakeyaml-engine:${project.snakeyaml_engine_version}"
 
 	testImplementation "org.junit.jupiter:junit-jupiter:5.11.0"
 	testRuntimeOnly "org.junit.platform:junit-platform-launcher:1.11.0"
@@ -48,6 +74,11 @@ processResources {
 
 tasks.withType(JavaCompile).configureEach {
 	it.options.release = 25
+}
+
+// The processor writes the comment resource of each config class from the Javadoc of its option fields.
+tasks.named("compileJava") {
+	options.compilerArgs += ["-processor", "dev.satyrn.wolfarmor.config.processor.ConfigCommentProcessor"]
 }
 
 java {

@@ -70,7 +70,7 @@ modded enchantments to the tag.
 | Mending                       | Repair from XP orbs. See the open questions.                           | yes        |
 | Curse of Vanishing            | The armor does not drop at death.                                      | yes        |
 | Aqua Affinity                 | Needs `submerged_mining_speed`. A wolf has no such attribute.          | no         |
-| Swift Sneak                   | Needs `sneaking_speed`. A wolf does not sneak.                         | no         |
+| Swift Sneak                   | `sneaking_speed`. See `2026-12-04-wolf-stance.md`. Added by that spec. | no         |
 | Curse of Binding              | `prevent_armor_change`. The player cannot remove the armor.            | yes        |
 | Weapon and tool enchantments  | Out of scope.                                                          | no         |
 

@@ -69,7 +69,7 @@ The builder measures the exact positions from the file. The numbers above are re
 - Add `minecraft:ender_chest` to the tag `wolfarmor:wolf_chests`. Datagen writes the tag.
 - A helper `WolfChestKind.of(WolfData)` returns `PLAIN` or `ENDER`. The rule is `chestItem.is(Items.ENDER_CHEST)`. Nothing
   new is saved, because `chestItem` is already saved.
-- A new server option `enderChests` (default true) in `config/wolfarmor.json`. If it is false, the wolf refuses the
+- A new server option `enderChests` (default true) in the `common` section of `config/wolfarmor.yaml`. It is 1 documented field of `WolfConfig`. If it is false, the wolf refuses the
   ender chest item as an item that is not a chest. A wolf that already carries one keeps it and its menu works.
 - A wolf with an ender chest has no 12 slot inventory. `WolfStorage.of(wolf).inventory` stays empty and unused. The
   attach action needs `!data.chest`, so no items are in it.
