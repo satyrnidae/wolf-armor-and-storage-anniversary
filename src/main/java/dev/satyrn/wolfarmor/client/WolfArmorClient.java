@@ -57,7 +57,6 @@ public final class WolfArmorClient implements ClientModInitializer {
 			ClientChestStore.remove(entity.getId());
 			ClientWolfDisplay.remove(entity.getId());
 		});
-		WolfClientConfig.load();
 		WolfCreativeTabs.register();
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			ClientChestStore.clear();

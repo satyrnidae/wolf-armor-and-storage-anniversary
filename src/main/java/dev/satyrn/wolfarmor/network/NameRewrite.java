@@ -81,7 +81,7 @@ public final class NameRewrite {
 
 	/** The status part of the name of a wolf, or null if the wolf shows none. */
 	public static Component statusPart(Wolf wolf) {
-		if (!wolf.isTame()) {
+		if (!WolfConfig.statusInNameplate || !wolf.isTame()) {
 			return null;
 		}
 		return WolfName.status(wolf.getArmorValue() > 0 ? wolf.getArmorValue() : null, hearts(wolf), hungerValue(wolf),
@@ -105,7 +105,7 @@ public final class NameRewrite {
 
 	/** The armor and hearts key of the wolf. Two equal keys give the same name. Null if untamed. */
 	public static String heartKey(Wolf wolf) {
-		if (!wolf.isTame()) {
+		if (!WolfConfig.statusInNameplate || !wolf.isTame()) {
 			return null;
 		}
 		return wolf.getArmorValue() + "/" + hearts(wolf) + "/" + WolfStatus.kind(effectFlags(wolf)).ordinal();
@@ -113,7 +113,7 @@ public final class NameRewrite {
 
 	/** The food level of the wolf in drumsticks. Null if the server has no hunger or the wolf is not tamed. */
 	public static Integer hungerValue(Wolf wolf) {
-		return WolfConfig.hunger && wolf.isTame() ? WolfStorage.of(wolf).hunger.drumsticks() : null;
+		return WolfConfig.statusInNameplate && WolfConfig.hunger && wolf.isTame() ? WolfStorage.of(wolf).hunger.drumsticks() : null;
 	}
 
 	/** The item id of the item in the main hand of the wolf, which is the food while the wolf eats. Null if none. */
