@@ -24,11 +24,15 @@ public final class ConfigSchema {
 
 	private final Class<?> type;
 	private final String fileName;
+	private final String section;
+	private final String comment;
 	private final List<Option> options;
 
-	private ConfigSchema(Class<?> type, String fileName, List<Option> options) {
+	private ConfigSchema(Class<?> type, String fileName, String section, String comment, List<Option> options) {
 		this.type = type;
 		this.fileName = fileName;
+		this.section = section;
+		this.comment = comment;
 		this.options = options;
 	}
 
@@ -99,6 +103,16 @@ public final class ConfigSchema {
 		return fileName;
 	}
 
+	/** The key of the section in the file. An empty text means the options are at the top level of the file. */
+	public String section() {
+		return section;
+	}
+
+	/** The comment above the section key. */
+	public String comment() {
+		return comment;
+	}
+
 	public List<Option> options() {
 		return options;
 	}
@@ -149,7 +163,7 @@ public final class ConfigSchema {
 			}
 			options.add(new Option(key, field, fieldType, fieldValue(field), comment));
 		}
-		return new ConfigSchema(type, file.name(), List.copyOf(options));
+		return new ConfigSchema(type, file.name(), file.section(), file.comment(), List.copyOf(options));
 	}
 
 	private static Object fieldValue(Field field) {

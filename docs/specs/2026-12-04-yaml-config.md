@@ -7,7 +7,7 @@ Related specs: `2026-12-02-mod-compatibility.md` (optional integrations), `2026-
 
 ## Goal
 
-Server admins edit `config/wolfarmor.yaml` by hand. Each option has a comment above it that explains the option.
+Server admins edit `config/wolfarmor.yaml` by hand. The file has a `common` section. Each option has a comment above it that explains the option.
 
 - The comment comes from the Javadoc of the option field. The Javadoc is the single source of the text.
 - Players use a config screen from Mod Menu instead of the file.
@@ -16,7 +16,7 @@ Server admins edit `config/wolfarmor.yaml` by hand. Each option has a comment ab
 ## Why
 
 - The JSON files have no comments. An admin must read the source or the docs to learn what an option does.
-- `WolfConfig` and `WolfClientConfig` repeat the same Gson load and save code. Each new option needs 3 edits in 3 places.
+- `WolfConfig` and the client config repeated the same Gson load and save code. Each new option needs 3 edits in 3 places.
 - The ender chest, mending XP and personality specs each add options.
 
 ## Goals
@@ -59,7 +59,9 @@ uses the SnakeYAML copy that Cloth Config shades, so the YAML reader is the only
 
 Package `dev.satyrn.wolfarmor.config.yaml`. Both annotations have runtime retention.
 
-- `@ConfigFile(String name)` on a class. The value is the file name without the extension.
+- `@ConfigFile(String name, String section = "", String comment = "")` on a class. The name is the file name without
+  the extension. Classes with the same name write to the same file. Each class has its own section key. An empty
+  section puts the options at the top level. The comment goes above the section key.
 - `@ConfigOption(String key = "")` on a field. An empty key means the snake case form of the field name
   (`autoEat` becomes `auto_eat`). The field must be `public static`, not `final`, and of type `boolean`, `int`, `long`,
   `double`, `String` or an enum.
@@ -110,21 +112,28 @@ The mod writes the file after each read, so new options appear in old files. Thi
 - The mod writes only if the new text differs from the file text. An unchanged file keeps its modification time.
 - The mod owns the comments. A comment that an admin typed is replaced by the Javadoc comment on the next write. The
   header comment of each file says so.
-- Unknown keys are written after the known options, under the comment `# Not a known option. Kept as it is.`
+- Unknown keys are written after the known options of their section, under the comment
+  `# Not a known option. Kept as it is.` An unknown top-level key or section is written at the end of the file.
 - A write error is logged. It never throws.
 
 ### 5. Files and migration
 
-| Class            | Old file                       | New file                        |
-|------------------|--------------------------------|---------------------------------|
-| `WolfConfig`       | `config/wolfarmor.json`        | `config/wolfarmor.yaml`        |
-| `WolfClientConfig` | `config/wolfarmor-client.json` | `config/wolfarmor-client.yaml` |
+The mod has 1 file, `config/wolfarmor.yaml`, with the `common` section. `WolfConfig` holds the options. The mod has no
+client config. A client reads the same file. The serializer supports more sections for a later need.
+
+| Class        | Old file                | Section  |
+|--------------|-------------------------|----------|
+| `WolfConfig` | `config/wolfarmor.json` | `common` |
+
+The old `wolfarmor-client.json` had 1 option, `status_in_nameplate`. The option moved to `common`. The mod does not read the
+old client file.
 
 - The keys keep the names that the JSON files use now.
-- If the `.json` file exists and the `.yaml` file does not, the mod reads the JSON with the old rules, writes the YAML and
-  renames the JSON to `.json.bak`. The mod logs 1 line.
+- If the `.yaml` file does not exist, the mod reads each old `.json` file with the old rules. It writes the YAML
+  file and renames each JSON file that it read to `.json.bak`. The mod logs 1 line for each file.
 - If both files exist, the mod reads only the YAML and leaves the JSON alone.
-- A JSON file that is not valid stays where it is. The mod logs a warning and uses the defaults, and writes the YAML.
+- A JSON file that is not valid stays where it is. The mod logs a warning and uses the defaults for its section. The
+  other JSON file still migrates.
 - The migration code lives in a small class outside the serializer package, so the serializer stays general. The class
   is deleted in a later release.
 
@@ -133,16 +142,20 @@ The mod writes the file after each read, so new options appear in old files. Thi
 Package `dev.satyrn.wolfarmor.client.config`. The screen uses vanilla widgets only. It reads the schema, so it needs no
 list of options of its own.
 
-- One row per option, in the order of the field declarations.
-  - `boolean` uses an on and off `CycleButton`.
-  - An enum uses a `CycleButton` over the constants.
-  - `int`, `long`, `double` and `String` use an `EditBox`. A value that does not parse shows a red border and blocks Done.
-- The row label is the lang key `wolfarmor.config.option.<key>`. If the key is missing, the label is the file key.
+- One row per option, in the order of the field declarations. A row has these parts, from left to right:
+  - The label. It is the translated name of the option.
+  - A row of dots. The dots fill the space between the label and the controls.
+  - The control. `boolean` uses an ON and OFF `CycleButton`. An enum uses a `CycleButton` over the constants. `int`,
+    `long`, `double` and `String` use an `EditBox`. A value that does not parse shows a red text and blocks Done.
+  - A Reset button at the right edge. It is always there. It is grayed out and does not react while the option has its
+    default value. A press sets the default value.
+- The label is the lang key `wolfarmor.config.option.<key>`. If the key is missing, the label is the file key. Datagen
+  writes the keys.
 - The row tooltip is the lang key `wolfarmor.config.option.<key>.tooltip` if it exists. If not, the tooltip is the Javadoc
   comment. The Javadoc comment is English only.
 - Buttons are Done and Cancel. Done writes the file and sets the fields. Cancel discards the edits.
 - Sections:
-  - Client options always show and apply at once.
+  - The screen has 1 editor for the whole file. Done writes the file.
   - Server options show only if the client is on the title screen or in a single-player world. Edits apply to the fields
     of the same JVM. In a remote world the screen hides the server section and shows 1 line that says why.
   - A server option that the code reads only at world load gets the tag "applies after rejoining the world". The audit found
@@ -185,7 +198,7 @@ The `config_reload` game test in the gametests spec changes the client config fi
 ## Specs to update when this ships
 
 - `2026-12-01-wolfarmor-fabric-design.md` (config file name and format).
-- `2026-12-03-wolf-status-nameplate.md` (`wolfarmor-client.json`).
+- `2026-12-03-wolf-status-nameplate.md` (`wolfarmor-client.json`, now in the `common` section).
 - `2026-12-04-ender-chest-wolves.md` and `2026-12-04-wolf-mending-xp.md` (new options are fields, not JSON keys).
 - `2026-12-04-multiloader.md` section 6 ("the JSON format stay") and its open question on a config screen.
 - `2026-12-04-gametests.md` (`config_reload`).

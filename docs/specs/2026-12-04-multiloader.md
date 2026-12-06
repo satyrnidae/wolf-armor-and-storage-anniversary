@@ -121,7 +121,7 @@ vanilla.
 
 ### 6. Config
 
-`WolfConfig` and `WolfClientConfig` read `Platform.configDir()` in place of `FabricLoader`. The files and the YAML
+`WolfConfig` reads `Platform.configDir()` in place of `FabricLoader`. The files and the YAML
 format (`2026-12-04-yaml-config.md`) stay. A config from a Fabric install works on NeoForge without change.
 
 ### 7. Datagen

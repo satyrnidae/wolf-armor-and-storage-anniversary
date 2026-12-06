@@ -125,6 +125,23 @@ public class ConfigEditorTest {
 	}
 
 	@Test
+	void settingTheDefaultValueIsNoChange() {
+		ConfigEditor editor = new ConfigEditor(Sample.class);
+		assertEquals(5, option("count").defaultValue());
+		editor.set(option("count"), 9);
+		assertTrue(editor.changed());
+		editor.set(option("count"), option("count").defaultValue());
+		assertFalse(editor.changed());
+	}
+
+	@Test
+	void applyReturnsFalseIfTheFileIsNotWritten() throws IOException {
+		Path notADirectory = Files.createFile(dir.resolve("file"));
+		assertFalse(new ConfigEditor(Sample.class).apply(notADirectory));
+		assertTrue(new ConfigEditor(Sample.class).apply(dir));
+	}
+
+	@Test
 	void displayShowsTheValueAsTheFileWritesIt() {
 		assertEquals("slow_down", option("mode").display(YamlConfigTest.Mode.SLOW_DOWN));
 		assertEquals("5", option("count").display(5));

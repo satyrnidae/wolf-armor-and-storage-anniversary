@@ -3,24 +3,32 @@
 package dev.satyrn.wolfarmor.config.yaml;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
 public final class ConfigEditor {
-	private final ConfigSchema schema;
+	private final Class<?>[] types;
+	private final List<ConfigSchema> schemas = new ArrayList<>();
 	private final Map<ConfigSchema.Option, Object> pending = new HashMap<>();
 	private final Set<ConfigSchema.Option> invalid = new HashSet<>();
 	private final Map<ConfigSchema.Option, String> texts = new HashMap<>();
 
-	public ConfigEditor(Class<?> type) {
-		this.schema = ConfigSchema.of(type);
+	/** An editor for the classes of 1 config file. */
+	public ConfigEditor(Class<?>... types) {
+		this.types = types.clone();
+		for (Class<?> type : types) {
+			this.schemas.add(ConfigSchema.of(type));
+		}
 	}
 
-	public ConfigSchema schema() {
-		return schema;
+	/** The schemas of the file, in the order of the sections. */
+	public List<ConfigSchema> schemas() {
+		return List.copyOf(schemas);
 	}
 
 	/** The pending value of an option, or the value of its field if the option has no edit. */
@@ -66,14 +74,17 @@ public final class ConfigEditor {
 		return pending.entrySet().stream().anyMatch(entry -> !Objects.equals(entry.getValue(), entry.getKey().get()));
 	}
 
-	/** Sets the fields from the pending values and saves the file in the folder. */
-	public void apply(Path directory) {
+	/**
+	 * Sets the fields from the pending values and saves the file in the folder. The file has all sections. Returns false
+	 * if the file was not written.
+	 */
+	public boolean apply(Path directory) {
 		if (!valid()) {
 			throw new IllegalStateException("An option has a value that is not valid.");
 		}
 		pending.forEach(ConfigSchema.Option::set);
 		pending.clear();
 		texts.clear();
-		YamlConfig.save(schema.type(), directory);
+		return YamlConfig.save(directory, types);
 	}
 }

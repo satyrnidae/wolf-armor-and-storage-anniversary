@@ -1,6 +1,6 @@
-// Server options of the mod, read from config/wolfarmor.yaml. If the file is missing, the mod writes it with the
-// default values. The mod writes it again after each read, so new options appear in an old file. The comment of each
-// option in the file is the Javadoc of its field. An old wolfarmor.json moves to the YAML file once.
+// The common section of config/wolfarmor.yaml, with the options of the mod. If the file is missing, the mod writes it with the default values. The mod writes it again after each read, so new
+// options appear in an old file. The comment of each option in the file is the Javadoc of its field. An old
+// wolfarmor.json moves to the YAML file once.
 package dev.satyrn.wolfarmor.config;
 
 import dev.satyrn.wolfarmor.config.yaml.ConfigFile;
@@ -9,7 +9,7 @@ import dev.satyrn.wolfarmor.config.yaml.YamlConfig;
 import java.nio.file.Path;
 import net.fabricmc.loader.api.FabricLoader;
 
-@ConfigFile(name = "wolfarmor")
+@ConfigFile(name = "wolfarmor", section = "common", comment = "Options of the mod. A client uses them in a world that it hosts.")
 public final class WolfConfig {
 	/** Tamed wolves have hunger. The name of a wolf for a client without the mod shows the hunger. */
 	@ConfigOption
@@ -24,6 +24,14 @@ public final class WolfConfig {
 	/** The name of a wolf for a player without the mod shows the hearts of the wolf. */
 	@ConfigOption
 	public static boolean showHealth = true;
+
+	/**
+	 * The name of a wolf shows the armor, the hearts and the hunger of the wolf. A player without the mod sees them in
+	 * the name. A player with the mod sees them under the name tag. If false, no player sees them. This overrides hunger
+	 * and show_health for the name.
+	 */
+	@ConfigOption
+	public static boolean statusInNameplate = true;
 
 	/** Wild wolves howl on full moon nights. */
 	@ConfigOption
@@ -46,7 +54,9 @@ public final class WolfConfig {
 
 	public static void load() {
 		Path directory = FabricLoader.getInstance().getConfigDir();
-		JsonConfigMigration.migrate(WolfConfig.class, directory, "wolfarmor");
-		YamlConfig.load(WolfConfig.class, directory);
+		JsonConfigMigration.migrate(directory, new JsonConfigMigration.Source(WolfConfig.class, "wolfarmor"),
+			// The old client file had status_in_nameplate, which is a common option now.
+			new JsonConfigMigration.Source(WolfConfig.class, "wolfarmor-client"));
+		YamlConfig.load(directory, WolfConfig.class);
 	}
 }

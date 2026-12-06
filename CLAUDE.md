@@ -21,7 +21,7 @@ Edit the providers and the tier table in `src/main/java/dev/satyrn/wolfarmor/dat
 
 - Register nothing in a game registry. A vanilla client must join.
 - Mixins stay thin. Logic lives in plain classes.
-- A config option is 1 `public static` field with `@ConfigOption` in `WolfConfig` or `WolfClientConfig`. Its Javadoc is
+- A config option is 1 `public static` field with `@ConfigOption` in `WolfConfig`. The class is the `common` section of `config/wolfarmor.yaml`. Its Javadoc is
   the comment in the YAML file and the tooltip in the config screen. A field with no Javadoc needs `@YamlComment`, or the
   build fails. The processor in `src/processor` writes the comments. The code in `config/yaml` has no mod imports.
 - Item definitions, recipes, loot tables and advancements come from datagen. Chest, weapon and name logic is Java.

@@ -13,7 +13,10 @@ import java.io.Reader;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,15 +27,46 @@ public final class JsonConfigMigration {
 	private JsonConfigMigration() {
 	}
 
+	/** An old JSON file and the config class that takes its options. */
+	public record Source(Class<?> type, String jsonName) {
+	}
+
 	/**
-	 * Reads {@code <jsonName>.json} in the folder, applies the values to the fields, writes the YAML file and renames the
-	 * JSON file to {@code .json.bak}.
+	 * Reads each {@code <jsonName>.json} in the folder, applies the values to the fields, writes the 1 YAML file and
+	 * renames each JSON file that it read to {@code .json.bak}. The YAML file must not exist.
 	 */
-	public static void migrate(Class<?> type, Path directory, String jsonName) {
-		Path json = directory.resolve(jsonName + ".json");
-		if (!Files.exists(json) || Files.exists(YamlConfig.fileOf(type, directory))) {
+	public static void migrate(Path directory, Source... sources) {
+		Class<?>[] types = Arrays.stream(sources).map(Source::type).distinct().toArray(Class<?>[]::new);
+		if (Files.exists(YamlConfig.fileOf(directory, types))) {
 			return;
 		}
+		List<Path> migrated = new ArrayList<>();
+		for (Source source : sources) {
+			Path json = directory.resolve(source.jsonName() + ".json");
+			if (Files.exists(json) && read(source.type(), json)) {
+				migrated.add(json);
+			}
+		}
+		if (migrated.isEmpty()) {
+			return;
+		}
+		if (!YamlConfig.save(directory, types)) {
+			// The JSON files stay where they are, so the options are not lost. The next start tries again.
+			return;
+		}
+		for (Path json : migrated) {
+			String name = json.getFileName().toString();
+			try {
+				Files.move(json, directory.resolve(name + ".bak"), StandardCopyOption.REPLACE_EXISTING);
+				LOGGER.info("The options of {} moved to {}.", name, YamlConfig.fileOf(directory, types).getFileName());
+			} catch (IOException e) {
+				LOGGER.warn("The file {} was not renamed.", json, e);
+			}
+		}
+	}
+
+	/** Applies the values of a JSON file to the fields. Returns false if the file is not valid. */
+	private static boolean read(Class<?> type, Path json) {
 		ConfigSchema schema = ConfigSchema.of(type);
 		try (Reader reader = Files.newBufferedReader(json)) {
 			JsonObject root = JsonParser.parseReader(reader).getAsJsonObject();
@@ -44,21 +78,11 @@ public final class JsonConfigMigration {
 				}
 			}
 			converted.forEach(ConfigSchema.Option::set);
+			return true;
 		} catch (IOException | RuntimeException e) {
 			// The file stays as it is, so the admin can fix it. The default options apply.
 			LOGGER.warn("The file {} is not valid. The default options apply.", json, e);
-			return;
-		}
-		if (!YamlConfig.save(type, directory)) {
-			// The JSON file stays where it is, so the options are not lost. The next start tries again.
-			return;
-		}
-		try {
-			Files.move(json, directory.resolve(jsonName + ".json.bak"), StandardCopyOption.REPLACE_EXISTING);
-			LOGGER.info("The options of {} moved to {}.", json.getFileName(),
-				YamlConfig.fileOf(type, directory).getFileName());
-		} catch (IOException e) {
-			LOGGER.warn("The file {} was not renamed.", json, e);
+			return false;
 		}
 	}
 

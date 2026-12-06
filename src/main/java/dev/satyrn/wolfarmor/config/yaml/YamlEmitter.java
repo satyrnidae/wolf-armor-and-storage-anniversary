@@ -3,6 +3,7 @@
 package dev.satyrn.wolfarmor.config.yaml;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import org.snakeyaml.engine.v2.api.Dump;
@@ -12,6 +13,9 @@ import org.snakeyaml.engine.v2.common.FlowStyle;
 final class YamlEmitter {
 	/** The longest line of a comment, with the comment mark. */
 	static final int WIDTH = 120;
+
+	/** The indent of the options in a section. */
+	static final String INDENT = "  ";
 
 	static final String HEADER = "The mod writes the comments in this file. The mod replaces them when it saves the file.";
 	static final String UNKNOWN = "Not a known option. Kept as it is.";
@@ -24,36 +28,86 @@ final class YamlEmitter {
 	private YamlEmitter() {
 	}
 
-	static String emit(ConfigSchema schema, Map<String, Object> unknown) {
+	/**
+	 * Writes the file text. A schema with no section writes its options at the top level. Another schema writes them
+	 * under its section key. The top level unknown keys come last.
+	 */
+	static String emit(List<ConfigSchema> schemas, Map<String, Object> unknown,
+		Map<String, Map<String, Object>> sectionUnknown) {
 		StringBuilder out = new StringBuilder(comment(HEADER)).append('\n');
-		for (ConfigSchema.Option option : schema.options()) {
-			if (!option.comment().isBlank()) {
-				out.append(comment(option.comment()));
+		for (ConfigSchema schema : schemas) {
+			if (schema.section().isEmpty()) {
+				options(out, schema, "");
 			}
-			out.append(entry(option.key(), value(option))).append('\n');
+		}
+		for (ConfigSchema schema : schemas) {
+			if (schema.section().isEmpty()) {
+				continue;
+			}
+			if (!schema.comment().isBlank()) {
+				out.append(comment(schema.comment(), ""));
+			}
+			out.append(schema.section()).append(":\n");
+			options(out, schema, INDENT);
+			Map<String, Object> extra = sectionUnknown.getOrDefault(schema.section(), Map.of());
+			if (!extra.isEmpty()) {
+				unknown(out, extra, INDENT);
+				out.append('\n');
+			}
 		}
 		if (!unknown.isEmpty()) {
-			out.append(comment(UNKNOWN));
-			for (Map.Entry<String, Object> extra : unknown.entrySet()) {
-				out.append(entry(extra.getKey(), extra.getValue()));
-			}
+			unknown(out, unknown, "");
 			out.append('\n');
 		}
 		return out.toString();
 	}
 
-	/** Returns the comment lines for a text. A blank line in the text becomes an empty comment line. */
+	private static void options(StringBuilder out, ConfigSchema schema, String indent) {
+		for (ConfigSchema.Option option : schema.options()) {
+			if (!option.comment().isBlank()) {
+				out.append(comment(option.comment(), indent));
+			}
+			out.append(indent(entry(option.key(), value(option)), indent)).append('\n');
+		}
+	}
+
+	private static void unknown(StringBuilder out, Map<String, Object> extra, String indent) {
+		out.append(comment(UNKNOWN, indent));
+		for (Map.Entry<String, Object> entry : extra.entrySet()) {
+			out.append(indent(entry(entry.getKey(), entry.getValue()), indent));
+		}
+	}
+
+	/** Puts the indent before each line of a text that ends with a line break. */
+	private static String indent(String text, String indent) {
+		if (indent.isEmpty()) {
+			return text;
+		}
+		StringBuilder out = new StringBuilder();
+		for (String line : text.split("\n", -1)) {
+			if (!line.isEmpty()) {
+				out.append(indent).append(line).append('\n');
+			}
+		}
+		return out.toString();
+	}
+
 	static String comment(String text) {
+		return comment(text, "");
+	}
+
+	/** Returns the comment lines for a text. A blank line in the text becomes an empty comment line. */
+	static String comment(String text, String indent) {
 		StringBuilder out = new StringBuilder();
 		for (String line : text.strip().split("\n", -1)) {
 			if (line.isBlank()) {
-				out.append("#\n");
+				out.append(indent).append("#\n");
 				continue;
 			}
 			StringBuilder current = new StringBuilder();
 			for (String word : line.trim().split("\\s+")) {
-				if (current.length() > 0 && 2 + current.length() + 1 + word.length() > WIDTH) {
-					out.append("# ").append(current).append('\n');
+				if (current.length() > 0 && indent.length() + 2 + current.length() + 1 + word.length() > WIDTH) {
+					out.append(indent).append("# ").append(current).append('\n');
 					current.setLength(0);
 				}
 				if (current.length() > 0) {
@@ -61,7 +115,7 @@ final class YamlEmitter {
 				}
 				current.append(word);
 			}
-			out.append("# ").append(current).append('\n');
+			out.append(indent).append("# ").append(current).append('\n');
 		}
 		return out.toString();
 	}
