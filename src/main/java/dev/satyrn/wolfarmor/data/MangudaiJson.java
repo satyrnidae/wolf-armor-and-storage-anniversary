@@ -56,7 +56,7 @@ public final class MangudaiJson {
 		"mangudai_crossbow_arrow", "minecraft:item/crossbow_arrow");
 
 	/** The entity texture of the rider of a kind. The item model uses it directly, through the item atlas. */
-	static String riderTexture(MangudaiKind kind, boolean outer) {
+	public static String riderTexture(MangudaiKind kind, boolean outer) {
 		return switch (kind) {
 			case CROSSBOW -> "wolfarmor:entity/wolf/mangudai/pillager_baby";
 			case SPEAR -> "wolfarmor:entity/wolf/mangudai/goblin";
@@ -70,7 +70,7 @@ public final class MangudaiJson {
 	 * the entity model, as the chest packs do. The legs have a fixed sitting pose. The outer layer is the second model of
 	 * the drowned.
 	 */
-	static JsonObject riderModel(MangudaiKind kind, boolean outer) {
+	public static JsonObject riderModel(MangudaiKind kind, boolean outer) {
 		java.util.List<BoxModel.Box> boxes = new java.util.ArrayList<>();
 		for (RiderBoxes.Part part : RiderBoxes.rigParts(kind, outer)) {
 			for (RiderBoxes.Box box : part.boxes()) {
@@ -83,7 +83,7 @@ public final class MangudaiJson {
 	}
 
 	/** The item definition of the rider of a kind. The drowned has its outer layer as a second model. */
-	static JsonObject riderDefinition(MangudaiKind kind) {
+	public static JsonObject riderDefinition(MangudaiKind kind) {
 		String name = "wolfarmor:item/" + RiderBoxes.modelName(kind);
 		if (RiderBoxes.outerParts(kind).isEmpty()) {
 			return definition(name);
@@ -98,7 +98,7 @@ public final class MangudaiJson {
 		java.util.List.of(MangudaiKind.BOW, MangudaiKind.CROSSBOW, MangudaiKind.TRIDENT, MangudaiKind.SPEAR);
 
 	/** The atlas file of the items. It adds the entity textures of the riders and the chests as single sources. */
-	static JsonObject itemAtlas() {
+	public static JsonObject itemAtlas() {
 		return obj("sources", array(
 			obj("type", "minecraft:single", "resource", "wolfarmor:entity/wolf/chest"),
 			obj("type", "minecraft:single", "resource", "wolfarmor:entity/wolf/ender_chest"),
@@ -110,7 +110,7 @@ public final class MangudaiJson {
 	}
 
 	/** An item definition that draws one model. */
-	static JsonObject definition(String model) {
+	public static JsonObject definition(String model) {
 		return obj("model", obj("type", "minecraft:model", "model", model));
 	}
 

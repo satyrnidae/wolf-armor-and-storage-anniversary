@@ -1,14 +1,14 @@
 // The items that a wolf shows on its body. The code finds them in all slots of the wolf. The slots are the main hand,
 // the off hand and the chest. The server finds them and sends them to the clients with the mod, because the chest stays
-// on the server. Slung: the first bow, crossbow, sword, spear or trident in the chest. Sides: the first 2 pickaxes,
-// shovels or hoes, or axes in the chest. Charm: the totem in the off hand, or the first item of the tag
-// wolfarmor:charms.
+// on the server. Slung: the first bow, crossbow, sword, spear or trident in the chest. Sides: the first 2 items of
+// the tag wolfarmor:equipment/on_back/hung_from_side. Charm: the totem in the off hand, or the first item of
+// the tag wolfarmor:equipment/charms.
 package dev.satyrn.wolfarmor.world.entity.animal.wolf;
 
+import dev.satyrn.wolfarmor.tags.WolfArmorItemTags;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.DeathProtection;
@@ -19,6 +19,14 @@ import net.minecraft.world.item.component.DeathProtection;
 public record WolfDisplay(ItemStack slung, ItemStack side1, ItemStack side2, ItemStack charm) {
 	public static final WolfDisplay EMPTY =
 		new WolfDisplay(ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY);
+
+	/**
+	 * True if an item hangs from the side of the wolf. An item of the tag chest_side_mount_items hangs from the chest.
+	 * In a hand, it hangs only if the main hand refuses it, so an axe stays in the mouth and a pickaxe hangs.
+	 */
+	public static boolean sideMounted(boolean sideMountTag, boolean validMainHand, boolean inChest) {
+		return sideMountTag && (inChest || !validMainHand);
+	}
 
 	/** Finds the items. During a meal, the real main hand item is in the stash, so it counts from there. */
 	public static WolfDisplay of(Wolf wolf) {
@@ -40,8 +48,8 @@ public record WolfDisplay(ItemStack slung, ItemStack side1, ItemStack side2, Ite
 		for (int i = 0; i < toolOrder.size(); i++) {
 			ItemStack stack = toolOrder.get(i);
 			// The wolf wields an axe from a hand in its mouth. It hangs from the side only when it is in the chest.
-			boolean sideTool = stack.is(ItemTags.PICKAXES) || stack.is(ItemTags.SHOVELS) || stack.is(ItemTags.HOES)
-				|| (i >= 2 && stack.is(ItemTags.AXES));
+			boolean sideTool = sideMounted(stack.is(WolfArmorItemTags.ON_BACK_HUNG_FROM_SIDE),
+				stack.is(WolfArmorItemTags.MAIN_HAND), i >= 2);
 			// Only the chest counts for the back. The first 2 entries are the hands, where the wolf wields a sword or a spear.
 			// The rider holds its source item, so it does not lie on the back.
 			boolean riderItem = data.mangudai.present() && data.mangudai.slot == i - 2;

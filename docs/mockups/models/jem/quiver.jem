@@ -1,0 +1,102 @@
+{
+	"credit": "Made with Blockbench",
+	"textureSize": [64, 32],
+	"texture": "textures/entity/wolf/wolf.png",
+	"models": [
+		{
+			"part": "quiver",
+			"id": "quiver",
+			"invertAxis": "xy",
+			"translate": [-0.73831, -14.306, 1.60542],
+			"rotate": [97.7614, -14.8687, -2.00307],
+			"texture": "wolfarmor:textures/entity/wolf/quiver.png",
+			"textureSize": [32, 32],
+			"submodels": [
+				{
+					"id": "bone",
+					"invertAxis": "xy",
+					"translate": [-0.29702, 16.57887, 3.41696],
+					"rotate": [-94.62383, 2.39491, 36.79435],
+					"boxes": [
+						{"coordinates": [-5, -3, 0, 12, 8, 1], "textureOffset": [0, 10]}
+					]
+				},
+				{
+					"id": "arrow",
+					"invertAxis": "xy",
+					"translate": [0.26331, 15.45845, -3.19444],
+					"rotate": [-95.31344, 0.9762, 172.56344],
+					"texture": "textures/entity/projectiles/arrow.png",
+					"boxes": [
+						{
+							"coordinates": [-4.35355, -3.326, -3.5227, 8, 2, 0],
+							"uvNorth": [0, 0, 16, 5],
+							"uvSouth": [16, 0, 32, 5]
+						},
+						{
+							"coordinates": [-9.47487, 10.37661, 17.5227, 0, 2, 2],
+							"uvEast": [0, 5, 5, 10],
+							"uvWest": [5, 5, 10, 10]
+						},
+						{
+							"coordinates": [1.3033, 2.63379, -3.48735, 8, 2, 0],
+							"uvNorth": [0, 0, 16, 5],
+							"uvSouth": [16, 0, 32, 5]
+						}
+					]
+				},
+				{
+					"id": "arrow2",
+					"invertAxis": "xy",
+					"translate": [1.25476, 15.32904, -3.1774],
+					"rotate": [-94.77616, 2.52706, -169.99666],
+					"texture": "textures/entity/projectiles/arrow.png",
+					"boxes": [
+						{
+							"coordinates": [-4.35355, -3.326, -3.5227, 8, 2, 0],
+							"uvNorth": [0, 0, 16, 5],
+							"uvSouth": [16, 0, 32, 5]
+						},
+						{
+							"coordinates": [-9.47487, 10.37661, 17.5227, 0, 2, 2],
+							"uvEast": [0, 5, 5, 10],
+							"uvWest": [5, 5, 10, 10]
+						},
+						{
+							"coordinates": [1.3033, 2.63379, -3.48735, 8, 2, 0],
+							"uvNorth": [0, 0, 16, 5],
+							"uvSouth": [16, 0, 32, 5]
+						}
+					]
+				},
+				{
+					"id": "arrow3",
+					"invertAxis": "xy",
+					"translate": [0.26508, 15.22624, -3.48718],
+					"rotate": [-99.35873, -1.72569, 178.24602],
+					"texture": "textures/entity/projectiles/arrow.png",
+					"boxes": [
+						{
+							"coordinates": [-4.35355, -3.326, -3.5227, 8, 2, 0],
+							"uvNorth": [0, 0, 16, 5],
+							"uvSouth": [16, 0, 32, 5]
+						},
+						{
+							"coordinates": [-9.47487, 10.37661, 17.5227, 0, 2, 2],
+							"uvEast": [0, 5, 5, 10],
+							"uvWest": [5, 5, 10, 10]
+						},
+						{
+							"coordinates": [1.3033, 2.63379, -3.48735, 8, 2, 0],
+							"uvNorth": [0, 0, 16, 5],
+							"uvSouth": [16, 0, 32, 5]
+						}
+					]
+				}
+			],
+			"boxes": [
+				{"coordinates": [-0.76169, 14.306, -3.60542, 3, 8, 2], "textureOffset": [0, 0]}
+			]
+		}
+	]
+}

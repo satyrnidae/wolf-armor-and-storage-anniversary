@@ -1,0 +1,8 @@
+// 26.3	-999999999-01-01T00:00:00	Wolf Armor and Storage/Wolf Armor loot tables
+25da26e33f8c372b9ef62638fb69ee6f9c41ef1c data/wolfarmor/loot_table/item/chainmail_wolf_armor.json
+568ef0f9fcad38a03c6d73842308ca5feb6ecef1 data/wolfarmor/loot_table/item/copper_wolf_armor.json
+5a604b5f76379b9f213ddec131a72ff816eca0f9 data/wolfarmor/loot_table/item/diamond_wolf_armor.json
+ee5bccfcbf09d134e641d13d425c85ed27b42de6 data/wolfarmor/loot_table/item/golden_wolf_armor.json
+88d339a863c4523104f2129be5d335174b5db791 data/wolfarmor/loot_table/item/iron_wolf_armor.json
+65c2d1fba91f55ff95f437aef33bd7d1c921469c data/wolfarmor/loot_table/item/leather_wolf_armor.json
+ee2faa6744ade89df1ee0c3ce6fa777b76f1763d data/wolfarmor/loot_table/item/netherite_wolf_armor.json

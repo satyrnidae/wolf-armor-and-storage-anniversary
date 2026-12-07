@@ -5,6 +5,7 @@
 // slots at the next broadcast. An ender chest has other slots, so the menu reopens as the ender menu after the click.
 package dev.satyrn.wolfarmor.world.inventory;
 
+import dev.satyrn.wolfarmor.tags.WolfArmorItemTags;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfActions;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfChestKind;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfStorage;
@@ -83,7 +84,7 @@ public class PlainWolfMenu extends ChestMenu {
 		switch (cell.kind()) {
 			case GEAR:
 				return switch (cell.index()) {
-					case WolfMenu.GEAR_ARMOR -> this.single(i, x, y, stack -> stack.is(WolfActions.WOLF_ARMOR), true);
+					case WolfMenu.GEAR_ARMOR -> this.single(i, x, y, stack -> stack.is(WolfArmorItemTags.ARMOR), true);
 					case WolfMenu.GEAR_WEAPON -> this.single(i, x, y, WolfGearRules::fitsMainHand);
 					default -> this.single(i, x, y, WolfGearRules::fitsOffhand);
 				};

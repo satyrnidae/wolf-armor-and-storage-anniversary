@@ -1,0 +1,4 @@
+// 26.3	-999999999-01-01T00:00:00	Wolf Armor and Storage/Tags for minecraft:entity_type
+0375baf18bc7cb6240f278b8778714c94acc01d1 data/wolfarmor/tags/entity_type/aggressive_wolf_does_not_initiate_attack.json
+92240b1756a28bd7e6e48b1b5e3d4f114848a435 data/wolfarmor/tags/entity_type/gallant_wolf_does_not_initiate_attack.json
+35133e95f1c8fdd7a1c21afcc231fc0bffefb9a8 data/wolfarmor/tags/entity_type/timid_wolf_does_not_evade.json

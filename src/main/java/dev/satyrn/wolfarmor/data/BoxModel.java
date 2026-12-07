@@ -12,20 +12,20 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import java.util.Map;
 
-final class BoxModel {
+public final class BoxModel {
 	/** A box of an entity model: texture offset, corner and size in model pixels. */
-	record Box(int texU, int texV, float x, float y, float z, int width, int height, int depth, float grow,
+	public record Box(int texU, int texV, float x, float y, float z, int width, int height, int depth, float grow,
 		boolean turned, String backface) {
-		Box(int texU, int texV, float x, float y, float z, int width, int height, int depth, float grow,
+		public Box(int texU, int texV, float x, float y, float z, int width, int height, int depth, float grow,
 			boolean turned) {
 			this(texU, texV, x, y, z, width, height, depth, grow, turned, "");
 		}
 
-		Box(int texU, int texV, float x, float y, float z, int width, int height, int depth, float grow) {
+		public Box(int texU, int texV, float x, float y, float z, int width, int height, int depth, float grow) {
 			this(texU, texV, x, y, z, width, height, depth, grow, false, "");
 		}
 
-		Box(int texU, int texV, float x, float y, float z, int width, int height, int depth) {
+		public Box(int texU, int texV, float x, float y, float z, int width, int height, int depth) {
 			this(texU, texV, x, y, z, width, height, depth, 0.0F, false, "");
 		}
 
@@ -189,7 +189,7 @@ final class BoxModel {
 	 * texture then shows the inside of the box. A box with no depth and the backface "north" or "south" has the picture on
 	 * that face only. The other face gets a mirrored copy of it.
 	 */
-	static JsonObject model(final String texture, final int textureWidth, final int textureHeight, final Box... boxes) {
+	public static JsonObject model(final String texture, final int textureWidth, final int textureHeight, final Box... boxes) {
 		JsonArray elements = new JsonArray();
 		for (Box box : boxes) {
 			float g = box.grow();

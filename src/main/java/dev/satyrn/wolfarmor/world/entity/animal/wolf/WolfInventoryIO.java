@@ -27,6 +27,7 @@ public final class WolfInventoryIO {
 		data.hunger.save(child.child("hunger"));
 		child.putBoolean("swapped", data.swapped);
 		child.store("stash", ItemStack.OPTIONAL_CODEC, data.stash);
+		child.putString("personality", data.personality.id());
 	}
 
 	public static void load(ValueInput input, WolfData data) {
@@ -40,8 +41,10 @@ public final class WolfInventoryIO {
 			data.hunger.load(child.childOrEmpty("hunger"));
 			data.swapped = child.getBooleanOr("swapped", false);
 			data.stash = child.read("stash", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
+			data.personality = WolfPersonality.byId(child.getStringOr("personality", ""));
 			return;
 		}
+		data.personality = WolfPersonality.NORMAL;
 		data.chest = false;
 		data.chestItem = ItemStack.EMPTY;
 		List<ItemStackWithSlot> legacy = readLegacy(input);

@@ -1,0 +1,9 @@
+// 26.3	-999999999-01-01T00:00:00	Wolf Armor and Storage/Wolf Armor chest models
+5416e4dc0c03ca43128b9a56dbf31afaab09b4e4 assets/wolfarmor/items/wolf_chest_left.json
+e5a10f4a8fe52d25f38da6dd7ff7862aeb65f51a assets/wolfarmor/items/wolf_chest_right.json
+c974000625268dea0c1e1cc0297e096d85f55f7c assets/wolfarmor/items/wolf_ender_chest_left.json
+e02faf0745c95fd210e3aecad884232cb70d75b3 assets/wolfarmor/items/wolf_ender_chest_right.json
+d00350f5f656c4cfc9192eb65bb009f2aa144991 assets/wolfarmor/models/item/wolf_chest_left.json
+3026002a3d7ef49dea2f215505be5656a2bc38cc assets/wolfarmor/models/item/wolf_chest_right.json
+1f17b28fcd1fca85d1fb93919c155c2906caf311 assets/wolfarmor/models/item/wolf_ender_chest_left.json
+f79f45ad9e4680b058b591775c9097b82f8a1c39 assets/wolfarmor/models/item/wolf_ender_chest_right.json
