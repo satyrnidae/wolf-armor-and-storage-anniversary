@@ -74,6 +74,8 @@ jobs:
 
   # runDatagen must leave src/generated unchanged. A change means that the committed data differs from the providers.
   datagen-clean:
+    # Runs after build, so it reads the Gradle cache that build wrote. Two cold jobs at once hit the Maven rate limit.
+    needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
