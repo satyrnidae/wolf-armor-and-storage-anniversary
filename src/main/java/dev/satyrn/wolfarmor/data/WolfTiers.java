@@ -10,6 +10,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.util.List;
+import org.jspecify.annotations.NonNull;
 
 public final class WolfTiers {
 	/** Crafting ingredients of a tier: the ingredient item, the helmet and the boots. */
@@ -28,7 +29,7 @@ public final class WolfTiers {
 	/** The color of undyed leather armor in the dyed_color component. */
 	private static final int LEATHER_DYE = 10511680;
 
-	public static final List<Tier> TIERS = List.of(
+	public static final List<@NonNull Tier> TIERS = List.of(
 		new Tier("leather", "Leather Wolf Armor", "minecraft:leather_horse_armor", 7, 0, 0, 65, 15, "minecraft:leather",
 			"minecraft:item.armor.equip_leather", true, false,
 			new Craft("minecraft:leather", "minecraft:leather_helmet", "minecraft:leather_boots")),
@@ -162,7 +163,7 @@ public final class WolfTiers {
 	}
 
 	private static JsonObject hasTheRecipe(String recipe) {
-		return obj("trigger", "minecraft:recipe_unlocked", "conditions", obj("recipe", recipe));
+		return obj("trigger", "minecraft:recipe_unlocked", "conditions", obj("recipes", array(recipe)));
 	}
 
 	/** An advancement without display and parent. Any one criterion completes it. The reward is one recipe. */

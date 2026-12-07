@@ -1,19 +1,22 @@
 // The parts that the screens of a wolf share. That includes the wolf view, the gear slot frames, the remove chest
 // button, the stats below the panel and the effects at its side. A subclass gives a ScreenLayout and draws its own
-// chest area. The stats strips always come from the wolf texture, because that texture has the strips for every panel height.
+// chest area. The stats strips always come from the wolf texture, because that texture has the strips for every panel
+// height.
 package dev.satyrn.wolfarmor.client.gui.screens.inventory;
 
 import dev.satyrn.wolfarmor.client.multiplayer.ClientChestStore;
+import dev.satyrn.wolfarmor.client.renderer.entity.WolfPreview;
 import dev.satyrn.wolfarmor.network.RemoveChestPayload;
-import dev.satyrn.wolfarmor.world.inventory.WolfMenu;
 import dev.satyrn.wolfarmor.world.inventory.WolfStatsMenu;
 import java.util.List;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CyclingSlotBackground;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -21,8 +24,12 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
-public abstract class AbstractWolfScreen<T extends AbstractContainerMenu & WolfStatsMenu>
+@NullMarked
+public abstract class AbstractWolfScreen<T extends @NonNull AbstractContainerMenu & WolfStatsMenu>
 	extends AbstractContainerScreen<T> {
 	/** The texture of the plain wolf screen. It also has the strips of the stats. */
 	protected static final Identifier WOLF_TEXTURE =
@@ -32,6 +39,8 @@ public abstract class AbstractWolfScreen<T extends AbstractContainerMenu & WolfS
 		Identifier.fromNamespaceAndPath("wolfarmor", "textures/gui/sprites/container/wolf/chest_background.png");
 
 	/** The hints of the empty weapon slot. They change as the hints of the smithing table do. */
+	// The null analysis cannot match List.of with the parameter of the hint tick, so the check is off for this field.
+	@SuppressWarnings("null")
 	private static final List<Identifier> WEAPON_HINTS = List.of(
 		Identifier.withDefaultNamespace("container/slot/sword"),
 		Identifier.withDefaultNamespace("container/slot/axe"),
@@ -56,9 +65,10 @@ public abstract class AbstractWolfScreen<T extends AbstractContainerMenu & WolfS
 	}
 
 	/** The wolf of this screen, or null if it is not loaded. */
-	protected final Wolf wolf() {
-		Entity entity = this.minecraft == null || this.minecraft.level == null ? null
-			: this.minecraft.level.getEntity(this.wolfId);
+	protected final @Nullable Wolf wolf() {
+		Minecraft game = this.minecraft;
+		ClientLevel level = game == null ? null : game.level;
+		@Nullable Entity entity = level == null ? null : level.getEntity(this.wolfId);
 		return entity instanceof Wolf wolf ? wolf : null;
 	}
 
@@ -133,9 +143,9 @@ public abstract class AbstractWolfScreen<T extends AbstractContainerMenu & WolfS
 			this.statsBackground(graphics, left, statsTop, this.statsHeight());
 			WolfStatsPanel.draw(graphics, wolf, this.menu.foodLevel(), this.menu.saturationTenths(),
 				this.menu.absorption(), left, statsTop);
-			InventoryScreen.extractEntityInInventoryFollowsMouse(graphics, left + this.layout.viewLeft(),
-				top + this.layout.viewTop(), left + this.layout.viewRight(), top + this.layout.viewBottom(), 30,
-				0.0625F, mouseX, mouseY, wolf);
+			WolfPreview.run(() -> InventoryScreen.extractEntityInInventoryFollowsMouse(graphics,
+				left + this.layout.viewLeft(), top + this.layout.viewTop(), left + this.layout.viewRight(),
+				top + this.layout.viewBottom(), 30, 0.0625F, mouseX, mouseY, wolf));
 		}
 	}
 

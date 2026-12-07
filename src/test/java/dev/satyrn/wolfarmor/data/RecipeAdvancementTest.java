@@ -38,7 +38,8 @@ class RecipeAdvancementTest {
 			assertEquals("wolfarmor:" + tier.item(),
 				json.getAsJsonObject("rewards").getAsJsonArray("recipes").get(0).getAsString());
 			assertEquals("wolfarmor:" + tier.item(),
-				criteria.getAsJsonObject("has_the_recipe").getAsJsonObject("conditions").get("recipe").getAsString());
+				criteria.getAsJsonObject("has_the_recipe").getAsJsonObject("conditions").getAsJsonArray("recipes").get(0)
+					.getAsString());
 			assertFalse(json.has("display"));
 			assertFalse(json.has("parent"));
 		}
@@ -77,7 +78,8 @@ class RecipeAdvancementTest {
 		assertEquals("netherite", tierOf(criteria.getAsJsonObject("has_wolf_armor")));
 		assertEquals("diamond", tierOf(criteria.getAsJsonObject("has_diamond_wolf_armor")));
 		assertEquals("minecraft:netherite_horse_armor_smithing",
-			criteria.getAsJsonObject("has_the_recipe").getAsJsonObject("conditions").get("recipe").getAsString());
+			criteria.getAsJsonObject("has_the_recipe").getAsJsonObject("conditions").getAsJsonArray("recipes").get(0)
+				.getAsString());
 		assertEquals(1, json.getAsJsonArray("requirements").size());
 		assertEquals(3, json.getAsJsonArray("requirements").get(0).getAsJsonArray().size());
 		assertEquals("minecraft:netherite_horse_armor_smithing",
