@@ -1,0 +1,7 @@
+// 26.3	-999999999-01-01T00:00:00	Wolf Armor and Storage/Wolf Armor recipes
+a73118359a584b77c8a2480eae2819d76bc9b13d data/minecraft/recipe/netherite_horse_armor_smithing.json
+7a01c4b93924b2092230fda5e269c50d8ad990a6 data/wolfarmor/recipe/copper_wolf_armor.json
+7c949b4ca01c17f3d2942fff5b600ef999e699f0 data/wolfarmor/recipe/diamond_wolf_armor.json
+2ee83f789f4755a3d83bde5f16de02d243f6cd95 data/wolfarmor/recipe/golden_wolf_armor.json
+2a11153ccbd2b50f01504439edb39202058f4aaf data/wolfarmor/recipe/iron_wolf_armor.json
+71bbba71018fc380d7da9828a074fd103a7319a1 data/wolfarmor/recipe/leather_wolf_armor.json

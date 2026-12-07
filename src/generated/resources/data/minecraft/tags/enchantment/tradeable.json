@@ -1,6 +1,8 @@
 {
-  "replace": false,
   "values": [
-    "wolfarmor:mangudai"
+    {
+      "id": "wolfarmor:mangudai",
+      "required": false
+    }
   ]
 }

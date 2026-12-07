@@ -1,0 +1,16 @@
+// 26.3	-999999999-01-01T00:00:00	Wolf Armor and Storage/Tags for minecraft:item
+33c33e70e3451d04f42b51ac5032f20788bd26fd data/wolfarmor/tags/item/enchantable/mangudai.json
+070b4ee937777ce8113c0e412b32e0ca2621e245 data/wolfarmor/tags/item/equipment/armor.json
+30ae0c81c40451a9c5d96477fd11d77533ab940d data/wolfarmor/tags/item/equipment/charms.json
+bd9cfeb042a090b0502bfa7a1dc643051491cb73 data/wolfarmor/tags/item/equipment/chest.json
+d32efc3396c94cf043c5aa0ad11b4671a52cdeb4 data/wolfarmor/tags/item/equipment/held/as_spear.json
+e6756cdd6fb03cf772eba210ae3f93335e83dcd6 data/wolfarmor/tags/item/equipment/held/as_sword.json
+2bf3a7eafd69c022433bc4f2776944d90e7c7cbf data/wolfarmor/tags/item/equipment/held/as_trident.json
+e3cae626ea7a00aea0a07a44b1343f1efcc98a69 data/wolfarmor/tags/item/equipment/held/by_handle.json
+c0c420980fe83344cfe8e118cf46eeb0024be7de data/wolfarmor/tags/item/equipment/main_hand.json
+0a62e10d5402688bf89a1b7c28c7129ed6bd36d7 data/wolfarmor/tags/item/equipment/off_hand.json
+d29f89452b265a80884c87a48e71ea780a21849a data/wolfarmor/tags/item/equipment/on_back/angle_offset_slung.json
+39ee780e381eee7c3421edac518a33e84cec6fcf data/wolfarmor/tags/item/equipment/on_back/hung_from_side.json
+d7246cb3e68b4f6da53db88dac15c5a68c070953 data/wolfarmor/tags/item/equipment/on_back/polearm.json
+ea404a0ab7a6f867ef91e88ed35fb7429c480842 data/wolfarmor/tags/item/equipment/on_back/shield.json
+7ca044b0e87ce92fda257e247f18bbb7672afb32 data/wolfarmor/tags/item/equipment/on_back/slung.json

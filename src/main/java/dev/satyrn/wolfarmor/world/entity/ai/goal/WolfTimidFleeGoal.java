@@ -1,6 +1,6 @@
-// A timid wolf runs away from a hostile mob that targets the wolf or its owner. The run ends on ground that is safe,
-// with the ground check of WolfSpearGoal. If the wolf has no way to run, because it has no path or no safe ground, it
-// counts as cornered for 2 seconds. A cornered wolf fights back. A leashed or sitting wolf does not run.
+// A timid wolf runs away from every hostile mob within 8 blocks, except a tiny slime. The run ends on ground that is
+// safe, with the ground check of WolfSpearGoal. If the wolf has no way to run, because it has no path or no safe
+// ground, it counts as cornered for 2 seconds. A cornered wolf fights back. A leashed or sitting wolf does not run.
 package dev.satyrn.wolfarmor.world.entity.ai.goal;
 
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfStorage;
@@ -11,11 +11,12 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
 import net.minecraft.world.entity.animal.wolf.Wolf;
+import net.minecraft.world.entity.monster.cubemob.Slime;
 import net.minecraft.world.phys.Vec3;
 
 public final class WolfTimidFleeGoal extends AvoidEntityGoal<Mob> {
-	/** The distance in blocks at which the wolf notices a threat. */
-	private static final float NOTICE = 12.0F;
+	/** The distance in blocks at which the wolf notices a hostile mob. */
+	private static final float NOTICE = 8.0F;
 	/** The ticks that the wolf counts as cornered after a failed run. */
 	private static final int CORNERED_TICKS = 40;
 
@@ -26,13 +27,13 @@ public final class WolfTimidFleeGoal extends AvoidEntityGoal<Mob> {
 		this.wolf = wolf;
 	}
 
-	/** True if the mob is hostile to the wolf and targets the wolf or its owner. */
+	/**
+	 * True if the mob is hostile, not in the ignore tag and not a tiny slime. A tiny slime does no damage. The mob does
+	 * not need to target the wolf or its owner.
+	 */
 	private static boolean threatens(Wolf wolf, LivingEntity entity) {
-		if (!(entity instanceof Mob mob) || mob.getTarget() == null) {
-			return false;
-		}
-		LivingEntity victim = mob.getTarget();
-		return (victim == wolf || victim == wolf.getOwner()) && WolfTargeting.isHostile(wolf, mob);
+		return entity instanceof Mob mob && WolfTargeting.isHostile(wolf, mob) && !WolfTargeting.ignores(wolf, mob)
+			&& !(mob instanceof Slime slime && slime.getSize() == 1);
 	}
 
 	@Override

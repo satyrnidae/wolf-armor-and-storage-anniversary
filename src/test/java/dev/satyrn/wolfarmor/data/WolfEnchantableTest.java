@@ -5,9 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import dev.satyrn.wolfarmor.data.provider.server.WolfEnchantmentTagsProvider;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.StreamSupport;
 import org.junit.jupiter.api.Test;
 
 class WolfEnchantableTest {
@@ -24,9 +24,7 @@ class WolfEnchantableTest {
 
 	@Test
 	void tagListsTheArmorEnchantmentsOnly() {
-		List<String> values = StreamSupport.stream(
-			WolfJsonProvider.wolfArmorEnchantments().getAsJsonArray("values").spliterator(), false)
-			.map(e -> e.getAsString()).toList();
+		List<String> values = WolfEnchantmentTagsProvider.WOLF_ARMOR.stream().map(id -> "minecraft:" + id).toList();
 		for (String id : List.of("protection", "fire_protection", "blast_protection", "projectile_protection",
 			"feather_falling", "thorns", "respiration", "depth_strider", "frost_walker", "soul_speed", "unbreaking",
 			"mending", "vanishing_curse", "binding_curse")) {

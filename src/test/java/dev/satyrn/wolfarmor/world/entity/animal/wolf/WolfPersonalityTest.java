@@ -114,6 +114,14 @@ class WolfPersonalityTest {
 	}
 
 	@Test
+	void gallantSkipsATaggedMobOnlyForTheScan() {
+		Target tagged = new Target(false, false, true, false, false, false, false, true, Threat.OWNER);
+		assertFalse(WolfPersonality.GALLANT.allows(Reason.PROXIMITY, tagged, false));
+		assertTrue(WolfPersonality.GALLANT.allows(Reason.COMMAND, tagged, false));
+		assertTrue(WolfPersonality.GALLANT.allows(Reason.OWNER_HURT_BY, tagged, false));
+	}
+
+	@Test
 	void gallantRanksTheOwnerThenTheWolfThenAnAlly() {
 		assertTrue(WolfPersonality.GALLANT.rank(Threat.OWNER) < WolfPersonality.GALLANT.rank(Threat.SELF));
 		assertTrue(WolfPersonality.GALLANT.rank(Threat.SELF) < WolfPersonality.GALLANT.rank(Threat.ALLY));

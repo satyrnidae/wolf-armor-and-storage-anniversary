@@ -38,7 +38,7 @@ angry at the owner or at the wolf. A passive mob is any other mob that is not a 
 
 ### Timid
 
-- It avoids fights. It runs away from a mob that targets the wolf or the owner, unless the wolf has no other option.
+- It avoids fights. It runs away from every hostile mob within 8 blocks, unless the wolf has no other option.
 - It has no other option when it is cornered, when it cannot find a path away, or when it is leashed or sitting.
   A cornered wolf fights back as a normal wolf does.
 - It does not protect the owner. It does not retaliate when it is hurt, unless it has no other option.
@@ -139,8 +139,12 @@ Open question. The options:
   passive mob, a player, a tiny slime (refused for gallant only) and a tiny magma cube (not refused).
 - An aggressive wolf refuses a calm zombified piglin for `PROXIMITY` and accepts an angry one. It accepts a calm one
   for `COMMAND` and for `HURT_BY`.
-- An aggressive wolf refuses a target in the tag `wolfarmor:aggressive_wolf_ignores` for `PROXIMITY` only. The tag
-  holds the warden, the wither, the ender dragon and the elder guardian.
+- The tag `wolfarmor:aggressive_wolf_does_not_initiate_attack` holds the Creeper, the warden, the wither, the ender
+  dragon, the elder guardian and the piglin. An aggressive wolf refuses a tagged mob for `PROXIMITY` only.
+- The tag `wolfarmor:gallant_wolf_does_not_initiate_attack` holds the Creeper, the warden, the wither, the ender
+  dragon, the elder guardian, the piglin and the iron golem. A gallant wolf skips a tagged mob in its scan.
+- The tag `wolfarmor:timid_wolf_does_not_evade` is empty. A timid wolf does not run from a tagged mob, or from a tiny
+  slime.
 - `WolfPersonality.rank`: a gallant wolf ranks a mob that targets the owner above a mob that targets the wolf. An
   aggressive wolf ranks them the other way. Both rank a mob with no target last, and gallant refuses it.
 - Save and load of the personality in `WolfData`.

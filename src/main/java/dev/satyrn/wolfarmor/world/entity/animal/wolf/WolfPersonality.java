@@ -42,7 +42,8 @@ public enum WolfPersonality {
 	 * @param player     the target is a player
 	 * @param tinySlime  the target is a slime of size 1. A magma cube is not a tiny slime.
 	 * @param calmNeutral the target is a neutral mob that is not angry
-	 * @param ignored    the target is in the entity type tag that aggressive wolves do not scan for
+	 * @param ignored    the target is in the ignore tag of this personality. A gallant or aggressive wolf does not
+	 *                   scan for it.
 	 * @param threat     whom the target attacks now
 	 */
 	public record Target(boolean creeper, boolean skeleton, boolean hostile, boolean passive, boolean player,
@@ -89,7 +90,7 @@ public enum WolfPersonality {
 				case PROXIMITY -> false;
 			};
 			case GALLANT -> !target.tinySlime() && (reason != Reason.PROXIMITY
-				|| target.hostile() && target.threat() != Threat.NONE);
+				|| target.hostile() && target.threat() != Threat.NONE && !target.ignored());
 			case AGGRESSIVE -> reason != Reason.PROXIMITY
 				|| target.hostile() && !target.calmNeutral() && !target.ignored();
 		};

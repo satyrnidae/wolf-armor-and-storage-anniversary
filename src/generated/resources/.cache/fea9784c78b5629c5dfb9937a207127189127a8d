@@ -1,0 +1,5 @@
+// 26.3	-999999999-01-01T00:00:00	Wolf Armor and Storage/Tags for minecraft:enchantment
+ac2ebc62d1e04610074d8204efa8edc655f51673 data/minecraft/tags/enchantment/tradeable.json
+ac2ebc62d1e04610074d8204efa8edc655f51673 data/minecraft/tags/enchantment/treasure.json
+77f5ee4ab7f800cd719580a21ce3df99002cfaa3 data/wolfarmor/tags/enchantment/exclusive_set/mangudai.json
+f3037bba318b1b9ac18304e5a05b3633480242b7 data/wolfarmor/tags/enchantment/wolf_armor.json

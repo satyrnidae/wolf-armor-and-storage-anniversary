@@ -1,0 +1,9 @@
+// 26.3	-999999999-01-01T00:00:00	Wolf Armor and Storage/Wolf Armor villager trades
+1c37766eb0e4f44192a101eff5a8d14837a87204 data/minecraft/tags/villager_trade/armorer/level_1.json
+f4a27c7eb8441eb89e085bd04a1ef93277d904c6 data/minecraft/tags/villager_trade/armorer/level_3.json
+c9fa73fb7613f3108b54ba5f5bf5ad8912ca4b42 data/minecraft/tags/villager_trade/armorer/level_5.json
+024aa988ee94aa54236fe56f2e2d57cb6f46c1d3 data/minecraft/tags/villager_trade/leatherworker/level_4.json
+b6ba84eba8c71e500274126e6a7fa01e27bed8a7 data/wolfarmor/villager_trade/armorer/1/emerald_iron_wolf_armor.json
+bea7b093970cd26c241651fb21f55e2eea8c9cf1 data/wolfarmor/villager_trade/armorer/3/emerald_chainmail_wolf_armor.json
+9599b8baab85356a27e1d68728267d99f6ec9497 data/wolfarmor/villager_trade/armorer/5/emerald_diamond_wolf_armor.json
+3fe3b2bc8c2e2cf61de4d84555c3e51464c56cff data/wolfarmor/villager_trade/leatherworker/4/emerald_dyed_leather_wolf_armor.json
