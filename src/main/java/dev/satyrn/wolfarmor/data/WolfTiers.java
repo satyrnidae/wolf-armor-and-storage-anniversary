@@ -26,8 +26,6 @@ public final class WolfTiers {
 
 	/** Brown of dyeable leather, as the signed ARGB int of 0xA06540. */
 	public static final int LEATHER_BROWN = -6265536;
-	/** The color of undyed leather armor in the dyed_color component. */
-	private static final int LEATHER_DYE = 10511680;
 
 	public static final List<@NonNull Tier> TIERS = List.of(
 		new Tier("leather", "Leather Wolf Armor", "minecraft:leather_horse_armor", 7, 0, 0, 65, 15, "minecraft:leather",
@@ -124,9 +122,8 @@ public final class WolfTiers {
 		if (t.fireproof()) {
 			c.add("minecraft:damage_resistant", obj("types", "#minecraft:is_fire"));
 		}
-		if (t.dyeable()) {
-			c.addProperty("minecraft:dyed_color", LEATHER_DYE);
-		}
+		// A dyeable stack has no dyed_color. Vanilla dyeing counts an existing color as one mix input, so a default brown
+		// would shift the first dye. The equipment asset and the item tint show brown for an undyed stack.
 		return c;
 	}
 
@@ -402,7 +399,6 @@ public final class WolfTiers {
 	public static JsonObject leatherworkerTrade() {
 		Tier t = tier("leather");
 		JsonObject gives = stack(t);
-		gives.getAsJsonObject("components").remove("minecraft:dyed_color");
 		return obj("gives", gives, "max_uses", 12, "reputation_discount", 0.2,
 			"wants", obj("id", "minecraft:emerald", "count", 6),
 			"given_item_modifier", array(
@@ -437,11 +433,7 @@ public final class WolfTiers {
 	 * random dyes, as the vanilla leatherworker trade gives them.
 	 */
 	private static JsonObject armorEntry(Tier t, Object weight, Object levels, boolean randomDyes) {
-		JsonObject components = components(t);
-		if (randomDyes) {
-			components.remove("minecraft:dyed_color");
-		}
-		JsonArray modifier = array(obj("type", "minecraft:set_components", "components", components));
+		JsonArray modifier = array(obj("type", "minecraft:set_components", "components", components(t)));
 		if (randomDyes) {
 			modifier.add(obj("type", "minecraft:set_random_dyes", "number_of_dyes",
 				obj("type", "minecraft:add", "inputs", array(1, obj("type", "minecraft:binomial", "n", 2, "p", 0.75)))));
