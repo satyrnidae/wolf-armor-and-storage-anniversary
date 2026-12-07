@@ -1,0 +1,137 @@
+# Builds the mod, runs the JUnit tests and the game tests, and checks that the generated data is current.
+# The release workflow calls this file with workflow_call, so a release always has a green run on the same commit.
+
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+# A new run for the same ref cancels the older run of a pull request.
+concurrency:
+  group: build-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  # Compile, JUnit, server game tests (if src/gametest exists), jar, sources jar and standalone resource pack.
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: gradle/actions/wrapper-validation@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+
+      # A build that is not a release has the version of gradle.properties and the short commit hash.
+      - name: Name the version
+        id: version
+        run: |
+          base="$(sed -n 's/^version=//p' gradle.properties)"
+          echo "value=${base}+${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+      - name: Build and test
+        run: ./gradlew build -Pversion="${{ steps.version.outputs.value }}"
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-reports
+          path: |
+            build/reports/tests
+            build/test-results
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Upload jars
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: jars
+          path: build/libs/*.jar
+          if-no-files-found: error
+          retention-days: 7
+
+      # The pack is its own artifact. A tester downloads it without the jars.
+      - name: Upload resource pack
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wolfarmor-resourcepack
+          path: build/packs/wolfarmor-resourcepack-*.zip
+          if-no-files-found: error
+          retention-days: 7
+
+  # runDatagen must leave src/generated unchanged. A change means that the committed data differs from the providers.
+  datagen-clean:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+
+      - name: Run datagen
+        run: ./gradlew runDatagen
+
+      # The datagen cache changes on each run. It is not part of the check. Untracked files count as changes.
+      - name: Check for changes
+        run: |
+          changes="$(git status --porcelain -- src/generated ':!src/generated/resources/.cache')"
+          if [ -n "$changes" ]; then
+            echo "::error::runDatagen changed the committed data. Run it and commit the result."
+            echo "$changes"
+            git diff -- src/generated ':!src/generated/resources/.cache'
+            exit 1
+          fi
+
+  # Client game tests start a real client on a virtual display. The job runs only after src/gametest exists.
+  # If the job is flaky, set continue-on-error and remove it when the job is stable.
+  client-gametest:
+    if: hashFiles('src/gametest/**') != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+
+      - name: Install display and GPU packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb mesa-vulkan-drivers
+
+      # The property disables the network synchronizer, which fails on GitHub runners.
+      - name: Run client game tests
+        run: >
+          xvfb-run -a ./gradlew runClientGameTest
+          -Dfabric.client.gametest.disableNetworkSynchronizer=true
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: client-gametest-screenshots
+          path: build/run/clientGameTest/screenshots
+          if-no-files-found: ignore
+          retention-days: 7

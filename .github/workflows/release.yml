@@ -1,0 +1,129 @@
+# Publishes a GitHub Release when a person pushes a signed version tag. The tag is vX, vX.Y or vX.Y.Z.
+# The release version is the tag without the v, padded to 3 parts (v2 gives 2.0.0).
+
+name: Release
+
+on:
+  push:
+    tags: ['v[0-9]*']
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Check the tag pattern
+        run: |
+          if ! [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+(\.[0-9]+){0,2}$ ]]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match vX, vX.Y or vX.Y.Z."
+            exit 1
+          fi
+
+      - name: Check that the commit is on main
+        run: |
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::The tagged commit is not on main."
+            exit 1
+          fi
+
+      # The tag must be an annotated tag object, and GitHub must mark its signature as verified.
+      - name: Check the tag signature
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ref="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$GITHUB_REF_NAME")"
+          type="$(jq -r '.object.type' <<<"$ref")"
+          if [ "$type" != "tag" ]; then
+            echo "::error::$GITHUB_REF_NAME is not an annotated tag."
+            exit 1
+          fi
+          sha="$(jq -r '.object.sha' <<<"$ref")"
+          verified="$(gh api "repos/$GITHUB_REPOSITORY/git/tags/$sha" --jq '.verification.verified')"
+          if [ "$verified" != "true" ]; then
+            echo "::error::GitHub does not mark the signature of $GITHUB_REF_NAME as verified."
+            exit 1
+          fi
+
+      # The tags v1 and v1.0.0 give the same padded version. A second release with that version fails.
+      - name: Check for a duplicate version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pad() { local IFS=.; read -r a b c <<<"${1#v}"; echo "${a}.${b:-0}.${c:-0}"; }
+          mine="$(pad "$GITHUB_REF_NAME")"
+          for tag in $(gh release list --repo "$GITHUB_REPOSITORY" --limit 1000 --json tagName --jq '.[].tagName'); do
+            if [ "$tag" != "$GITHUB_REF_NAME" ] && [ "$(pad "$tag")" = "$mine" ]; then
+              echo "::error::Release $tag already has the version $mine."
+              exit 1
+            fi
+          done
+
+  test:
+    needs: validate
+    uses: ./.github/workflows/build.yml
+
+  release:
+    needs: [validate, test]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+
+      # A major version of 0 is a pre-release.
+      - name: Name the version
+        id: version
+        run: |
+          IFS=. read -r a b c <<<"${GITHUB_REF_NAME#v}"
+          echo "value=${a}.${b:-0}.${c:-0}" >> "$GITHUB_OUTPUT"
+          if [ "$a" = "0" ]; then echo "prerelease=--prerelease" >> "$GITHUB_OUTPUT"; fi
+
+      # The jar names carry the release version, so the release rebuilds from the tag.
+      - name: Build
+        run: ./gradlew build -Pversion="${{ steps.version.outputs.value }}"
+
+      - name: Collect files and checksums
+        run: |
+          v="${{ steps.version.outputs.value }}"
+          mkdir release
+          cp "build/libs/wolfarmor-$v.jar" "build/libs/wolfarmor-$v-sources.jar" \
+             "build/packs/wolfarmor-resourcepack-$v.zip" release/
+          (cd release && sha256sum * > SHA256SUMS)
+
+      # A copy in the workflow keeps the pack if a person deletes the release.
+      - name: Upload resource pack
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wolfarmor-resourcepack
+          path: release/wolfarmor-resourcepack-${{ steps.version.outputs.value }}.zip
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mc="$(sed -n 's/^minecraft_version=//p' gradle.properties)"
+          loader="$(sed -n 's/^loader_version=//p' gradle.properties)"
+          printf 'Minecraft %s, Fabric Loader %s or newer. Required on the server, optional on a client.\n' \
+            "$mc" "$loader" > notes.md
+          gh release create "$GITHUB_REF_NAME" release/* \
+            --verify-tag \
+            --title "$GITHUB_REF_NAME" \
+            --notes-file notes.md \
+            --generate-notes \
+            ${{ steps.version.outputs.prerelease }}
