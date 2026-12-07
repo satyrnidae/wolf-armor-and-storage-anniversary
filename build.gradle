@@ -8,6 +8,17 @@ fabricApi {
 		client = true
 		outputDirectory = file("src/generated/resources")
 	}
+
+	// Game tests run in a real game. The server tests run with the build task. The client tests run with
+	// runClientGameTest. The test world lives in the build folder, not in run/.
+	configureTests {
+		createSourceSet = true
+		modId = "wolfarmor-test"
+		enableGameTests = true
+		enableClientGameTests = true
+		// The project owner agrees to the Minecraft EULA (https://aka.ms/MinecraftEULA) for the test server.
+		eula = true
+	}
 }
 
 loom {

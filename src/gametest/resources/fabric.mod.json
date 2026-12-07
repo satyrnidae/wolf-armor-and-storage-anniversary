@@ -1,0 +1,11 @@
+{
+	"schemaVersion": 1,
+	"id": "wolfarmor-test",
+	"version": "1.0.0",
+	"name": "Wolf Armor and Storage game tests",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-gametest": [ "dev.satyrn.wolfarmor.gametest.WolfGameTests" ]
+	},
+	"depends": { "wolfarmor": "*" }
+}
