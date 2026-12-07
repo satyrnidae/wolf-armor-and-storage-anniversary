@@ -5,7 +5,11 @@
 	"name": "Wolf Armor and Storage game tests",
 	"environment": "*",
 	"entrypoints": {
-		"fabric-gametest": [ "dev.satyrn.wolfarmor.gametest.WolfGameTests" ]
+		"fabric-gametest": [
+			"dev.satyrn.wolfarmor.gametest.SmokeGameTests",
+			"dev.satyrn.wolfarmor.gametest.ArmorGameTests",
+			"dev.satyrn.wolfarmor.gametest.ChestGameTests"
+		]
 	},
 	"depends": { "wolfarmor": "*" }
 }
