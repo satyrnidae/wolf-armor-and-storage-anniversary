@@ -24,6 +24,14 @@ class WolfPreviewTest {
 	}
 
 	@Test
+	void overlaysShowOnlyOutsideScope() {
+		AtomicBoolean inside = new AtomicBoolean(true);
+		WolfPreview.run(() -> inside.set(WolfPreview.showsOverlays()));
+		assertFalse(inside.get());
+		assertTrue(WolfPreview.showsOverlays());
+	}
+
+	@Test
 	void nestedScopeStaysActiveUntilOuterEnds() {
 		AtomicBoolean afterInner = new AtomicBoolean();
 		WolfPreview.run(() -> {

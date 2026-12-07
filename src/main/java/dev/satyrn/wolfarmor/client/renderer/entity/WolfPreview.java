@@ -3,23 +3,30 @@
 package dev.satyrn.wolfarmor.client.renderer.entity;
 
 public final class WolfPreview {
-	private static int depth;
+	/** The depth of the scope of each thread. A scope of one thread never affects another thread. */
+	private static final ThreadLocal<int[]> DEPTH = ThreadLocal.withInitial(() -> new int[1]);
 
 	private WolfPreview() {
 	}
 
 	/** Returns true if the game thread is inside a preview scope. */
 	public static boolean active() {
-		return depth > 0;
+		return DEPTH.get()[0] > 0;
+	}
+
+	/** Returns true if a wolf render may show the name tag and the stats. A preview never shows them. */
+	public static boolean showsOverlays() {
+		return !active();
 	}
 
 	/** Runs the body inside a preview scope. The scope ends if the body throws. */
 	public static void run(Runnable body) {
-		depth++;
+		int[] depth = DEPTH.get();
+		depth[0]++;
 		try {
 			body.run();
 		} finally {
-			depth--;
+			depth[0]--;
 		}
 	}
 }

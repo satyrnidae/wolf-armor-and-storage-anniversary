@@ -1,6 +1,6 @@
 // Copies the stats of a wolf into its render state when the player looks at the wolf, and draws them under the name
 // tag. The extract hook decides if the wolf shows its stats in this frame. The draw hook runs where the game draws the
-// name tag.
+// name tag. In a GUI preview, the extract hook also clears the name tag and shows no stats.
 package dev.satyrn.wolfarmor.client.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -44,12 +44,12 @@ public final class WolfStatusMixin {
 		private void wolfarmor_client$status(final Wolf entity, final WolfRenderState state, final float partialTicks,
 			final CallbackInfo ci) {
 			// A GUI preview shows neither the name tag nor the stats.
-			boolean preview = WolfPreview.active();
-			if (preview) {
+			boolean overlays = WolfPreview.showsOverlays();
+			if (!overlays) {
 				state.nameTag = null;
 			}
 			Minecraft minecraft = Minecraft.getInstance();
-			boolean show = !preview && WolfConfig.statusInNameplate && entity.isTame() && !minecraft.gameRenderer.gameRenderState().guiRenderState.isHudHidden
+			boolean show = overlays &&WolfConfig.statusInNameplate && entity.isTame() && !minecraft.gameRenderer.gameRenderState().guiRenderState.isHudHidden
 				&& minecraft.getEntityRenderDispatcher().crosshairPickEntity == entity
 				&& state.distanceToCameraSq <= RANGE * RANGE;
 			WolfStatusView view = null;
