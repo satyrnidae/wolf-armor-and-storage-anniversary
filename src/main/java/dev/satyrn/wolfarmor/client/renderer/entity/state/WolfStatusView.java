@@ -3,6 +3,7 @@
 package dev.satyrn.wolfarmor.client.renderer.entity.state;
 
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
+import org.jspecify.annotations.NullMarked;
 
 /**
  * @param health     the health, rounded up
@@ -15,6 +16,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
  * @param age        the age of the wolf in ticks with the partial tick
  * @param nameShown  true if the wolf shows a name tag, so the stats go below it
  */
+@NullMarked
 public record WolfStatusView(int health, float maxHealth, int absorption, int armor, int food, int saturation,
 	int effects, float age, boolean nameShown) {
 	public static final RenderStateDataKey<WolfStatusView> KEY = RenderStateDataKey.create(() -> "wolfarmor:status");

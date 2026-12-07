@@ -3,6 +3,7 @@
 package dev.satyrn.wolfarmor.client.gui.screens.inventory;
 
 import net.minecraft.resources.Identifier;
+import org.jspecify.annotations.NullMarked;
 
 /**
  * @param texture the panel texture, a 256 by 256 file with the panel at the top left
@@ -20,6 +21,7 @@ import net.minecraft.resources.Identifier;
  * @param weaponSlot the menu slot index of the weapon slot, for the cycling hint
  * @param statsOffset the number of pixels between the panel height of the plain wolf screen and this panel height
  */
+@NullMarked
 public record ScreenLayout(Identifier texture, int height, int inventoryLabelY, int buttonX, int buttonY,
 	Identifier button, Identifier buttonHighlighted, Identifier buttonSelected, int viewLeft, int viewTop,
 	int viewRight, int viewBottom, int weaponSlot, int statsOffset) {
