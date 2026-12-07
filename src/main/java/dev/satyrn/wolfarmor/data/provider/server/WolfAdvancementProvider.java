@@ -1,4 +1,5 @@
-// Writes the advancements of the mod. WolfAdvancements awards both. The trigger is impossible, so nothing else can.
+// Writes the advancements of the mod. WolfAdvancements awards armor_up and wolf_pack, and their trigger is impossible.
+// The recipe advancements have no display and unlock the wolf armor recipes in the recipe book.
 package dev.satyrn.wolfarmor.data.provider.server;
 
 import static dev.satyrn.wolfarmor.data.WolfTiers.obj;
