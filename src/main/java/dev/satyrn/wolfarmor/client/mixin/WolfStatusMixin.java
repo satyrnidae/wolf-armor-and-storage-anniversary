@@ -5,10 +5,10 @@ package dev.satyrn.wolfarmor.client.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.satyrn.wolfarmor.client.multiplayer.ClientWolfStatus;
+import dev.satyrn.wolfarmor.client.renderer.entity.WolfPreview;
 import dev.satyrn.wolfarmor.client.renderer.entity.WolfStatusRenderer;
 import dev.satyrn.wolfarmor.client.renderer.entity.state.WolfStatusView;
 import dev.satyrn.wolfarmor.config.WolfConfig;
-import dev.satyrn.wolfarmor.network.WolfStatus;
 import dev.satyrn.wolfarmor.network.WolfStatusPayload;
 import net.fabricmc.fabric.api.client.rendering.v1.FabricRenderState;
 import net.minecraft.client.Minecraft;
@@ -43,8 +43,13 @@ public final class WolfStatusMixin {
 		)
 		private void wolfarmor_client$status(final Wolf entity, final WolfRenderState state, final float partialTicks,
 			final CallbackInfo ci) {
+			// A GUI preview shows neither the name tag nor the stats.
+			boolean preview = WolfPreview.active();
+			if (preview) {
+				state.nameTag = null;
+			}
 			Minecraft minecraft = Minecraft.getInstance();
-			boolean show = WolfConfig.statusInNameplate && entity.isTame() && !minecraft.gameRenderer.gameRenderState().guiRenderState.isHudHidden
+			boolean show = !preview && WolfConfig.statusInNameplate && entity.isTame() && !minecraft.gameRenderer.gameRenderState().guiRenderState.isHudHidden
 				&& minecraft.getEntityRenderDispatcher().crosshairPickEntity == entity
 				&& state.distanceToCameraSq <= RANGE * RANGE;
 			WolfStatusView view = null;
