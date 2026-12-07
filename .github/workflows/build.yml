@@ -100,35 +100,44 @@ jobs:
             exit 1
           fi
 
-  # Client game tests start a real client on a virtual display. The job runs only after src/gametest exists.
+  # Client game tests start a real client on a virtual display. The steps do work only after src/gametest exists.
   # If the job is flaky, set continue-on-error and remove it when the job is stable.
   client-gametest:
-    if: hashFiles('src/gametest/**') != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      # hashFiles is not available in a job condition. Each later step reads this output instead.
+      - name: Look for game tests
+        id: detect
+        run: |
+          if [ -d src/gametest ]; then echo "found=true" >> "$GITHUB_OUTPUT"; fi
+
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        if: steps.detect.outputs.found == 'true'
         with:
           distribution: temurin
           java-version: 25
 
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        if: steps.detect.outputs.found == 'true'
 
       - name: Install display and GPU packages
+        if: steps.detect.outputs.found == 'true'
         run: |
           sudo apt-get update
           sudo apt-get install -y xvfb mesa-vulkan-drivers
 
       # The property disables the network synchronizer, which fails on GitHub runners.
       - name: Run client game tests
+        if: steps.detect.outputs.found == 'true'
         run: >
           xvfb-run -a ./gradlew runClientGameTest
           -Dfabric.client.gametest.disableNetworkSynchronizer=true
 
       - name: Upload screenshots
-        if: always()
+        if: always() && steps.detect.outputs.found == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: client-gametest-screenshots
