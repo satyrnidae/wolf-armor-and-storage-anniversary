@@ -27,6 +27,10 @@ public final class WolfAutoEat {
 
 	/** Runs once per tick on a server for a tamed wolf. */
 	public static void tick(Wolf wolf, ServerLevel level, WolfData data) {
+		// The food of a meal from the ground is in the main hand. WildWolfFoodGoal owns that meal.
+		if (data.mouthFood.held()) {
+			return;
+		}
 		if (WolfConfig.autoEat && !data.swapped && mouthMeal(wolf, level, data)) {
 			return;
 		}
