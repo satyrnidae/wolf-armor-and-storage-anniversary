@@ -32,6 +32,21 @@ public final class WolfUSEnglishLanguageProvider extends JsonProvider {
 				"wolfarmor.config.option.howl", "Full Moon Howls",
 				"wolfarmor.config.option.display_entities", "Display Entities",
 				"wolfarmor.config.option.mangudai", "Mangudai",
-				"wolfarmor.config.option.ender_chests", "Ender Chests"));
+				"wolfarmor.config.option.ender_chests", "Ender Chests",
+				"tag.item.wolfarmor.enchantable.mangudai", "Mangudai Enchantable",
+				"tag.item.wolfarmor.equipment.armor", "Wolf Armor",
+				"tag.item.wolfarmor.equipment.charms", "Wolf Charms",
+				"tag.item.wolfarmor.equipment.chest", "Wolf Chests",
+				"tag.item.wolfarmor.equipment.main_hand", "Wolf Main Hand Items",
+				"tag.item.wolfarmor.equipment.off_hand", "Wolf Off Hand Items",
+				"tag.item.wolfarmor.equipment.held.as_spear", "Held as Spear",
+				"tag.item.wolfarmor.equipment.held.as_sword", "Held as Sword",
+				"tag.item.wolfarmor.equipment.held.as_trident", "Held as Trident",
+				"tag.item.wolfarmor.equipment.held.by_handle", "Held by Handle",
+				"tag.item.wolfarmor.equipment.on_back.angle_offset_slung", "Slung at an Angle on Back",
+				"tag.item.wolfarmor.equipment.on_back.hung_from_side", "Hung from Side on Back",
+				"tag.item.wolfarmor.equipment.on_back.polearm", "Polearms on Back",
+				"tag.item.wolfarmor.equipment.on_back.shield", "Shields on Back",
+				"tag.item.wolfarmor.equipment.on_back.slung", "Slung on Back"));
 	}
 }
