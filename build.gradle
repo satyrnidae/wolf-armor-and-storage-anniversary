@@ -117,3 +117,11 @@ tasks.register("resourcePackZip", Zip) {
 tasks.named("build") {
 	dependsOn "resourcePackZip"
 }
+
+// Runs every game test. The build task runs the server tests. runClientGameTest runs the client tests and needs a
+// display, so the build task does not run it.
+tasks.register("gameTest") {
+	group = "verification"
+	description = "Runs the server game tests and the client game tests."
+	dependsOn "build", "runClientGameTest"
+}

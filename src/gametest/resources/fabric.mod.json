@@ -9,6 +9,9 @@
 			"dev.satyrn.wolfarmor.gametest.SmokeGameTests",
 			"dev.satyrn.wolfarmor.gametest.ArmorGameTests",
 			"dev.satyrn.wolfarmor.gametest.ChestGameTests"
+		],
+		"fabric-client-gametest": [
+			"dev.satyrn.wolfarmor.gametest.client.JoinClientGameTests"
 		]
 	},
 	"depends": { "wolfarmor": "*" }
