@@ -22,7 +22,9 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "wolfarmor:golden_wolf_armor"
+        "recipes": [
+          "wolfarmor:golden_wolf_armor"
+        ]
       },
       "trigger": "minecraft:recipe_unlocked"
     },

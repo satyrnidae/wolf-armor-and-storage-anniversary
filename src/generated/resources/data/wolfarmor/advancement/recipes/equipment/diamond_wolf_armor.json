@@ -22,7 +22,9 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "wolfarmor:diamond_wolf_armor"
+        "recipes": [
+          "wolfarmor:diamond_wolf_armor"
+        ]
       },
       "trigger": "minecraft:recipe_unlocked"
     },

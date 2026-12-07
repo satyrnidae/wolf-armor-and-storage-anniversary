@@ -22,7 +22,9 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "wolfarmor:copper_wolf_armor"
+        "recipes": [
+          "wolfarmor:copper_wolf_armor"
+        ]
       },
       "trigger": "minecraft:recipe_unlocked"
     },
