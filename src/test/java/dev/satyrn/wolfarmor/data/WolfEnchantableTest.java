@@ -5,9 +5,15 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.StreamSupport;
 import org.junit.jupiter.api.Test;
 
 class WolfEnchantableTest {
@@ -24,9 +30,14 @@ class WolfEnchantableTest {
 
 	@Test
 	void tagListsTheArmorEnchantmentsOnly() {
-		List<String> values = StreamSupport.stream(
-			WolfJsonProvider.wolfArmorEnchantments().getAsJsonArray("values").spliterator(), false)
-			.map(e -> e.getAsString()).toList();
+		List<String> values = new ArrayList<>();
+		try {
+			JsonObject tag = JsonParser.parseString(Files.readString(
+				Path.of("src/generated/resources/data/wolfarmor/tags/enchantment/wolf_armor.json"))).getAsJsonObject();
+			tag.getAsJsonArray("values").forEach(e -> values.add(e.getAsString()));
+		} catch (IOException e) {
+			throw new UncheckedIOException(e);
+		}
 		for (String id : List.of("protection", "fire_protection", "blast_protection", "projectile_protection",
 			"feather_falling", "thorns", "respiration", "depth_strider", "frost_walker", "soul_speed", "unbreaking",
 			"mending", "vanishing_curse", "binding_curse")) {

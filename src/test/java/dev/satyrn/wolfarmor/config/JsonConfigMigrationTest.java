@@ -147,7 +147,7 @@ public class JsonConfigMigrationTest {
 		List<String> keys = ConfigSchema.of(WolfConfig.class).options().stream()
 			.map(ConfigSchema.Option::key).toList();
 		assertEquals(List.of("hunger", "auto_eat", "starvation", "show_health", "status_in_nameplate", "howl", "display_entities", "mangudai",
-			"ender_chests"), keys);
+			"personalities", "ender_chests"), keys);
 	}
 
 	@Test

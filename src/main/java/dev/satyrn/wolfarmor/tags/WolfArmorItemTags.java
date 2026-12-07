@@ -1,5 +1,5 @@
 // The item tags of the mod, like ItemTags of the game. The datapack of the mod defines them, and a data pack may add
-// more items to each one. WolfJsonProvider writes the default contents.
+// more items to each one. The providers in data.provider.server write the default contents.
 package dev.satyrn.wolfarmor.tags;
 
 import net.minecraft.core.registries.Registries;
