@@ -97,6 +97,11 @@ public abstract class WolfMixin implements WolfStorage {
 		}
 		if (wolf.level() instanceof ServerLevel level) {
 			WolfData data = this.wolfarmor$data();
+			// The goal releases the food. If the goal does not run, for example with NoAI, the mixin releases it.
+			if (data.mouthFood.held() && ((MobAccessor) this).wolfarmor$goalSelector().getAvailableGoals().stream()
+				.noneMatch(goal -> goal.isRunning() && goal.getGoal() instanceof WildWolfFoodGoal)) {
+				data.mouthFood.release(WolfMouthFood.handOf(wolf));
+			}
 			WolfHowl.tick(wolf, level, data);
 			if (WolfConfig.hunger) {
 				WolfHungerTick.tick(wolf, level, data);

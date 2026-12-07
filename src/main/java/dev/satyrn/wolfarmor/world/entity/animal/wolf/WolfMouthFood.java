@@ -50,7 +50,9 @@ public final class WolfMouthFood<S> {
 			@Override
 			public void empty() {
 				wolf.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
-				wolf.setDropChance(EquipmentSlot.MAINHAND, DEFAULT_DROP_CHANCE);
+				// The gear container keeps the slot of a tamed wolf at the preserved chance, so the slot goes back to it.
+				wolf.setDropChance(EquipmentSlot.MAINHAND,
+					wolf.isTame() ? WolfGearContainer.PRESERVED : DEFAULT_DROP_CHANCE);
 			}
 		};
 	}

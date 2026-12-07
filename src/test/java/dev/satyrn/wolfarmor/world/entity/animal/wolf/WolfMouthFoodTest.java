@@ -1,5 +1,5 @@
-// Checks the food in the main hand of a wolf that eats from the ground. A fake hand stands in for the wolf, and a string
-// stands in for the item stack, so the test needs no world and no game bootstrap.
+// Checks the food in the main hand of a wolf that eats from the ground. A fake hand stands in for the wolf, and a
+// string stands in for the item stack, so the test needs no world and no game bootstrap.
 package dev.satyrn.wolfarmor.world.entity.animal.wolf;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
