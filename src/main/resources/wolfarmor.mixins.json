@@ -13,6 +13,7 @@
 		"NonTameRandomTargetGoalMixin",
 		"ServerCommonPacketListenerImplMixin",
 		"SmithingMenuMixin",
+		"TargetGoalMixin",
 		"WolfAccessor",
 		"WolfMixin"
 	],

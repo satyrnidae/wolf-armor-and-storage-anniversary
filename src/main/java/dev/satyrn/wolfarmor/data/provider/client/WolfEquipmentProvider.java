@@ -1,6 +1,6 @@
 // Writes the equipment asset, the item model and the item definition of each wolf armor tier. One image is one layer.
-// The game draws the vanilla glint on the first layer only, so the belt, straps and plates are one image. Leather keeps its
-// overlay as a second layer, because the base is dyed and the overlay is not.
+// The game draws the vanilla glint on the first layer only, so the belt, straps and plates are one image. Leather
+// keeps its overlay as a second layer, because the base is dyed and the overlay is not.
 package dev.satyrn.wolfarmor.data.provider.client;
 
 import static dev.satyrn.wolfarmor.data.WolfTiers.array;

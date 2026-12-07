@@ -12,6 +12,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.monster.cubemob.Slime;
+import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.phys.Vec3;
 
 public final class WolfTimidFleeGoal extends AvoidEntityGoal<Mob> {
@@ -42,11 +43,13 @@ public final class WolfTimidFleeGoal extends AvoidEntityGoal<Mob> {
 			|| this.wolf.isLeashed() || this.wolf.isPassenger()) {
 			return false;
 		}
-		if (super.canUse() && this.path != null && this.safeEnd()) {
+		boolean found = super.canUse();
+		if (found && this.path != null && this.safeEnd()) {
 			return true;
 		}
-		if (this.toAvoid != null) {
-			// A threat is near and the wolf cannot get away from it.
+		// The wolf is cornered if the path has no safe end, or if no position away from the threat exists. A threat that
+		// is already far enough is not a corner.
+		if (this.toAvoid != null && (found || DefaultRandomPos.getPosAway(this.wolf, 16, 7, this.toAvoid.position()) == null)) {
 			WolfStorage.of(this.wolf).corneredUntil = this.wolf.level().getGameTime() + CORNERED_TICKS;
 		}
 		return false;

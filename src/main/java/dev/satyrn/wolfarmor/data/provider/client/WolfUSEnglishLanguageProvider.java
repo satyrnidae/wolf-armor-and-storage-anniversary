@@ -16,7 +16,10 @@ public final class WolfUSEnglishLanguageProvider extends JsonProvider {
 	protected void generate(Sink sink) {
 		sink.save("lang", "wolfarmor", "en_us",
 			obj("subtitles.wolfarmor.wolf_howl", "Wolf howls", "enchantment.wolfarmor.mangudai", "Mangudai",
-				"wolfarmor.config.title", "Wolf Armor and Storage",
+				"wolfarmor.personality.timid", "Timid", "wolfarmor.personality.cautious", "Cautious",
+				"wolfarmor.personality.normal", "Normal", "wolfarmor.personality.gallant", "Gallant",
+				"wolfarmor.personality.aggressive", "Aggressive",
+				"wolfarmor.config.title", "Wolf Armor and Storage - Anniversary Edition",
 				"wolfarmor.config.common", "Common options",
 				"wolfarmor.config.remote", "The server owns its options. Edit the config file on the server.",
 				"wolfarmor.config.reset", "Reset",

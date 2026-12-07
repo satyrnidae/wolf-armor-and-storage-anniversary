@@ -58,7 +58,8 @@ public final class WolfChest {
 	static Component title(Wolf wolf) {
 		MutableComponent name = wolf.getDisplayName().copy();
 		return WolfTargeting.applies(wolf)
-			? name.append(" [" + WolfStorage.of(wolf).personality.label() + "]")
+			? name.append(" [").append(Component.translatableWithFallback(WolfStorage.of(wolf).personality.translationKey(),
+				WolfStorage.of(wolf).personality.label())).append("]")
 			: name;
 	}
 

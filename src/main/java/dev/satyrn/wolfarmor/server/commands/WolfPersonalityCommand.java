@@ -6,6 +6,7 @@ package dev.satyrn.wolfarmor.server.commands;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import dev.satyrn.wolfarmor.config.WolfConfig;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfPersonality;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfStorage;
 
@@ -15,8 +16,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 public final class WolfPersonalityCommand {
@@ -36,6 +40,10 @@ public final class WolfPersonalityCommand {
 
 	private static int set(CommandSourceStack source, WolfPersonality value) throws CommandSyntaxException {
 		ServerPlayer player = source.getPlayerOrException();
+		if (!WolfConfig.personalities) {
+			source.sendFailure(Component.literal("Wolf personalities are turned off in the config."));
+			return 0;
+		}
 		Wolf wolf = lookedAt(player);
 		if (wolf == null) {
 			source.sendFailure(Component.literal("Look at a wolf."));
@@ -63,6 +71,12 @@ public final class WolfPersonalityCommand {
 		AABB box = player.getBoundingBox().expandTowards(player.getLookAngle().scale(REACH)).inflate(1.0D);
 		EntityHitResult hit = ProjectileUtil.getEntityHitResult(player, start, end, box,
 			entity -> entity instanceof Wolf && !entity.isSpectator(), REACH * REACH);
-		return hit != null && hit.getEntity() instanceof Wolf wolf ? wolf : null;
+		if (hit == null || !(hit.getEntity() instanceof Wolf wolf)) {
+			return null;
+		}
+		// A block between the player and the wolf hides the wolf.
+		BlockHitResult block = player.level().clip(new ClipContext(start, hit.getLocation(), ClipContext.Block.COLLIDER,
+			ClipContext.Fluid.NONE, player));
+		return block.getType() == HitResult.Type.MISS ? wolf : null;
 	}
 }

@@ -126,6 +126,11 @@ public enum WolfPersonality {
 		return values()[sum / 2 + (sum % 2 != 0 && higher ? 1 : 0)];
 	}
 
+	/** The translation key of the label. The lang file of the mod defines it. */
+	public String translationKey() {
+		return "wolfarmor.personality." + this.id();
+	}
+
 	/** The personality with the given id. An unknown or missing id gives normal. */
 	public static WolfPersonality byId(String id) {
 		if (id != null) {
