@@ -30,7 +30,10 @@ public final class WolfItemTagsProvider extends FabricTagsProvider.ItemTagsProvi
 	protected void addTags(HolderLookup.Provider registries) {
 		this.tag(WolfArmorItemTags.ARMOR).addAll(items("wolf_armor", "leather_horse_armor",
 			"copper_horse_armor", "iron_horse_armor", "golden_horse_armor", "diamond_horse_armor", "netherite_horse_armor"));
-		this.tag(WolfArmorItemTags.CHEST).addAll(items("chest", "trapped_chest", "ender_chest"));
+		this.tag(WolfArmorItemTags.CHEST).addAll(items("chest", "trapped_chest", "ender_chest",
+			"copper_chest", "exposed_copper_chest", "weathered_copper_chest", "oxidized_copper_chest",
+			"waxed_copper_chest", "waxed_exposed_copper_chest", "waxed_weathered_copper_chest",
+			"waxed_oxidized_copper_chest"));
 		// The items that the main hand slot of a wolf accepts.
 		this.tag(WolfArmorItemTags.MAIN_HAND).forceAddTag(ItemTags.AXES).forceAddTag(ItemTags.SWORDS)
 			.forceAddTag(ItemTags.SPEARS).addAll(items("trident", "mace")).forceAddTag(ItemTags.WOLF_FOOD);

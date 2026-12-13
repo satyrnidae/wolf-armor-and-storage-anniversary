@@ -23,12 +23,13 @@ public interface WolfStorage {
 	}
 
 	/**
-	 * Drops the chest item of a wolf that dies with an ender chest. The ender inventory belongs to the owner, so nothing
-	 * of it drops. The chest of a plain wolf does not drop, as before.
+	 * Drops the chest item of a wolf that dies with an ender chest or a copper chest. The ender inventory belongs to the
+	 * owner, so nothing of it drops. The items of a copper chest drop with {@link #dropAll}. The chest of a plain wolf
+	 * does not drop, as before.
 	 */
-	static void dropEnderChest(Wolf wolf, ServerLevel level) {
+	static void dropChestItem(Wolf wolf, ServerLevel level) {
 		WolfData data = of(wolf);
-		if (data.chest && WolfChestKind.of(data) == WolfChestKind.ENDER) {
+		if (data.chest && WolfChestKind.of(data) != WolfChestKind.PLAIN) {
 			wolf.spawnAtLocation(level, data.chestItem.copy());
 			data.chestItem = ItemStack.EMPTY;
 			data.chest = false;

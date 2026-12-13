@@ -26,4 +26,10 @@ class OpenWolfGuiPayloadTest {
 		OpenWolfGuiPayload payload = new OpenWolfGuiPayload(9, 12, 18, 0, 1);
 		assertEquals(payload, roundTrip(payload));
 	}
+
+	@Test
+	void copperKindRoundTrips() {
+		OpenWolfGuiPayload payload = new OpenWolfGuiPayload(5, 31, 10, 2, 2);
+		assertEquals(payload, roundTrip(payload));
+	}
 }
