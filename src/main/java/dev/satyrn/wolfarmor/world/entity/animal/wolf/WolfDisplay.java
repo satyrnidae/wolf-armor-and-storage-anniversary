@@ -1,7 +1,7 @@
 // The items that a wolf shows on its body. The code finds them in all slots of the wolf. The slots are the main hand,
 // the off hand and the chest. The server finds them and sends them to the clients with the mod, because the chest stays
-// on the server. Slung: the main hand bow, crossbow, or enchanted spear or trident, else the first bow, crossbow, sword,
-// spear or trident in the chest. Sides: the first 2 items of
+// on the server. Slung: the main hand bow, crossbow, or enchanted spear or trident, else the first bow, crossbow,
+// sword, spear or trident in the chest. Sides: the first 2 items of
 // the tag wolfarmor:equipment/on_back/hung_from_side. Charm: the totem in the off hand, or the first item of
 // the tag wolfarmor:equipment/charms in the off hand or the main hand. The chest gives no charm.
 package dev.satyrn.wolfarmor.world.entity.animal.wolf;
@@ -42,9 +42,14 @@ public record WolfDisplay(ItemStack slung, ItemStack side1, ItemStack side2, Ite
 
 	/** The rule of {@link #mainHandOnBack(boolean, boolean, boolean)} for a stack. The client uses it too. */
 	public static boolean mainHandOnBack(ItemStack main, Level level) {
+		if (main.isEmpty() || !WolfGear.isSlungWeapon(main)) {
+			// An item with no back pose stays in the mouth, so it does not vanish.
+			return false;
+		}
 		MangudaiKind kind = MangudaiKind.of(main);
-		return !main.isEmpty() && mainHandOnBack(WolfGear.isLauncher(main),
-			kind == MangudaiKind.SPEAR || kind == MangudaiKind.TRIDENT, Mangudai.enchanted(level, main));
+		// The enchantment is read only for a spear or a trident.
+		return WolfGear.isLauncher(main)
+			|| (kind == MangudaiKind.SPEAR || kind == MangudaiKind.TRIDENT) && Mangudai.enchanted(level, main);
 	}
 
 	/** Finds the items. During a meal, the real main hand item is in the stash, so it counts from there. */

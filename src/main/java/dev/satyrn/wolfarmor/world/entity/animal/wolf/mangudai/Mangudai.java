@@ -1,10 +1,12 @@
 // The Mangudai rider of a wolf. A bow, a crossbow, a spear or a trident with the enchantment in the main hand gives the
-// wolf a small skeleton on its back. The rider is not an entity. It is state of the wolf, and it shoots at the target of the wolf from its own
-// eyes. The rules require a source item in the main hand, an adult standing wolf with a target, no shield, no real passenger and ammo. A
-// change from yes to no sends the rider away with soul particles. The fire speeds are in MangudaiTiming.
+// wolf a small skeleton on its back. The rider is not an entity. It is state of the wolf, and it shoots at the target
+// of the wolf from its own eyes. The rules require a source item in the main hand, an adult standing wolf with a
+// target, no shield, no real passenger and ammo. A change from yes to no sends the rider away with soul particles. The
+// fire speeds are in MangudaiTiming.
 package dev.satyrn.wolfarmor.world.entity.animal.wolf.mangudai;
 
 import dev.satyrn.wolfarmor.config.WolfConfig;
+import dev.satyrn.wolfarmor.network.DisplaySync;
 import dev.satyrn.wolfarmor.network.MangudaiSync;
 import dev.satyrn.wolfarmor.world.entity.WolfPlacement;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfData;
@@ -177,6 +179,8 @@ public final class Mangudai {
 			level.playSound(null, wolf.getX(), wolf.getY(), wolf.getZ(), SoundEvents.SOUL_ESCAPE.value(),
 				wolf.getSoundSource(), 0.6F, 1.0F);
 			puff(wolf, level, data.mangudai.kind, ParticleTypes.SOUL, 8);
+			// The back item goes away now, not at the next check, because the rider holds it.
+			DisplaySync.refresh(wolf);
 		}
 		look(wolf, state, target);
 		step(wolf, level, data, target);
@@ -210,6 +214,8 @@ public final class Mangudai {
 		data.mangudai.reset();
 		data.mangudai.dirty = true;
 		MangudaiSync.tick(wolf, data);
+		// The weapon lies on the back again at once.
+		DisplaySync.refresh(wolf);
 	}
 
 	private static void puff(Wolf wolf, ServerLevel level, MangudaiKind kind,
