@@ -26,8 +26,8 @@ public final class MangudaiAmmo {
 			return -1;
 		}
 		Predicate<ItemStack> accepts = launcher.getSupportedHeldProjectiles();
-		for (int i = 0; i < data.inventory.getContainerSize(); i++) {
-			ItemStack stack = data.inventory.getItem(i);
+		for (int i = 0; i < data.carried().getContainerSize(); i++) {
+			ItemStack stack = data.carried().getItem(i);
 			if (!stack.isEmpty() && accepts.test(stack)) {
 				return i;
 			}
@@ -40,7 +40,7 @@ public final class MangudaiAmmo {
 	 * up a stack with the intangible component. The list is empty if the weapon cannot use the stack.
 	 */
 	public static List<ItemStack> draw(ServerLevel level, Wolf wolf, ItemStack weapon, WolfData data, int slot) {
-		ItemStack ammo = data.inventory.getItem(slot);
+		ItemStack ammo = data.carried().getItem(slot);
 		if (ammo.isEmpty()) {
 			return List.of();
 		}
@@ -53,7 +53,7 @@ public final class MangudaiAmmo {
 				drawn.add(one);
 			}
 		}
-		data.inventory.setChanged();
+		data.carried().setChanged();
 		return drawn;
 	}
 

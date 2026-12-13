@@ -88,8 +88,8 @@ public final class Mangudai {
 
 	/** The first item with the enchantment in the chest, from the first slot. The main hand never gives a rider. */
 	public static Source find(Wolf wolf, WolfData data, ServerLevel level) {
-		for (int i = 0; i < data.inventory.getContainerSize(); i++) {
-			ItemStack stack = data.inventory.getItem(i);
+		for (int i = 0; i < data.carried().getContainerSize(); i++) {
+			ItemStack stack = data.carried().getItem(i);
 			MangudaiKind kind = MangudaiKind.of(stack);
 			if (kind != MangudaiKind.NONE && enchanted(level, stack)) {
 				return new Source(i, stack, kind);
@@ -104,13 +104,13 @@ public final class Mangudai {
 		if (!state.present()) {
 			return ItemStack.EMPTY;
 		}
-		return data.inventory.getItem(state.slot);
+		return data.carried().getItem(state.slot);
 	}
 
 	/** The stack of the current source, or empty if it is gone or no longer qualifies. */
 	private static ItemStack current(Wolf wolf, WolfData data, ServerLevel level) {
 		MangudaiState state = data.mangudai;
-		ItemStack stack = data.inventory.getItem(state.slot);
+		ItemStack stack = data.carried().getItem(state.slot);
 		return MangudaiKind.of(stack) == state.kind && enchanted(level, stack) ? stack : ItemStack.EMPTY;
 	}
 
@@ -292,7 +292,7 @@ public final class Mangudai {
 		state.shots++;
 		boolean[] broke = {false};
 		weapon.hurtAndBreak(1, level, null, item -> broke[0] = true);
-		data.inventory.setChanged();
+		data.carried().setChanged();
 		if (broke[0]) {
 			level.playSound(null, wolf.getX(), wolf.getY(), wolf.getZ(), SoundEvents.ITEM_BREAK.value(),
 				wolf.getSoundSource(), 0.8F, 0.8F + wolf.getRandom().nextFloat() * 0.4F);
@@ -345,7 +345,7 @@ public final class Mangudai {
 		data.mangudai.shots++;
 		boolean[] broke = {false};
 		weapon.hurtAndBreak(1, level, null, item -> broke[0] = true);
-		data.inventory.setChanged();
+		data.carried().setChanged();
 		if (broke[0]) {
 			level.playSound(null, wolf.getX(), wolf.getY(), wolf.getZ(), SoundEvents.ITEM_BREAK.value(),
 				wolf.getSoundSource(), 0.8F, 0.8F + wolf.getRandom().nextFloat() * 0.4F);

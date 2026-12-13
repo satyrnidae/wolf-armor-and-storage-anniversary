@@ -124,14 +124,14 @@ public final class WolfAutoEat {
 		Item item = data.eatItem;
 		data.eatItem = null;
 		restore(wolf, data);
-		for (int slot = 0; slot < data.inventory.getContainerSize(); slot++) {
-			ItemStack stack = data.inventory.getItem(slot);
+		for (int slot = 0; slot < data.carried().getContainerSize(); slot++) {
+			ItemStack stack = data.carried().getItem(slot);
 			FoodProperties food = stack.get(DataComponents.FOOD);
 			if (stack.is(item) && food != null) {
 				apply(wolf, data, food);
 				applyConsumeEffects(wolf, level, stack);
 				stack.shrink(1);
-				data.inventory.setChanged();
+				data.carried().setChanged();
 				return;
 			}
 		}
@@ -220,8 +220,8 @@ public final class WolfAutoEat {
 		float target = WolfConfig.hunger ? missing : damage;
 		ItemStack best = ItemStack.EMPTY;
 		float bestGap = Float.MAX_VALUE;
-		for (int slot = 0; slot < data.inventory.getContainerSize(); slot++) {
-			ItemStack stack = data.inventory.getItem(slot);
+		for (int slot = 0; slot < data.carried().getContainerSize(); slot++) {
+			ItemStack stack = data.carried().getItem(slot);
 			FoodProperties food = stack.get(DataComponents.FOOD);
 			if (stack.isEmpty() || food == null || !wolf.isFood(stack)) {
 				continue;
