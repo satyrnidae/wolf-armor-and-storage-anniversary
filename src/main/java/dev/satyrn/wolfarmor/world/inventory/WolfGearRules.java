@@ -14,9 +14,9 @@ public final class WolfGearRules {
 	}
 
 	/**
-	 * True if the stack is in the tag wolfarmor:equipment/main_hand. The tag holds axes, swords, spears, tridents
-	 * and wolf food. A data pack may add more. A bow and a crossbow never fit. They live in the chest, where the rider
-	 * of Mangudai uses them.
+	 * True if the stack is a bow or a crossbow, or is in the tag wolfarmor:equipment/main_hand. The tag holds axes,
+	 * swords, spears, tridents and wolf food. A data pack may add more. The main hand item is the weapon of the rider
+	 * of Mangudai.
 	 */
 	public static boolean fitsMainHand(ItemStack stack) {
 		return fitsMainHand(WolfGear.isLauncher(stack), stack.is(WolfArmorItemTags.MAIN_HAND));
@@ -24,7 +24,7 @@ public final class WolfGearRules {
 
 	/** The main hand rule on plain flags. */
 	static boolean fitsMainHand(boolean launcher, boolean inTag) {
-		return !launcher && inTag;
+		return launcher || inTag;
 	}
 
 	/** True if the stack is food of a wolf. A shift click does not move it to the mouth slot. */
