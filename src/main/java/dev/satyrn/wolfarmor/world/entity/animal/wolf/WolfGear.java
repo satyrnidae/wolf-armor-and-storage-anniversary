@@ -122,7 +122,9 @@ public final class WolfGear {
 				continue;
 			}
 			wolf.setItemSlot(slot, ItemStack.EMPTY);
-			ItemStack rest = data.chest ? data.inventory.addItem(stack) : stack;
+			// The container of an ender chest wolf is never shown, so the stack goes to the overflow.
+			boolean stores = data.chest && WolfChestKind.of(data) != WolfChestKind.ENDER;
+			ItemStack rest = stores ? data.inventory.addItem(stack) : stack;
 			if (!rest.isEmpty()) {
 				data.overflow.add(rest);
 			}

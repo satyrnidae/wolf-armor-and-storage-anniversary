@@ -37,12 +37,14 @@ public final class WolfInventoryIO {
 		data.overflow.clear();
 		if (input.child(KEY).isPresent()) {
 			ValueInput child = input.childOrEmpty(KEY);
-			// A save of an old wolf has no size. It has 12 slots.
-			data.resizeInventory(Mth.clamp(child.getIntOr(SIZE, WolfInventory.SIZE), 1, WolfInventory.MAX_SIZE));
+			data.chestItem = child.read("chest_item", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
+			// A save of an old wolf has no size. It has 12 slots. The chest item sets the least size.
+			int least = data.chestItem.isEmpty() ? WolfInventory.SIZE : WolfInventory.sizeOf(WolfChestKind.of(data));
+			data.resizeInventory(Mth.clamp(Math.max(child.getIntOr(SIZE, WolfInventory.SIZE), least), 1,
+				WolfInventory.MAX_SIZE));
 			data.inventory.getItems().clear();
 			data.overflow.clear();
 			data.chest = child.getBooleanOr(CHEST, false);
-			data.chestItem = child.read("chest_item", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
 			ContainerHelper.loadAllItems(child, data.inventory.getItems());
 			data.hunger.load(child.childOrEmpty("hunger"));
 			data.swapped = child.getBooleanOr("swapped", false);

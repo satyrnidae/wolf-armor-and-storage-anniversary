@@ -21,7 +21,7 @@ class WolfInventoryReadScanTest {
 		"WolfStorage.java", "WolfActions.java", "WolfGear.java");
 	/** A read of the field. The open state of the container is a menu state, so it may stay. */
 	private static final Pattern READ = Pattern.compile(
-		"(\\bdata|\\bWolfStorage\\.of\\([^)]*\\))\\s*\\.\\s*inventory\\b(?!\\.isOpen\\(\\))");
+		"\\.inventory\\b(?!\\.isOpen\\(\\))");
 
 	@Test
 	void noReaderOutsideTheAllowedClassesUsesTheInventoryField() throws IOException {
@@ -34,7 +34,7 @@ class WolfInventoryReadScanTest {
 				List<String> lines = Files.readAllLines(file);
 				for (int i = 0; i < lines.size(); i++) {
 					String line = lines.get(i);
-					if (!line.stripLeading().startsWith("//") && READ.matcher(line).find()) {
+					if (!isComment(line) && READ.matcher(line).find()) {
 						offenders.add(file.getFileName() + ":" + (i + 1) + " " + line.strip());
 					}
 				}
@@ -43,9 +43,17 @@ class WolfInventoryReadScanTest {
 		assertTrue(offenders.isEmpty(), "Use data.carried() in place of data.inventory: " + offenders);
 	}
 
+	/** True for a line of a line comment or a block comment. */
+	private static boolean isComment(String line) {
+		String text = line.stripLeading();
+		return text.startsWith("//") || text.startsWith("/*") || text.startsWith("*");
+	}
+
 	@Test
 	void theScanFindsADirectRead() {
 		assertTrue(READ.matcher("ItemStack s = data.inventory.getItem(0);").find());
 		assertTrue(READ.matcher("WolfStorage.of(wolf).inventory.setChanged();").find());
+		assertTrue(READ.matcher("d.inventory.getItem(0);").find());
+		assertTrue(!READ.matcher("data.inventory.isOpen()").find());
 	}
 }

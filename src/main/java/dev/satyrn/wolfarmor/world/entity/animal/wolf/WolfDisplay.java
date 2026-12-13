@@ -9,6 +9,7 @@ import dev.satyrn.wolfarmor.tags.WolfArmorItemTags;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.DeathProtection;
@@ -34,8 +35,9 @@ public record WolfDisplay(ItemStack slung, ItemStack side1, ItemStack side2, Ite
 		ItemStack main = data.swapped ? data.stash : wolf.getMainHandItem();
 		ItemStack off = wolf.getOffhandItem();
 		List<ItemStack> chest = new ArrayList<>();
-		for (int i = 0; i < data.carried().getContainerSize(); i++) {
-			chest.add(data.carried().getItem(i));
+		SimpleContainer carried = data.carried();
+		for (int i = 0; i < carried.getContainerSize(); i++) {
+			chest.add(carried.getItem(i));
 		}
 		// The weapon slot comes first for tools and bows. The off hand comes first for charms.
 		List<ItemStack> toolOrder = new ArrayList<>(List.of(main, off));
@@ -76,8 +78,9 @@ public record WolfDisplay(ItemStack slung, ItemStack side1, ItemStack side2, Ite
 			return off;
 		}
 		List<ItemStack> order = new ArrayList<>(List.of(off, main));
-		for (int i = 0; i < data.carried().getContainerSize(); i++) {
-			order.add(data.carried().getItem(i));
+		SimpleContainer carried = data.carried();
+		for (int i = 0; i < carried.getContainerSize(); i++) {
+			order.add(carried.getItem(i));
 		}
 		// A charm with death protection comes first, so a plain charm does not hide a totem that saves the wolf.
 		for (ItemStack stack : order) {
@@ -105,7 +108,7 @@ public record WolfDisplay(ItemStack slung, ItemStack side1, ItemStack side2, Ite
 		}
 		ItemStack used = stack.copy();
 		stack.shrink(1);
-		WolfStorage.of(wolf).carried().setChanged();
+		WolfStorage.of(wolf).mangudai.dirty = true;
 		wolf.setHealth(1.0F);
 		protection.applyEffects(used, wolf);
 		wolf.level().broadcastEntityEvent(wolf, (byte) 35);
