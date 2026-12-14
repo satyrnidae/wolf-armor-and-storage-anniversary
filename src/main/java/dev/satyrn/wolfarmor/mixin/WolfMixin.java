@@ -19,7 +19,6 @@ import dev.satyrn.wolfarmor.world.entity.animal.wolf.mangudai.Mangudai;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfAutoEat;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfData;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfMouthFood;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfGear;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfHowl;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfHungerTick;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfInventoryIO;
@@ -73,8 +72,6 @@ public abstract class WolfMixin implements WolfStorage {
 	@Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
 	private void wolfarmor$load(ValueInput input, CallbackInfo ci) {
 		WolfInventoryIO.load(input, this.wolfarmor$data());
-		// A bow or a crossbow in a hand moves to the chest. The overflow drops at the next tick.
-		WolfGear.evictLaunchers((Wolf) (Object) this, this.wolfarmor$data());
 	}
 
 	/** Curse of Binding. Shears do not take cursed armor off a wolf, unless the player is in creative mode. */

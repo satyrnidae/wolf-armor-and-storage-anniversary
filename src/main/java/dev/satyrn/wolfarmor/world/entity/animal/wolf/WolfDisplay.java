@@ -1,21 +1,24 @@
 // The items that a wolf shows on its body. The code finds them in all slots of the wolf. The slots are the main hand,
 // the off hand and the chest. The server finds them and sends them to the clients with the mod, because the chest stays
-// on the server. Slung: the first bow, crossbow, sword, spear or trident in the chest. Sides: the first 2 items of
+// on the server. Slung: the main hand bow, crossbow, or enchanted spear or trident, else the first bow, crossbow,
+// sword, spear or trident in the chest. Sides: the first 2 items of
 // the tag wolfarmor:equipment/on_back/hung_from_side. Charm: the totem in the off hand, or the first item of
-// the tag wolfarmor:equipment/charms.
+// the tag wolfarmor:equipment/charms in the off hand or the main hand. The chest gives no charm.
 package dev.satyrn.wolfarmor.world.entity.animal.wolf;
 
 import dev.satyrn.wolfarmor.tags.WolfArmorItemTags;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.DeathProtection;
+import net.minecraft.world.level.Level;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.mangudai.Mangudai;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.mangudai.MangudaiKind;
 
 /**
- * The items of a wolf on its body. The chest item that the Mangudai rider holds is not the slung item.
+ * The items of a wolf on its body. The main hand item that the Mangudai rider holds is not the slung item.
  */
 public record WolfDisplay(ItemStack slung, ItemStack side1, ItemStack side2, ItemStack charm) {
 	public static final WolfDisplay EMPTY =
@@ -29,13 +32,33 @@ public record WolfDisplay(ItemStack slung, ItemStack side1, ItemStack side2, Ite
 		return sideMountTag && (inChest || !validMainHand);
 	}
 
+	/**
+	 * True if a main hand item lies on the back and not in the mouth. A bow or a crossbow always does, because it has no
+	 * mouth model. A spear or a trident does if it has the Mangudai enchantment.
+	 */
+	public static boolean mainHandOnBack(boolean launcher, boolean polearm, boolean enchanted) {
+		return launcher || polearm && enchanted;
+	}
+
+	/** The rule of {@link #mainHandOnBack(boolean, boolean, boolean)} for a stack. The client uses it too. */
+	public static boolean mainHandOnBack(ItemStack main, Level level) {
+		if (main.isEmpty() || !WolfGear.isSlungWeapon(main)) {
+			// An item with no back pose stays in the mouth, so it does not vanish.
+			return false;
+		}
+		MangudaiKind kind = MangudaiKind.of(main);
+		// The enchantment is read only for a spear or a trident.
+		return WolfGear.isLauncher(main)
+			|| (kind == MangudaiKind.SPEAR || kind == MangudaiKind.TRIDENT) && Mangudai.enchanted(level, main);
+	}
+
 	/** Finds the items. During a meal, the real main hand item is in the stash, so it counts from there. */
 	public static WolfDisplay of(Wolf wolf) {
 		WolfData data = WolfStorage.of(wolf);
 		ItemStack main = data.swapped ? data.stash : wolf.getMainHandItem();
 		ItemStack off = wolf.getOffhandItem();
 		List<ItemStack> chest = new ArrayList<>();
-		SimpleContainer carried = data.carried();
+		var carried = data.carried();
 		for (int i = 0; i < carried.getContainerSize(); i++) {
 			chest.add(carried.getItem(i));
 		}
@@ -45,17 +68,18 @@ public record WolfDisplay(ItemStack slung, ItemStack side1, ItemStack side2, Ite
 		List<ItemStack> charmOrder = new ArrayList<>(List.of(off, main));
 		charmOrder.addAll(chest);
 
-		ItemStack slung = ItemStack.EMPTY;
+		// The main hand comes first for the back. The rider holds that item, so then the back shows nothing for it.
+		ItemStack slung = !data.mangudai.present() && mainHandOnBack(main, wolf.level())
+			? main.copyWithCount(1) : ItemStack.EMPTY;
 		List<ItemStack> sides = new ArrayList<>();
 		for (int i = 0; i < toolOrder.size(); i++) {
 			ItemStack stack = toolOrder.get(i);
 			// The wolf wields an axe from a hand in its mouth. It hangs from the side only when it is in the chest.
 			boolean sideTool = sideMounted(stack.is(WolfArmorItemTags.ON_BACK_HUNG_FROM_SIDE),
 				stack.is(WolfArmorItemTags.MAIN_HAND), i >= 2);
-			// Only the chest counts for the back. The first 2 entries are the hands, where the wolf wields a sword or a spear.
-			// The rider holds its source item, so it does not lie on the back.
-			boolean riderItem = data.mangudai.present() && data.mangudai.slot == i - 2;
-			if (slung.isEmpty() && i >= 2 && WolfGear.isSlungWeapon(stack) && !riderItem) {
+			// Only the chest counts for the back, except the main hand item of the rule above. The other hand entries are
+			// where the wolf wields a sword or a spear.
+			if (slung.isEmpty() && i >= 2 && WolfGear.isSlungWeapon(stack)) {
 				slung = stack.copyWithCount(1);
 			} else if (sides.size() < 2 && sideTool) {
 				sides.add(stack.copyWithCount(1));
@@ -68,32 +92,43 @@ public record WolfDisplay(ItemStack slung, ItemStack side1, ItemStack side2, Ite
 
 	/**
 	 * The real stack that the wolf shows as the charm. It is the totem in the off hand, or the first charm tag item in the
-	 * off hand, the main hand or the chest. Empty if the wolf has none. A totem here also saves the wolf from death.
+	 * off hand or the main hand. The chest never gives a charm. Empty if the wolf has none. A totem here also saves the
+	 * wolf from death.
 	 */
 	public static ItemStack charmSource(Wolf wolf) {
 		WolfData data = WolfStorage.of(wolf);
-		ItemStack main = data.swapped ? data.stash : wolf.getMainHandItem();
-		ItemStack off = wolf.getOffhandItem();
-		if (!off.isEmpty() && WolfGear.isTotem(off) && off.has(DataComponents.DEATH_PROTECTION)) {
-			return off;
+		return charmFrom(data.swapped ? data.stash : wolf.getMainHandItem(), wolf.getOffhandItem());
+	}
+
+	/** The charm among the two hands. The off hand comes first. */
+	static ItemStack charmFrom(ItemStack main, ItemStack off) {
+		return switch (charmHand(!off.isEmpty() && WolfGear.isTotem(off) && off.has(DataComponents.DEATH_PROTECTION),
+			WolfGear.isCharm(off), off.has(DataComponents.DEATH_PROTECTION), WolfGear.isCharm(main),
+			main.has(DataComponents.DEATH_PROTECTION))) {
+			case OFF -> off;
+			case MAIN -> main;
+			case NONE -> ItemStack.EMPTY;
+		};
+	}
+
+	/** The hand that gives the charm. */
+	enum CharmHand {
+		OFF, MAIN, NONE
+	}
+
+	/**
+	 * Picks the charm hand from flags. A totem of the off hand wins. Then a charm with death protection wins, so a plain
+	 * charm does not hide a totem that saves the wolf. The off hand wins a tie. The chest is not an input.
+	 */
+	static CharmHand charmHand(boolean offTotem, boolean offCharm, boolean offProtects, boolean mainCharm,
+		boolean mainProtects) {
+		if (offTotem || offCharm && offProtects) {
+			return CharmHand.OFF;
 		}
-		List<ItemStack> order = new ArrayList<>(List.of(off, main));
-		SimpleContainer carried = data.carried();
-		for (int i = 0; i < carried.getContainerSize(); i++) {
-			order.add(carried.getItem(i));
+		if (mainCharm && mainProtects) {
+			return CharmHand.MAIN;
 		}
-		// A charm with death protection comes first, so a plain charm does not hide a totem that saves the wolf.
-		for (ItemStack stack : order) {
-			if (WolfGear.isCharm(stack) && stack.has(DataComponents.DEATH_PROTECTION)) {
-				return stack;
-			}
-		}
-		for (ItemStack stack : order) {
-			if (WolfGear.isCharm(stack)) {
-				return stack;
-			}
-		}
-		return ItemStack.EMPTY;
+		return offCharm ? CharmHand.OFF : mainCharm ? CharmHand.MAIN : CharmHand.NONE;
 	}
 
 	/**

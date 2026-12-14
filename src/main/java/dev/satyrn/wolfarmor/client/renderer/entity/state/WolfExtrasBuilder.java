@@ -50,7 +50,9 @@ public final class WolfExtrasBuilder {
 		// it in the main hand tag, the wolf holds it in the mouth.
 		boolean hangs = WolfDisplay.sideMounted(mainHand.is(WolfArmorItemTags.ON_BACK_HUNG_FROM_SIDE),
 			mainHand.is(WolfArmorItemTags.MAIN_HAND), false);
-		ItemStack shown = WolfGear.isBackItem(mainHand) || hangs ? ItemStack.EMPTY : mainHand;
+		// A bow, a crossbow and a Mangudai spear or trident lie on the back, so the mouth shows none of them.
+		ItemStack shown = WolfGear.isBackItem(mainHand) || hangs || WolfDisplay.mainHandOnBack(mainHand, entity.level())
+			? ItemStack.EMPTY : mainHand;
 		ItemStackRenderState slung = new ItemStackRenderState();
 		// A spear or a trident on the back uses the long held model.
 		WolfGear.Back slungBack = WolfGear.back(display.slung());

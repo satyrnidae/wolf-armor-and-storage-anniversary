@@ -52,7 +52,6 @@ public class WolfInventory extends SimpleContainer {
 		if (this.openers++ == 0) {
 			// The menu must show the real weapon, not the food of a meal.
 			WolfAutoEat.cancel(this.wolf);
-			WolfGear.evictLaunchers(this.wolf, WolfStorage.of(this.wolf));
 			this.sittingBefore = this.wolf.isOrderedToSit();
 			this.wolf.setOrderedToSit(true);
 			this.wolf.setInSittingPose(true);

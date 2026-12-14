@@ -49,7 +49,7 @@ public final class WolfGear {
 		return isShield(stack) || isTotem(stack);
 	}
 
-	/** True for a bow, a crossbow or a modded item of the same class. A wolf keeps these in the chest only. */
+	/** True for a bow, a crossbow or a modded item of the same class. The main hand accepts these. */
 	public static boolean isLauncher(ItemStack stack) {
 		return stack.getItem() instanceof ProjectileWeaponItem;
 	}
@@ -103,34 +103,6 @@ public final class WolfGear {
 	/** True for a launcher, a sword, a spear or a trident. The first one in the chest lies on the back of the wolf. */
 	public static boolean isSlungWeapon(ItemStack stack) {
 		return back(stack) != Back.NONE;
-	}
-
-	/**
-	 * Moves a bow or a crossbow out of the hands of the wolf into the chest. If the chest has no room, or the wolf has
-	 * no chest, the stack goes to the overflow and the wolf drops it. This repairs a wolf that got one by a command or
-	 * by an older version. Returns true if a hand changed.
-	 */
-	public static boolean evictLaunchers(Wolf wolf, WolfData data) {
-		boolean changed = false;
-		for (EquipmentSlot slot : new EquipmentSlot[] {EquipmentSlot.MAINHAND, EquipmentSlot.OFFHAND}) {
-			ItemStack stack = wolf.getItemBySlot(slot);
-			// During a meal the real main hand item waits in the stash.
-			if (data.swapped && slot == EquipmentSlot.MAINHAND) {
-				continue;
-			}
-			if (!isLauncher(stack)) {
-				continue;
-			}
-			wolf.setItemSlot(slot, ItemStack.EMPTY);
-			// The container of an ender chest wolf is never shown, so the stack goes to the overflow.
-			boolean stores = data.chest && WolfChestKind.of(data) != WolfChestKind.ENDER;
-			ItemStack rest = stores ? data.inventory.addItem(stack) : stack;
-			if (!rest.isEmpty()) {
-				data.overflow.add(rest);
-			}
-			changed = true;
-		}
-		return changed;
 	}
 
 	/** The slot of the shield of the wolf. The off hand comes first. Null if the wolf has none. */

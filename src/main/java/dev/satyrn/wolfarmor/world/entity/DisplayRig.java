@@ -318,7 +318,8 @@ public final class DisplayRig {
 		ItemStack main = wolf.getMainHandItem();
 		boolean hangs = WolfDisplay.sideMounted(main.is(WolfArmorItemTags.ON_BACK_HUNG_FROM_SIDE),
 			main.is(WolfArmorItemTags.MAIN_HAND), false);
-		ItemStack shown = WolfGear.isBackItem(main) || hangs ? ItemStack.EMPTY : main;
+		ItemStack shown = WolfGear.isBackItem(main) || hangs || WolfDisplay.mainHandOnBack(main, wolf.level())
+			? ItemStack.EMPTY : main;
 		if (!shown.isEmpty()) {
 			WolfGear.Held shownHeld = WolfGear.held(shown);
 			boolean trident = shownHeld == WolfGear.Held.TRIDENT;

@@ -1,10 +1,12 @@
-// The Mangudai rider of a wolf. A bow, a crossbow or a trident with the enchantment gives the wolf a small skeleton on
-// its back. The rider is not an entity. It is state of the wolf, and it shoots at the target of the wolf from its own
-// eyes. The rules require a source item, an adult standing wolf with a target, no shield, no real passenger and ammo. A
-// change from yes to no sends the rider away with soul particles. The fire speeds are in MangudaiTiming.
+// The Mangudai rider of a wolf. A bow, a crossbow, a spear or a trident with the enchantment in the main hand gives the
+// wolf a small skeleton on its back. The rider is not an entity. It is state of the wolf, and it shoots at the target
+// of the wolf from its own eyes. The rules require a source item in the main hand, an adult standing wolf with a
+// target, no shield, no real passenger and ammo. A change from yes to no sends the rider away with soul particles. The
+// fire speeds are in MangudaiTiming.
 package dev.satyrn.wolfarmor.world.entity.animal.wolf.mangudai;
 
 import dev.satyrn.wolfarmor.config.WolfConfig;
+import dev.satyrn.wolfarmor.network.DisplaySync;
 import dev.satyrn.wolfarmor.network.MangudaiSync;
 import dev.satyrn.wolfarmor.world.entity.WolfPlacement;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfData;
@@ -41,6 +43,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -66,52 +69,45 @@ public final class Mangudai {
 	private Mangudai() {
 	}
 
-	/** The chest item that gives the rider a weapon. */
-	public record Source(int slot, ItemStack stack, MangudaiKind kind) {
+	/** The main hand item that gives the rider a weapon. */
+	public record Source(ItemStack stack, MangudaiKind kind) {
 	}
 
-	private static Holder<Enchantment> holder(ServerLevel level) {
+	private static Holder<Enchantment> holder(Level level) {
 		return level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).get(KEY).orElse(null);
 	}
 
-	private static boolean enchanted(ServerLevel level, ItemStack stack) {
+	/** True if the stack has the Mangudai enchantment. The client uses it too, for the render rules. */
+	public static boolean enchanted(Level level, ItemStack stack) {
 		Holder<Enchantment> holder = holder(level);
 		return holder != null && !stack.isEmpty() && EnchantmentHelper.getItemEnchantmentLevel(holder, stack) > 0;
 	}
 
 	/**
-	 * True if the wolf holds an item with the enchantment in its main hand. The wolf fights with it, so it has no rider.
+	 * The kind of the rider that a main hand item gives. NONE if the item has no enchantment, is no weapon of the
+	 * kinds, or if a meal holds it in the stash, because then the weapon is not in the hand.
 	 */
-	public static boolean armed(Wolf wolf, WolfData data, ServerLevel level) {
-		return enchanted(level, data.swapped ? data.stash : wolf.getMainHandItem());
+	static MangudaiKind sourceKind(MangudaiKind kind, boolean enchanted, boolean swapped) {
+		return enchanted && !swapped ? kind : MangudaiKind.NONE;
 	}
 
-	/** The first item with the enchantment in the chest, from the first slot. The main hand never gives a rider. */
+	/** The main hand item if it gives a rider, else null. The chest is never searched. */
 	public static Source find(Wolf wolf, WolfData data, ServerLevel level) {
-		for (int i = 0; i < data.carried().getContainerSize(); i++) {
-			ItemStack stack = data.carried().getItem(i);
-			MangudaiKind kind = MangudaiKind.of(stack);
-			if (kind != MangudaiKind.NONE && enchanted(level, stack)) {
-				return new Source(i, stack, kind);
-			}
-		}
-		return null;
+		ItemStack stack = wolf.getMainHandItem();
+		MangudaiKind kind = sourceKind(MangudaiKind.of(stack), enchanted(level, stack), data.swapped);
+		return kind == MangudaiKind.NONE ? null : new Source(stack, kind);
 	}
 
 	/** The real stack that the rider holds, or empty if there is no rider. The display code reads it. */
 	public static ItemStack held(Wolf wolf, WolfData data) {
-		MangudaiState state = data.mangudai;
-		if (!state.present()) {
-			return ItemStack.EMPTY;
-		}
-		return data.carried().getItem(state.slot);
+		return data.mangudai.present() ? wolf.getMainHandItem() : ItemStack.EMPTY;
 	}
 
 	/** The stack of the current source, or empty if it is gone or no longer qualifies. */
 	private static ItemStack current(Wolf wolf, WolfData data, ServerLevel level) {
-		MangudaiState state = data.mangudai;
-		ItemStack stack = data.carried().getItem(state.slot);
-		return MangudaiKind.of(stack) == state.kind && enchanted(level, stack) ? stack : ItemStack.EMPTY;
+		ItemStack stack = wolf.getMainHandItem();
+		return sourceKind(MangudaiKind.of(stack), enchanted(level, stack), data.swapped) == data.mangudai.kind
+			? stack : ItemStack.EMPTY;
 	}
 
 	/** True if the weapon has what it needs to fire. A trident needs nothing. */
@@ -130,7 +126,7 @@ public final class Mangudai {
 		MangudaiState state = data.mangudai;
 		LivingEntity target = wolf.getTarget();
 		boolean hasTarget = target != null && target.isAlive();
-		if (!allowed(wolf) || armed(wolf, data, level)) {
+		if (!allowed(wolf) || data.swapped) {
 			state.idleTicks = 0;
 			if (state.present()) {
 				dismiss(wolf, level, data);
@@ -179,11 +175,12 @@ public final class Mangudai {
 			state.dirty = false;
 			state.checkTimer = CHECK_TICKS;
 			state.kind = source.kind();
-			state.slot = source.slot();
 			state.beginPhase(MangudaiState.Phase.WAIT, level.getGameTime(), APPEAR_TICKS);
 			level.playSound(null, wolf.getX(), wolf.getY(), wolf.getZ(), SoundEvents.SOUL_ESCAPE.value(),
 				wolf.getSoundSource(), 0.6F, 1.0F);
 			puff(wolf, level, data.mangudai.kind, ParticleTypes.SOUL, 8);
+			// The back item goes away now, not at the next check, because the rider holds it.
+			DisplaySync.refresh(wolf);
 		}
 		look(wolf, state, target);
 		step(wolf, level, data, target);
@@ -217,6 +214,8 @@ public final class Mangudai {
 		data.mangudai.reset();
 		data.mangudai.dirty = true;
 		MangudaiSync.tick(wolf, data);
+		// The weapon lies on the back again at once.
+		DisplaySync.refresh(wolf);
 	}
 
 	private static void puff(Wolf wolf, ServerLevel level, MangudaiKind kind,
@@ -292,7 +291,6 @@ public final class Mangudai {
 		state.shots++;
 		boolean[] broke = {false};
 		weapon.hurtAndBreak(1, level, null, item -> broke[0] = true);
-		data.carried().setChanged();
 		if (broke[0]) {
 			level.playSound(null, wolf.getX(), wolf.getY(), wolf.getZ(), SoundEvents.ITEM_BREAK.value(),
 				wolf.getSoundSource(), 0.8F, 0.8F + wolf.getRandom().nextFloat() * 0.4F);
@@ -345,7 +343,6 @@ public final class Mangudai {
 		data.mangudai.shots++;
 		boolean[] broke = {false};
 		weapon.hurtAndBreak(1, level, null, item -> broke[0] = true);
-		data.carried().setChanged();
 		if (broke[0]) {
 			level.playSound(null, wolf.getX(), wolf.getY(), wolf.getZ(), SoundEvents.ITEM_BREAK.value(),
 				wolf.getSoundSource(), 0.8F, 0.8F + wolf.getRandom().nextFloat() * 0.4F);
