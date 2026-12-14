@@ -25,6 +25,11 @@ public final class DisplaySync {
 		if (wolf.tickCount % 10 != 0) {
 			return;
 		}
+		refresh(wolf);
+	}
+
+	/** Sends the items to the tracking players now if they changed. */
+	public static void refresh(Wolf wolf) {
 		WolfData data = WolfStorage.of(wolf);
 		WolfDisplay now = WolfDisplay.of(wolf);
 		if (data.sentDisplay != null && data.sentDisplay.sameAs(now)) {

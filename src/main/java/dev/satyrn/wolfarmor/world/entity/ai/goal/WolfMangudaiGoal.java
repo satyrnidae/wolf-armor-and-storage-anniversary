@@ -11,11 +11,9 @@ import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfData;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfStorage;
 
 import java.util.EnumSet;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.animal.wolf.Wolf;
-import net.minecraft.world.item.ItemStack;
 
 public abstract class WolfMangudaiGoal extends Goal {
 	protected static final int PATH_TICKS = 5;
@@ -31,12 +29,6 @@ public abstract class WolfMangudaiGoal extends Goal {
 		this.wolf = wolf;
 		this.control = control;
 		this.setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
-	}
-
-	/** True if the main hand holds a weapon that the rider does not use. */
-	static boolean hasOwnWeapon(Wolf wolf, WolfData data) {
-		ItemStack main = data.swapped ? data.stash : wolf.getMainHandItem();
-		return !main.isEmpty() && main.has(DataComponents.WEAPON);
 	}
 
 	/** True if this goal runs the fight of the rider of the kind. */
@@ -58,7 +50,7 @@ public abstract class WolfMangudaiGoal extends Goal {
 		LivingEntity target = this.wolf.getTarget();
 		return data.mangudai.present() && this.handles(data.mangudai.kind)
 			&& target != null && target.isAlive() && !this.wolf.isInSittingPose()
-			&& !this.wolf.isPassenger() && !hasOwnWeapon(this.wolf, data);
+			&& !this.wolf.isPassenger();
 	}
 
 	@Override

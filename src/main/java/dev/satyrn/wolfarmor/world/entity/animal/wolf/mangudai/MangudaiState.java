@@ -17,8 +17,6 @@ public final class MangudaiState {
 
 	/** The kind of the source item. NONE while there is no rider. */
 	public MangudaiKind kind = MangudaiKind.NONE;
-	/** The chest slot of the source item, or -1 while there is no rider. */
-	public int slot = -1;
 	public Phase phase = Phase.WAIT;
 	/** The game time at which the phase began, and its length in ticks. The client plays the animation from them. */
 	public long phaseStart;
@@ -58,7 +56,6 @@ public final class MangudaiState {
 
 	public void reset() {
 		this.kind = MangudaiKind.NONE;
-		this.slot = -1;
 		this.phase = Phase.WAIT;
 		this.phaseStart = 0L;
 		this.phaseLength = 0;

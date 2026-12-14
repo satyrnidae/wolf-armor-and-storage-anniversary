@@ -13,8 +13,10 @@ class WolfGearRulesTest {
 	}
 
 	@Test
-	void aLauncherNeverFits() {
-		assertFalse(WolfGearRules.fitsMainHand(true, true));
+	void aLauncherAlwaysFits() {
+		// A bow or a crossbow is the weapon of the Mangudai rider, with or without a tag entry.
+		assertTrue(WolfGearRules.fitsMainHand(true, true));
+		assertTrue(WolfGearRules.fitsMainHand(true, false));
 	}
 
 	@Test
