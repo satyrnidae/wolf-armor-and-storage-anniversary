@@ -8,7 +8,8 @@ import net.minecraft.world.item.Items;
 
 public enum WolfChestKind {
 	PLAIN,
-	ENDER;
+	ENDER,
+	COPPER;
 
 	/** The payload code of the kind. The open and the chest payloads send it as a varint. */
 	public int code() {
@@ -17,11 +18,18 @@ public enum WolfChestKind {
 
 	/** The kind for a payload code. An unknown code is a plain chest. */
 	public static WolfChestKind fromCode(int code) {
-		return code == ENDER.ordinal() ? ENDER : PLAIN;
+		return switch (code) {
+			case 1 -> ENDER;
+			case 2 -> COPPER;
+			default -> PLAIN;
+		};
 	}
 
 	public static WolfChestKind of(Item chestItem) {
-		return chestItem == Items.ENDER_CHEST ? ENDER : PLAIN;
+		if (chestItem == Items.ENDER_CHEST) {
+			return ENDER;
+		}
+		return CopperWeatheringStage.of(chestItem) != null ? COPPER : PLAIN;
 	}
 
 	public static WolfChestKind of(ItemStack chestItem) {

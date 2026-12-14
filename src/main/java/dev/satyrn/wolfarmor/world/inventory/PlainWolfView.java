@@ -21,6 +21,8 @@ public final class PlainWolfView implements Container {
 	private final WolfGearContainer gear;
 	/** The ender view of an ender chest wolf, or null for a plain chest. */
 	private final Container ender;
+	/** The container that startOpen opened. The wolf may get a new chest container while the menu is open. */
+	private Container opened;
 
 	public PlainWolfView(Wolf wolf) {
 		this(wolf, null);
@@ -126,12 +128,15 @@ public final class PlainWolfView implements Container {
 
 	@Override
 	public void startOpen(ContainerUser user) {
-		(this.ender == null ? this.data().inventory : this.ender).startOpen(user);
+		this.opened = this.ender == null ? this.data().inventory : this.ender;
+		this.opened.startOpen(user);
 	}
 
 	@Override
 	public void stopOpen(ContainerUser user) {
-		(this.ender == null ? this.data().inventory : this.ender).stopOpen(user);
+		Container container = this.opened != null ? this.opened
+			: this.ender == null ? this.data().inventory : this.ender;
+		container.stopOpen(user);
 	}
 
 	@Override

@@ -58,8 +58,9 @@ public record WolfDisplay(ItemStack slung, ItemStack side1, ItemStack side2, Ite
 		ItemStack main = data.swapped ? data.stash : wolf.getMainHandItem();
 		ItemStack off = wolf.getOffhandItem();
 		List<ItemStack> chest = new ArrayList<>();
-		for (int i = 0; i < data.inventory.getContainerSize(); i++) {
-			chest.add(data.inventory.getItem(i));
+		var carried = data.carried();
+		for (int i = 0; i < carried.getContainerSize(); i++) {
+			chest.add(carried.getItem(i));
 		}
 		// The weapon slot comes first for tools and bows. The off hand comes first for charms.
 		List<ItemStack> toolOrder = new ArrayList<>(List.of(main, off));
@@ -142,7 +143,7 @@ public record WolfDisplay(ItemStack slung, ItemStack side1, ItemStack side2, Ite
 		}
 		ItemStack used = stack.copy();
 		stack.shrink(1);
-		WolfStorage.of(wolf).inventory.setChanged();
+		WolfStorage.of(wolf).mangudai.dirty = true;
 		wolf.setHealth(1.0F);
 		protection.applyEffects(used, wolf);
 		wolf.level().broadcastEntityEvent(wolf, (byte) 35);

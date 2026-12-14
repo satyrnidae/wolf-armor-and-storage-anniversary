@@ -8,8 +8,12 @@ import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.player.Player;
 
 public class WolfInventory extends SimpleContainer {
-	/** Slots of the chest. The slots have numbers row by row, 4 for each row. */
+	/** Slots of the plain chest. The slots have numbers row by row, 4 for each row. */
 	public static final int SIZE = 12;
+	/** Slots of the copper chest. */
+	public static final int COPPER_SIZE = 27;
+	/** The most slots that a saved chest may have. */
+	public static final int MAX_SIZE = COPPER_SIZE;
 	/** Squared distance in blocks at which the menu closes. */
 	private static final double MAX_DISTANCE_SQR = 8.0 * 8.0;
 
@@ -17,9 +21,14 @@ public class WolfInventory extends SimpleContainer {
 	private int openers;
 	private boolean sittingBefore;
 
-	public WolfInventory(Wolf wolf) {
-		super(SIZE);
+	public WolfInventory(Wolf wolf, int size) {
+		super(size);
 		this.wolf = wolf;
+	}
+
+	/** The number of slots of the chest of a kind. An ender chest has no wolf container, so it counts as plain. */
+	public static int sizeOf(WolfChestKind kind) {
+		return kind == WolfChestKind.COPPER ? COPPER_SIZE : SIZE;
 	}
 
 	/** A change of the chest makes the Mangudai rider check its source and its ammo at the next tick. */

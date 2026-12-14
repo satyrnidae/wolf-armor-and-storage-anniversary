@@ -28,9 +28,14 @@ public final class WolfActions {
 	private WolfActions() {
 	}
 
-	/** True if the item attaches a chest. An ender chest needs the server option. */
+	/** True if the item attaches a chest. An ender chest and a copper chest need their server options. */
 	public static boolean isChestItem(ItemStack stack) {
-		return stack.is(WolfArmorItemTags.CHEST) && (WolfConfig.enderChests || !stack.is(Items.ENDER_CHEST));
+		if (!stack.is(WolfArmorItemTags.CHEST)) {
+			return false;
+		}
+		WolfChestKind kind = WolfChestKind.of(stack);
+		return (WolfConfig.enderChests || kind != WolfChestKind.ENDER)
+			&& (WolfConfig.copperChests || kind != WolfChestKind.COPPER);
 	}
 
 	/** True if the wolf is an adult wolf of this player. The code refuses tamed pups and wolves of others. */
@@ -124,8 +129,7 @@ public final class WolfActions {
 	}
 
 	private static void attachChest(ServerPlayer player, Wolf wolf, WolfData data, ItemStack held) {
-		data.chest = true;
-		data.chestItem = held.copyWithCount(1);
+		data.attachChest(held);
 		WolfAdvancements.onChest(wolf);
 		if (!player.isCreative()) {
 			held.shrink(1);
@@ -156,8 +160,7 @@ public final class WolfActions {
 	public static void attachChestFromMenu(ServerPlayer player, Wolf wolf, ItemStack item) {
 		WolfData data = WolfStorage.of(wolf);
 		if (!data.chest && mayUse(player, wolf) && isChestItem(item)) {
-			data.chest = true;
-			data.chestItem = item.copyWithCount(1);
+			data.attachChest(item);
 			WolfAdvancements.onChest(wolf);
 			wolf.level().playSound(null, wolf.blockPosition(), SoundEvents.CHEST_CLOSE, SoundSource.NEUTRAL, 1.0F, 1.0F);
 		}
@@ -177,6 +180,7 @@ public final class WolfActions {
 		ServerLevel level = (ServerLevel) wolf.level();
 		WolfStorage.dropAll(wolf, level);
 		data.chest = false;
+		data.resizeInventory(WolfInventory.SIZE);
 		wolf.spawnAtLocation(level, data.chestItem.isEmpty() ? new ItemStack(Items.CHEST) : data.chestItem);
 		data.chestItem = ItemStack.EMPTY;
 	}

@@ -33,6 +33,8 @@ public final class WolfUSEnglishLanguageProvider extends JsonProvider {
 				"wolfarmor.config.option.display_entities", "Display Entities",
 				"wolfarmor.config.option.mangudai", "Mangudai",
 				"wolfarmor.config.option.ender_chests", "Ender Chests",
+				"wolfarmor.config.option.copper_chests", "Copper Chests",
+				"wolfarmor.config.option.golem_pickup", "Golem Pickup",
 				"tag.item.wolfarmor.enchantable.mangudai", "Mangudai Enchantable",
 				"tag.item.wolfarmor.equipment.armor", "Wolf Armor",
 				"tag.item.wolfarmor.equipment.charms", "Wolf Charms",

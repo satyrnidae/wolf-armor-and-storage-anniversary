@@ -12,6 +12,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -124,14 +125,15 @@ public final class WolfAutoEat {
 		Item item = data.eatItem;
 		data.eatItem = null;
 		restore(wolf, data);
-		for (int slot = 0; slot < data.inventory.getContainerSize(); slot++) {
-			ItemStack stack = data.inventory.getItem(slot);
+		SimpleContainer carried = data.carried();
+		for (int slot = 0; slot < carried.getContainerSize(); slot++) {
+			ItemStack stack = carried.getItem(slot);
 			FoodProperties food = stack.get(DataComponents.FOOD);
 			if (stack.is(item) && food != null) {
 				apply(wolf, data, food);
 				applyConsumeEffects(wolf, level, stack);
 				stack.shrink(1);
-				data.inventory.setChanged();
+				data.carried().setChanged();
 				return;
 			}
 		}
@@ -220,8 +222,9 @@ public final class WolfAutoEat {
 		float target = WolfConfig.hunger ? missing : damage;
 		ItemStack best = ItemStack.EMPTY;
 		float bestGap = Float.MAX_VALUE;
-		for (int slot = 0; slot < data.inventory.getContainerSize(); slot++) {
-			ItemStack stack = data.inventory.getItem(slot);
+		SimpleContainer carried = data.carried();
+		for (int slot = 0; slot < carried.getContainerSize(); slot++) {
+			ItemStack stack = carried.getItem(slot);
 			FoodProperties food = stack.get(DataComponents.FOOD);
 			if (stack.isEmpty() || food == null || !wolf.isFood(stack)) {
 				continue;

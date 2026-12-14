@@ -172,7 +172,7 @@ public final class WolfXp {
 		WolfData data = WolfStorage.of(wolf);
 		List<ItemStack> stacks = new ArrayList<>();
 		if (chestRepairs(data.chest, WolfChestKind.of(data))) {
-			for (ItemStack stack : data.inventory.getItems()) {
+			for (ItemStack stack : data.carried().getItems()) {
 				if (stack.isDamaged() && EnchantmentHelper.has(stack, EnchantmentEffectComponents.REPAIR_WITH_XP)) {
 					stacks.add(stack);
 				}
@@ -209,7 +209,7 @@ public final class WolfXp {
 		Step step = repairStep(amount, stack.getDamageValue(), durability);
 		stack.setDamageValue(stack.getDamageValue() - step.repaired());
 		if (entity instanceof Wolf wolf) {
-			WolfStorage.of(wolf).inventory.setChanged();
+			WolfStorage.of(wolf).mangudai.dirty = true;
 		}
 		// Vanilla recurses with the remainder after a repair, and stops after a repair of 0.
 		return step.repaired() > 0 && step.remainder() > 0 ? absorb(entity, step.remainder()) : 0;

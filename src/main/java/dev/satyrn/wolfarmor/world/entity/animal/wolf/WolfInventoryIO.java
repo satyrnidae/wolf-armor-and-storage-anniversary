@@ -5,6 +5,7 @@ package dev.satyrn.wolfarmor.world.entity.animal.wolf;
 
 import java.util.List;
 
+import net.minecraft.util.Mth;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.ItemStackWithSlot;
 import net.minecraft.world.item.ItemStack;
@@ -15,6 +16,7 @@ public final class WolfInventoryIO {
 	/** Key of the compound in the wolf save data. */
 	public static final String KEY = "wolfarmor";
 	private static final String CHEST = "chest";
+	private static final String SIZE = "size";
 
 	private WolfInventoryIO() {
 	}
@@ -23,6 +25,7 @@ public final class WolfInventoryIO {
 		ValueOutput child = output.child(KEY);
 		child.putBoolean(CHEST, data.chest);
 		child.store("chest_item", ItemStack.OPTIONAL_CODEC, data.chestItem);
+		child.putInt(SIZE, data.inventory.getContainerSize());
 		ContainerHelper.saveAllItems(child, data.inventory.getItems(), true);
 		data.hunger.save(child.child("hunger"));
 		child.putBoolean("swapped", data.swapped);
@@ -31,12 +34,17 @@ public final class WolfInventoryIO {
 	}
 
 	public static void load(ValueInput input, WolfData data) {
-		data.inventory.getItems().clear();
 		data.overflow.clear();
 		if (input.child(KEY).isPresent()) {
 			ValueInput child = input.childOrEmpty(KEY);
-			data.chest = child.getBooleanOr(CHEST, false);
 			data.chestItem = child.read("chest_item", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
+			// A save of an old wolf has no size. It has 12 slots. The chest item sets the least size.
+			int least = data.chestItem.isEmpty() ? WolfInventory.SIZE : WolfInventory.sizeOf(WolfChestKind.of(data));
+			data.resizeInventory(Mth.clamp(Math.max(child.getIntOr(SIZE, WolfInventory.SIZE), least), 1,
+				WolfInventory.MAX_SIZE));
+			data.inventory.getItems().clear();
+			data.overflow.clear();
+			data.chest = child.getBooleanOr(CHEST, false);
 			ContainerHelper.loadAllItems(child, data.inventory.getItems());
 			data.hunger.load(child.childOrEmpty("hunger"));
 			data.swapped = child.getBooleanOr("swapped", false);
@@ -44,6 +52,9 @@ public final class WolfInventoryIO {
 			data.personality = WolfPersonality.byId(child.getStringOr("personality", ""));
 			return;
 		}
+		data.resizeInventory(WolfInventory.SIZE);
+		data.inventory.getItems().clear();
+		data.overflow.clear();
 		data.personality = WolfPersonality.NORMAL;
 		data.chest = false;
 		data.chestItem = ItemStack.EMPTY;

@@ -8,11 +8,16 @@ import java.util.List;
 import dev.satyrn.wolfarmor.network.WolfStatusPayload;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.mangudai.MangudaiState;
 
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 
 public final class WolfData {
-	public final WolfInventory inventory;
+	/** The container that a wolf sees in place of a chest that it may not use. It has no slots. */
+	private static final SimpleContainer NOTHING = new SimpleContainer(0);
+
+	public WolfInventory inventory;
+	private final Wolf wolf;
 	public boolean chest;
 	/** The item that attached the chest. Empty for a chest of an older save, which counts as a plain chest. */
 	public ItemStack chestItem = ItemStack.EMPTY;
@@ -64,6 +69,48 @@ public final class WolfData {
 	public final WolfMouthFood<ItemStack> mouthFood = new WolfMouthFood<>();
 
 	public WolfData(Wolf wolf) {
-		this.inventory = new WolfInventory(wolf);
+		this.wolf = wolf;
+		this.inventory = new WolfInventory(wolf, WolfInventory.SIZE);
+	}
+
+	/**
+	 * Replaces the chest container by an empty one of this size. A stack that does not fit goes to the overflow. The
+	 * container keeps its place if the size does not change.
+	 */
+	public void resizeInventory(int size) {
+		if (this.inventory.getContainerSize() == size) {
+			return;
+		}
+		WolfInventory old = this.inventory;
+		this.inventory = new WolfInventory(this.wolf, size);
+		for (int slot = 0; slot < old.getContainerSize(); slot++) {
+			ItemStack stack = old.getItem(slot);
+			if (slot < size) {
+				this.inventory.getItems().set(slot, stack);
+			} else if (!stack.isEmpty()) {
+				this.overflow.add(stack);
+			}
+		}
+	}
+
+	/**
+	 * The container that the wolf may use for itself. Only a plain chest is one. A copper chest and an ender chest are
+	 * storage for the owner and for golems, so the wolf sees an empty container. Code that reads the items of the wolf
+	 * outside the menus, the drops and the save code must use this method and not {@link #inventory}.
+	 */
+	public SimpleContainer carried() {
+		return carried(WolfChestKind.of(this), this.inventory);
+	}
+
+	/** The container that a wolf with a chest of this kind may use. */
+	static SimpleContainer carried(WolfChestKind kind, SimpleContainer inventory) {
+		return kind == WolfChestKind.PLAIN ? inventory : NOTHING;
+	}
+
+	/** Attaches the chest of an item. The container gets the size of the kind of the chest. */
+	public void attachChest(ItemStack item) {
+		this.chest = true;
+		this.chestItem = item.copyWithCount(1);
+		this.resizeInventory(WolfInventory.sizeOf(WolfChestKind.of(item)));
 	}
 }

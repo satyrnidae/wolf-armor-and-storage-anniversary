@@ -53,6 +53,14 @@ public final class WolfConfig {
 	@ConfigOption
 	public static boolean enderChests = true;
 
+	/** A wolf accepts a copper chest. A wolf that already has one keeps it if this is false. */
+	@ConfigOption
+	public static boolean copperChests = true;
+
+	/** A Copper Golem takes items from a wolf that sits and has a copper chest, as it takes items from a copper chest. */
+	@ConfigOption
+	public static boolean golemPickup = true;
+
 	private WolfConfig() {
 	}
 
