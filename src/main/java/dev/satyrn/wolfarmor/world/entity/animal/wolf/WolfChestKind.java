@@ -37,6 +37,6 @@ public enum WolfChestKind {
 	}
 
 	public static WolfChestKind of(WolfData data) {
-		return of(data.chestItem);
+		return of(data.chestItem());
 	}
 }

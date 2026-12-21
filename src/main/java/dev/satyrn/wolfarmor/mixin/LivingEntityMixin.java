@@ -5,7 +5,7 @@ import dev.satyrn.wolfarmor.advancements.WolfAdvancements;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfDisplay;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfHunger;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfShield;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfStorage;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfHooks;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfTargeting;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import net.minecraft.server.level.ServerLevel;
@@ -25,8 +25,8 @@ public abstract class LivingEntityMixin {
 	private void wolfarmor$dropWolfInventory(ServerLevel level, DamageSource source, boolean killedByPlayer,
 		CallbackInfo ci) {
 		if ((Object) this instanceof Wolf wolf) {
-			WolfStorage.dropAll(wolf, level);
-			WolfStorage.dropChestItem(wolf, level);
+			WolfHooks.of(wolf).dropAll(level);
+			WolfHooks.of(wolf).dropChestItem(level);
 		}
 	}
 

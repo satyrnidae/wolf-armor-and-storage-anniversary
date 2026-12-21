@@ -3,7 +3,7 @@
 package dev.satyrn.wolfarmor.gametest;
 
 import dev.satyrn.wolfarmor.config.WolfConfig;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfStorage;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfHooks;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
@@ -17,16 +17,16 @@ public final class HungerGameTests {
 	public void tamedWolfTires(GameTestHelper helper) {
 		ServerPlayer owner = helper.makeMockServerPlayerInLevel();
 		Wolf wolf = WolfTestKit.tamedWolf(helper, owner);
-		float before = WolfStorage.of(wolf).hunger.saturation();
+		float before = WolfHooks.of(wolf).hunger.saturation();
 		boolean saved = WolfConfig.hunger;
 		try {
 			WolfConfig.hunger = true;
-			((WolfStorage) wolf).wolfarmor$exhaust(5.0F);
+			((WolfHooks) wolf).wolfarmor$exhaust(5.0F);
 		} finally {
 			WolfConfig.hunger = saved;
 		}
-		WolfStorage.of(wolf).hunger.tick(wolf, helper.getLevel());
-		helper.assertTrue(WolfStorage.of(wolf).hunger.saturation() == before - 1.0F,
+		WolfHooks.of(wolf).hunger.tick(wolf, helper.getLevel());
+		helper.assertTrue(WolfHooks.of(wolf).hunger.saturation() == before - 1.0F,
 			Component.literal("The saturation did not fall by 1."));
 		helper.succeed();
 	}
@@ -35,16 +35,16 @@ public final class HungerGameTests {
 	@GameTest
 	public void wildWolfDoesNotTire(GameTestHelper helper) {
 		Wolf wolf = helper.spawn(EntityTypes.WOLF, 2, 1, 2);
-		float before = WolfStorage.of(wolf).hunger.saturation();
+		float before = WolfHooks.of(wolf).hunger.saturation();
 		boolean saved = WolfConfig.hunger;
 		try {
 			WolfConfig.hunger = true;
-			((WolfStorage) wolf).wolfarmor$exhaust(5.0F);
+			((WolfHooks) wolf).wolfarmor$exhaust(5.0F);
 		} finally {
 			WolfConfig.hunger = saved;
 		}
-		WolfStorage.of(wolf).hunger.tick(wolf, helper.getLevel());
-		helper.assertTrue(WolfStorage.of(wolf).hunger.saturation() == before,
+		WolfHooks.of(wolf).hunger.tick(wolf, helper.getLevel());
+		helper.assertTrue(WolfHooks.of(wolf).hunger.saturation() == before,
 			Component.literal("The saturation of a wild wolf fell."));
 		helper.succeed();
 	}
@@ -54,16 +54,16 @@ public final class HungerGameTests {
 	public void hungerOptionOffStopsExhaustion(GameTestHelper helper) {
 		ServerPlayer owner = helper.makeMockServerPlayerInLevel();
 		Wolf wolf = WolfTestKit.tamedWolf(helper, owner);
-		float before = WolfStorage.of(wolf).hunger.saturation();
+		float before = WolfHooks.of(wolf).hunger.saturation();
 		boolean saved = WolfConfig.hunger;
 		try {
 			WolfConfig.hunger = false;
-			((WolfStorage) wolf).wolfarmor$exhaust(5.0F);
+			((WolfHooks) wolf).wolfarmor$exhaust(5.0F);
 		} finally {
 			WolfConfig.hunger = saved;
 		}
-		WolfStorage.of(wolf).hunger.tick(wolf, helper.getLevel());
-		helper.assertTrue(WolfStorage.of(wolf).hunger.saturation() == before,
+		WolfHooks.of(wolf).hunger.tick(wolf, helper.getLevel());
+		helper.assertTrue(WolfHooks.of(wolf).hunger.saturation() == before,
 			Component.literal("The saturation fell with the hunger option off."));
 		helper.succeed();
 	}

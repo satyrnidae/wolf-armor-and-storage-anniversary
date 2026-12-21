@@ -9,7 +9,7 @@ import dev.satyrn.wolfarmor.network.WolfEffectsPayload;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfChestKind;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfGearContainer;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfHunger;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfStorage;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfHooks;
 import java.util.List;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfTargeting;
@@ -28,7 +28,7 @@ public final class WolfChest {
 	}
 
 	public static void open(ServerPlayer player, Wolf wolf) {
-		WolfChestKind kind = WolfChestKind.of(WolfStorage.of(wolf));
+		WolfChestKind kind = WolfChestKind.of(WolfHooks.of(wolf));
 		boolean custom = ClientSupport.hasMod(player);
 		player.openMenu(new SimpleMenuProvider((containerId, playerInventory, ignored) -> {
 			if (!custom) {
@@ -37,7 +37,7 @@ public final class WolfChest {
 			}
 			// The payload goes first on the same connection. The client uses it to replace the plain chest screen.
 			ServerPlayNetworking.send(player, new OpenWolfGuiPayload(containerId, wolf.getId(),
-				WolfConfig.hunger && wolf.isTame() ? WolfStorage.of(wolf).hunger.level() : -1,
+				WolfConfig.hunger && wolf.isTame() ? WolfHooks.of(wolf).hunger.level() : -1,
 				Mth.ceil(wolf.getAbsorptionAmount()), kind.code()));
 			Runnable effects = () -> ServerPlayNetworking.send(player,
 				new WolfEffectsPayload(wolf.getId(), List.copyOf(wolf.getActiveEffects())));
@@ -48,7 +48,7 @@ public final class WolfChest {
 				return menu;
 			}
 			WolfMenu menu = new WolfMenu(MenuType.GENERIC_9x1, containerId, playerInventory,
-				WolfStorage.of(wolf).inventory, new WolfGearContainer(wolf), () -> WolfStorage.of(wolf).chest, stats(wolf));
+				WolfHooks.of(wolf).inventory(), new WolfGearContainer(wolf), () -> WolfHooks.of(wolf).hasChest(), stats(wolf));
 			menu.setEffectSync(effects);
 			return menu;
 		}, title(wolf)));
@@ -58,8 +58,8 @@ public final class WolfChest {
 	static Component title(Wolf wolf) {
 		MutableComponent name = wolf.getDisplayName().copy();
 		return WolfTargeting.applies(wolf)
-			? name.append(" [").append(Component.translatableWithFallback(WolfStorage.of(wolf).personality.translationKey(),
-				WolfStorage.of(wolf).personality.label())).append("]")
+			? name.append(" [").append(Component.translatableWithFallback(WolfHooks.of(wolf).personality.translationKey(),
+				WolfHooks.of(wolf).personality.label())).append("]")
 			: name;
 	}
 
@@ -75,7 +75,7 @@ public final class WolfChest {
 				if (!WolfConfig.hunger || !wolf.isTame()) {
 					return -1;
 				}
-				WolfHunger hunger = WolfStorage.of(wolf).hunger;
+				WolfHunger hunger = WolfHooks.of(wolf).hunger;
 				// Slot 0 is the food level. Slot 1 is the saturation in tenths, for the bounce of the food bar.
 				return index == 0 ? hunger.level() : Math.round(hunger.saturation() * 10.0F);
 			}

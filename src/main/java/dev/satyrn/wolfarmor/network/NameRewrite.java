@@ -10,7 +10,7 @@ import java.util.function.IntFunction;
 import dev.satyrn.wolfarmor.config.WolfConfig;
 import dev.satyrn.wolfarmor.services.EntityNameAccess;
 import dev.satyrn.wolfarmor.services.WolfArmorServices;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfStorage;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfHooks;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -77,7 +77,7 @@ public final class NameRewrite {
 		Component base = wolf.getCustomName();
 		// With display entities the items show on entities, so the name has the status only.
 		boolean items = !WolfConfig.displayEntities;
-		return WolfName.compose(base, items && WolfStorage.of(wolf).chest, items ? weaponId(wolf) : null,
+		return WolfName.compose(base, items && WolfHooks.of(wolf).hasChest(), items ? weaponId(wolf) : null,
 			items ? offhandId(wolf) : null, statusPart(wolf));
 	}
 
@@ -115,7 +115,7 @@ public final class NameRewrite {
 
 	/** The food level of the wolf in drumsticks. Null if the server has no hunger or the wolf is not tamed. */
 	public static Integer hungerValue(Wolf wolf) {
-		return WolfConfig.statusInNameplate && WolfConfig.hunger && wolf.isTame() ? WolfStorage.of(wolf).hunger.drumsticks() : null;
+		return WolfConfig.statusInNameplate && WolfConfig.hunger && wolf.isTame() ? WolfHooks.of(wolf).hunger.drumsticks() : null;
 	}
 
 	/** The item id of the item in the main hand of the wolf, which is the food while the wolf eats. Null if none. */

@@ -11,7 +11,7 @@ class WolfCarriedTest {
 	@Test
 	void plainChestIsTheInventory() {
 		WolfData data = new WolfData(null);
-		assertSame(data.inventory, WolfData.carried(WolfChestKind.PLAIN, data.inventory));
+		assertSame(data.inventory(), WolfData.carried(WolfChestKind.PLAIN, data.inventory()));
 	}
 
 	@Test

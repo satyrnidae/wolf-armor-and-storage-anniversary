@@ -4,7 +4,7 @@ package dev.satyrn.wolfarmor.network;
 
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfData;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfDisplay;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfStorage;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfHooks;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.level.ServerPlayer;
@@ -30,7 +30,7 @@ public final class DisplaySync {
 
 	/** Sends the items to the tracking players now if they changed. */
 	public static void refresh(Wolf wolf) {
-		WolfData data = WolfStorage.of(wolf);
+		WolfData data = WolfHooks.of(wolf);
 		WolfDisplay now = WolfDisplay.of(wolf);
 		if (data.sentDisplay != null && data.sentDisplay.sameAs(now)) {
 			return;

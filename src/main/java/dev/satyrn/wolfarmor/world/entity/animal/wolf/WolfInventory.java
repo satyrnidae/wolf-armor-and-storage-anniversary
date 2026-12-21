@@ -35,7 +35,7 @@ public class WolfInventory extends SimpleContainer {
 	@Override
 	public void setChanged() {
 		super.setChanged();
-		WolfStorage.of(this.wolf).mangudai.dirty = true;
+		WolfHooks.of(this.wolf).mangudai.dirty = true;
 	}
 
 	@Override

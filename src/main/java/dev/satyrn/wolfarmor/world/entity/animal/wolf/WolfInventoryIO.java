@@ -23,10 +23,10 @@ public final class WolfInventoryIO {
 
 	public static void save(ValueOutput output, WolfData data) {
 		ValueOutput child = output.child(KEY);
-		child.putBoolean(CHEST, data.chest);
-		child.store("chest_item", ItemStack.OPTIONAL_CODEC, data.chestItem);
-		child.putInt(SIZE, data.inventory.getContainerSize());
-		ContainerHelper.saveAllItems(child, data.inventory.getItems(), true);
+		child.putBoolean(CHEST, data.hasChest());
+		child.store("chest_item", ItemStack.OPTIONAL_CODEC, data.chestItem());
+		child.putInt(SIZE, data.inventory().getContainerSize());
+		ContainerHelper.saveAllItems(child, data.inventory().getItems(), true);
 		data.hunger.save(child.child("hunger"));
 		child.putBoolean("swapped", data.swapped);
 		child.store("stash", ItemStack.OPTIONAL_CODEC, data.stash);
@@ -34,18 +34,18 @@ public final class WolfInventoryIO {
 	}
 
 	public static void load(ValueInput input, WolfData data) {
-		data.overflow.clear();
+		data.clearOverflow();
 		if (input.child(KEY).isPresent()) {
 			ValueInput child = input.childOrEmpty(KEY);
-			data.chestItem = child.read("chest_item", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
+			data.setChestItem(child.read("chest_item", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY));
 			// A save of an old wolf has no size. It has 12 slots. The chest item sets the least size.
-			int least = data.chestItem.isEmpty() ? WolfInventory.SIZE : WolfInventory.sizeOf(WolfChestKind.of(data));
+			int least = data.chestItem().isEmpty() ? WolfInventory.SIZE : WolfInventory.sizeOf(WolfChestKind.of(data));
 			data.resizeInventory(Mth.clamp(Math.max(child.getIntOr(SIZE, WolfInventory.SIZE), least), 1,
 				WolfInventory.MAX_SIZE));
-			data.inventory.getItems().clear();
-			data.overflow.clear();
-			data.chest = child.getBooleanOr(CHEST, false);
-			ContainerHelper.loadAllItems(child, data.inventory.getItems());
+			data.inventory().getItems().clear();
+			data.clearOverflow();
+			data.setChest(child.getBooleanOr(CHEST, false));
+			ContainerHelper.loadAllItems(child, data.inventory().getItems());
 			data.hunger.load(child.childOrEmpty("hunger"));
 			data.swapped = child.getBooleanOr("swapped", false);
 			data.stash = child.read("stash", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
@@ -53,21 +53,21 @@ public final class WolfInventoryIO {
 			return;
 		}
 		data.resizeInventory(WolfInventory.SIZE);
-		data.inventory.getItems().clear();
-		data.overflow.clear();
+		data.inventory().getItems().clear();
+		data.clearOverflow();
 		data.personality = WolfPersonality.NORMAL;
-		data.chest = false;
-		data.chestItem = ItemStack.EMPTY;
+		data.setChest(false);
+		data.setChestItem(ItemStack.EMPTY);
 		List<ItemStackWithSlot> legacy = readLegacy(input);
 		if (legacy == null) {
 			return;
 		}
-		data.chest = true;
+		data.setChest(true);
 		for (ItemStackWithSlot entry : legacy) {
 			if (entry.isValidInContainer(WolfInventory.SIZE)) {
-				data.inventory.getItems().set(entry.slot(), entry.stack());
+				data.inventory().getItems().set(entry.slot(), entry.stack());
 			} else if (!entry.stack().isEmpty()) {
-				data.overflow.add(entry.stack());
+				data.addOverflow(entry.stack());
 			}
 		}
 	}

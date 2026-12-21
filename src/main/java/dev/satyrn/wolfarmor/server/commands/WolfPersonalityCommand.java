@@ -8,7 +8,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.satyrn.wolfarmor.config.WolfConfig;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfPersonality;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfStorage;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfHooks;
 
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -57,7 +57,7 @@ public final class WolfPersonalityCommand {
 			source.sendFailure(Component.literal("Only the owner can set the personality of this wolf."));
 			return 0;
 		}
-		WolfStorage.of(wolf).personality = value;
+		WolfHooks.of(wolf).personality = value;
 		// The old target may not fit the new personality. The wolf picks a new one if it needs it.
 		wolf.setTarget(null);
 		source.sendSuccess(() -> Component.literal("The personality of the wolf is now " + value.id() + "."), false);

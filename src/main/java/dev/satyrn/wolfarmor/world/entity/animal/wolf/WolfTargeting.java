@@ -43,13 +43,13 @@ public final class WolfTargeting {
 
 	/** The personality that rules the wolf now. A wild wolf and a pup are normal. */
 	public static WolfPersonality personality(Wolf wolf) {
-		return applies(wolf) ? WolfStorage.of(wolf).personality : WolfPersonality.NORMAL;
+		return applies(wolf) ? WolfHooks.of(wolf).personality : WolfPersonality.NORMAL;
 	}
 
 	/** True if a timid wolf has no way to run away. It is leashed or sitting, or the flight goal found no path. */
 	public static boolean cornered(Wolf wolf) {
 		return wolf.isLeashed() || wolf.isInSittingPose()
-			|| WolfStorage.of(wolf).corneredUntil > wolf.level().getGameTime();
+			|| WolfHooks.of(wolf).corneredUntil > wolf.level().getGameTime();
 	}
 
 	/** True if the wolf may take the target. The reason comes from the way that the target relates to the wolf. */

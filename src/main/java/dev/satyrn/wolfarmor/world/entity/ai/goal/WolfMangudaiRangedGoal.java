@@ -6,7 +6,7 @@ package dev.satyrn.wolfarmor.world.entity.ai.goal;
 import dev.satyrn.wolfarmor.world.entity.ai.control.WolfMoveControl;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.mangudai.MangudaiKind;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.mangudai.MangudaiTiming;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfStorage;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfHooks;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
@@ -52,7 +52,7 @@ public final class WolfMangudaiRangedGoal extends WolfMangudaiGoal {
 
 	@Override
 	protected void fight(LivingEntity target) {
-		MangudaiKind kind = WolfStorage.of(this.wolf).mangudai.kind;
+		MangudaiKind kind = WolfHooks.of(this.wolf).mangudai.kind;
 		double range = MangudaiTiming.range(kind);
 		double distance = this.wolf.distanceTo(target);
 		boolean sees = this.wolf.getSensing().hasLineOfSight(target);

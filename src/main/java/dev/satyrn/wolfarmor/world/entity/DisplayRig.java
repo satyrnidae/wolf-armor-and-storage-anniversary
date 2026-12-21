@@ -19,7 +19,7 @@ import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfData;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfActions;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfDisplay;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfGear;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfStorage;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfHooks;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashSet;
@@ -107,7 +107,7 @@ public final class DisplayRig {
 		if (!WolfConfig.displayEntities || wolf.tickCount % INTERVAL != 0 || !(wolf.level() instanceof ServerLevel level)) {
 			return;
 		}
-		WolfData data = WolfStorage.of(wolf);
+		WolfData data = WolfHooks.of(wolf);
 		List<ServerPlayer> targets = new ArrayList<>();
 		for (ServerPlayer player : PlayerLookup.tracking(wolf)) {
 			if (!ClientSupport.hasMod(player)) {
@@ -129,7 +129,7 @@ public final class DisplayRig {
 
 	/** A player stops to track the wolf. The player gets no more packets, so the rig removes the entities at once. */
 	public static void untrack(ServerPlayer player, Wolf wolf) {
-		DisplayRig rig = WolfStorage.of(wolf).rig;
+		DisplayRig rig = WolfHooks.of(wolf).rig;
 		if (rig == null) {
 			return;
 		}
@@ -308,7 +308,7 @@ public final class DisplayRig {
 	}
 
 	private Map<Slot, Desired> desired(Wolf wolf, Vec3 seat) {
-		WolfData data = WolfStorage.of(wolf);
+		WolfData data = WolfHooks.of(wolf);
 		WolfDisplay display = WolfDisplay.of(wolf);
 		boolean sitting = wolf.isInSittingPose();
 		boolean left = wolf.isLeftHanded();
@@ -364,7 +364,7 @@ public final class DisplayRig {
 		if (!display.charm().isEmpty()) {
 			map.put(Slot.CHARM, new Desired(display.charm(), ItemDisplayContext.GROUND, WolfPlacement.charm(sitting)));
 		}
-		if (data.chest) {
+		if (data.hasChest()) {
 			String chest = WolfChestKind.of(data) == WolfChestKind.ENDER ? "wolf_ender_chest" : "wolf_chest";
 			map.put(Slot.CHEST_LEFT, new Desired(pack(chest + "_left"), ItemDisplayContext.NONE,
 				WolfPlacement.chestPack(sitting, true)));
