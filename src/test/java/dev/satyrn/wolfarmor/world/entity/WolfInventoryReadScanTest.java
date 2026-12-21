@@ -1,5 +1,6 @@
-// Fails if a class of world/entity reads data.inventory directly. A wolf may use only data.carried(), because a copper
-// chest and an ender chest are storage for the owner and for golems. The classes in the allowed list own the container.
+// Fails if a class of world/entity reads data.inventory() directly. A wolf may use only data.carried(), because
+// a copper chest and an ender chest are storage for the owner and for golems. The classes in the allowed list own
+// the container.
 package dev.satyrn.wolfarmor.world.entity;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -18,10 +19,10 @@ class WolfInventoryReadScanTest {
 	private static final Path ROOT = Path.of("src/main/java/dev/satyrn/wolfarmor/world/entity");
 	/** The container itself, its save code, the drops, the attach and remove actions, and the launcher eviction. */
 	private static final Set<String> ALLOWED = Set.of("WolfData.java", "WolfInventory.java", "WolfInventoryIO.java",
-		"WolfStorage.java", "WolfActions.java", "WolfGear.java");
+		"WolfHooks.java", "WolfActions.java", "WolfGear.java");
 	/** A read of the field. The open state of the container is a menu state, so it may stay. */
 	private static final Pattern READ = Pattern.compile(
-		"\\.inventory\\b(?!\\.isOpen\\(\\))");
+		"\\.inventory\\(\\)(?!\\.isOpen\\(\\))");
 
 	@Test
 	void noReaderOutsideTheAllowedClassesUsesTheInventoryField() throws IOException {
@@ -40,7 +41,7 @@ class WolfInventoryReadScanTest {
 				}
 			}
 		}
-		assertTrue(offenders.isEmpty(), "Use data.carried() in place of data.inventory: " + offenders);
+		assertTrue(offenders.isEmpty(), "Use data.carried() in place of data.inventory(): " + offenders);
 	}
 
 	/** True for a line of a line comment or a block comment. */
@@ -51,9 +52,9 @@ class WolfInventoryReadScanTest {
 
 	@Test
 	void theScanFindsADirectRead() {
-		assertTrue(READ.matcher("ItemStack s = data.inventory.getItem(0);").find());
-		assertTrue(READ.matcher("WolfStorage.of(wolf).inventory.setChanged();").find());
-		assertTrue(READ.matcher("d.inventory.getItem(0);").find());
-		assertTrue(!READ.matcher("data.inventory.isOpen()").find());
+		assertTrue(READ.matcher("ItemStack s = data.inventory().getItem(0);").find());
+		assertTrue(READ.matcher("WolfHooks.of(wolf).inventory().setChanged();").find());
+		assertTrue(READ.matcher("d.inventory().getItem(0);").find());
+		assertTrue(!READ.matcher("data.inventory().isOpen()").find());
 	}
 }

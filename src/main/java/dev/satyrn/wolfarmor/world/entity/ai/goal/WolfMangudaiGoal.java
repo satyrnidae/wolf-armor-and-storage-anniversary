@@ -8,7 +8,7 @@ package dev.satyrn.wolfarmor.world.entity.ai.goal;
 import dev.satyrn.wolfarmor.world.entity.ai.control.WolfMoveControl;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.mangudai.MangudaiKind;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfData;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfStorage;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfHooks;
 
 import java.util.EnumSet;
 import net.minecraft.world.entity.LivingEntity;
@@ -46,7 +46,7 @@ public abstract class WolfMangudaiGoal extends Goal {
 	}
 
 	private boolean active() {
-		WolfData data = WolfStorage.of(this.wolf);
+		WolfData data = WolfHooks.of(this.wolf);
 		LivingEntity target = this.wolf.getTarget();
 		return data.mangudai.present() && this.handles(data.mangudai.kind)
 			&& target != null && target.isAlive() && !this.wolf.isInSittingPose()
@@ -86,7 +86,7 @@ public abstract class WolfMangudaiGoal extends Goal {
 	@Override
 	public void tick() {
 		LivingEntity target = this.wolf.getTarget();
-		MangudaiKind kind = WolfStorage.of(this.wolf).mangudai.kind;
+		MangudaiKind kind = WolfHooks.of(this.wolf).mangudai.kind;
 		if (target == null || kind == MangudaiKind.NONE) {
 			return;
 		}

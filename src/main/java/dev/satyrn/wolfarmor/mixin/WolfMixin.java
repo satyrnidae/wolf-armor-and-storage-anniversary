@@ -22,7 +22,7 @@ import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfMouthFood;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfHowl;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfHungerTick;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfInventoryIO;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfStorage;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfHooks;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfPersonality;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.DifficultyInstance;
@@ -45,7 +45,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Wolf.class)
-public abstract class WolfMixin implements WolfStorage {
+public abstract class WolfMixin implements WolfHooks {
 	@Unique
 	private WolfData wolfarmor$data;
 
@@ -123,17 +123,17 @@ public abstract class WolfMixin implements WolfStorage {
 		Wolf pup = cir.getReturnValue();
 		if (pup != null && partner instanceof Wolf other) {
 			Wolf wolf = (Wolf) (Object) this;
-			WolfStorage.of(pup).personality = WolfPersonality.blend(this.wolfarmor$data().personality,
-				WolfStorage.of(other).personality, wolf.getRandom().nextBoolean());
+			WolfHooks.of(pup).personality = WolfPersonality.blend(this.wolfarmor$data().personality,
+				WolfHooks.of(other).personality, wolf.getRandom().nextBoolean());
 		}
 	}
 
 	@Inject(method = "aiStep", at = @At("HEAD"))
 	private void wolfarmor$flushOverflow(CallbackInfo ci) {
 		Wolf wolf = (Wolf) (Object) this;
-		if (this.wolfarmor$data != null && !this.wolfarmor$data.overflow.isEmpty()
+		if (this.wolfarmor$data != null && !this.wolfarmor$data.hasOverflow()
 			&& wolf.level() instanceof ServerLevel level) {
-			WolfStorage.dropOverflow(wolf, level);
+			this.wolfarmor$data().dropOverflow(level);
 		}
 		if (wolf.level() instanceof ServerLevel level) {
 			WolfData data = this.wolfarmor$data();

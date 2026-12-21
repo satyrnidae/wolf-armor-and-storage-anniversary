@@ -4,7 +4,7 @@ package dev.satyrn.wolfarmor.network;
 
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfChestKind;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfData;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfStorage;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfHooks;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.level.ServerPlayer;
@@ -15,8 +15,8 @@ public final class ChestSync {
 	}
 
 	private static WolfChestPayload payload(Wolf wolf) {
-		WolfData data = WolfStorage.of(wolf);
-		return new WolfChestPayload(wolf.getId(), data.chest, WolfChestKind.of(data).code());
+		WolfData data = WolfHooks.of(wolf);
+		return new WolfChestPayload(wolf.getId(), data.hasChest(), WolfChestKind.of(data).code());
 	}
 
 	public static void send(ServerPlayer player, Wolf wolf) {

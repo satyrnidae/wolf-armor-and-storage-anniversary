@@ -35,7 +35,7 @@ public final class WolfAutoEat {
 		if (WolfConfig.autoEat && !data.swapped && mouthMeal(wolf, level, data)) {
 			return;
 		}
-		if (!WolfConfig.autoEat || !data.chest) {
+		if (!WolfConfig.autoEat || !data.hasChest()) {
 			cancel(wolf);
 			return;
 		}
@@ -51,7 +51,7 @@ public final class WolfAutoEat {
 			eat(wolf, level, data);
 			return;
 		}
-		if (data.eatCooldown > 0 || data.inventory.isOpen()) {
+		if (data.eatCooldown > 0 || data.inventory().isOpen()) {
 			return;
 		}
 		ItemStack food = pick(wolf, data);
@@ -75,7 +75,7 @@ public final class WolfAutoEat {
 		ItemStack hand = wolf.getMainHandItem();
 		FoodProperties food = hand.get(DataComponents.FOOD);
 		if (data.mouthMeal) {
-			if (data.inventory.isOpen() || food == null || !hand.is(data.eatItem)) {
+			if (data.inventory().isOpen() || food == null || !hand.is(data.eatItem)) {
 				data.mouthMeal = false;
 				data.eatItem = null;
 				data.eatTime = 0;
@@ -100,7 +100,7 @@ public final class WolfAutoEat {
 			}
 			return true;
 		}
-		if (data.eatItem != null || food == null || !wolf.isFood(hand) || data.inventory.isOpen()
+		if (data.eatItem != null || food == null || !wolf.isFood(hand) || data.inventory().isOpen()
 			|| data.eatCooldown > 0) {
 			return false;
 		}
@@ -141,7 +141,7 @@ public final class WolfAutoEat {
 
 	/** Ends a meal at once, and gives the main hand item back. Safe to call if the wolf does not eat. */
 	public static void cancel(Wolf wolf) {
-		WolfData data = WolfStorage.of(wolf);
+		WolfData data = WolfHooks.of(wolf);
 		data.eatItem = null;
 		data.eatTime = 0;
 		data.mouthMeal = false;

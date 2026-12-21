@@ -4,7 +4,7 @@
 package dev.satyrn.wolfarmor.world.entity.ai.goal;
 
 import dev.satyrn.wolfarmor.world.entity.ai.control.WolfMoveControl;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfStorage;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfHooks;
 
 import java.util.EnumSet;
 import net.minecraft.server.level.ServerLevel;
@@ -41,7 +41,7 @@ public final class WolfEatStrafeGoal extends Goal {
 
 	private boolean active() {
 		LivingEntity target = this.wolf.getTarget();
-		return target != null && target.isAlive() && WolfStorage.of(this.wolf).eatItem != null
+		return target != null && target.isAlive() && WolfHooks.of(this.wolf).eatItem != null
 			&& !this.wolf.isInSittingPose() && !this.wolf.isPassenger();
 	}
 

@@ -20,18 +20,18 @@ class WolfInventorySizeTest {
 
 	@Test
 	void newDataHasPlainSize() {
-		assertEquals(12, new WolfData(null).inventory.getContainerSize());
+		assertEquals(12, new WolfData(null).inventory().getContainerSize());
 	}
 
 	@Test
 	void resizeReplacesTheContainer() {
 		WolfData data = new WolfData(null);
-		WolfInventory before = data.inventory;
+		WolfInventory before = data.inventory();
 		data.resizeInventory(27);
-		assertEquals(27, data.inventory.getContainerSize());
-		assertTrue(before != data.inventory);
+		assertEquals(27, data.inventory().getContainerSize());
+		assertTrue(before != data.inventory());
 		data.resizeInventory(27);
-		assertEquals(27, data.inventory.getContainerSize());
+		assertEquals(27, data.inventory().getContainerSize());
 	}
 
 	@Test
@@ -45,7 +45,7 @@ class WolfInventorySizeTest {
 
 		WolfData loaded = new WolfData(null);
 		WolfInventoryIO.load(TagValueInput.create(ProblemReporter.DISCARDING, RegistryAccess.EMPTY, tag), loaded);
-		assertEquals(27, loaded.inventory.getContainerSize());
+		assertEquals(27, loaded.inventory().getContainerSize());
 	}
 
 	@Test
@@ -57,8 +57,8 @@ class WolfInventorySizeTest {
 		WolfData loaded = new WolfData(null);
 		loaded.resizeInventory(27);
 		WolfInventoryIO.load(TagValueInput.create(ProblemReporter.DISCARDING, RegistryAccess.EMPTY, tag), loaded);
-		assertEquals(12, loaded.inventory.getContainerSize());
-		assertTrue(loaded.chestItem.isEmpty());
+		assertEquals(12, loaded.inventory().getContainerSize());
+		assertTrue(loaded.chestItem().isEmpty());
 	}
 
 	@Test
@@ -69,6 +69,6 @@ class WolfInventorySizeTest {
 		tag.put(WolfInventoryIO.KEY, mod);
 		WolfData loaded = new WolfData(null);
 		WolfInventoryIO.load(TagValueInput.create(ProblemReporter.DISCARDING, RegistryAccess.EMPTY, tag), loaded);
-		assertEquals(27, loaded.inventory.getContainerSize());
+		assertEquals(27, loaded.inventory().getContainerSize());
 	}
 }

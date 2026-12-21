@@ -54,7 +54,7 @@ public record WolfDisplay(ItemStack slung, ItemStack side1, ItemStack side2, Ite
 
 	/** Finds the items. During a meal, the real main hand item is in the stash, so it counts from there. */
 	public static WolfDisplay of(Wolf wolf) {
-		WolfData data = WolfStorage.of(wolf);
+		WolfData data = WolfHooks.of(wolf);
 		ItemStack main = data.swapped ? data.stash : wolf.getMainHandItem();
 		ItemStack off = wolf.getOffhandItem();
 		List<ItemStack> chest = new ArrayList<>();
@@ -96,7 +96,7 @@ public record WolfDisplay(ItemStack slung, ItemStack side1, ItemStack side2, Ite
 	 * wolf from death.
 	 */
 	public static ItemStack charmSource(Wolf wolf) {
-		WolfData data = WolfStorage.of(wolf);
+		WolfData data = WolfHooks.of(wolf);
 		return charmFrom(data.swapped ? data.stash : wolf.getMainHandItem(), wolf.getOffhandItem());
 	}
 
@@ -143,7 +143,7 @@ public record WolfDisplay(ItemStack slung, ItemStack side1, ItemStack side2, Ite
 		}
 		ItemStack used = stack.copy();
 		stack.shrink(1);
-		WolfStorage.of(wolf).mangudai.dirty = true;
+		WolfHooks.of(wolf).mangudai.dirty = true;
 		wolf.setHealth(1.0F);
 		protection.applyEffects(used, wolf);
 		wolf.level().broadcastEntityEvent(wolf, (byte) 35);

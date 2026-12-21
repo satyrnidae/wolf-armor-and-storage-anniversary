@@ -51,7 +51,7 @@ public final class WolfHungerTick {
 
 	/** A hungry wolf whines at random, about once per 10 seconds. A sitting wolf whines too. */
 	private static void whine(Wolf wolf) {
-		if (wolf.isAlive() && WolfStorage.of(wolf).hunger.level() <= WolfHunger.WHINE_LEVEL
+		if (wolf.isAlive() && WolfHooks.of(wolf).hunger.level() <= WolfHunger.WHINE_LEVEL
 			&& wolf.getRandom().nextInt(200) == 0) {
 			SoundEvent sound = ((WolfAccessor) wolf).wolfarmor$soundSet().whineSound().value();
 			wolf.playSound(sound, 0.4F, (wolf.getRandom().nextFloat() - wolf.getRandom().nextFloat()) * 0.2F + 1.0F);

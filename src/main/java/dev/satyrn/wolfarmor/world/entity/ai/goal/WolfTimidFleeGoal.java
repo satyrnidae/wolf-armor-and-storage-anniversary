@@ -3,7 +3,7 @@
 // ground, it counts as cornered for 2 seconds. A cornered wolf fights back. A leashed or sitting wolf does not run.
 package dev.satyrn.wolfarmor.world.entity.ai.goal;
 
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfStorage;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfHooks;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfPersonality;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfTargeting;
 
@@ -50,7 +50,7 @@ public final class WolfTimidFleeGoal extends AvoidEntityGoal<Mob> {
 		// The wolf is cornered if the path has no safe end, or if no position away from the threat exists. A threat that
 		// is already far enough is not a corner.
 		if (this.toAvoid != null && (found || DefaultRandomPos.getPosAway(this.wolf, 16, 7, this.toAvoid.position()) == null)) {
-			WolfStorage.of(this.wolf).corneredUntil = this.wolf.level().getGameTime() + CORNERED_TICKS;
+			WolfHooks.of(this.wolf).corneredUntil = this.wolf.level().getGameTime() + CORNERED_TICKS;
 		}
 		return false;
 	}

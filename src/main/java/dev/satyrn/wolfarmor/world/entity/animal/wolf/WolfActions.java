@@ -60,7 +60,7 @@ public final class WolfActions {
 		if (!mayUse(player, wolf)) {
 			return InteractionResult.PASS;
 		}
-		WolfData data = WolfStorage.of(wolf);
+		WolfData data = WolfHooks.of(wolf);
 		ItemStack held = player.getMainHandItem();
 		boolean sneaking = player.isSecondaryUseActive();
 		if (sneaking) {
@@ -68,7 +68,7 @@ public final class WolfActions {
 			WolfAutoEat.cancel(wolf);
 		}
 
-		if (!data.chest && isChestItem(held)) {
+		if (!data.hasChest() && isChestItem(held)) {
 			attachChest(player, wolf, data, held);
 		} else if (opensMenu(sneaking, wolf.isFood(held),
 			wolf.isEquippableInSlot(held, EquipmentSlot.BODY) && !wolf.isWearingBodyArmor())) {
@@ -90,12 +90,12 @@ public final class WolfActions {
 		if (!WolfConfig.hunger || !wolf.isTame() || food == null || !wolf.isFood(held)) {
 			return false;
 		}
-		if (!WolfStorage.of(wolf).hunger.needFood() && !food.canAlwaysEat()) {
+		if (!WolfHooks.of(wolf).hunger.needFood() && !food.canAlwaysEat()) {
 			// A full wolf refuses food, as a player does. A hurt wolf must not get the vanilla heal from it, so the
 			// breed handling of Animal runs here. An unhurt wolf gets the vanilla handling.
 			return wolf.getHealth() < wolf.getMaxHealth() && breed(player, wolf, held);
 		}
-		WolfStorage.of(wolf).hunger.addStats(food.nutrition(), food.saturation());
+		WolfHooks.of(wolf).hunger.addStats(food.nutrition(), food.saturation());
 		// The effects apply before the stack shrinks, because an effect may read the stack.
 		WolfAutoEat.applyConsumeEffects(wolf, player.level(), held);
 		if (!player.isCreative()) {
@@ -145,11 +145,11 @@ public final class WolfActions {
 		if (!(player.level().getEntity(wolfId) instanceof Wolf wolf)) {
 			return;
 		}
-		WolfData data = WolfStorage.of(wolf);
-		boolean ownMenu = player.containerMenu instanceof WolfMenu menu && menu.chestContainer() == data.inventory
+		WolfData data = WolfHooks.of(wolf);
+		boolean ownMenu = player.containerMenu instanceof WolfMenu menu && menu.chestContainer() == data.inventory()
 			|| player.containerMenu instanceof WolfEnderMenu ender
-				&& ender.enderContainer() instanceof WolfEnderView view && view.viewsWolf(data.inventory);
-		if (!ownMenu || !data.chest || !mayUse(player, wolf)) {
+				&& ender.enderContainer() instanceof WolfEnderView view && view.viewsWolf(data.inventory());
+		if (!ownMenu || !data.hasChest() || !mayUse(player, wolf)) {
 			return;
 		}
 		removeChest(player, wolf, data);
@@ -158,8 +158,8 @@ public final class WolfActions {
 
 	/** A chest item put in the chest slot of the plain menu. The item is already used up. */
 	public static void attachChestFromMenu(ServerPlayer player, Wolf wolf, ItemStack item) {
-		WolfData data = WolfStorage.of(wolf);
-		if (!data.chest && mayUse(player, wolf) && isChestItem(item)) {
+		WolfData data = WolfHooks.of(wolf);
+		if (!data.hasChest() && mayUse(player, wolf) && isChestItem(item)) {
 			data.attachChest(item);
 			WolfAdvancements.onChest(wolf);
 			wolf.level().playSound(null, wolf.blockPosition(), SoundEvents.CHEST_CLOSE, SoundSource.NEUTRAL, 1.0F, 1.0F);
@@ -168,8 +168,8 @@ public final class WolfActions {
 
 	/** The chest slot of the plain menu. The menu closes after the code removes the chest. */
 	public static void removeChestFromMenu(ServerPlayer player, Wolf wolf) {
-		WolfData data = WolfStorage.of(wolf);
-		if (data.chest && mayUse(player, wolf)) {
+		WolfData data = WolfHooks.of(wolf);
+		if (data.hasChest() && mayUse(player, wolf)) {
 			removeChest(player, wolf, data);
 			player.closeContainer();
 		}
@@ -178,10 +178,8 @@ public final class WolfActions {
 	/** Drops the contents and one chest item. The prototype drops the contents only. */
 	private static void removeChest(ServerPlayer player, Wolf wolf, WolfData data) {
 		ServerLevel level = (ServerLevel) wolf.level();
-		WolfStorage.dropAll(wolf, level);
-		data.chest = false;
-		data.resizeInventory(WolfInventory.SIZE);
-		wolf.spawnAtLocation(level, data.chestItem.isEmpty() ? new ItemStack(Items.CHEST) : data.chestItem);
-		data.chestItem = ItemStack.EMPTY;
+		data.dropAll(level);
+		ItemStack item = data.detachChest();
+		wolf.spawnAtLocation(level, item.isEmpty() ? new ItemStack(Items.CHEST) : item);
 	}
 }

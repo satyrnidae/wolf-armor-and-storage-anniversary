@@ -6,7 +6,7 @@ package dev.satyrn.wolfarmor.world.inventory;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfChestKind;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfData;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfGearContainer;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfStorage;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfHooks;
 import dev.satyrn.wolfarmor.world.inventory.PlainLayout.Cell;
 import dev.satyrn.wolfarmor.world.inventory.PlainLayout.Kind;
 import net.minecraft.world.Container;
@@ -35,7 +35,7 @@ public final class PlainWolfView implements Container {
 	}
 
 	private WolfData data() {
-		return WolfStorage.of(this.wolf);
+		return WolfHooks.of(this.wolf);
 	}
 
 	/** True if the slot shows a placeholder now. The slot takes and gives no item. */
@@ -47,7 +47,7 @@ public final class PlainWolfView implements Container {
 	/** True if the wolf has a chest with its own slots. An ender chest wolf has none. */
 	boolean hasChestSlots() {
 		WolfData data = this.data();
-		return this.ender == null && data.chest && WolfChestKind.of(data) == WolfChestKind.PLAIN;
+		return this.ender == null && data.hasChest() && WolfChestKind.of(data) == WolfChestKind.PLAIN;
 	}
 
 	@Override
@@ -57,7 +57,7 @@ public final class PlainWolfView implements Container {
 
 	@Override
 	public boolean isEmpty() {
-		return this.gear.isEmpty() && (this.ender == null ? this.data().inventory.isEmpty() : this.ender.isEmpty());
+		return this.gear.isEmpty() && (this.ender == null ? this.data().inventory().isEmpty() : this.ender.isEmpty());
 	}
 
 	@Override
@@ -66,9 +66,9 @@ public final class PlainWolfView implements Container {
 		return switch (cell.kind()) {
 			case GEAR -> this.gear.getItem(cell.index());
 			// The chest item is only a picture of the chest of the wolf.
-			case INDICATOR -> !this.data().chest ? ItemStack.EMPTY
+			case INDICATOR -> !this.data().hasChest() ? ItemStack.EMPTY
 				: new ItemStack(WolfChestKind.of(this.data()) == WolfChestKind.ENDER ? Items.ENDER_CHEST : Items.CHEST);
-			case CHEST -> this.hasChestSlots() ? this.data().inventory.getItem(cell.index())
+			case CHEST -> this.hasChestSlots() ? this.data().inventory().getItem(cell.index())
 				: Placeholders.of(cell.texture());
 			case ENDER -> this.ender.getItem(cell.index());
 			case BLANK -> Placeholders.of(cell.texture());
@@ -85,7 +85,7 @@ public final class PlainWolfView implements Container {
 			return this.ender.removeItem(cell.index(), count);
 		}
 		return cell.kind() == Kind.CHEST && this.hasChestSlots()
-			? this.data().inventory.removeItem(cell.index(), count) : ItemStack.EMPTY;
+			? this.data().inventory().removeItem(cell.index(), count) : ItemStack.EMPTY;
 	}
 
 	@Override
@@ -98,7 +98,7 @@ public final class PlainWolfView implements Container {
 			return this.ender.removeItemNoUpdate(cell.index());
 		}
 		return cell.kind() == Kind.CHEST && this.hasChestSlots()
-			? this.data().inventory.removeItemNoUpdate(cell.index()) : ItemStack.EMPTY;
+			? this.data().inventory().removeItemNoUpdate(cell.index()) : ItemStack.EMPTY;
 	}
 
 	@Override
@@ -109,13 +109,13 @@ public final class PlainWolfView implements Container {
 		} else if (cell.kind() == Kind.ENDER) {
 			this.ender.setItem(cell.index(), stack);
 		} else if (cell.kind() == Kind.CHEST && this.hasChestSlots()) {
-			this.data().inventory.setItem(cell.index(), stack);
+			this.data().inventory().setItem(cell.index(), stack);
 		}
 	}
 
 	@Override
 	public void setChanged() {
-		this.data().inventory.setChanged();
+		this.data().inventory().setChanged();
 		if (this.ender != null) {
 			this.ender.setChanged();
 		}
@@ -123,19 +123,19 @@ public final class PlainWolfView implements Container {
 
 	@Override
 	public boolean stillValid(Player player) {
-		return (this.ender == null ? this.data().inventory : this.ender).stillValid(player);
+		return (this.ender == null ? this.data().inventory() : this.ender).stillValid(player);
 	}
 
 	@Override
 	public void startOpen(ContainerUser user) {
-		this.opened = this.ender == null ? this.data().inventory : this.ender;
+		this.opened = this.ender == null ? this.data().inventory() : this.ender;
 		this.opened.startOpen(user);
 	}
 
 	@Override
 	public void stopOpen(ContainerUser user) {
 		Container container = this.opened != null ? this.opened
-			: this.ender == null ? this.data().inventory : this.ender;
+			: this.ender == null ? this.data().inventory() : this.ender;
 		container.stopOpen(user);
 	}
 

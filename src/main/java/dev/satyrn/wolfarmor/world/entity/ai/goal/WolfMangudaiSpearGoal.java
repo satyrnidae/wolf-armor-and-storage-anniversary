@@ -10,7 +10,7 @@ import dev.satyrn.wolfarmor.world.entity.animal.wolf.mangudai.MangudaiKind;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.mangudai.MangudaiState;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.mangudai.MangudaiTiming;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfData;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfStorage;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfHooks;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -129,7 +129,7 @@ public final class WolfMangudaiSpearGoal extends WolfMangudaiGoal {
 
 	/** The spear of the rider is down. */
 	private void rest() {
-		MangudaiState state = WolfStorage.of(this.wolf).mangudai;
+		MangudaiState state = WolfHooks.of(this.wolf).mangudai;
 		if (state.kind == MangudaiKind.SPEAR && state.phase != MangudaiState.Phase.WAIT) {
 			state.beginPhase(MangudaiState.Phase.WAIT, this.wolf.level().getGameTime(), 0);
 		}
@@ -222,7 +222,7 @@ public final class WolfMangudaiSpearGoal extends WolfMangudaiGoal {
 			this.line = new Vec3(target.getX() - this.wolf.getX(), 0.0D, target.getZ() - this.wolf.getZ()).normalize();
 			this.locked = false;
 			this.wolf.setSprinting(true);
-			WolfStorage.of(this.wolf).mangudai.beginPhase(MangudaiState.Phase.DRAW, this.wolf.level().getGameTime(),
+			WolfHooks.of(this.wolf).mangudai.beginPhase(MangudaiState.Phase.DRAW, this.wolf.level().getGameTime(),
 				MAX_CHARGE_TICKS);
 			this.begin(Phase.CHARGE);
 		}
@@ -266,7 +266,7 @@ public final class WolfMangudaiSpearGoal extends WolfMangudaiGoal {
 			this.pathCooldown = PATH_TICKS;
 		}
 		if (this.thrustCooldown <= 0 && this.wolf.level() instanceof ServerLevel level) {
-			WolfData data = WolfStorage.of(this.wolf);
+			WolfData data = WolfHooks.of(this.wolf);
 			if (Mangudai.stab(this.wolf, level, data, target)) {
 				this.thrust();
 				KineticWeapon kinetic = Mangudai.held(this.wolf, data).get(DataComponents.KINETIC_WEAPON);
@@ -330,13 +330,13 @@ public final class WolfMangudaiSpearGoal extends WolfMangudaiGoal {
 
 	/** The rider thrusts the spear. The pose shows the charge arms and a spear that slides out. */
 	private void thrust() {
-		WolfStorage.of(this.wolf).mangudai.beginPhase(MangudaiState.Phase.HOLD, this.wolf.level().getGameTime(),
+		WolfHooks.of(this.wolf).mangudai.beginPhase(MangudaiState.Phase.HOLD, this.wolf.level().getGameTime(),
 			THRUST_TICKS);
 	}
 
 	/** After the thrust the pose goes back to the charge, or to the idle pose if the wolf does not charge. */
 	private void endThrust() {
-		MangudaiState state = WolfStorage.of(this.wolf).mangudai;
+		MangudaiState state = WolfHooks.of(this.wolf).mangudai;
 		long now = this.wolf.level().getGameTime();
 		if (state.kind == MangudaiKind.SPEAR && state.phase == MangudaiState.Phase.HOLD
 			&& now >= state.phaseStart + state.phaseLength) {
@@ -358,7 +358,7 @@ public final class WolfMangudaiSpearGoal extends WolfMangudaiGoal {
 
 	/** Steps back or to the side with the face to the target, and attacks with the spear when the target is in reach. */
 	private void strafeStab(LivingEntity target) {
-		ItemStack spear = Mangudai.held(this.wolf, WolfStorage.of(this.wolf));
+		ItemStack spear = Mangudai.held(this.wolf, WolfHooks.of(this.wolf));
 		AttackRange range = spear.get(DataComponents.ATTACK_RANGE);
 		double min = range == null ? 0.0D : range.effectiveMinRange(this.wolf);
 		double gap = WolfSpearGoal.gap(this.wolf.getBoundingBox(), target.getBoundingBox());

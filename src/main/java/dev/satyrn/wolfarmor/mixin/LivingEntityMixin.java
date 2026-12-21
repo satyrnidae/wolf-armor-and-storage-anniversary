@@ -5,7 +5,7 @@ import dev.satyrn.wolfarmor.advancements.WolfAdvancements;
 import dev.satyrn.wolfarmor.config.WolfConfig;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfDisplay;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfShield;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfStorage;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfHooks;
 import net.minecraft.tags.DamageTypeTags;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import net.minecraft.server.level.ServerLevel;
@@ -26,8 +26,8 @@ public abstract class LivingEntityMixin {
 	private void wolfarmor$dropWolfInventory(ServerLevel level, DamageSource source, boolean killedByPlayer,
 		CallbackInfo ci) {
 		if ((Object) this instanceof Wolf wolf) {
-			WolfStorage.dropAll(wolf, level);
-			WolfStorage.dropChestItem(wolf, level);
+			WolfHooks.of(wolf).dropAll(level);
+			WolfHooks.of(wolf).dropChestItem(level);
 		}
 	}
 
@@ -36,7 +36,7 @@ public abstract class LivingEntityMixin {
 	private void wolfarmor$hurtExhaustion(ServerLevel level, DamageSource source, float amount,
 		CallbackInfoReturnable<Boolean> cir) {
 		if (cir.getReturnValueZ() && WolfConfig.hunger && (Object) this instanceof Wolf wolf && wolf.isTame()) {
-			WolfStorage.of(wolf).hunger.addExhaustion(source.getFoodExhaustion());
+			WolfHooks.of(wolf).hunger.addExhaustion(source.getFoodExhaustion());
 		}
 	}
 
@@ -101,7 +101,7 @@ public abstract class LivingEntityMixin {
 	@Inject(method = "jumpFromGround", at = @At("TAIL"))
 	private void wolfarmor$jumpExhaustion(CallbackInfo ci) {
 		if (WolfConfig.hunger && (Object) this instanceof Wolf wolf && wolf.isTame()) {
-			WolfStorage.of(wolf).hunger.addExhaustion(wolf.isSprinting() ? 0.2F : 0.05F);
+			WolfHooks.of(wolf).hunger.addExhaustion(wolf.isSprinting() ? 0.2F : 0.05F);
 		}
 	}
 }

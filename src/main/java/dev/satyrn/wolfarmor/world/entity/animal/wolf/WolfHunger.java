@@ -69,7 +69,7 @@ public final class WolfHunger {
 
 	/** True if the wolf is hungry enough to hunt. Without the hunger option, a wolf always hunts. */
 	public static boolean wantsPrey(Wolf wolf) {
-		return !WolfConfig.hunger || WolfStorage.of(wolf).hunger.level() < HUNT_BELOW;
+		return !WolfConfig.hunger || WolfHooks.of(wolf).hunger.level() < HUNT_BELOW;
 	}
 
 	public void addStats(int nutrition, float saturationValue) {
