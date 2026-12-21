@@ -25,7 +25,7 @@ public final class WolfEntityTypeTagsProvider extends FabricTagsProvider.EntityT
 		// attack on the wolf still make the wolf fight.
 		this.tag(WolfArmorEntityTags.AGGRESSIVE_WOLF_DOES_NOT_INITIATE_ATTACK)
 			.addAll(types("creeper", "warden", "wither", "ender_dragon", "elder_guardian", "piglin"));
-		// A gallant wolf does not scan for these mobs. The Creeper rule of WolfPersonality already refuses a Creeper, so
+		// A gallant wolf does not scan for these mobs. The Creeper rule of Personality already refuses a Creeper, so
 		// the entry only documents it.
 		this.tag(WolfArmorEntityTags.GALLANT_WOLF_DOES_NOT_INITIATE_ATTACK)
 			.addAll(types("creeper", "warden", "wither", "ender_dragon", "elder_guardian", "piglin", "iron_golem"));

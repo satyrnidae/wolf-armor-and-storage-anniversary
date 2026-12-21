@@ -7,7 +7,7 @@ package dev.satyrn.wolfarmor.world.item.crafting;
 import com.google.gson.JsonElement;
 import com.mojang.serialization.JsonOps;
 import dev.satyrn.wolfarmor.WolfArmorMod;
-import dev.satyrn.wolfarmor.data.WolfTiers;
+import dev.satyrn.wolfarmor.data.ArmorTiers;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
@@ -25,7 +25,7 @@ public final class NetheriteUpgrade {
 		if (!result.is(Items.NETHERITE_HORSE_ARMOR) || !isDiamondWolfArmor(result)) {
 			return result;
 		}
-		JsonElement json = WolfTiers.stack(WolfTiers.tier("netherite"));
+		JsonElement json = ArmorTiers.stack(ArmorTiers.tier("netherite"));
 		var parsed = ItemStack.CODEC.parse(registries.createSerializationContext(JsonOps.INSTANCE), json);
 		ItemStack upgraded = parsed.resultOrPartial(error -> WolfArmorMod.LOGGER.warn("Netherite stack: {}", error))
 			.orElse(null);

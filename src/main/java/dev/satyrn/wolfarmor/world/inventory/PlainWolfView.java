@@ -3,10 +3,10 @@
 // broadcast of the menu. A slot that is not usable returns a placeholder.
 package dev.satyrn.wolfarmor.world.inventory;
 
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfChestKind;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfData;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfGearContainer;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfHooks;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.gear.GearContainer;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.gear.chest.ChestKind;
 import dev.satyrn.wolfarmor.world.inventory.PlainLayout.Cell;
 import dev.satyrn.wolfarmor.world.inventory.PlainLayout.Kind;
 import net.minecraft.world.Container;
@@ -18,7 +18,7 @@ import net.minecraft.world.item.Items;
 
 public final class PlainWolfView implements Container {
 	private final Wolf wolf;
-	private final WolfGearContainer gear;
+	private final GearContainer gear;
 	/** The ender view of an ender chest wolf, or null for a plain chest. */
 	private final Container ender;
 	/** The container that startOpen opened. The wolf may get a new chest container while the menu is open. */
@@ -30,7 +30,7 @@ public final class PlainWolfView implements Container {
 
 	public PlainWolfView(Wolf wolf, Container ender) {
 		this.wolf = wolf;
-		this.gear = new WolfGearContainer(wolf);
+		this.gear = new GearContainer(wolf);
 		this.ender = ender;
 	}
 
@@ -47,7 +47,7 @@ public final class PlainWolfView implements Container {
 	/** True if the wolf has a chest with its own slots. An ender chest wolf has none. */
 	boolean hasChestSlots() {
 		WolfData data = this.data();
-		return this.ender == null && data.hasChest() && WolfChestKind.of(data) == WolfChestKind.PLAIN;
+		return this.ender == null && data.hasChest() && ChestKind.of(data) == ChestKind.PLAIN;
 	}
 
 	@Override
@@ -67,7 +67,7 @@ public final class PlainWolfView implements Container {
 			case GEAR -> this.gear.getItem(cell.index());
 			// The chest item is only a picture of the chest of the wolf.
 			case INDICATOR -> !this.data().hasChest() ? ItemStack.EMPTY
-				: new ItemStack(WolfChestKind.of(this.data()) == WolfChestKind.ENDER ? Items.ENDER_CHEST : Items.CHEST);
+				: new ItemStack(ChestKind.of(this.data()) == ChestKind.ENDER ? Items.ENDER_CHEST : Items.CHEST);
 			case CHEST -> this.hasChestSlots() ? this.data().inventory().getItem(cell.index())
 				: Placeholders.of(cell.texture());
 			case ENDER -> this.ender.getItem(cell.index());

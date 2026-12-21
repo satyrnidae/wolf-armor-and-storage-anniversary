@@ -1,5 +1,5 @@
 // Writes the enchantment tags of the mod, and the entries of the mod in two tags of the game. The wolf armor tag lists
-// the enchantments that a wolf armor stack accepts. WolfEnchantments reads it. A data pack may add more.
+// the enchantments that a wolf armor stack accepts. ArmorEnchantments reads it. A data pack may add more.
 package dev.satyrn.wolfarmor.data.provider.server;
 
 import static dev.satyrn.wolfarmor.data.provider.Keys.key;

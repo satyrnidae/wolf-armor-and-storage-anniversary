@@ -4,8 +4,8 @@ package dev.satyrn.wolfarmor.mixin;
 
 import dev.satyrn.wolfarmor.services.WolfArmorServices;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.inventory.SmithingMenu;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.inventory.SmithingMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Final;

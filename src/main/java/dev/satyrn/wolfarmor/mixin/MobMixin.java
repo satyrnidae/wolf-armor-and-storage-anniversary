@@ -1,8 +1,8 @@
 // An attack costs a tamed wolf hunger and wears its weapon. Mob declares the attack, because Wolf does not override it.
 package dev.satyrn.wolfarmor.mixin;
 
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfHunger;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfTargeting;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.behavior.Targeting;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.hunger.Hunger;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -20,7 +20,7 @@ public abstract class MobMixin {
 	/** A wolf takes no target that its personality refuses, and none takes a Creeper. Clearing the target is free. */
 	@Inject(method = "setTarget", at = @At("HEAD"), cancellable = true)
 	private void wolfarmor$personalityFilter(LivingEntity target, CallbackInfo ci) {
-		if (target != null && (Object) this instanceof Wolf wolf && !WolfTargeting.allows(wolf, target)) {
+		if (target != null && (Object) this instanceof Wolf wolf && !Targeting.allows(wolf, target)) {
 			ci.cancel();
 		}
 	}
@@ -28,7 +28,7 @@ public abstract class MobMixin {
 	@Inject(method = "doHurtTarget", at = @At("RETURN"))
 	private void wolfarmor$attackExhaustion(ServerLevel level, Entity target, CallbackInfoReturnable<Boolean> cir) {
 		if (cir.getReturnValueZ() && (Object) this instanceof Wolf wolf) {
-			WolfHunger.onAttack(wolf, target);
+			Hunger.onAttack(wolf, target);
 		}
 	}
 }

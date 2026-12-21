@@ -1,23 +1,23 @@
 // Drops the inventory of a wolf when it dies. LivingEntity declares the hook, so the injection must target it.
 package dev.satyrn.wolfarmor.mixin;
 
-import dev.satyrn.wolfarmor.advancements.WolfAdvancements;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfDisplay;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfHunger;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfShield;
+import dev.satyrn.wolfarmor.advancements.ModAdvancements;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfHooks;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfTargeting;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.behavior.Targeting;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.gear.DisplayItems;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.gear.Shield;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.hunger.Hunger;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.animal.wolf.Wolf;
+import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityMixin {
@@ -35,7 +35,7 @@ public abstract class LivingEntityMixin {
 	private void wolfarmor$hurtExhaustion(ServerLevel level, DamageSource source, float amount,
 		CallbackInfoReturnable<Boolean> cir) {
 		if (cir.getReturnValueZ() && (Object) this instanceof Wolf wolf) {
-			WolfHunger.onHurt(wolf, source);
+			Hunger.onHurt(wolf, source);
 		}
 	}
 
@@ -45,7 +45,7 @@ public abstract class LivingEntityMixin {
 	 */
 	@Inject(method = "setLastHurtByMob", at = @At("HEAD"), cancellable = true)
 	private void wolfarmor$ignoreFriendlyWolf(LivingEntity hurtBy, CallbackInfo ci) {
-		if ((Object) this instanceof Wolf wolf && WolfTargeting.ignoresAttacker(wolf, hurtBy)) {
+		if ((Object) this instanceof Wolf wolf && Targeting.ignoresAttacker(wolf, hurtBy)) {
 			ci.cancel();
 		}
 	}
@@ -57,7 +57,7 @@ public abstract class LivingEntityMixin {
 	@Inject(method = "setLastHurtByMob", at = @At("TAIL"))
 	private void wolfarmor$retargetAttacker(LivingEntity hurtBy, CallbackInfo ci) {
 		if ((Object) this instanceof Wolf wolf) {
-			WolfTargeting.retarget(wolf, hurtBy);
+			Targeting.retarget(wolf, hurtBy);
 		}
 	}
 
@@ -65,7 +65,7 @@ public abstract class LivingEntityMixin {
 	@Inject(method = "onEquipItem", at = @At("HEAD"))
 	private void wolfarmor$equipAdvancement(EquipmentSlot slot, ItemStack oldStack, ItemStack stack, CallbackInfo ci) {
 		if ((Object) this instanceof Wolf wolf) {
-			WolfAdvancements.onEquip(wolf, slot, stack);
+			ModAdvancements.onEquip(wolf, slot, stack);
 		}
 	}
 
@@ -74,7 +74,7 @@ public abstract class LivingEntityMixin {
 	private void wolfarmor$shieldBlock(ServerLevel level, DamageSource source, float damage,
 		CallbackInfoReturnable<Float> cir) {
 		if ((Object) this instanceof Wolf wolf) {
-			float blocked = WolfShield.block(wolf, level, source, damage);
+			float blocked = Shield.block(wolf, level, source, damage);
 			if (blocked > 0.0F) {
 				cir.setReturnValue(blocked);
 			}
@@ -86,7 +86,7 @@ public abstract class LivingEntityMixin {
 	 */
 	@Inject(method = "checkTotemDeathProtection", at = @At("HEAD"), cancellable = true)
 	private void wolfarmor$charmTotem(DamageSource source, CallbackInfoReturnable<Boolean> cir) {
-		if ((Object) this instanceof Wolf wolf && WolfDisplay.useCharmTotem(wolf, source)) {
+		if ((Object) this instanceof Wolf wolf && DisplayItems.useCharmTotem(wolf, source)) {
 			cir.setReturnValue(true);
 		}
 	}
@@ -94,7 +94,7 @@ public abstract class LivingEntityMixin {
 	@Inject(method = "jumpFromGround", at = @At("TAIL"))
 	private void wolfarmor$jumpExhaustion(CallbackInfo ci) {
 		if ((Object) this instanceof Wolf wolf) {
-			WolfHunger.onJump(wolf);
+			Hunger.onJump(wolf);
 		}
 	}
 }

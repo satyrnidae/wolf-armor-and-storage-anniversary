@@ -2,22 +2,22 @@
 // level, the saturation, the absorption and the effects of a wolf. The stats under the name tag read it.
 package dev.satyrn.wolfarmor.client.multiplayer;
 
-import dev.satyrn.wolfarmor.network.WolfStatusPayload;
+import dev.satyrn.wolfarmor.network.StatusPayload;
 import java.util.HashMap;
 import java.util.Map;
 
 public final class ClientWolfStatus {
-	private static final Map<Integer, WolfStatusPayload> WOLVES = new HashMap<>();
+	private static final Map<Integer, StatusPayload> WOLVES = new HashMap<>();
 
 	private ClientWolfStatus() {
 	}
 
-	public static void set(WolfStatusPayload payload) {
+	public static void set(StatusPayload payload) {
 		WOLVES.put(payload.wolfId(), payload);
 	}
 
 	/** The last status of the wolf, or null if the server sent none. */
-	public static WolfStatusPayload get(int wolfId) {
+	public static StatusPayload get(int wolfId) {
 		return WOLVES.get(wolfId);
 	}
 

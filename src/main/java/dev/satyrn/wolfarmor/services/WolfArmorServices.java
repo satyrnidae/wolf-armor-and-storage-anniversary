@@ -4,7 +4,7 @@
 package dev.satyrn.wolfarmor.services;
 
 public final class WolfArmorServices {
-	private static volatile WolfArmorEnchantRules enchantRules = WolfArmorEnchantRules.VANILLA;
+	private static volatile EnchantRules enchantRules = EnchantRules.VANILLA;
 	private static volatile SmithingResultFix smithingFix = (result, access) -> result;
 	private static volatile OutgoingPacketRewriter packetRewriter = (packet, receiver) -> packet;
 	private static volatile OrbWolfAttraction orbAttraction = OrbWolfAttraction.NONE;
@@ -13,11 +13,11 @@ public final class WolfArmorServices {
 	private WolfArmorServices() {
 	}
 
-	public static WolfArmorEnchantRules enchantRules() {
+	public static EnchantRules enchantRules() {
 		return enchantRules;
 	}
 
-	public static void enchantRules(WolfArmorEnchantRules value) {
+	public static void enchantRules(EnchantRules value) {
 		enchantRules = value;
 	}
 

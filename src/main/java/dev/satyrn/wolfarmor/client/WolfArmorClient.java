@@ -1,23 +1,23 @@
 // Client entrypoint. Registers the chest, mouth item and back item layers of the wolf, and receives the chest flag.
 package dev.satyrn.wolfarmor.client;
 
-import dev.satyrn.wolfarmor.client.gui.screens.WolfGui;
+import dev.satyrn.wolfarmor.client.gui.screens.ScreenOpener;
 import dev.satyrn.wolfarmor.client.multiplayer.ClientChestStore;
 import dev.satyrn.wolfarmor.client.multiplayer.ClientMangudaiStore;
 import dev.satyrn.wolfarmor.client.multiplayer.ClientWolfDisplay;
 import dev.satyrn.wolfarmor.client.multiplayer.ClientWolfEffects;
 import dev.satyrn.wolfarmor.client.multiplayer.ClientWolfStatus;
-import dev.satyrn.wolfarmor.client.renderer.entity.layers.WolfBackItemLayer;
-import dev.satyrn.wolfarmor.client.renderer.entity.layers.WolfChestLayer;
-import dev.satyrn.wolfarmor.client.renderer.entity.layers.WolfMangudaiLayer;
-import dev.satyrn.wolfarmor.client.renderer.entity.layers.WolfMouthItemLayer;
+import dev.satyrn.wolfarmor.client.renderer.entity.layers.BackItemLayer;
+import dev.satyrn.wolfarmor.client.renderer.entity.layers.ChestLayer;
+import dev.satyrn.wolfarmor.client.renderer.entity.layers.MangudaiLayer;
+import dev.satyrn.wolfarmor.client.renderer.entity.layers.MouthItemLayer;
 import dev.satyrn.wolfarmor.client.renderer.entity.state.TotemSwing;
+import dev.satyrn.wolfarmor.network.ChestPayload;
+import dev.satyrn.wolfarmor.network.DisplayPayload;
+import dev.satyrn.wolfarmor.network.EffectsPayload;
 import dev.satyrn.wolfarmor.network.MangudaiPayload;
 import dev.satyrn.wolfarmor.network.OpenWolfGuiPayload;
-import dev.satyrn.wolfarmor.network.WolfChestPayload;
-import dev.satyrn.wolfarmor.network.WolfDisplayPayload;
-import dev.satyrn.wolfarmor.network.WolfEffectsPayload;
-import dev.satyrn.wolfarmor.network.WolfStatusPayload;
+import dev.satyrn.wolfarmor.network.StatusPayload;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -30,25 +30,25 @@ public final class WolfArmorClient implements ClientModInitializer {
 	public void onInitializeClient() {
 		LivingEntityRenderLayerRegistrationCallback.EVENT.register((entityType, renderer, helper, context) -> {
 			if (renderer instanceof WolfRenderer wolfRenderer) {
-				helper.register(new WolfChestLayer(wolfRenderer));
-				helper.register(new WolfMouthItemLayer(wolfRenderer));
-				helper.register(new WolfBackItemLayer(wolfRenderer));
-				helper.register(new WolfMangudaiLayer(wolfRenderer));
+				helper.register(new ChestLayer(wolfRenderer));
+				helper.register(new MouthItemLayer(wolfRenderer));
+				helper.register(new BackItemLayer(wolfRenderer));
+				helper.register(new MangudaiLayer(wolfRenderer));
 			}
 		});
-		ClientPlayNetworking.registerGlobalReceiver(WolfChestPayload.TYPE,
+		ClientPlayNetworking.registerGlobalReceiver(ChestPayload.TYPE,
 			(payload, context) -> ClientChestStore.set(payload.wolfId(), payload.chest(), payload.kind()));
 		ClientPlayNetworking.registerGlobalReceiver(OpenWolfGuiPayload.TYPE,
-			(payload, context) -> WolfGui.expect(payload.containerId(), payload.wolfId(), payload.foodLevel(),
+			(payload, context) -> ScreenOpener.expect(payload.containerId(), payload.wolfId(), payload.foodLevel(),
 				payload.absorption(), payload.kind()));
-		ClientPlayNetworking.registerGlobalReceiver(WolfDisplayPayload.TYPE,
+		ClientPlayNetworking.registerGlobalReceiver(DisplayPayload.TYPE,
 			(payload, context) -> ClientWolfDisplay.set(payload.wolfId(), payload.display()));
 		ClientPlayNetworking.registerGlobalReceiver(MangudaiPayload.TYPE,
 			(payload, context) -> ClientMangudaiStore.set(payload));
-		ClientPlayNetworking.registerGlobalReceiver(WolfEffectsPayload.TYPE,
+		ClientPlayNetworking.registerGlobalReceiver(EffectsPayload.TYPE,
 			(payload, context) -> ClientWolfEffects.set(payload.wolfId(), payload.effects(),
 				context.client().level == null ? 0L : context.client().level.getGameTime()));
-		ClientPlayNetworking.registerGlobalReceiver(WolfStatusPayload.TYPE,
+		ClientPlayNetworking.registerGlobalReceiver(StatusPayload.TYPE,
 			(payload, context) -> ClientWolfStatus.set(payload));
 		ClientEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
 			ClientWolfStatus.remove(entity.getId());
@@ -57,7 +57,7 @@ public final class WolfArmorClient implements ClientModInitializer {
 			ClientChestStore.remove(entity.getId());
 			ClientWolfDisplay.remove(entity.getId());
 		});
-		WolfCreativeTabs.register();
+		CreativeTabs.register();
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			ClientChestStore.clear();
 			ClientWolfEffects.clear();
@@ -65,7 +65,7 @@ public final class WolfArmorClient implements ClientModInitializer {
 			ClientMangudaiStore.clear();
 			ClientWolfStatus.clear();
 			TotemSwing.clear();
-			WolfGui.clear();
+			ScreenOpener.clear();
 		});
 	}
 }

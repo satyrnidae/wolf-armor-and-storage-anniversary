@@ -3,10 +3,10 @@
 // changes.
 package dev.satyrn.wolfarmor.network;
 
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.mangudai.Mangudai;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.mangudai.MangudaiState;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfData;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfHooks;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.enchantment.mangudai.Mangudai;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.enchantment.mangudai.MangudaiState;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.level.ServerPlayer;

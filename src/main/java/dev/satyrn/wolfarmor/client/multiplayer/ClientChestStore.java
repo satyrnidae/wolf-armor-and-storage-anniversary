@@ -2,12 +2,12 @@
 // reads them here.
 package dev.satyrn.wolfarmor.client.multiplayer;
 
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfChestKind;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.gear.chest.ChestKind;
 import java.util.HashMap;
 import java.util.Map;
 
 public final class ClientChestStore {
-	private static final Map<Integer, WolfChestKind> CHEST_WOLVES = new HashMap<>();
+	private static final Map<Integer, ChestKind> CHEST_WOLVES = new HashMap<>();
 
 	private ClientChestStore() {
 	}
@@ -18,12 +18,12 @@ public final class ClientChestStore {
 
 	/** True if the wolf has an ender chest. */
 	public static boolean isEnder(int wolfId) {
-		return CHEST_WOLVES.get(wolfId) == WolfChestKind.ENDER;
+		return CHEST_WOLVES.get(wolfId) == ChestKind.ENDER;
 	}
 
 	public static void set(int wolfId, boolean chest, int kind) {
 		if (chest) {
-			CHEST_WOLVES.put(wolfId, WolfChestKind.fromCode(kind));
+			CHEST_WOLVES.put(wolfId, ChestKind.fromCode(kind));
 		} else {
 			CHEST_WOLVES.remove(wolfId);
 		}
