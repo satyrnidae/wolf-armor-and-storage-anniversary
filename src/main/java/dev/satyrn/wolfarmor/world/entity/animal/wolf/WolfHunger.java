@@ -4,6 +4,9 @@ package dev.satyrn.wolfarmor.world.entity.animal.wolf;
 
 import dev.satyrn.wolfarmor.config.WolfConfig;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.storage.ValueInput;
@@ -79,6 +82,34 @@ public final class WolfHunger {
 
 	public void addExhaustion(float amount) {
 		this.exhaustion = Math.min(this.exhaustion + amount, 40.0F);
+	}
+
+	/** Adds exhaustion to a tamed wolf if the hunger option is on. A wild wolf does not tire. */
+	public static void exhaust(Wolf wolf, float amount) {
+		if (WolfConfig.hunger && wolf.isTame()) {
+			WolfStorage.of(wolf).hunger.addExhaustion(amount);
+		}
+	}
+
+	/** The exhaustion of a jump. A sprinting wolf pays more. */
+	public static void onJump(Wolf wolf) {
+		exhaust(wolf, wolf.isSprinting() ? 0.2F : 0.05F);
+	}
+
+	/** The exhaustion of damage. The damage source sets the amount, as it does for a player. */
+	public static void onHurt(Wolf wolf, DamageSource source) {
+		exhaust(wolf, source.getFoodExhaustion());
+	}
+
+	/** The exhaustion of a hit that landed. A mob attack never wears the weapon in vanilla, so the wolf wears it here. */
+	public static void onAttack(Wolf wolf, Entity target) {
+		if (!wolf.isTame()) {
+			return;
+		}
+		exhaust(wolf, 0.1F);
+		if (target instanceof LivingEntity living) {
+			wolf.getMainHandItem().postHurtEnemy(living, wolf);
+		}
 	}
 
 	/** Runs once per tick on a server for a tamed wolf. */

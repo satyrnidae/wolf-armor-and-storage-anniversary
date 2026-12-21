@@ -20,6 +20,7 @@ import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfAutoEat;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfData;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfMouthFood;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfHowl;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfHunger;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfHungerTick;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfInventoryIO;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfStorage;
@@ -55,6 +56,11 @@ public abstract class WolfMixin implements WolfStorage {
 			this.wolfarmor$data = new WolfData((Wolf) (Object) this);
 		}
 		return this.wolfarmor$data;
+	}
+
+	@Override
+	public void wolfarmor$exhaust(float amount) {
+		WolfHunger.exhaust((Wolf) (Object) this, amount);
 	}
 
 	/** The food of a meal from the ground is not part of the save. It goes back after the save. */

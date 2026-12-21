@@ -2,17 +2,16 @@
 package dev.satyrn.wolfarmor.mixin;
 
 import dev.satyrn.wolfarmor.advancements.WolfAdvancements;
-import dev.satyrn.wolfarmor.config.WolfConfig;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfDisplay;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfHunger;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfShield;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfStorage;
-import net.minecraft.tags.DamageTypeTags;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfTargeting;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import org.spongepowered.asm.mixin.Mixin;
@@ -35,8 +34,8 @@ public abstract class LivingEntityMixin {
 	@Inject(method = "hurtServer", at = @At("RETURN"))
 	private void wolfarmor$hurtExhaustion(ServerLevel level, DamageSource source, float amount,
 		CallbackInfoReturnable<Boolean> cir) {
-		if (cir.getReturnValueZ() && WolfConfig.hunger && (Object) this instanceof Wolf wolf && wolf.isTame()) {
-			WolfStorage.of(wolf).hunger.addExhaustion(source.getFoodExhaustion());
+		if (cir.getReturnValueZ() && (Object) this instanceof Wolf wolf) {
+			WolfHunger.onHurt(wolf, source);
 		}
 	}
 
@@ -46,8 +45,7 @@ public abstract class LivingEntityMixin {
 	 */
 	@Inject(method = "setLastHurtByMob", at = @At("HEAD"), cancellable = true)
 	private void wolfarmor$ignoreFriendlyWolf(LivingEntity hurtBy, CallbackInfo ci) {
-		if ((Object) this instanceof Wolf wolf && hurtBy instanceof Wolf other && wolf != other && wolf.isTame()
-			&& wolf.getOwner() != null && wolf.getOwner() == other.getOwner()) {
+		if ((Object) this instanceof Wolf wolf && WolfTargeting.ignoresAttacker(wolf, hurtBy)) {
 			ci.cancel();
 		}
 	}
@@ -58,12 +56,8 @@ public abstract class LivingEntityMixin {
 	 */
 	@Inject(method = "setLastHurtByMob", at = @At("TAIL"))
 	private void wolfarmor$retargetAttacker(LivingEntity hurtBy, CallbackInfo ci) {
-		if ((Object) this instanceof Wolf wolf && hurtBy != null && hurtBy.isAlive() && !wolf.level().isClientSide()
-			&& wolf.isTame() && !wolf.isOrderedToSit() && wolf.getOwner() != null && hurtBy != wolf
-			&& hurtBy != wolf.getOwner() && wolf.getTarget() != hurtBy && wolf.wantsToAttack(hurtBy, wolf.getOwner())
-				&& wolf.level() instanceof ServerLevel level
-				&& TargetingConditions.forCombat().ignoreLineOfSight().test(level, wolf, hurtBy)) {
-			wolf.setTarget(hurtBy);
+		if ((Object) this instanceof Wolf wolf) {
+			WolfTargeting.retarget(wolf, hurtBy);
 		}
 	}
 
@@ -92,16 +86,15 @@ public abstract class LivingEntityMixin {
 	 */
 	@Inject(method = "checkTotemDeathProtection", at = @At("HEAD"), cancellable = true)
 	private void wolfarmor$charmTotem(DamageSource source, CallbackInfoReturnable<Boolean> cir) {
-		if ((Object) this instanceof Wolf wolf && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)
-			&& WolfDisplay.useCharmTotem(wolf)) {
+		if ((Object) this instanceof Wolf wolf && WolfDisplay.useCharmTotem(wolf, source)) {
 			cir.setReturnValue(true);
 		}
 	}
 
 	@Inject(method = "jumpFromGround", at = @At("TAIL"))
 	private void wolfarmor$jumpExhaustion(CallbackInfo ci) {
-		if (WolfConfig.hunger && (Object) this instanceof Wolf wolf && wolf.isTame()) {
-			WolfStorage.of(wolf).hunger.addExhaustion(wolf.isSprinting() ? 0.2F : 0.05F);
+		if ((Object) this instanceof Wolf wolf) {
+			WolfHunger.onJump(wolf);
 		}
 	}
 }
