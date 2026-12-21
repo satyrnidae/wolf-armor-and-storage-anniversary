@@ -5,7 +5,6 @@
 package dev.satyrn.wolfarmor.world.item.enchantment;
 
 import dev.satyrn.wolfarmor.tags.WolfArmorEnchantmentTags;
-import dev.satyrn.wolfarmor.advancements.WolfAdvancements;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.IdentityHashMap;
@@ -13,11 +12,13 @@ import java.util.List;
 import java.util.Set;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -28,9 +29,10 @@ public final class WolfEnchantments {
 	private WolfEnchantments() {
 	}
 
-	/** True if the stack is wolf armor of this mod. Vanilla horse armor is not. */
+	/** True if the stack is wolf armor of this mod. Its custom data has the wolfarmor_item key. */
 	public static boolean isWolfArmor(ItemStack stack) {
-		return WolfAdvancements.isModArmor(stack);
+		CustomData custom = stack.get(DataComponents.CUSTOM_DATA);
+		return custom != null && custom.copyTag().contains("wolfarmor_item");
 	}
 
 	/** Replaces the allow list. */
@@ -44,23 +46,6 @@ public final class WolfEnchantments {
 	public static void reload(HolderLookup.Provider registries) {
 		reload(registries.lookupOrThrow(Registries.ENCHANTMENT).get(WolfArmorEnchantmentTags.WOLF_ARMOR).map(set -> set.stream().map(Holder::value).toList())
 			.orElse(List.of()));
-	}
-
-	/** The stack of the forEachModifier call that runs on this thread. The attribute lambda has no stack of its own. */
-	private static final ThreadLocal<ItemStack> MODIFIER_STACK = new ThreadLocal<>();
-
-	/** Marks the stack that forEachModifier visits. Pass null to clear it. */
-	public static void setModifierStack(ItemStack stack) {
-		if (stack == null) {
-			MODIFIER_STACK.remove();
-		} else {
-			MODIFIER_STACK.set(stack);
-		}
-	}
-
-	/** The stack that forEachModifier visits, or null. */
-	public static ItemStack modifierStack() {
-		return MODIFIER_STACK.get();
 	}
 
 	/**

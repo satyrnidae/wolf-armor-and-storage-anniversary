@@ -8,7 +8,8 @@ import java.util.Optional;
 import java.util.function.IntFunction;
 
 import dev.satyrn.wolfarmor.config.WolfConfig;
-import dev.satyrn.wolfarmor.mixin.EntityAccessor;
+import dev.satyrn.wolfarmor.services.EntityNameAccess;
+import dev.satyrn.wolfarmor.services.WolfArmorServices;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfHooks;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -57,16 +58,17 @@ public final class NameRewrite {
 		if (name.isEmpty()) {
 			return packet;
 		}
-		int nameId = EntityAccessor.wolfarmor$customName().id();
-		int visibleId = EntityAccessor.wolfarmor$customNameVisible().id();
+		EntityNameAccess names = WolfArmorServices.entityNames();
+		int nameId = names.customName().id();
+		int visibleId = names.customNameVisible().id();
 		List<DataValue<?>> items = new ArrayList<>(packet.packedItems().size() + 2);
 		for (DataValue<?> item : packet.packedItems()) {
 			if (item.id() != nameId && item.id() != visibleId) {
 				items.add(item);
 			}
 		}
-		items.add(DataValue.create(EntityAccessor.wolfarmor$customName(), name));
-		items.add(DataValue.create(EntityAccessor.wolfarmor$customNameVisible(), wolf.isCustomNameVisible()));
+		items.add(DataValue.create(names.customName(), name));
+		items.add(DataValue.create(names.customNameVisible(), wolf.isCustomNameVisible()));
 		return new ClientboundSetEntityDataPacket(packet.id(), items);
 	}
 
@@ -137,8 +139,9 @@ public final class NameRewrite {
 	/** Builds a packet with the real name data. The send path rewrites it for a client without the mod. */
 	public static ClientboundSetEntityDataPacket nameData(Entity entity) {
 		List<DataValue<?>> items = new ArrayList<>();
-		items.add(DataValue.create(EntityAccessor.wolfarmor$customName(), Optional.ofNullable(entity.getCustomName())));
-		items.add(DataValue.create(EntityAccessor.wolfarmor$customNameVisible(), entity.isCustomNameVisible()));
+		EntityNameAccess names = WolfArmorServices.entityNames();
+		items.add(DataValue.create(names.customName(), Optional.ofNullable(entity.getCustomName())));
+		items.add(DataValue.create(names.customNameVisible(), entity.isCustomNameVisible()));
 		return new ClientboundSetEntityDataPacket(entity.getId(), items);
 	}
 }

@@ -11,6 +11,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.NeutralMob;
+import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.Creeper;
@@ -142,6 +143,23 @@ public final class WolfTargeting {
 		}
 		return other instanceof Player player && owner instanceof Player ownerPlayer && player != ownerPlayer
 			&& !ownerPlayer.canHarmPlayer(player);
+	}
+
+	/** True if a hit from a wolf of the same owner is not an attack on this wolf. */
+	public static boolean ignoresAttacker(Wolf wolf, LivingEntity hurtBy) {
+		return hurtBy instanceof Wolf other && wolf != other && wolf.isTame() && wolf.getOwner() != null
+			&& wolf.getOwner() == other.getOwner();
+	}
+
+	/** Turns a tamed wolf in a fight to the last entity that hurt it, if the wolf may take that entity. */
+	public static void retarget(Wolf wolf, LivingEntity hurtBy) {
+		if (hurtBy != null && hurtBy.isAlive() && !wolf.level().isClientSide() && wolf.isTame()
+			&& !wolf.isOrderedToSit() && wolf.getOwner() != null && hurtBy != wolf && hurtBy != wolf.getOwner()
+			&& wolf.getTarget() != hurtBy && wolf.wantsToAttack(hurtBy, wolf.getOwner())
+			&& wolf.level() instanceof ServerLevel level
+			&& TargetingConditions.forCombat().ignoreLineOfSight().test(level, wolf, hurtBy)) {
+			wolf.setTarget(hurtBy);
+		}
 	}
 
 	/** The rank of a mob for the wolf. A lower number comes first. */

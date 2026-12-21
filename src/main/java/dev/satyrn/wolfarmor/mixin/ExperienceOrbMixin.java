@@ -1,7 +1,9 @@
-// An experience orb flies to a tamed wolf that needs experience, and the wolf takes it. The decisions are in WolfXp.
+// An experience orb flies to a tamed wolf that needs experience, and the wolf takes it. The decisions are in WolfXp, which
+// WolfArmorServices hands over.
 package dev.satyrn.wolfarmor.mixin;
 
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfXp;
+import dev.satyrn.wolfarmor.services.OrbWolfAttraction;
+import dev.satyrn.wolfarmor.services.WolfArmorServices;
 import java.lang.ref.WeakReference;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.animal.wolf.Wolf;
@@ -29,11 +31,11 @@ public abstract class ExperienceOrbMixin {
 		if (orb.level().isClientSide()) {
 			return;
 		}
-		Wolf wolf = WolfXp.target(orb, wolfarmor$wolf == null ? null : wolfarmor$wolf.get());
+		Wolf wolf = WolfArmorServices.orbAttraction().target(orb, wolfarmor$wolf == null ? null : wolfarmor$wolf.get());
 		wolfarmor$wolf = wolf == null ? null : new WeakReference<>(wolf);
 		if (wolf != null) {
 			followingPlayer = null;
-			WolfXp.pull(orb, wolf);
+			WolfArmorServices.orbAttraction().pull(orb, wolf);
 			// The client orb follows the local player only, so the server sends each change of motion.
 			((EntityAccessor) orb).wolfarmor$setNeedsSync(true);
 			ci.cancel();
@@ -44,10 +46,11 @@ public abstract class ExperienceOrbMixin {
 	private void wolfarmor$wolfTouch(CallbackInfo ci) {
 		ExperienceOrb orb = (ExperienceOrb) (Object) this;
 		Wolf wolf = wolfarmor$wolf == null ? null : wolfarmor$wolf.get();
-		if (wolf == null || orb.level().isClientSide() || orb.isRemoved() || !WolfXp.touches(orb, wolf)) {
+		OrbWolfAttraction attraction = WolfArmorServices.orbAttraction();
+		if (wolf == null || orb.level().isClientSide() || orb.isRemoved() || !attraction.touches(orb, wolf)) {
 			return;
 		}
-		if (!WolfXp.collect(wolf, orb)) {
+		if (!attraction.collect(wolf, orb)) {
 			// The wolf does not want this orb now. The orb searches again on its next search tick.
 			wolfarmor$wolf = null;
 			return;
