@@ -11,6 +11,8 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.animal.wolf.Wolf;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.DeathProtection;
 import net.minecraft.world.level.Level;
@@ -135,6 +137,11 @@ public record WolfDisplay(ItemStack slung, ItemStack side1, ItemStack side2, Ite
 	 * Uses the totem that the wolf shows as the charm. It acts as a vanilla totem. It takes 1 item, sets the health to 1,
 	 * and applies the effects of the item. Returns false if the charm has no death protection.
 	 */
+	public static boolean useCharmTotem(Wolf wolf, DamageSource source) {
+		return !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && useCharmTotem(wolf);
+	}
+
+	/** Same as the overload with a damage source, for damage that the totem always counters. */
 	public static boolean useCharmTotem(Wolf wolf) {
 		ItemStack stack = charmSource(wolf);
 		DeathProtection protection = stack.get(DataComponents.DEATH_PROTECTION);

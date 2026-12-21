@@ -9,6 +9,9 @@ public interface WolfStorage {
 	/** The mod state of the wolf. The code creates it on first use. */
 	WolfData wolfarmor$data();
 
+	/** Adds exhaustion to the hunger of the wolf. Nothing happens for a wild wolf or without the hunger option. */
+	void wolfarmor$exhaust(float amount);
+
 	static WolfData of(Wolf wolf) {
 		return ((WolfStorage) wolf).wolfarmor$data();
 	}
