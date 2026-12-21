@@ -3,14 +3,13 @@
 package dev.satyrn.wolfarmor.advancements;
 
 import net.minecraft.advancements.AdvancementHolder;
-import net.minecraft.core.component.DataComponents;
+import dev.satyrn.wolfarmor.world.item.enchantment.WolfEnchantments;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.CustomData;
 
 public final class WolfAdvancements {
 	private WolfAdvancements() {
@@ -18,7 +17,7 @@ public final class WolfAdvancements {
 
 	/** Call after an item went into a slot of the wolf. Awards armor_up for a mod item in the body armor slot. */
 	public static void onEquip(Wolf wolf, EquipmentSlot slot, ItemStack stack) {
-		if (slot == EquipmentSlot.BODY && isModArmor(stack)) {
+		if (slot == EquipmentSlot.BODY && WolfEnchantments.isWolfArmor(stack)) {
 			award(wolf, "armor_up", "wolf_equipped");
 		}
 	}
@@ -26,12 +25,6 @@ public final class WolfAdvancements {
 	/** Call after the chest attaches to the wolf. Awards wolf_pack. */
 	public static void onChest(Wolf wolf) {
 		award(wolf, "wolf_pack", "wolf_backpack");
-	}
-
-	/** True if the stack is an item of this mod. Its custom data has the wolfarmor_item key. */
-	public static boolean isModArmor(ItemStack stack) {
-		CustomData custom = stack.get(DataComponents.CUSTOM_DATA);
-		return custom != null && custom.copyTag().contains("wolfarmor_item");
 	}
 
 	private static void award(Wolf wolf, String advancement, String criterion) {

@@ -5,6 +5,8 @@ package dev.satyrn.wolfarmor.world.entity.animal.wolf;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityReference;
@@ -15,6 +17,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantedItemInUse;
 import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.level.entity.EntityTypeTest;
+import net.minecraft.world.phys.Vec3;
 
 public final class WolfXp {
 	private WolfXp() {
@@ -84,7 +88,7 @@ public final class WolfXp {
 	}
 
 	private static final int GATE_PERIOD = 20;
-	private static final java.util.Map<ServerLevel, long[]> GATE = new java.util.WeakHashMap<>();
+	private static final Map<ServerLevel, long[]> GATE = new WeakHashMap<>();
 
 	/** True if the answer of the level gate is too old. */
 	public static boolean gateStale(long now, long last) {
@@ -99,7 +103,7 @@ public final class WolfXp {
 		long now = level.getGameTime();
 		long[] gate = GATE.get(level);
 		if (gate == null || gateStale(now, gate[0])) {
-			boolean any = !level.getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(Wolf.class),
+			boolean any = !level.getEntities(EntityTypeTest.forClass(Wolf.class),
 					WolfXp::wants).isEmpty();
 			gate = new long[] {now, any ? 1 : 0};
 			GATE.put(level, gate);
@@ -152,7 +156,7 @@ public final class WolfXp {
 
 	/** Adds the vanilla pull toward the middle of the wolf box to the motion of the orb. */
 	public static void pull(ExperienceOrb orb, Wolf wolf) {
-		net.minecraft.world.phys.Vec3 delta = wolf.getBoundingBox().getCenter().subtract(orb.position());
+		Vec3 delta = wolf.getBoundingBox().getCenter().subtract(orb.position());
 		double power = pullPower(delta.length());
 		orb.setDeltaMovement(orb.getDeltaMovement().add(delta.normalize().scale(power)));
 	}
