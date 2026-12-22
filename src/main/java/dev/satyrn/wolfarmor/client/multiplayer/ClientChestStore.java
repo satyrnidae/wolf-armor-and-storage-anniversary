@@ -1,13 +1,17 @@
-// Which wolves have a chest, and of which kind, by entity id. The server sends them in a payload and the render code
+// Which wolves have a chest, and of which variant, by entity id. The server sends them in a payload and the render code
 // reads them here.
 package dev.satyrn.wolfarmor.client.multiplayer;
 
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.gear.chest.ChestKind;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.gear.chest.ChestVariant;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.gear.chest.CopperWeatheringStage;
 import java.util.HashMap;
 import java.util.Map;
 
 public final class ClientChestStore {
-	private static final Map<Integer, ChestKind> CHEST_WOLVES = new HashMap<>();
+	private record Chest(ChestVariant chestVariant, CopperWeatheringStage weathering) {
+	}
+
+	private static final Map<Integer, Chest> CHEST_WOLVES = new HashMap<>();
 
 	private ClientChestStore() {
 	}
@@ -16,14 +20,21 @@ public final class ClientChestStore {
 		return CHEST_WOLVES.containsKey(wolfId);
 	}
 
-	/** True if the wolf has an ender chest. */
-	public static boolean isEnder(int wolfId) {
-		return CHEST_WOLVES.get(wolfId) == ChestKind.ENDER;
+	/** The variant of the chest of the wolf. A wolf without a chest gives a plain chest. */
+	public static ChestVariant chestVariant(int wolfId) {
+		Chest chest = CHEST_WOLVES.get(wolfId);
+		return chest == null ? ChestVariant.PLAIN : chest.chestVariant;
 	}
 
-	public static void set(int wolfId, boolean chest, int kind) {
+	/** The copper weathering stage of the chest of the wolf. */
+	public static CopperWeatheringStage weathering(int wolfId) {
+		Chest chest = CHEST_WOLVES.get(wolfId);
+		return chest == null ? CopperWeatheringStage.UNAFFECTED : chest.weathering;
+	}
+
+	public static void set(int wolfId, boolean chest, int chestVariant, CopperWeatheringStage weathering) {
 		if (chest) {
-			CHEST_WOLVES.put(wolfId, ChestKind.fromCode(kind));
+			CHEST_WOLVES.put(wolfId, new Chest(ChestVariant.fromCode(chestVariant), weathering));
 		} else {
 			CHEST_WOLVES.remove(wolfId);
 		}

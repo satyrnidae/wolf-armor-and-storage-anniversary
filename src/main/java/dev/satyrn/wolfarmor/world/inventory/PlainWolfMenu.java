@@ -8,7 +8,7 @@ package dev.satyrn.wolfarmor.world.inventory;
 import dev.satyrn.wolfarmor.tags.WolfArmorItemTags;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfHooks;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.behavior.PlayerActions;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.gear.chest.ChestKind;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.gear.chest.ChestVariant;
 import dev.satyrn.wolfarmor.world.inventory.PlainLayout.Cell;
 import dev.satyrn.wolfarmor.world.item.enchantment.ArmorEnchantments;
 import java.util.function.Predicate;
@@ -111,7 +111,7 @@ public class PlainWolfMenu extends ChestMenu {
 						if (!stack.isEmpty() && this.mayPlace(stack)
 							&& PlainWolfMenu.this.viewer instanceof ServerPlayer player) {
 							PlayerActions.attachChestFromMenu(player, wolf, stack);
-							PlainWolfMenu.this.reopen = ChestKind.of(WolfHooks.of(wolf)) == ChestKind.ENDER;
+							PlainWolfMenu.this.reopen = ChestVariant.of(WolfHooks.of(wolf)) == ChestVariant.ENDER;
 						}
 					}
 				};

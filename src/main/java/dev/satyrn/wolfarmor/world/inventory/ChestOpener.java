@@ -9,7 +9,7 @@ import dev.satyrn.wolfarmor.network.OpenWolfGuiPayload;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfHooks;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.behavior.Targeting;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.gear.GearContainer;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.gear.chest.ChestKind;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.gear.chest.ChestVariant;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.hunger.Hunger;
 import java.util.List;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -28,20 +28,20 @@ public final class ChestOpener {
 	}
 
 	public static void open(ServerPlayer player, Wolf wolf) {
-		ChestKind kind = ChestKind.of(WolfHooks.of(wolf));
+		ChestVariant chestVariant = ChestVariant.of(WolfHooks.of(wolf));
 		boolean custom = ClientSupport.hasMod(player);
 		player.openMenu(new SimpleMenuProvider((containerId, playerInventory, ignored) -> {
 			if (!custom) {
-				return kind == ChestKind.ENDER ? new PlainEnderMenu(containerId, playerInventory, wolf)
+				return chestVariant == ChestVariant.ENDER ? new PlainEnderMenu(containerId, playerInventory, wolf)
 					: new PlainWolfMenu(containerId, playerInventory, wolf);
 			}
 			// The payload goes first on the same connection. The client uses it to replace the plain chest screen.
 			ServerPlayNetworking.send(player, new OpenWolfGuiPayload(containerId, wolf.getId(),
 				WolfConfig.hunger && wolf.isTame() ? WolfHooks.of(wolf).hunger.level() : -1,
-				Mth.ceil(wolf.getAbsorptionAmount()), kind.code()));
+				Mth.ceil(wolf.getAbsorptionAmount()), chestVariant.code()));
 			Runnable effects = () -> ServerPlayNetworking.send(player,
 				new EffectsPayload(wolf.getId(), List.copyOf(wolf.getActiveEffects())));
-			if (kind == ChestKind.ENDER) {
+			if (chestVariant == ChestVariant.ENDER) {
 				WolfEnderMenu menu = new WolfEnderMenu(MenuType.GENERIC_9x6, containerId, playerInventory,
 					EnderView.of(wolf, player), new GearContainer(wolf), stats(wolf));
 				menu.setEffectSync(effects);
