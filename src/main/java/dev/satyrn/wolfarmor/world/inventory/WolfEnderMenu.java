@@ -5,7 +5,6 @@
 package dev.satyrn.wolfarmor.world.inventory;
 
 import dev.satyrn.wolfarmor.tags.WolfArmorItemTags;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.behavior.PlayerActions;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
@@ -84,9 +83,15 @@ public class WolfEnderMenu extends AbstractContainerMenu implements StatsMenu {
 				return GearRules.fitsOffhand(stack);
 			}
 
+			/** The slot takes 1 item. The overload with a stack gives the limit of ammo. */
 			@Override
 			public int getMaxStackSize() {
 				return 1;
+			}
+
+			@Override
+			public int getMaxStackSize(ItemStack stack) {
+				return GearRules.offhandLimit(stack);
 			}
 		});
 	}

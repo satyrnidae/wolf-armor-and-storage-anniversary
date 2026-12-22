@@ -111,8 +111,8 @@ public final class Mangudai {
 	}
 
 	/** True if the weapon has what it needs to fire. A trident needs nothing. */
-	private static boolean hasAmmo(WolfData data, MangudaiKind kind, ItemStack weapon) {
-		return kind == MangudaiKind.TRIDENT || kind == MangudaiKind.SPEAR || MangudaiAmmo.find(data, weapon) >= 0;
+	private static boolean hasAmmo(Wolf wolf, WolfData data, MangudaiKind kind, ItemStack weapon) {
+		return kind == MangudaiKind.TRIDENT || kind == MangudaiKind.SPEAR || MangudaiAmmo.find(wolf, data, weapon) != null;
 	}
 
 	/** The rules of presence that need no search. */
@@ -156,7 +156,7 @@ public final class Mangudai {
 				state.dirty = false;
 				state.checkTimer = CHECK_TICKS;
 				ItemStack weapon = current(wolf, data, level);
-				if (weapon.isEmpty() || !hasAmmo(data, state.kind, weapon)) {
+				if (weapon.isEmpty() || !hasAmmo(wolf, data, state.kind, weapon)) {
 					dismiss(wolf, level, data);
 					return;
 				}
@@ -168,7 +168,7 @@ public final class Mangudai {
 			state.dirty = false;
 			state.checkTimer = CHECK_TICKS;
 			Source source = find(wolf, data, level);
-			if (source == null || !hasAmmo(data, source.kind(), source.stack())) {
+			if (source == null || !hasAmmo(wolf, data, source.kind(), source.stack())) {
 				return;
 			}
 			state.reset();
@@ -444,11 +444,11 @@ public final class Mangudai {
 
 	private static boolean shootBow(Wolf wolf, ServerLevel level, WolfData data, ItemStack weapon, LivingEntity target,
 		Vec3 origin, double distance) {
-		int slot = MangudaiAmmo.find(data, weapon);
-		if (slot < 0) {
+		MangudaiAmmo.Location where = MangudaiAmmo.find(wolf, data, weapon);
+		if (where == null) {
 			return false;
 		}
-		List<ItemStack> drawn = MangudaiAmmo.draw(level, wolf, weapon, data, slot);
+		List<ItemStack> drawn = MangudaiAmmo.draw(level, wolf, weapon, data, where);
 		if (drawn.isEmpty()) {
 			return false;
 		}
@@ -468,11 +468,11 @@ public final class Mangudai {
 
 	private static boolean shootCrossbow(Wolf wolf, ServerLevel level, WolfData data, ItemStack weapon,
 		LivingEntity target, Vec3 origin) {
-		int slot = MangudaiAmmo.find(data, weapon);
-		if (slot < 0) {
+		MangudaiAmmo.Location where = MangudaiAmmo.find(wolf, data, weapon);
+		if (where == null) {
 			return false;
 		}
-		List<ItemStack> drawn = MangudaiAmmo.draw(level, wolf, weapon, data, slot);
+		List<ItemStack> drawn = MangudaiAmmo.draw(level, wolf, weapon, data, where);
 		if (drawn.isEmpty()) {
 			return false;
 		}

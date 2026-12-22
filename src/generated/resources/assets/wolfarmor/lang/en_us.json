@@ -16,6 +16,7 @@
   "tag.item.wolfarmor.equipment.on_back.polearm": "Polearms on Back",
   "tag.item.wolfarmor.equipment.on_back.shield": "Shields on Back",
   "tag.item.wolfarmor.equipment.on_back.slung": "Slung on Back",
+  "tag.item.wolfarmor.offhand_projectiles": "Wolf Off Hand Ammo",
   "wolfarmor.config.common": "Common options",
   "wolfarmor.config.failed": "Save failed",
   "wolfarmor.config.option.auto_eat": "Auto Eat",

@@ -36,6 +36,7 @@ public final class USEnglishLanguageProvider extends JsonProvider {
 				"wolfarmor.config.option.copper_chests", "Copper Chests",
 				"wolfarmor.config.option.golem_pickup", "Golem Pickup",
 				"tag.item.wolfarmor.enchantable.mangudai", "Mangudai Enchantable",
+				"tag.item.wolfarmor.offhand_projectiles", "Wolf Off Hand Ammo",
 				"tag.item.wolfarmor.equipment.armor", "Wolf Armor",
 				"tag.item.wolfarmor.equipment.charms", "Wolf Charms",
 				"tag.item.wolfarmor.equipment.chest", "Wolf Chests",
