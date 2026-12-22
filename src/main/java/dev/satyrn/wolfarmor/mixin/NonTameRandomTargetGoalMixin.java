@@ -1,7 +1,7 @@
 // A wild wolf hunts its prey only if it is hungry. The vanilla goal picks sheep, rabbits, foxes and baby turtles.
 package dev.satyrn.wolfarmor.mixin;
 
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfHunger;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.hunger.Hunger;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.goal.target.NonTameRandomTargetGoal;
 import net.minecraft.world.entity.animal.wolf.Wolf;
@@ -20,7 +20,7 @@ public abstract class NonTameRandomTargetGoalMixin {
 
 	@Inject(method = "canUse", at = @At("HEAD"), cancellable = true)
 	private void wolfarmor$onlyHungry(CallbackInfoReturnable<Boolean> cir) {
-		if (this.tamableMob instanceof Wolf wolf && !WolfHunger.wantsPrey(wolf)) {
+		if (this.tamableMob instanceof Wolf wolf && !Hunger.wantsPrey(wolf)) {
 			cir.setReturnValue(false);
 		}
 	}

@@ -1,5 +1,5 @@
-// An experience orb flies to a tamed wolf that needs experience, and the wolf takes it. The decisions are in WolfXp, which
-// WolfArmorServices hands over.
+// An experience orb flies to a tamed wolf that needs experience, and the wolf takes it. The decisions are in
+// Mending, which WolfArmorServices hands over.
 package dev.satyrn.wolfarmor.mixin;
 
 import dev.satyrn.wolfarmor.services.OrbWolfAttraction;

@@ -6,11 +6,10 @@
 package dev.satyrn.wolfarmor.world.inventory;
 
 import dev.satyrn.wolfarmor.tags.WolfArmorItemTags;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.behavior.PlayerActions;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.gear.chest.ChestInventory;
+import dev.satyrn.wolfarmor.world.item.enchantment.ArmorEnchantments;
 import java.util.function.BooleanSupplier;
-
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfActions;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfInventory;
-import dev.satyrn.wolfarmor.world.item.enchantment.WolfEnchantments;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
@@ -21,8 +20,8 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
-public class WolfMenu extends AbstractContainerMenu implements WolfStatsMenu {
-	public static final int CHEST_SLOTS = WolfInventory.SIZE;
+public class WolfMenu extends AbstractContainerMenu implements StatsMenu {
+	public static final int CHEST_SLOTS = ChestInventory.SIZE;
 	public static final int GEAR_ARMOR = 0;
 	public static final int GEAR_WEAPON = 1;
 	public static final int GEAR_OFFHAND = 2;
@@ -85,7 +84,7 @@ public class WolfMenu extends AbstractContainerMenu implements WolfStatsMenu {
 			/** Curse of Binding. Click, shift click and swap all call this, so a cursed stack stays. */
 			@Override
 			public boolean mayPickup(Player player) {
-				return WolfEnchantments.canRemove(this.getItem(), player);
+				return ArmorEnchantments.canRemove(this.getItem(), player);
 			}
 
 			@Override
@@ -97,7 +96,7 @@ public class WolfMenu extends AbstractContainerMenu implements WolfStatsMenu {
 		this.addSlot(new Slot(gear, GEAR_WEAPON, 8, 36) {
 			@Override
 			public boolean mayPlace(ItemStack stack) {
-				return WolfGearRules.fitsMainHand(stack);
+				return GearRules.fitsMainHand(stack);
 			}
 
 			@Override
@@ -113,7 +112,7 @@ public class WolfMenu extends AbstractContainerMenu implements WolfStatsMenu {
 
 			@Override
 			public boolean mayPlace(ItemStack stack) {
-				return WolfGearRules.fitsOffhand(stack);
+				return GearRules.fitsOffhand(stack);
 			}
 
 			@Override
@@ -169,9 +168,9 @@ public class WolfMenu extends AbstractContainerMenu implements WolfStatsMenu {
 			if (!this.moveItemStackTo(stack, GEAR_START, GEAR_START + 1, false)) {
 				return ItemStack.EMPTY;
 			}
-		} else if (WolfGearRules.fitsOffhand(stack) && this.moveToGear(stack, GEAR_OFFHAND, GEAR_WEAPON)) {
+		} else if (GearRules.fitsOffhand(stack) && this.moveToGear(stack, GEAR_OFFHAND, GEAR_WEAPON)) {
 			// a shield or a totem went to the off hand slot or the main hand slot
-		} else if (WolfGearRules.fitsMainHand(stack) && !WolfGearRules.isFood(stack) && this.moveToGear(stack, GEAR_WEAPON)) {
+		} else if (GearRules.fitsMainHand(stack) && !GearRules.isFood(stack) && this.moveToGear(stack, GEAR_WEAPON)) {
 			// a weapon went to the main hand slot. Food does not. A player puts it there by hand, and the wolf eats it
 		} else if (!this.moveItemStackTo(stack, 0, CHEST_SLOTS, false)) {
 			return ItemStack.EMPTY;

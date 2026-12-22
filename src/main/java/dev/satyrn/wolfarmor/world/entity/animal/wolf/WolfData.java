@@ -2,26 +2,30 @@
 // migration. The weapon and the off hand item are not here. They are the real equipment of the wolf.
 package dev.satyrn.wolfarmor.world.entity.animal.wolf;
 
+import dev.satyrn.wolfarmor.network.StatusPayload;
+import dev.satyrn.wolfarmor.world.entity.DisplayRig;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.behavior.Personality;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.enchantment.mangudai.MangudaiState;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.gear.DisplayItems;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.gear.chest.ChestInventory;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.gear.chest.ChestKind;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.hunger.Hunger;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.hunger.MouthFood;
 import java.util.ArrayList;
 import java.util.List;
-
-import dev.satyrn.wolfarmor.network.WolfStatusPayload;
-import dev.satyrn.wolfarmor.world.entity.DisplayRig;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.mangudai.MangudaiState;
-
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.entity.animal.wolf.Wolf;
 
 public final class WolfData {
 	/** The container that a wolf sees in place of a chest that it may not use. It has no slots. */
 	private static final SimpleContainer NOTHING = new SimpleContainer(0);
 
 	private final Wolf wolf;
-	private WolfInventory inventory;
+	private ChestInventory inventory;
 	private boolean chest;
 	/** The item that attached the chest. Empty for a chest of an older save, which counts as a plain chest. */
 	private ItemStack chestItem = ItemStack.EMPTY;
@@ -38,10 +42,10 @@ public final class WolfData {
 	public String sentHealth;
 	public long sentHealthTick;
 	/** The status that was last sent to the clients with the mod. Null before the first send. */
-	public WolfStatusPayload sentStatus;
+	public StatusPayload sentStatus;
 
 	/** The display items that were last sent to the clients. Null before the first send. */
-	public WolfDisplay sentDisplay;
+	public DisplayItems sentDisplay;
 
 	/** The display entities for the players without the mod. Null until a player without the mod tracks the wolf. */
 	public DisplayRig rig;
@@ -50,11 +54,11 @@ public final class WolfData {
 	public final MangudaiState mangudai = new MangudaiState();
 
 	/** The personality of the wolf. It applies to a tamed adult wolf. It is saved. */
-	public WolfPersonality personality = WolfPersonality.NORMAL;
+	public Personality personality = Personality.NORMAL;
 	/** The game time until which a timid wolf counts as cornered. It is not saved. */
 	public long corneredUntil;
 
-	public final WolfHunger hunger = new WolfHunger();
+	public final Hunger hunger = new Hunger();
 	/** The position at the last hunger tick. NaN before the first tick. */
 	public double hungerX = Double.NaN;
 	public double hungerZ = Double.NaN;
@@ -70,15 +74,15 @@ public final class WolfData {
 	/** True while the wolf eats the food that a player put in its main hand. The food stays there until the meal ends. */
 	public boolean mouthMeal;
 	/** The food in the main hand while the wolf eats from the ground. It is never saved and never drops. */
-	public final WolfMouthFood<ItemStack> mouthFood = new WolfMouthFood<>();
+	public final MouthFood<ItemStack> mouthFood = new MouthFood<>();
 
 	public WolfData(Wolf wolf) {
 		this.wolf = wolf;
-		this.inventory = new WolfInventory(wolf, WolfInventory.SIZE);
+		this.inventory = new ChestInventory(wolf, ChestInventory.SIZE);
 	}
 
 	/** The chest container. Code that reads the items of the wolf must use {@link #carried()}. */
-	public WolfInventory inventory() {
+	public ChestInventory inventory() {
 		return this.inventory;
 	}
 
@@ -96,19 +100,19 @@ public final class WolfData {
 		return !this.overflow.isEmpty();
 	}
 
-	void setChest(boolean chest) {
+	public void setChest(boolean chest) {
 		this.chest = chest;
 	}
 
-	void setChestItem(ItemStack chestItem) {
+	public void setChestItem(ItemStack chestItem) {
 		this.chestItem = chestItem;
 	}
 
-	void addOverflow(ItemStack stack) {
+	public void addOverflow(ItemStack stack) {
 		this.overflow.add(stack);
 	}
 
-	void clearOverflow() {
+	public void clearOverflow() {
 		this.overflow.clear();
 	}
 
@@ -120,8 +124,8 @@ public final class WolfData {
 		if (this.inventory.getContainerSize() == size) {
 			return;
 		}
-		WolfInventory old = this.inventory;
-		this.inventory = new WolfInventory(this.wolf, size);
+		ChestInventory old = this.inventory;
+		this.inventory = new ChestInventory(this.wolf, size);
 		for (int slot = 0; slot < old.getContainerSize(); slot++) {
 			ItemStack stack = old.getItem(slot);
 			if (slot < size) {
@@ -138,19 +142,19 @@ public final class WolfData {
 	 * outside the menus, the drops and the save code must use this method and not {@link #inventory}.
 	 */
 	public SimpleContainer carried() {
-		return carried(WolfChestKind.of(this), this.inventory);
+		return carried(ChestKind.of(this), this.inventory);
 	}
 
 	/** The container that a wolf with a chest of this kind may use. */
-	static SimpleContainer carried(WolfChestKind kind, SimpleContainer inventory) {
-		return kind == WolfChestKind.PLAIN ? inventory : NOTHING;
+	static SimpleContainer carried(ChestKind kind, SimpleContainer inventory) {
+		return kind == ChestKind.PLAIN ? inventory : NOTHING;
 	}
 
 	/** Attaches the chest of an item. The container gets the size of the kind of the chest. */
 	public void attachChest(ItemStack item) {
 		this.chest = true;
 		this.chestItem = item.copyWithCount(1);
-		this.resizeInventory(WolfInventory.sizeOf(WolfChestKind.of(item)));
+		this.resizeInventory(ChestInventory.sizeOf(ChestKind.of(item)));
 	}
 
 	/** Removes the chest and resets the container. Returns the item that attached the chest. It may be empty. */
@@ -158,7 +162,7 @@ public final class WolfData {
 		ItemStack item = this.chestItem;
 		this.chest = false;
 		this.chestItem = ItemStack.EMPTY;
-		this.resizeInventory(WolfInventory.SIZE);
+		this.resizeInventory(ChestInventory.SIZE);
 		return item;
 	}
 
@@ -176,7 +180,7 @@ public final class WolfData {
 	 * does not drop, as before.
 	 */
 	public void dropChestItem(ServerLevel level) {
-		if (this.chest && WolfChestKind.of(this) != WolfChestKind.PLAIN) {
+		if (this.chest && ChestKind.of(this) != ChestKind.PLAIN) {
 			this.wolf.spawnAtLocation(level, this.chestItem.copy());
 			this.chestItem = ItemStack.EMPTY;
 			this.chest = false;

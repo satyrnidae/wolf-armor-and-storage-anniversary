@@ -16,9 +16,9 @@ public final class StatusSync {
 	}
 
 	/** The payload for the wolf now. */
-	static WolfStatusPayload payload(Wolf wolf) {
+	static StatusPayload payload(Wolf wolf) {
 		boolean hunger = WolfConfig.hunger;
-		return new WolfStatusPayload(wolf.getId(), hunger ? WolfHooks.of(wolf).hunger.level() : -1,
+		return new StatusPayload(wolf.getId(), hunger ? WolfHooks.of(wolf).hunger.level() : -1,
 			hunger ? Math.round(WolfHooks.of(wolf).hunger.saturation() * 10.0F) : 0,
 			Mth.ceil(wolf.getAbsorptionAmount()), NameRewrite.effectFlags(wolf));
 	}
@@ -29,7 +29,7 @@ public final class StatusSync {
 			return;
 		}
 		WolfData data = WolfHooks.of(wolf);
-		WolfStatusPayload now = payload(wolf);
+		StatusPayload now = payload(wolf);
 		if (now.equals(data.sentStatus)) {
 			return;
 		}

@@ -1,12 +1,12 @@
-// Writes the advancements of the mod. WolfAdvancements awards armor_up and wolf_pack, and their trigger is impossible.
+// Writes the advancements of the mod. ModAdvancements awards armor_up and wolf_pack, and their trigger is impossible.
 // The recipe advancements have no display and unlock the wolf armor recipes in the recipe book.
 package dev.satyrn.wolfarmor.data.provider.server;
 
-import static dev.satyrn.wolfarmor.data.WolfTiers.obj;
+import static dev.satyrn.wolfarmor.data.ArmorTiers.obj;
 
 import com.google.gson.JsonObject;
-import dev.satyrn.wolfarmor.data.WolfTiers;
-import dev.satyrn.wolfarmor.data.WolfTiers.Tier;
+import dev.satyrn.wolfarmor.data.ArmorTiers.Tier;
+import dev.satyrn.wolfarmor.data.ArmorTiers;
 import dev.satyrn.wolfarmor.data.provider.JsonProvider;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -23,12 +23,12 @@ public final class WolfAdvancementProvider extends JsonProvider {
 	 */
 	public static Map<String, JsonObject> recipeAdvancements() {
 		Map<String, JsonObject> files = new LinkedHashMap<>();
-		for (Tier tier : WolfTiers.TIERS) {
+		for (Tier tier : ArmorTiers.TIERS) {
 			if (tier.craft() != null) {
-				files.put("recipes/equipment/" + tier.item(), WolfTiers.recipeAdvancement(tier));
+				files.put("recipes/equipment/" + tier.item(), ArmorTiers.recipeAdvancement(tier));
 			}
 		}
-		files.put("recipes/equipment/" + WolfTiers.tier("netherite").item(), WolfTiers.smithingAdvancement());
+		files.put("recipes/equipment/" + ArmorTiers.tier("netherite").item(), ArmorTiers.smithingAdvancement());
 		return files;
 	}
 

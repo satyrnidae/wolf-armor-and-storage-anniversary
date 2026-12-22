@@ -7,7 +7,7 @@ package dev.satyrn.wolfarmor.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
-import dev.satyrn.wolfarmor.services.WolfArmorEnchantRules;
+import dev.satyrn.wolfarmor.services.EnchantRules;
 import dev.satyrn.wolfarmor.services.WolfArmorServices;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -57,7 +57,7 @@ public abstract class EnchantmentMixin {
 	}
 
 	private void wolfarmor$decide(ItemStack stack, CallbackInfoReturnable<Boolean> cir) {
-		WolfArmorEnchantRules rules = WolfArmorServices.enchantRules();
+		EnchantRules rules = WolfArmorServices.enchantRules();
 		if (rules.isWolfArmor(stack)) {
 			cir.setReturnValue(rules.accepts((Enchantment) (Object) this));
 		}

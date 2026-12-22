@@ -2,26 +2,25 @@
 // data of a carrying wolf, or adds it if the packet has none, so it covers the spawn packet too.
 package dev.satyrn.wolfarmor.network;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.function.IntFunction;
-
 import dev.satyrn.wolfarmor.config.WolfConfig;
 import dev.satyrn.wolfarmor.services.EntityNameAccess;
 import dev.satyrn.wolfarmor.services.WolfArmorServices;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfHooks;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.function.IntFunction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
-import net.minecraft.util.Mth;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBundlePacket;
 import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
 import net.minecraft.network.syncher.SynchedEntityData.DataValue;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.item.ItemStack;
@@ -77,7 +76,7 @@ public final class NameRewrite {
 		Component base = wolf.getCustomName();
 		// With display entities the items show on entities, so the name has the status only.
 		boolean items = !WolfConfig.displayEntities;
-		return WolfName.compose(base, items && WolfHooks.of(wolf).hasChest(), items ? weaponId(wolf) : null,
+		return NameBuilder.compose(base, items && WolfHooks.of(wolf).hasChest(), items ? weaponId(wolf) : null,
 			items ? offhandId(wolf) : null, statusPart(wolf));
 	}
 
@@ -86,22 +85,22 @@ public final class NameRewrite {
 		if (!WolfConfig.statusInNameplate || !wolf.isTame()) {
 			return null;
 		}
-		return WolfName.status(wolf.getArmorValue() > 0 ? wolf.getArmorValue() : null, hearts(wolf), hungerValue(wolf),
-			WolfStatus.kind(effectFlags(wolf)));
+		return NameBuilder.status(wolf.getArmorValue() > 0 ? wolf.getArmorValue() : null, hearts(wolf), hungerValue(wolf),
+			StatusRules.kind(effectFlags(wolf)));
 	}
 
 	/** The health of the wolf in hearts, or null if the server shows no health. */
 	private static Integer hearts(Wolf wolf) {
-		return WolfConfig.showHealth ? Mth.ceil(wolf.getHealth() / WolfStatus.POINTS_PER_HEART) : null;
+		return WolfConfig.showHealth ? Mth.ceil(wolf.getHealth() / StatusRules.POINTS_PER_HEART) : null;
 	}
 
-	/** The effect flags of the wolf, see WolfStatus. */
+	/** The effect flags of the wolf, see StatusRules. */
 	public static int effectFlags(Wolf wolf) {
 		int flags = 0;
-		flags |= wolf.hasEffect(MobEffects.POISON) ? WolfStatus.POISON : 0;
-		flags |= wolf.hasEffect(MobEffects.WITHER) ? WolfStatus.WITHER : 0;
-		flags |= wolf.hasEffect(MobEffects.REGENERATION) ? WolfStatus.REGENERATION : 0;
-		flags |= wolf.hasEffect(MobEffects.HUNGER) ? WolfStatus.HUNGER : 0;
+		flags |= wolf.hasEffect(MobEffects.POISON) ? StatusRules.POISON : 0;
+		flags |= wolf.hasEffect(MobEffects.WITHER) ? StatusRules.WITHER : 0;
+		flags |= wolf.hasEffect(MobEffects.REGENERATION) ? StatusRules.REGENERATION : 0;
+		flags |= wolf.hasEffect(MobEffects.HUNGER) ? StatusRules.HUNGER : 0;
 		return flags;
 	}
 
@@ -110,7 +109,7 @@ public final class NameRewrite {
 		if (!WolfConfig.statusInNameplate || !wolf.isTame()) {
 			return null;
 		}
-		return wolf.getArmorValue() + "/" + hearts(wolf) + "/" + WolfStatus.kind(effectFlags(wolf)).ordinal();
+		return wolf.getArmorValue() + "/" + hearts(wolf) + "/" + StatusRules.kind(effectFlags(wolf)).ordinal();
 	}
 
 	/** The food level of the wolf in drumsticks. Null if the server has no hunger or the wolf is not tamed. */
@@ -123,17 +122,17 @@ public final class NameRewrite {
 		return itemId(wolf.getMainHandItem());
 	}
 
-	/** The item id of the off hand item of the wolf, or WolfName.SHIELD for a blocking item. Null if none. */
+	/** The item id of the off hand item of the wolf, or NameBuilder.SHIELD for a blocking item. Null if none. */
 	public static Identifier offhandId(Wolf wolf) {
 		return itemId(wolf.getOffhandItem());
 	}
 
-	/** The item id of a stack, or WolfName.SHIELD for a blocking item. Null if the stack is empty. */
+	/** The item id of a stack, or NameBuilder.SHIELD for a blocking item. Null if the stack is empty. */
 	private static Identifier itemId(ItemStack held) {
 		if (held.isEmpty()) {
 			return null;
 		}
-		return held.has(DataComponents.BLOCKS_ATTACKS) ? WolfName.SHIELD : BuiltInRegistries.ITEM.getKey(held.getItem());
+		return held.has(DataComponents.BLOCKS_ATTACKS) ? NameBuilder.SHIELD : BuiltInRegistries.ITEM.getKey(held.getItem());
 	}
 
 	/** Builds a packet with the real name data. The send path rewrites it for a client without the mod. */

@@ -5,7 +5,7 @@
 package dev.satyrn.wolfarmor.world.inventory;
 
 import dev.satyrn.wolfarmor.tags.WolfArmorItemTags;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfActions;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.behavior.PlayerActions;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
@@ -16,8 +16,8 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
-public class WolfEnderMenu extends AbstractContainerMenu implements WolfStatsMenu {
-	public static final int ENDER_SLOTS = WolfEnderView.SIZE;
+public class WolfEnderMenu extends AbstractContainerMenu implements StatsMenu {
+	public static final int ENDER_SLOTS = EnderView.SIZE;
 	/** Slot index of the first player inventory slot. */
 	public static final int PLAYER_START = ENDER_SLOTS;
 	/** Slot index of the first gear slot, after the ender inventory and the player inventory. */
@@ -65,7 +65,7 @@ public class WolfEnderMenu extends AbstractContainerMenu implements WolfStatsMen
 		this.addSlot(new Slot(gear, WolfMenu.GEAR_WEAPON, 8, 36) {
 			@Override
 			public boolean mayPlace(ItemStack stack) {
-				return WolfGearRules.fitsMainHand(stack);
+				return GearRules.fitsMainHand(stack);
 			}
 
 			@Override
@@ -81,7 +81,7 @@ public class WolfEnderMenu extends AbstractContainerMenu implements WolfStatsMen
 
 			@Override
 			public boolean mayPlace(ItemStack stack) {
-				return WolfGearRules.fitsOffhand(stack);
+				return GearRules.fitsOffhand(stack);
 			}
 
 			@Override
@@ -137,10 +137,10 @@ public class WolfEnderMenu extends AbstractContainerMenu implements WolfStatsMen
 			if (!this.moveItemStackTo(stack, GEAR_START, GEAR_START + 1, false)) {
 				return ItemStack.EMPTY;
 			}
-		} else if (WolfGearRules.fitsOffhand(stack)
+		} else if (GearRules.fitsOffhand(stack)
 			&& this.moveToGear(stack, WolfMenu.GEAR_OFFHAND, WolfMenu.GEAR_WEAPON)) {
 			// a shield or a totem went to the off hand slot or the main hand slot
-		} else if (WolfGearRules.fitsMainHand(stack) && !WolfGearRules.isFood(stack)
+		} else if (GearRules.fitsMainHand(stack) && !GearRules.isFood(stack)
 			&& this.moveToGear(stack, WolfMenu.GEAR_WEAPON)) {
 			// a weapon went to the main hand slot. Food does not. A player puts it there by hand
 		} else if (!this.moveItemStackTo(stack, 0, ENDER_SLOTS, false)) {

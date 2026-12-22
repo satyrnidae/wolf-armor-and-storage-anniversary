@@ -1,0 +1,102 @@
+// The base goal of a wolf with a Mangudai rider. It decides when the goal runs and holds the state that every kind of
+// rider needs. A subclass for each kind of rider has the fight. MangudaiRangedGoal covers the riders that shoot. It
+// keeps the distance from the target and strafes to the sides. MangudaiSpearGoal covers the spear rider. It
+// charges. The goal is off if the wolf has a weapon of its own in the main hand that is not the source of the rider.
+// That wolf fights in melee as before.
+package dev.satyrn.wolfarmor.world.entity.ai.goal;
+
+import dev.satyrn.wolfarmor.world.entity.ai.control.WolfMoveControl;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfData;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfHooks;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.enchantment.mangudai.MangudaiKind;
+import java.util.EnumSet;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.animal.wolf.Wolf;
+
+public abstract class MangudaiGoal extends Goal {
+	protected static final int PATH_TICKS = 5;
+	/** The ticks between two bites of the wolf. */
+	protected static final int MELEE_COOLDOWN = 20;
+
+	protected final Wolf wolf;
+	protected final WolfMoveControl control;
+	protected int meleeCooldown;
+	protected int pathCooldown;
+
+	protected MangudaiGoal(Wolf wolf, WolfMoveControl control) {
+		this.wolf = wolf;
+		this.control = control;
+		this.setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+	}
+
+	/** True if this goal runs the fight of the rider of the kind. */
+	protected abstract boolean handles(MangudaiKind kind);
+
+	/** Runs once each tick while the goal is on, with the target of the wolf. */
+	protected abstract void fight(LivingEntity target);
+
+	/** Sets the state of the fight when the goal starts. */
+	protected void onStart() {
+	}
+
+	/** Ends the effects of the fight when the goal stops. */
+	protected void onStop() {
+	}
+
+	private boolean active() {
+		WolfData data = WolfHooks.of(this.wolf);
+		LivingEntity target = this.wolf.getTarget();
+		return data.mangudai.present() && this.handles(data.mangudai.kind)
+			&& target != null && target.isAlive() && !this.wolf.isInSittingPose()
+			&& !this.wolf.isPassenger();
+	}
+
+	@Override
+	public boolean canUse() {
+		return this.active();
+	}
+
+	@Override
+	public boolean canContinueToUse() {
+		return this.active();
+	}
+
+	@Override
+	public void start() {
+		this.wolf.setAggressive(true);
+		this.pathCooldown = 0;
+		this.meleeCooldown = 0;
+		this.onStart();
+	}
+
+	@Override
+	public void stop() {
+		this.onStop();
+		this.wolf.setAggressive(false);
+		this.wolf.getNavigation().stop();
+	}
+
+	@Override
+	public boolean requiresUpdateEveryTick() {
+		return true;
+	}
+
+	@Override
+	public void tick() {
+		LivingEntity target = this.wolf.getTarget();
+		MangudaiKind kind = WolfHooks.of(this.wolf).mangudai.kind;
+		if (target == null || kind == MangudaiKind.NONE) {
+			return;
+		}
+		this.pathCooldown = Math.max(this.pathCooldown - 1, 0);
+		this.meleeCooldown = Math.max(this.meleeCooldown - 1, 0);
+		this.fight(target);
+	}
+
+	protected double flatDistance(LivingEntity target) {
+		double dx = target.getX() - this.wolf.getX();
+		double dz = target.getZ() - this.wolf.getZ();
+		return Math.sqrt(dx * dx + dz * dz);
+	}
+}

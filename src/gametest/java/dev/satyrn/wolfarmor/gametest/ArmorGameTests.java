@@ -14,8 +14,8 @@ public final class ArmorGameTests {
 	@GameTest
 	public void armorEquip(GameTestHelper helper) {
 		ServerPlayer owner = helper.makeMockServerPlayerInLevel();
-		Wolf wolf = WolfTestKit.tamedWolf(helper, owner);
-		WolfTestKit.giveArmor(wolf, new ItemStack(Items.WOLF_ARMOR));
+		Wolf wolf = TestKit.tamedWolf(helper, owner);
+		TestKit.giveArmor(wolf, new ItemStack(Items.WOLF_ARMOR));
 		helper.assertTrue(wolf.isWearingBodyArmor(), Component.literal("The wolf does not wear armor."));
 		helper.assertTrue(wolf.getBodyArmorItem().is(Items.WOLF_ARMOR), Component.literal("Wrong armor item."));
 		helper.succeed();

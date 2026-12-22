@@ -6,7 +6,7 @@
 // this class, so they cannot differ.
 package dev.satyrn.wolfarmor.world.entity;
 
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.mangudai.MangudaiKind;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.enchantment.mangudai.MangudaiKind;
 import java.util.ArrayList;
 import java.util.List;
 

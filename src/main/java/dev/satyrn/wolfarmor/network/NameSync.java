@@ -2,10 +2,9 @@
 // The send path rewrites the packet for that client. A client with the mod gets the real name.
 package dev.satyrn.wolfarmor.network;
 
-import java.util.Objects;
-
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfData;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfHooks;
+import java.util.Objects;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.animal.wolf.Wolf;

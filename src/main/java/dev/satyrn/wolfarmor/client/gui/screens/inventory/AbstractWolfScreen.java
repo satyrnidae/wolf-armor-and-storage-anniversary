@@ -5,9 +5,9 @@
 package dev.satyrn.wolfarmor.client.gui.screens.inventory;
 
 import dev.satyrn.wolfarmor.client.multiplayer.ClientChestStore;
-import dev.satyrn.wolfarmor.client.renderer.entity.WolfPreview;
+import dev.satyrn.wolfarmor.client.renderer.entity.PreviewScope;
 import dev.satyrn.wolfarmor.network.RemoveChestPayload;
-import dev.satyrn.wolfarmor.world.inventory.WolfStatsMenu;
+import dev.satyrn.wolfarmor.world.inventory.StatsMenu;
 import java.util.List;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
@@ -29,7 +29,7 @@ import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 @NullMarked
-public abstract class AbstractWolfScreen<T extends @NonNull AbstractContainerMenu & WolfStatsMenu>
+public abstract class AbstractWolfScreen<T extends @NonNull AbstractContainerMenu & StatsMenu>
 	extends AbstractContainerScreen<T> {
 	/** The texture of the plain wolf screen. It also has the strips of the stats. */
 	protected static final Identifier WOLF_TEXTURE =
@@ -75,13 +75,13 @@ public abstract class AbstractWolfScreen<T extends @NonNull AbstractContainerMen
 	/** Height in pixels of the stats below the menu. The first 10 rows overlap the background. 0 if no wolf is loaded. */
 	private int statsHeight() {
 		Wolf wolf = this.wolf();
-		return wolf == null ? 0 : WolfStatsPanel.height(wolf, this.menu.foodLevel(), this.menu.absorption());
+		return wolf == null ? 0 : StatsPanel.height(wolf, this.menu.foodLevel(), this.menu.absorption());
 	}
 
 	/** The height of the whole screen. It includes the menu, the stats and the bottom edge. */
 	private int totalHeight() {
 		int stats = this.statsHeight();
-		return stats > 0 ? this.layout.statsOffset() + WolfStatsPanel.FIRST_ROW_Y - 1 + stats + 4 : this.layout.height();
+		return stats > 0 ? this.layout.statsOffset() + StatsPanel.FIRST_ROW_Y - 1 + stats + 4 : this.layout.height();
 	}
 
 	@Override
@@ -136,14 +136,14 @@ public abstract class AbstractWolfScreen<T extends @NonNull AbstractContainerMen
 				top + this.layout.buttonY(), BUTTON_SIZE, BUTTON_SIZE);
 		}
 		this.weaponHint.extractRenderState(this.menu, graphics, partialTick, left, top);
-		WolfEffectsPanel.draw(graphics, this.font, this.wolfId, left + ScreenLayout.WIDTH, top, this.width);
+		EffectsPanel.draw(graphics, this.font, this.wolfId, left + ScreenLayout.WIDTH, top, this.width);
 		Wolf wolf = this.wolf();
 		if (wolf != null) {
 			int statsTop = top + this.layout.statsOffset();
 			this.statsBackground(graphics, left, statsTop, this.statsHeight());
-			WolfStatsPanel.draw(graphics, wolf, this.menu.foodLevel(), this.menu.saturationTenths(),
+			StatsPanel.draw(graphics, wolf, this.menu.foodLevel(), this.menu.saturationTenths(),
 				this.menu.absorption(), left, statsTop);
-			WolfPreview.run(() -> InventoryScreen.extractEntityInInventoryFollowsMouse(graphics,
+			PreviewScope.run(() -> InventoryScreen.extractEntityInInventoryFollowsMouse(graphics,
 				left + this.layout.viewLeft(), top + this.layout.viewTop(), left + this.layout.viewRight(),
 				top + this.layout.viewBottom(), 30, 0.0625F, mouseX, mouseY, wolf));
 		}
@@ -151,7 +151,7 @@ public abstract class AbstractWolfScreen<T extends @NonNull AbstractContainerMen
 
 	/** The strips of the stats and then the bottom edge, as the legacy screen draws them. */
 	private void statsBackground(GuiGraphicsExtractor graphics, int left, int top, int height) {
-		int y = top + WolfStatsPanel.FIRST_ROW_Y - 1;
+		int y = top + StatsPanel.FIRST_ROW_Y - 1;
 		// Full strips of 10 pixels, then one short strip, so the height is exact.
 		for (int rest = height; rest > 0; rest -= 10) {
 			int strip = Math.min(rest, 10);

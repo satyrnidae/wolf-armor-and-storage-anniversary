@@ -1,35 +1,35 @@
-// The enchantment rules of the mod. Each rule calls WolfEnchantments. The class also owns the thread local that hands
+// The enchantment rules of the mod. Each rule calls ArmorEnchantments. The class also owns the thread local that hands
 // the stack of a forEachModifier call to the attribute lambda, which has no stack of its own.
 package dev.satyrn.wolfarmor.world.item.enchantment;
 
-import dev.satyrn.wolfarmor.services.WolfArmorEnchantRules;
+import dev.satyrn.wolfarmor.services.EnchantRules;
 import java.util.function.Supplier;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 
-public final class ModEnchantRules implements WolfArmorEnchantRules {
+public final class ModEnchantRules implements EnchantRules {
 	/** The stack of the forEachModifier call that runs on this thread. */
 	private final ThreadLocal<ItemStack> modifierStack = new ThreadLocal<>();
 
 	@Override
 	public boolean isWolfArmor(ItemStack stack) {
-		return WolfEnchantments.isWolfArmor(stack);
+		return ArmorEnchantments.isWolfArmor(stack);
 	}
 
 	@Override
 	public boolean accepts(Enchantment enchantment) {
-		return WolfEnchantments.accepts(enchantment);
+		return ArmorEnchantments.accepts(enchantment);
 	}
 
 	@Override
 	public boolean matchingSlot(boolean vanilla, Enchantment enchantment, EquipmentSlot slot, ItemStack stack) {
-		return WolfEnchantments.matchingSlot(vanilla, enchantment, slot, stack);
+		return ArmorEnchantments.matchingSlot(vanilla, enchantment, slot, stack);
 	}
 
 	@Override
 	public boolean matchingModifierSlot(boolean vanilla, Enchantment enchantment, EquipmentSlot slot) {
-		return WolfEnchantments.matchingSlot(vanilla, enchantment, slot, this.modifierStack.get());
+		return ArmorEnchantments.matchingSlot(vanilla, enchantment, slot, this.modifierStack.get());
 	}
 
 	@Override

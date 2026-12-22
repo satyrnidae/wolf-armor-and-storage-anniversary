@@ -16,7 +16,7 @@ public final class HungerGameTests {
 	@GameTest
 	public void tamedWolfTires(GameTestHelper helper) {
 		ServerPlayer owner = helper.makeMockServerPlayerInLevel();
-		Wolf wolf = WolfTestKit.tamedWolf(helper, owner);
+		Wolf wolf = TestKit.tamedWolf(helper, owner);
 		float before = WolfHooks.of(wolf).hunger.saturation();
 		boolean saved = WolfConfig.hunger;
 		try {
@@ -53,7 +53,7 @@ public final class HungerGameTests {
 	@GameTest
 	public void hungerOptionOffStopsExhaustion(GameTestHelper helper) {
 		ServerPlayer owner = helper.makeMockServerPlayerInLevel();
-		Wolf wolf = WolfTestKit.tamedWolf(helper, owner);
+		Wolf wolf = TestKit.tamedWolf(helper, owner);
 		float before = WolfHooks.of(wolf).hunger.saturation();
 		boolean saved = WolfConfig.hunger;
 		try {

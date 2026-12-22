@@ -1,5 +1,5 @@
 // Makes the effects of armor enchantments run for wolf armor. The vanilla slot test, Enchantment.matchingSlot, refuses
-// the body slot for the group armor. The mixin asks WolfEnchantments at the three call sites of that test. The
+// the body slot for the group armor. The mixin asks ArmorEnchantments at the three call sites of that test. The
 // attribute lambda has no stack, so forEachModifier hands the stack over in a thread local. The rules come from
 // WolfArmorServices.
 package dev.satyrn.wolfarmor.mixin;

@@ -31,8 +31,8 @@ class NameSyncTest {
 	@Test
 	void payloadRoundTrips() {
 		RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY);
-		WolfStatusPayload sent = new WolfStatusPayload(7, -1, 35, 6, WolfStatus.POISON | WolfStatus.HUNGER);
-		WolfStatusPayload.CODEC.encode(buf, sent);
-		assertEquals(sent, WolfStatusPayload.CODEC.decode(buf));
+		StatusPayload sent = new StatusPayload(7, -1, 35, 6, StatusRules.POISON | StatusRules.HUNGER);
+		StatusPayload.CODEC.encode(buf, sent);
+		assertEquals(sent, StatusPayload.CODEC.decode(buf));
 	}
 }

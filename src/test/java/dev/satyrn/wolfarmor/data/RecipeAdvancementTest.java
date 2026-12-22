@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
-import dev.satyrn.wolfarmor.data.WolfTiers.Tier;
+import dev.satyrn.wolfarmor.data.ArmorTiers.Tier;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
@@ -24,12 +24,12 @@ class RecipeAdvancementTest {
 	@Test
 	void craftedTierHasFourCriteriaInOneGroup() {
 		int checked = 0;
-		for (Tier tier : WolfTiers.TIERS) {
+		for (Tier tier : ArmorTiers.TIERS) {
 			if (tier.craft() == null) {
 				continue;
 			}
 			checked++;
-			JsonObject json = WolfTiers.recipeAdvancement(tier);
+			JsonObject json = ArmorTiers.recipeAdvancement(tier);
 			JsonObject criteria = json.getAsJsonObject("criteria");
 			assertEquals(Set.of("has_wolf_armor", "has_helmet", "has_boots", "has_the_recipe"), criteria.keySet());
 			JsonArray requirements = json.getAsJsonArray("requirements");
@@ -48,21 +48,21 @@ class RecipeAdvancementTest {
 
 	@Test
 	void helmetAndBootsComeFromTheRecipe() {
-		JsonObject criteria = WolfTiers.recipeAdvancement(WolfTiers.tier("iron")).getAsJsonObject("criteria");
+		JsonObject criteria = ArmorTiers.recipeAdvancement(ArmorTiers.tier("iron")).getAsJsonObject("criteria");
 		assertEquals("minecraft:iron_helmet", firstItem(criteria.getAsJsonObject("has_helmet")).get("items").getAsString());
 		assertEquals("minecraft:iron_boots", firstItem(criteria.getAsJsonObject("has_boots")).get("items").getAsString());
 	}
 
 	@Test
 	void tierWithoutRecipeIsRejected() {
-		Tier chainmail = WolfTiers.tier("chainmail");
-		assertThrows(IllegalArgumentException.class, () -> WolfTiers.recipeAdvancement(chainmail));
+		Tier chainmail = ArmorTiers.tier("chainmail");
+		assertThrows(IllegalArgumentException.class, () -> ArmorTiers.recipeAdvancement(chainmail));
 	}
 
 	@Test
 	void predicateSeparatesTiersThatShareABaseItem() {
-		JsonObject iron = WolfTiers.hasWolfArmor(WolfTiers.tier("iron"));
-		JsonObject chain = WolfTiers.hasWolfArmor(WolfTiers.tier("chainmail"));
+		JsonObject iron = ArmorTiers.hasWolfArmor(ArmorTiers.tier("iron"));
+		JsonObject chain = ArmorTiers.hasWolfArmor(ArmorTiers.tier("chainmail"));
 		assertEquals("minecraft:inventory_changed", iron.get("trigger").getAsString());
 		assertEquals("iron", tierOf(iron));
 		assertEquals("chainmail", tierOf(chain));
@@ -72,7 +72,7 @@ class RecipeAdvancementTest {
 
 	@Test
 	void smithingAdvancementHasThreeCriteria() {
-		JsonObject json = WolfTiers.smithingAdvancement();
+		JsonObject json = ArmorTiers.smithingAdvancement();
 		JsonObject criteria = json.getAsJsonObject("criteria");
 		assertEquals(Set.of("has_wolf_armor", "has_diamond_wolf_armor", "has_the_recipe"), criteria.keySet());
 		assertEquals("netherite", tierOf(criteria.getAsJsonObject("has_wolf_armor")));

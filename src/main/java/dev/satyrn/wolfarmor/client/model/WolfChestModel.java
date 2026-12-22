@@ -1,7 +1,7 @@
 // The model of the chest on the flanks of a wolf. It has two boxes on each side, with the sway of the walk.
 package dev.satyrn.wolfarmor.client.model;
 
-import dev.satyrn.wolfarmor.world.entity.WolfPlacement;
+import dev.satyrn.wolfarmor.world.entity.ItemPlacement;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -18,19 +18,19 @@ import net.minecraft.util.Mth;
  * the wolf dries off. The texture is 16x32 and has the same layout as the old chest.png.
  */
 public class WolfChestModel extends EntityModel<WolfRenderState> {
-	private static final float TILT = WolfPlacement.TILT;
-	private static final float STAND_Y = WolfPlacement.STAND_Y;
-	private static final float STAND_Z = WolfPlacement.STAND_Z;
-	private static final float SIT_Y = WolfPlacement.SIT_Y;
-	private static final float SIT_Z = WolfPlacement.SIT_Z;
-	private static final float SIT_DY = WolfPlacement.SIT_DY;
-	private static final float SIT_DZ = WolfPlacement.SIT_DZ;
+	private static final float TILT = ItemPlacement.TILT;
+	private static final float STAND_Y = ItemPlacement.STAND_Y;
+	private static final float STAND_Z = ItemPlacement.STAND_Z;
+	private static final float SIT_Y = ItemPlacement.SIT_Y;
+	private static final float SIT_Z = ItemPlacement.SIT_Z;
+	private static final float SIT_DY = ItemPlacement.SIT_DY;
+	private static final float SIT_DZ = ItemPlacement.SIT_DZ;
 
 	// Leg cycle of the vanilla wolf model, in radians per unit of walk position.
-	private static final float LEG_FREQUENCY = WolfPlacement.LEG_FREQUENCY;
-	private static final float SWAY_LAG = WolfPlacement.SWAY_LAG;
-	private static final float SWAY_PITCH = WolfPlacement.SWAY_PITCH;
-	private static final float SWAY_ROLL = WolfPlacement.SWAY_ROLL;
+	private static final float LEG_FREQUENCY = ItemPlacement.LEG_FREQUENCY;
+	private static final float SWAY_LAG = ItemPlacement.SWAY_LAG;
+	private static final float SWAY_PITCH = ItemPlacement.SWAY_PITCH;
+	private static final float SWAY_ROLL = ItemPlacement.SWAY_ROLL;
 
 	private final ModelPart rightTop;
 	private final ModelPart rightBottom;

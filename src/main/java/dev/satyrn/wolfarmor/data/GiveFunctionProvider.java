@@ -24,7 +24,7 @@ public final class GiveFunctionProvider implements DataProvider {
 
 	@Override
 	public CompletableFuture<?> run(CachedOutput cache) {
-		return CompletableFuture.allOf(WolfTiers.TIERS.stream().map(tier -> CompletableFuture.runAsync(() -> {
+		return CompletableFuture.allOf(ArmorTiers.TIERS.stream().map(tier -> CompletableFuture.runAsync(() -> {
 			Path path = this.functions.file(Identifier.fromNamespaceAndPath("wolfarmor", "give/" + tier.id()), "mcfunction");
 			byte[] bytes = ("loot give @s loot wolfarmor:item/" + tier.item() + "\n").getBytes(StandardCharsets.UTF_8);
 			try {

@@ -5,11 +5,11 @@ package dev.satyrn.wolfarmor.client.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.satyrn.wolfarmor.client.multiplayer.ClientWolfStatus;
-import dev.satyrn.wolfarmor.client.renderer.entity.WolfPreview;
-import dev.satyrn.wolfarmor.client.renderer.entity.WolfStatusRenderer;
-import dev.satyrn.wolfarmor.client.renderer.entity.state.WolfStatusView;
+import dev.satyrn.wolfarmor.client.renderer.entity.PreviewScope;
+import dev.satyrn.wolfarmor.client.renderer.entity.StatusRenderer;
+import dev.satyrn.wolfarmor.client.renderer.entity.state.StatusView;
 import dev.satyrn.wolfarmor.config.WolfConfig;
-import dev.satyrn.wolfarmor.network.WolfStatusPayload;
+import dev.satyrn.wolfarmor.network.StatusPayload;
 import net.fabricmc.fabric.api.client.rendering.v1.FabricRenderState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -44,7 +44,7 @@ public final class WolfStatusMixin {
 		private void wolfarmor_client$status(final Wolf entity, final WolfRenderState state, final float partialTicks,
 			final CallbackInfo ci) {
 			// A GUI preview shows neither the name tag nor the stats.
-			boolean overlays = WolfPreview.showsOverlays();
+			boolean overlays = PreviewScope.showsOverlays();
 			if (!overlays) {
 				state.nameTag = null;
 			}
@@ -52,15 +52,15 @@ public final class WolfStatusMixin {
 			boolean show = overlays &&WolfConfig.statusInNameplate && entity.isTame() && !minecraft.gameRenderer.gameRenderState().guiRenderState.isHudHidden
 				&& minecraft.getEntityRenderDispatcher().crosshairPickEntity == entity
 				&& state.distanceToCameraSq <= RANGE * RANGE;
-			WolfStatusView view = null;
+			StatusView view = null;
 			if (show) {
-				WolfStatusPayload sent = ClientWolfStatus.get(entity.getId());
-				view = new WolfStatusView(Mth.ceil(entity.getHealth()), entity.getMaxHealth(),
+				StatusPayload sent = ClientWolfStatus.get(entity.getId());
+				view = new StatusView(Mth.ceil(entity.getHealth()), entity.getMaxHealth(),
 					sent == null ? 0 : sent.absorption(), entity.getArmorValue(), sent == null ? -1 : sent.food(),
 					sent == null ? 0 : sent.saturation(), sent == null ? 0 : sent.effects(), state.ageInTicks,
 					state.nameTag != null);
 			}
-			((FabricRenderState) state).setData(WolfStatusView.KEY, view);
+			((FabricRenderState) state).setData(StatusView.KEY, view);
 		}
 	}
 
@@ -78,13 +78,13 @@ public final class WolfStatusMixin {
 			if (!(state instanceof WolfRenderState wolfState)) {
 				return;
 			}
-			WolfStatusView view = ((FabricRenderState) wolfState).getData(WolfStatusView.KEY);
+			StatusView view = ((FabricRenderState) wolfState).getData(StatusView.KEY);
 			if (view == null) {
 				return;
 			}
 			Vec3 attachment = state.nameTagAttachment != null ? state.nameTagAttachment
 				: new Vec3(0.0D, state.boundingBoxHeight, 0.0D);
-			WolfStatusRenderer.submit(view, attachment, poseStack, collector, camera);
+			StatusRenderer.submit(view, attachment, poseStack, collector, camera);
 		}
 	}
 }
