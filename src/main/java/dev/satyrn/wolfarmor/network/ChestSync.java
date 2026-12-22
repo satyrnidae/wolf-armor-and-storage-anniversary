@@ -2,9 +2,9 @@
 // wolf and again when the flag changes.
 package dev.satyrn.wolfarmor.network;
 
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfChestKind;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfData;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfStorage;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfHooks;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.gear.chest.ChestKind;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.level.ServerPlayer;
@@ -14,9 +14,9 @@ public final class ChestSync {
 	private ChestSync() {
 	}
 
-	private static WolfChestPayload payload(Wolf wolf) {
-		WolfData data = WolfStorage.of(wolf);
-		return new WolfChestPayload(wolf.getId(), data.chest, WolfChestKind.of(data).code());
+	private static ChestPayload payload(Wolf wolf) {
+		WolfData data = WolfHooks.of(wolf);
+		return new ChestPayload(wolf.getId(), data.hasChest(), ChestKind.of(data).code());
 	}
 
 	public static void send(ServerPlayer player, Wolf wolf) {
@@ -26,7 +26,7 @@ public final class ChestSync {
 	}
 
 	public static void broadcast(Wolf wolf) {
-		WolfChestPayload payload = payload(wolf);
+		ChestPayload payload = payload(wolf);
 		for (ServerPlayer player : PlayerLookup.tracking(wolf)) {
 			if (ClientSupport.hasMod(player)) {
 				ServerPlayNetworking.send(player, payload);

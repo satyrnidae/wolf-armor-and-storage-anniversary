@@ -2,13 +2,13 @@
 // can join. It has no effect for a player. The wolf code reads it by id.
 package dev.satyrn.wolfarmor.data;
 
-import dev.satyrn.wolfarmor.world.entity.RiderBoxes;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.mangudai.MangudaiKind;
-import static dev.satyrn.wolfarmor.data.WolfTiers.array;
-import static dev.satyrn.wolfarmor.data.WolfTiers.obj;
+import static dev.satyrn.wolfarmor.data.ArmorTiers.array;
+import static dev.satyrn.wolfarmor.data.ArmorTiers.obj;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import dev.satyrn.wolfarmor.world.entity.RiderBoxes;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.enchantment.mangudai.MangudaiKind;
 
 public final class MangudaiJson {
 	/** The enchantment cost range for the base cost of the enchantment. */

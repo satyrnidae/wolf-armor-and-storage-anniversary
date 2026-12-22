@@ -1,8 +1,8 @@
 // The pose of a Mangudai rider for one frame, The render state extraction copies it off the entity.
 package dev.satyrn.wolfarmor.client.renderer.entity.state;
 
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.mangudai.MangudaiKind;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.mangudai.MangudaiState;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.enchantment.mangudai.MangudaiKind;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.enchantment.mangudai.MangudaiState;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 
 /**

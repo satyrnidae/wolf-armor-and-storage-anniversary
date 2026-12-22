@@ -10,6 +10,6 @@ import net.minecraft.world.inventory.MenuType;
 public final class PlainEnderMenu extends PlainWolfMenu {
 	public PlainEnderMenu(int containerId, Inventory inventory, Wolf wolf) {
 		super(MenuType.GENERIC_9x6, 6, containerId, inventory, wolf,
-			new PlainWolfView(wolf, WolfEnderView.of(wolf, inventory.player)));
+			new PlainWolfView(wolf, EnderView.of(wolf, inventory.player)));
 	}
 }

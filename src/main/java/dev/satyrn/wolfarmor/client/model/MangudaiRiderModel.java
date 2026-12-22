@@ -5,12 +5,12 @@
 package dev.satyrn.wolfarmor.client.model;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import dev.satyrn.wolfarmor.client.renderer.entity.state.LayerExtras;
 import dev.satyrn.wolfarmor.client.renderer.entity.state.MangudaiPose;
-import dev.satyrn.wolfarmor.client.renderer.entity.state.WolfExtras;
+import dev.satyrn.wolfarmor.world.entity.ItemPlacement;
 import dev.satyrn.wolfarmor.world.entity.RiderBoxes;
-import dev.satyrn.wolfarmor.world.entity.WolfPlacement;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.mangudai.MangudaiKind;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.mangudai.MangudaiState;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.enchantment.mangudai.MangudaiKind;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.enchantment.mangudai.MangudaiState;
 import net.fabricmc.fabric.api.client.rendering.v1.FabricRenderState;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
@@ -51,7 +51,7 @@ public class MangudaiRiderModel extends EntityModel<WolfRenderState> {
 		PartDefinition root = mesh.getRoot();
 		// The seat is a point on the back of the wolf. The rider turns about it.
 		PartDefinition seat = root.addOrReplaceChild("seat", CubeListBuilder.create(),
-			PartPose.offset(0.0F, WolfPlacement.RIDER_SEAT_Y, WolfPlacement.RIDER_SEAT_Z));
+			PartPose.offset(0.0F, ItemPlacement.RIDER_SEAT_Y, ItemPlacement.RIDER_SEAT_Z));
 		RiderBoxes.Leg leg = RiderBoxes.leg(kind);
 		for (RiderBoxes.Part part : outer ? RiderBoxes.outerParts(kind) : RiderBoxes.parts(kind)) {
 			if (part.name().endsWith("_leg")) {
@@ -79,7 +79,7 @@ public class MangudaiRiderModel extends EntityModel<WolfRenderState> {
 	@Override
 	public void setupAnim(final WolfRenderState state) {
 		super.setupAnim(state);
-		WolfExtras extras = ((FabricRenderState) state).getData(WolfExtras.KEY);
+		LayerExtras extras = ((FabricRenderState) state).getData(LayerExtras.KEY);
 		MangudaiPose pose = extras == null ? null : extras.mangudai();
 		// The rider has its own look, from its eyes to the target. Without a pose it follows the head of the wolf.
 		float yaw = (pose == null ? state.yRot : lookYaw(pose, state)) * DEGREES;

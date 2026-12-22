@@ -10,7 +10,7 @@
 	"entrypoints": {
 		"main": [ "dev.satyrn.wolfarmor.WolfArmorMod" ],
 		"client": [ "dev.satyrn.wolfarmor.client.WolfArmorClient" ],
-		"fabric-datagen": [ "dev.satyrn.wolfarmor.data.WolfDataGenerator" ],
+		"fabric-datagen": [ "dev.satyrn.wolfarmor.data.ModDataGenerator" ],
 		"modmenu": [ "dev.satyrn.wolfarmor.compat.modmenu.WolfArmorModMenu" ]
 	},
 	"mixins": [

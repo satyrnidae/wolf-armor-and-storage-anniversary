@@ -1,7 +1,7 @@
 package dev.satyrn.wolfarmor.client.mixin;
 
-import dev.satyrn.wolfarmor.client.renderer.entity.state.WolfExtras;
-import dev.satyrn.wolfarmor.client.renderer.entity.state.WolfExtrasBuilder;
+import dev.satyrn.wolfarmor.client.renderer.entity.state.LayerExtras;
+import dev.satyrn.wolfarmor.client.renderer.entity.state.LayerExtrasBuilder;
 import net.fabricmc.fabric.api.client.rendering.v1.FabricRenderState;
 import net.minecraft.client.renderer.entity.WolfRenderer;
 import net.minecraft.client.renderer.entity.state.WolfRenderState;
@@ -19,6 +19,6 @@ public class WolfRendererMixin {
 		at = @At("TAIL")
 	)
 	private void wolfarmor_client$extract(final Wolf entity, final WolfRenderState state, final float partialTicks, final CallbackInfo ci) {
-		((FabricRenderState) state).setData(WolfExtras.KEY, WolfExtrasBuilder.build(entity, partialTicks));
+		((FabricRenderState) state).setData(LayerExtras.KEY, LayerExtrasBuilder.build(entity, partialTicks));
 	}
 }

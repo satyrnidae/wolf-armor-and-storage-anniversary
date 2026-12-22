@@ -4,11 +4,11 @@ package dev.satyrn.wolfarmor.compat.modmenu;
 
 import com.terraformersmc.modmenu.api.ConfigScreenFactory;
 import com.terraformersmc.modmenu.api.ModMenuApi;
-import dev.satyrn.wolfarmor.client.config.WolfConfigScreen;
+import dev.satyrn.wolfarmor.client.config.ConfigScreen;
 
 public final class WolfArmorModMenu implements ModMenuApi {
 	@Override
 	public ConfigScreenFactory<?> getModConfigScreenFactory() {
-		return WolfConfigScreen::new;
+		return ConfigScreen::new;
 	}
 }

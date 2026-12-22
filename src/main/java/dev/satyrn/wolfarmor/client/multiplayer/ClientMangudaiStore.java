@@ -2,7 +2,7 @@
 package dev.satyrn.wolfarmor.client.multiplayer;
 
 import dev.satyrn.wolfarmor.network.MangudaiPayload;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.mangudai.MangudaiKind;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.enchantment.mangudai.MangudaiKind;
 import java.util.HashMap;
 import java.util.Map;
 

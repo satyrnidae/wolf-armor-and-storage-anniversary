@@ -3,10 +3,10 @@
 // changes.
 package dev.satyrn.wolfarmor.network;
 
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.mangudai.Mangudai;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.mangudai.MangudaiState;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfData;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfStorage;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfHooks;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.enchantment.mangudai.Mangudai;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.enchantment.mangudai.MangudaiState;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.level.ServerPlayer;
@@ -30,7 +30,7 @@ public final class MangudaiSync {
 
 	/** A player starts to track the wolf. */
 	public static void send(ServerPlayer player, Wolf wolf) {
-		WolfData data = WolfStorage.of(wolf);
+		WolfData data = WolfHooks.of(wolf);
 		if (data.mangudai.present() && ClientSupport.hasMod(player)) {
 			ServerPlayNetworking.send(player, payload(wolf, data));
 		}

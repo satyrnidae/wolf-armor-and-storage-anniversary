@@ -3,8 +3,8 @@
 // the server. The client plays the animation from the game time. The kind NONE means no rider.
 package dev.satyrn.wolfarmor.network;
 
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.mangudai.MangudaiKind;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.mangudai.MangudaiState;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.enchantment.mangudai.MangudaiKind;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.enchantment.mangudai.MangudaiState;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;

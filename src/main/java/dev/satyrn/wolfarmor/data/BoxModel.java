@@ -2,11 +2,11 @@
 // get their pictures by a fixed rule. An item model needs a picture area for each face. This class finds the areas, so
 // the box looks the same in both. The model keeps the frame of the entity part. The item model gets the box coordinates
 // plus 8, because the game draws an item model around its middle. The axes do not change. The placement matrix of the
-// display entity does the rest, see WolfPlacement.chestPack.
+// display entity does the rest, see ItemPlacement.chestPack.
 package dev.satyrn.wolfarmor.data;
 
-import static dev.satyrn.wolfarmor.data.WolfTiers.array;
-import static dev.satyrn.wolfarmor.data.WolfTiers.obj;
+import static dev.satyrn.wolfarmor.data.ArmorTiers.array;
+import static dev.satyrn.wolfarmor.data.ArmorTiers.obj;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;

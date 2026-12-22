@@ -3,8 +3,8 @@
 package dev.satyrn.wolfarmor.network;
 
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfData;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfDisplay;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfStorage;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfHooks;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.gear.DisplayItems;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.level.ServerPlayer;
@@ -16,7 +16,7 @@ public final class DisplaySync {
 
 	public static void send(ServerPlayer player, Wolf wolf) {
 		if (ClientSupport.hasMod(player)) {
-			ServerPlayNetworking.send(player, new WolfDisplayPayload(wolf.getId(), WolfDisplay.of(wolf)));
+			ServerPlayNetworking.send(player, new DisplayPayload(wolf.getId(), DisplayItems.of(wolf)));
 		}
 	}
 
@@ -30,13 +30,13 @@ public final class DisplaySync {
 
 	/** Sends the items to the tracking players now if they changed. */
 	public static void refresh(Wolf wolf) {
-		WolfData data = WolfStorage.of(wolf);
-		WolfDisplay now = WolfDisplay.of(wolf);
+		WolfData data = WolfHooks.of(wolf);
+		DisplayItems now = DisplayItems.of(wolf);
 		if (data.sentDisplay != null && data.sentDisplay.sameAs(now)) {
 			return;
 		}
 		data.sentDisplay = now;
-		WolfDisplayPayload payload = new WolfDisplayPayload(wolf.getId(), now);
+		DisplayPayload payload = new DisplayPayload(wolf.getId(), now);
 		for (ServerPlayer player : PlayerLookup.tracking(wolf)) {
 			if (ClientSupport.hasMod(player)) {
 				ServerPlayNetworking.send(player, payload);

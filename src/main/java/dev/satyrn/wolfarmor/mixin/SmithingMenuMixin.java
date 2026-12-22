@@ -1,11 +1,11 @@
 // Turns the result of the vanilla netherite horse armor smithing recipe into netherite wolf armor, if the base is a
-// diamond wolf armor. The rules are in NetheriteUpgrade.
+// diamond wolf armor. The rules are in NetheriteUpgrade, which WolfArmorServices hands over.
 package dev.satyrn.wolfarmor.mixin;
 
-import dev.satyrn.wolfarmor.world.item.crafting.NetheriteUpgrade;
+import dev.satyrn.wolfarmor.services.WolfArmorServices;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.inventory.SmithingMenu;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.inventory.SmithingMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Final;
@@ -30,7 +30,7 @@ public abstract class SmithingMenuMixin {
 		Slot slot = menu.getSlot(menu.getResultSlot());
 		ItemStack result = slot.getItem();
 		if (!result.isEmpty()) {
-			ItemStack fixed = NetheriteUpgrade.fix(result, serverLevel.registryAccess());
+			ItemStack fixed = WolfArmorServices.smithingFix().fix(result, serverLevel.registryAccess());
 			if (fixed != result) {
 				slot.set(fixed);
 			}

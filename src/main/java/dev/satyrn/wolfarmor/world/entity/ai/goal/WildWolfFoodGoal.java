@@ -4,11 +4,11 @@
 package dev.satyrn.wolfarmor.world.entity.ai.goal;
 
 import dev.satyrn.wolfarmor.config.WolfConfig;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfAutoEat;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfData;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfHunger;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfMouthFood;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfStorage;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfHooks;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.hunger.AutoEat;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.hunger.Hunger;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.hunger.MouthFood;
 import java.util.Comparator;
 import java.util.EnumSet;
 import net.minecraft.core.component.DataComponents;
@@ -36,12 +36,12 @@ public final class WildWolfFoodGoal extends Goal {
 	}
 
 	private boolean hungry() {
-		WolfData data = WolfStorage.of(this.wolf);
+		WolfData data = WolfHooks.of(this.wolf);
 		if (this.wolf.isTame()) {
 			return WolfConfig.autoEat && this.wolf.getMainHandItem().isEmpty() && !this.wolf.isOrderedToSit()
-				&& !data.inventory.isOpen() && WolfAutoEat.needsFood(this.wolf, data);
+				&& !data.inventory().isOpen() && AutoEat.needsFood(this.wolf, data);
 		}
-		return WolfConfig.hunger && data.hunger.level() < WolfHunger.EAT_BELOW;
+		return WolfConfig.hunger && data.hunger.level() < Hunger.EAT_BELOW;
 	}
 
 	private boolean isFoodItem(ItemEntity entity) {
@@ -94,17 +94,17 @@ public final class WildWolfFoodGoal extends Goal {
 			return;
 		}
 		if (this.eatTime > 0) {
-			WolfMouthFood<ItemStack> mouth = WolfStorage.of(this.wolf).mouthFood;
-			if (mouth.taken(WolfMouthFood.handOf(this.wolf))) {
+			MouthFood<ItemStack> mouth = WolfHooks.of(this.wolf).mouthFood;
+			if (mouth.taken(MouthFood.handOf(this.wolf))) {
 				// A player took the food out of the hand. The meal ends without a food value.
-				mouth.release(WolfMouthFood.handOf(this.wolf));
+				mouth.release(MouthFood.handOf(this.wolf));
 				this.eating = ItemStack.EMPTY;
 				this.eatTime = 0;
 				return;
 			}
 			this.wolf.getNavigation().stop();
 			if (--this.eatTime % 4 == 0 && this.eatTime > 0) {
-				WolfAutoEat.particle(this.wolf, level, this.eating.getItem());
+				AutoEat.particle(this.wolf, level, this.eating.getItem());
 				this.wolf.playSound(SoundEvents.GENERIC_EAT.value(), 0.5F,
 					(this.wolf.getRandom().nextFloat() - this.wolf.getRandom().nextFloat()) * 0.2F + 1.0F);
 			}
@@ -128,7 +128,7 @@ public final class WildWolfFoodGoal extends Goal {
 			}
 			this.eatTime = EAT_TICKS;
 			// The food shows in the mouth for the meal. A wolf with a full main hand eats without the show.
-			WolfStorage.of(this.wolf).mouthFood.hold(WolfMouthFood.handOf(this.wolf), this.eating.copy());
+			WolfHooks.of(this.wolf).mouthFood.hold(MouthFood.handOf(this.wolf), this.eating.copy());
 			this.wolf.getNavigation().stop();
 		} else if (this.wolf.tickCount % 10 == 0) {
 			this.wolf.getNavigation().moveTo(this.target, 1.1D);
@@ -138,11 +138,11 @@ public final class WildWolfFoodGoal extends Goal {
 	/** Gives the food value and the consume effects of the eaten food. */
 	private void finish() {
 		// A player may have taken the food from the hand. Then the meal gives no food value.
-		boolean intact = WolfStorage.of(this.wolf).mouthFood.release(WolfMouthFood.handOf(this.wolf));
+		boolean intact = WolfHooks.of(this.wolf).mouthFood.release(MouthFood.handOf(this.wolf));
 		FoodProperties food = this.eating.get(DataComponents.FOOD);
 		if (intact && food != null && this.wolf.level() instanceof ServerLevel level) {
-			WolfAutoEat.apply(this.wolf, WolfStorage.of(this.wolf), food);
-			WolfAutoEat.applyConsumeEffects(this.wolf, level, this.eating);
+			AutoEat.apply(this.wolf, WolfHooks.of(this.wolf), food);
+			AutoEat.applyConsumeEffects(this.wolf, level, this.eating);
 		}
 		this.eating = ItemStack.EMPTY;
 		this.eatTime = 0;

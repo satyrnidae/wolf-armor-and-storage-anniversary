@@ -4,22 +4,22 @@
 // changes to each player that tracks the wolf and has no mod. The rig is not saved with the wolf.
 package dev.satyrn.wolfarmor.world.entity;
 
-import dev.satyrn.wolfarmor.tags.WolfArmorItemTags;
 import com.mojang.math.Transformation;
 import dev.satyrn.wolfarmor.WolfArmorMod;
 import dev.satyrn.wolfarmor.config.WolfConfig;
 import dev.satyrn.wolfarmor.network.ClientSupport;
 import dev.satyrn.wolfarmor.network.NameRewrite;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.mangudai.Mangudai;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.mangudai.MangudaiKind;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.mangudai.MangudaiState;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.mangudai.MangudaiTiming;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfChestKind;
+import dev.satyrn.wolfarmor.tags.WolfArmorItemTags;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfData;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfActions;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfDisplay;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfGear;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfStorage;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfHooks;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.behavior.PlayerActions;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.enchantment.mangudai.Mangudai;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.enchantment.mangudai.MangudaiKind;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.enchantment.mangudai.MangudaiState;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.enchantment.mangudai.MangudaiTiming;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.gear.DisplayItems;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.gear.Gear;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.gear.chest.ChestKind;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashSet;
@@ -107,7 +107,7 @@ public final class DisplayRig {
 		if (!WolfConfig.displayEntities || wolf.tickCount % INTERVAL != 0 || !(wolf.level() instanceof ServerLevel level)) {
 			return;
 		}
-		WolfData data = WolfStorage.of(wolf);
+		WolfData data = WolfHooks.of(wolf);
 		List<ServerPlayer> targets = new ArrayList<>();
 		for (ServerPlayer player : PlayerLookup.tracking(wolf)) {
 			if (!ClientSupport.hasMod(player)) {
@@ -129,7 +129,7 @@ public final class DisplayRig {
 
 	/** A player stops to track the wolf. The player gets no more packets, so the rig removes the entities at once. */
 	public static void untrack(ServerPlayer player, Wolf wolf) {
-		DisplayRig rig = WolfStorage.of(wolf).rig;
+		DisplayRig rig = WolfHooks.of(wolf).rig;
 		if (rig == null) {
 			return;
 		}
@@ -144,7 +144,7 @@ public final class DisplayRig {
 			this.yaws.removeFirst();
 		}
 		float yaw = this.yaws.peekFirst();
-		Vec3 seat = WolfRide.seat(wolf, wolf);
+		Vec3 seat = DisplayRide.seat(wolf, wolf);
 		Vec3 at = wolf.position().add(seat);
 		Set<UUID> present = new HashSet<>();
 		for (ServerPlayer player : targets) {
@@ -247,7 +247,7 @@ public final class DisplayRig {
 	}
 
 	private ClientboundSetPassengersPacket passengersPacket(Wolf wolf) {
-		return WolfRide.passengersPacket(wolf, this.displayIds());
+		return DisplayRide.passengersPacket(wolf, this.displayIds());
 	}
 
 	private List<Packet<? super ClientGamePacketListener>> spawnPackets(Entry entry, Vec3 at, float yaw) {
@@ -308,71 +308,71 @@ public final class DisplayRig {
 	}
 
 	private Map<Slot, Desired> desired(Wolf wolf, Vec3 seat) {
-		WolfData data = WolfStorage.of(wolf);
-		WolfDisplay display = WolfDisplay.of(wolf);
+		WolfData data = WolfHooks.of(wolf);
+		DisplayItems display = DisplayItems.of(wolf);
 		boolean sitting = wolf.isInSittingPose();
 		boolean left = wolf.isLeftHanded();
 		Map<Slot, Desired> map = new EnumMap<>(Slot.class);
 
 		// The rules are the rules of the extract step of the client, WolfRendererMixin.
 		ItemStack main = wolf.getMainHandItem();
-		boolean hangs = WolfDisplay.sideMounted(main.is(WolfArmorItemTags.ON_BACK_HUNG_FROM_SIDE),
+		boolean hangs = DisplayItems.sideMounted(main.is(WolfArmorItemTags.ON_BACK_HUNG_FROM_SIDE),
 			main.is(WolfArmorItemTags.MAIN_HAND), false);
-		ItemStack shown = WolfGear.isBackItem(main) || hangs || WolfDisplay.mainHandOnBack(main, wolf.level())
+		ItemStack shown = Gear.isBackItem(main) || hangs || DisplayItems.mainHandOnBack(main, wolf.level())
 			? ItemStack.EMPTY : main;
 		if (!shown.isEmpty()) {
-			WolfGear.Held shownHeld = WolfGear.held(shown);
-			boolean trident = shownHeld == WolfGear.Held.TRIDENT;
-			boolean spear = shownHeld == WolfGear.Held.SPEAR;
+			Gear.Held shownHeld = Gear.held(shown);
+			boolean trident = shownHeld == Gear.Held.TRIDENT;
+			boolean spear = shownHeld == Gear.Held.SPEAR;
 			boolean tool = shown.has(DataComponents.TOOL) || shown.has(DataComponents.WEAPON);
 			boolean axe = shown.is(WolfArmorItemTags.HELD_BY_HANDLE)
-				|| tool && shownHeld != WolfGear.Held.SWORD && !spear && !trident;
+				|| tool && shownHeld != Gear.Held.SWORD && !spear && !trident;
 			float headYaw = step(Mth.wrapDegrees(wolf.getYHeadRot() - wolf.yBodyRot));
 			float headPitch = step(wolf.getXRot());
 			float headRoll = step((float) Math.toDegrees(wolf.getHeadRollAngle(1.0F)));
 			map.put(Slot.MOUTH, new Desired(shown.copyWithCount(1),
 				spear || trident ? ItemDisplayContext.THIRD_PERSON_RIGHT_HAND : ItemDisplayContext.GROUND,
-				WolfPlacement.mouth(headYaw, headPitch, headRoll, left, tool, spear, trident, axe,
-					spear ? WolfPlacement.jab(wolf.getSwingAnimation(0.0F)) : 0.0F)));
+				ItemPlacement.mouth(headYaw, headPitch, headRoll, left, tool, spear, trident, axe,
+					spear ? ItemPlacement.jab(wolf.getSwingAnimation(0.0F)) : 0.0F)));
 		}
 
-		var shieldSlot = WolfGear.shieldSlot(wolf);
+		var shieldSlot = Gear.shieldSlot(wolf);
 		if (shieldSlot != null) {
 			map.put(Slot.SHIELD, new Desired(wolf.getItemBySlot(shieldSlot).copyWithCount(1), ItemDisplayContext.GROUND,
-				WolfPlacement.shield(sitting)));
+				ItemPlacement.shield(sitting)));
 		}
 		if (!display.slung().isEmpty()) {
-			WolfGear.Back slungBack = WolfGear.back(display.slung());
-			if (slungBack == WolfGear.Back.POLEARM) {
+			Gear.Back slungBack = Gear.back(display.slung());
+			if (slungBack == Gear.Back.POLEARM) {
 				// A spear or a trident on the back uses the long held model.
 				map.put(Slot.SLUNG, new Desired(display.slung(), ItemDisplayContext.THIRD_PERSON_RIGHT_HAND,
-					WolfPlacement.slungPolearm(sitting)));
+					ItemPlacement.slungPolearm(sitting)));
 			} else {
 				map.put(Slot.SLUNG, new Desired(display.slung(), ItemDisplayContext.GROUND,
-					WolfPlacement.slung(sitting, slungBack == WolfGear.Back.ANGLE_OFFSET)));
+					ItemPlacement.slung(sitting, slungBack == Gear.Back.ANGLE_OFFSET)));
 			}
 		}
 		// The first tool hangs on the side of the hand of the wolf. The second tool hangs on the other side.
 		if (!display.side1().isEmpty()) {
 			map.put(Slot.SIDE_1, new Desired(display.side1(), ItemDisplayContext.GROUND,
-				WolfPlacement.hung(sitting, left ? 1.0F : -1.0F)));
+				ItemPlacement.hung(sitting, left ? 1.0F : -1.0F)));
 		}
 		if (!display.side2().isEmpty()) {
 			map.put(Slot.SIDE_2, new Desired(display.side2(), ItemDisplayContext.GROUND,
-				WolfPlacement.hung(sitting, left ? -1.0F : 1.0F)));
+				ItemPlacement.hung(sitting, left ? -1.0F : 1.0F)));
 		}
 		if (!display.charm().isEmpty()) {
-			map.put(Slot.CHARM, new Desired(display.charm(), ItemDisplayContext.GROUND, WolfPlacement.charm(sitting)));
+			map.put(Slot.CHARM, new Desired(display.charm(), ItemDisplayContext.GROUND, ItemPlacement.charm(sitting)));
 		}
-		if (data.chest) {
-			String chest = WolfChestKind.of(data) == WolfChestKind.ENDER ? "wolf_ender_chest" : "wolf_chest";
+		if (data.hasChest()) {
+			String chest = ChestKind.of(data) == ChestKind.ENDER ? "wolf_ender_chest" : "wolf_chest";
 			map.put(Slot.CHEST_LEFT, new Desired(pack(chest + "_left"), ItemDisplayContext.NONE,
-				WolfPlacement.chestPack(sitting, true)));
+				ItemPlacement.chestPack(sitting, true)));
 			map.put(Slot.CHEST_RIGHT, new Desired(pack(chest + "_right"), ItemDisplayContext.NONE,
-				WolfPlacement.chestPack(sitting, false)));
+				ItemPlacement.chestPack(sitting, false)));
 		}
 		this.rider(wolf, data, map);
-		map.replaceAll((slot, want) -> new Desired(want.stack, want.context, WolfRide.moved(want.matrix, seat)));
+		map.replaceAll((slot, want) -> new Desired(want.stack, want.context, DisplayRide.moved(want.matrix, seat)));
 		return map;
 	}
 
@@ -389,7 +389,7 @@ public final class DisplayRig {
 		// The rider has the glint of an enchanted item.
 		ItemStack body = pack(RiderBoxes.modelName(rider.kind));
 		body.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
-		map.put(Slot.RIDER, new Desired(body, ItemDisplayContext.NONE, WolfPlacement.rider(headYaw)));
+		map.put(Slot.RIDER, new Desired(body, ItemDisplayContext.NONE, ItemPlacement.rider(headYaw)));
 		ItemStack held = Mangudai.held(wolf, data).copyWithCount(1);
 		if (held.isEmpty()) {
 			return;
@@ -401,11 +401,11 @@ public final class DisplayRig {
 			held.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath("wolfarmor", stage));
 		}
 		map.put(Slot.RIDER_ITEM, new Desired(held, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND,
-			WolfPlacement.riderItem(headYaw, rider.kind == MangudaiKind.TRIDENT,
+			ItemPlacement.riderItem(headYaw, rider.kind == MangudaiKind.TRIDENT,
 				rider.kind == MangudaiKind.CROSSBOW && rider.phase == MangudaiState.Phase.DRAW,
 				rider.kind == MangudaiKind.SPEAR && rider.phase != MangudaiState.Phase.WAIT,
 				rider.kind == MangudaiKind.SPEAR && rider.phase == MangudaiState.Phase.HOLD
-					? WolfPlacement.jab((float) progress) : 0.0F)));
+					? ItemPlacement.jab((float) progress) : 0.0F)));
 	}
 
 	/** A chest item with the item model of one pack. The resource pack has the model. */

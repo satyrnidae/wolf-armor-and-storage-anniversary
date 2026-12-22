@@ -6,11 +6,11 @@
 package dev.satyrn.wolfarmor.world.inventory;
 
 import dev.satyrn.wolfarmor.tags.WolfArmorItemTags;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfActions;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfChestKind;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfStorage;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfHooks;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.behavior.PlayerActions;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.gear.chest.ChestKind;
 import dev.satyrn.wolfarmor.world.inventory.PlainLayout.Cell;
-import dev.satyrn.wolfarmor.world.item.enchantment.WolfEnchantments;
+import dev.satyrn.wolfarmor.world.item.enchantment.ArmorEnchantments;
 import java.util.function.Predicate;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.animal.wolf.Wolf;
@@ -68,7 +68,7 @@ public class PlainWolfMenu extends ChestMenu {
 
 			@Override
 			public boolean mayPickup(Player player) {
-				return !binding || WolfEnchantments.canRemove(this.getItem(), player);
+				return !binding || ArmorEnchantments.canRemove(this.getItem(), player);
 			}
 
 			@Override
@@ -85,14 +85,14 @@ public class PlainWolfMenu extends ChestMenu {
 			case GEAR:
 				return switch (cell.index()) {
 					case WolfMenu.GEAR_ARMOR -> this.single(i, x, y, stack -> stack.is(WolfArmorItemTags.ARMOR), true);
-					case WolfMenu.GEAR_WEAPON -> this.single(i, x, y, WolfGearRules::fitsMainHand);
-					default -> this.single(i, x, y, WolfGearRules::fitsOffhand);
+					case WolfMenu.GEAR_WEAPON -> this.single(i, x, y, GearRules::fitsMainHand);
+					default -> this.single(i, x, y, GearRules::fitsOffhand);
 				};
 			case INDICATOR:
 				return new Slot(this.view, i, x, y) {
 					@Override
 					public boolean mayPlace(ItemStack stack) {
-						return !WolfStorage.of(wolf).chest && WolfActions.isChestItem(stack);
+						return !WolfHooks.of(wolf).hasChest() && PlayerActions.isChestItem(stack);
 					}
 
 					@Override
@@ -110,8 +110,8 @@ public class PlainWolfMenu extends ChestMenu {
 						// The slot consumes the chest item and stays empty. The wolf gets the chest.
 						if (!stack.isEmpty() && this.mayPlace(stack)
 							&& PlainWolfMenu.this.viewer instanceof ServerPlayer player) {
-							WolfActions.attachChestFromMenu(player, wolf, stack);
-							PlainWolfMenu.this.reopen = WolfChestKind.of(WolfStorage.of(wolf)) == WolfChestKind.ENDER;
+							PlayerActions.attachChestFromMenu(player, wolf, stack);
+							PlainWolfMenu.this.reopen = ChestKind.of(WolfHooks.of(wolf)) == ChestKind.ENDER;
 						}
 					}
 				};
@@ -146,7 +146,7 @@ public class PlainWolfMenu extends ChestMenu {
 	@Override
 	public ItemStack quickMoveStack(Player player, int slotIndex) {
 		Slot from = this.slots.get(slotIndex);
-		if (slotIndex < this.view.getContainerSize() || !from.hasItem() || !WolfGearRules.isFood(from.getItem())) {
+		if (slotIndex < this.view.getContainerSize() || !from.hasItem() || !GearRules.isFood(from.getItem())) {
 			return super.quickMoveStack(player, slotIndex);
 		}
 		ItemStack stack = from.getItem();
@@ -173,10 +173,10 @@ public class PlainWolfMenu extends ChestMenu {
 	@Override
 	public void clicked(int slotIndex, int button, ContainerInput input, Player player) {
 		if (slotIndex >= 0 && slotIndex < PlainLayout.SLOTS) {
-			if (slotIndex == PlainLayout.INDICATOR_SLOT && WolfStorage.of(this.wolf).chest) {
+			if (slotIndex == PlainLayout.INDICATOR_SLOT && WolfHooks.of(this.wolf).hasChest()) {
 				// A click with an empty cursor takes the chest off. A click with an item in the cursor does nothing.
 				if (this.getCarried().isEmpty() && player instanceof ServerPlayer serverPlayer) {
-					WolfActions.removeChestFromMenu(serverPlayer, this.wolf);
+					PlayerActions.removeChestFromMenu(serverPlayer, this.wolf);
 				}
 				return;
 			}
@@ -189,8 +189,8 @@ public class PlainWolfMenu extends ChestMenu {
 		if (this.reopen) {
 			// The click is done, so the menu may close. The new menu has the ender slots of the new chest.
 			this.reopen = false;
-			if (player instanceof ServerPlayer serverPlayer && WolfStorage.of(this.wolf).chest) {
-				WolfChest.open(serverPlayer, this.wolf);
+			if (player instanceof ServerPlayer serverPlayer && WolfHooks.of(this.wolf).hasChest()) {
+				ChestOpener.open(serverPlayer, this.wolf);
 			}
 		}
 	}

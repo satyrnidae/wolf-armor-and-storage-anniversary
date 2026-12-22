@@ -4,7 +4,7 @@ package dev.satyrn.wolfarmor.network;
 
 import dev.satyrn.wolfarmor.config.WolfConfig;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfData;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfStorage;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfHooks;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.level.ServerPlayer;
@@ -16,10 +16,10 @@ public final class StatusSync {
 	}
 
 	/** The payload for the wolf now. */
-	static WolfStatusPayload payload(Wolf wolf) {
+	static StatusPayload payload(Wolf wolf) {
 		boolean hunger = WolfConfig.hunger;
-		return new WolfStatusPayload(wolf.getId(), hunger ? WolfStorage.of(wolf).hunger.level() : -1,
-			hunger ? Math.round(WolfStorage.of(wolf).hunger.saturation() * 10.0F) : 0,
+		return new StatusPayload(wolf.getId(), hunger ? WolfHooks.of(wolf).hunger.level() : -1,
+			hunger ? Math.round(WolfHooks.of(wolf).hunger.saturation() * 10.0F) : 0,
 			Mth.ceil(wolf.getAbsorptionAmount()), NameRewrite.effectFlags(wolf));
 	}
 
@@ -28,8 +28,8 @@ public final class StatusSync {
 		if (!wolf.isTame()) {
 			return;
 		}
-		WolfData data = WolfStorage.of(wolf);
-		WolfStatusPayload now = payload(wolf);
+		WolfData data = WolfHooks.of(wolf);
+		StatusPayload now = payload(wolf);
 		if (now.equals(data.sentStatus)) {
 			return;
 		}
