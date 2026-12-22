@@ -106,7 +106,11 @@ public final class MangudaiJson {
 			obj("type", "minecraft:single", "resource", "wolfarmor:entity/wolf/mangudai/pillager_baby"),
 			obj("type", "minecraft:single", "resource", "wolfarmor:entity/wolf/mangudai/goblin"),
 			obj("type", "minecraft:single", "resource", "minecraft:entity/zombie/drowned_baby"),
-			obj("type", "minecraft:single", "resource", "minecraft:entity/zombie/drowned_outer_layer_baby")));
+			obj("type", "minecraft:single", "resource", "minecraft:entity/zombie/drowned_outer_layer_baby"),
+			obj("type", "minecraft:single", "resource", QuiverJson.TEXTURES[0]),
+			obj("type", "minecraft:single", "resource", QuiverJson.TEXTURES[1]),
+			obj("type", "minecraft:single", "resource", QuiverJson.TEXTURES[2]),
+			obj("type", "minecraft:single", "resource", QuiverJson.TEXTURES[3])));
 	}
 
 	/** An item definition that draws one model. */

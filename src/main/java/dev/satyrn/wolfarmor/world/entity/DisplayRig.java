@@ -8,11 +8,9 @@ import com.mojang.math.Transformation;
 import dev.satyrn.wolfarmor.WolfArmorMod;
 import dev.satyrn.wolfarmor.config.WolfConfig;
 import dev.satyrn.wolfarmor.network.ClientSupport;
-import dev.satyrn.wolfarmor.network.NameRewrite;
 import dev.satyrn.wolfarmor.tags.WolfArmorItemTags;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfData;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfHooks;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.behavior.PlayerActions;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.enchantment.mangudai.Mangudai;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.enchantment.mangudai.MangudaiKind;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.enchantment.mangudai.MangudaiState;
@@ -70,12 +68,14 @@ public final class DisplayRig {
 	private static final int DELAY_TICKS = 2;
 	/** The rig sends the passenger packet in this many ticks after a change. */
 	private static final int PASSENGER_SENDS = 2;
+	/** The chance of a potion particle in each tick, for a quiver of tipped arrows. */
+	private static final float QUIVER_PARTICLE_CHANCE = 0.25F;
 	/** The head angle that the mouth item follows has this step in degrees. A small step costs many packets. */
 	private static final float HEAD_STEP = 2.5F;
 
 	/** One place on the wolf. */
 	enum Slot {
-		MOUTH, SHIELD, SLUNG, SIDE_1, SIDE_2, CHARM, CHEST_LEFT, CHEST_RIGHT, RIDER, RIDER_ITEM
+		MOUTH, SHIELD, SLUNG, SIDE_1, SIDE_2, CHARM, CHEST_LEFT, CHEST_RIGHT, RIDER, RIDER_ITEM, QUIVER
 	}
 
 	/** What a slot must show. That is the item, how to draw the item and where it sits. */
@@ -101,6 +101,8 @@ public final class DisplayRig {
 	private int[] sentPassengers = new int[0];
 	/** The number of ticks in which the rig still sends the passenger packet. */
 	private int passengerRepeats;
+	/** The display items of the wolf in the last pass. The particles of the quiver read them. */
+	private DisplayItems lastDisplay = DisplayItems.EMPTY;
 
 	/** Runs once each tick on the server for a wolf. */
 	public static void tick(Wolf wolf) {
@@ -216,6 +218,8 @@ public final class DisplayRig {
 			}
 		}
 
+		this.particles(wolf, level, targets);
+
 		// A new player gets all entities. The entities that were new in this pass are in the list too.
 		for (ServerPlayer player : targets) {
 			if (this.viewers.add(player.getUUID()) && !this.entries.isEmpty()) {
@@ -310,6 +314,7 @@ public final class DisplayRig {
 	private Map<Slot, Desired> desired(Wolf wolf, Vec3 seat) {
 		WolfData data = WolfHooks.of(wolf);
 		DisplayItems display = DisplayItems.of(wolf);
+		this.lastDisplay = display;
 		boolean sitting = wolf.isInSittingPose();
 		boolean left = wolf.isLeftHanded();
 		Map<Slot, Desired> map = new EnumMap<>(Slot.class);
@@ -372,8 +377,49 @@ public final class DisplayRig {
 				ItemPlacement.chestPack(sitting, false)));
 		}
 		this.rider(wolf, data, map);
+		quiver(display, sitting, map);
 		map.replaceAll((slot, want) -> new Desired(want.stack, want.context, DisplayRide.moved(want.matrix, seat)));
 		return map;
+	}
+
+	/**
+	 * The quiver. It does not move, so one display entity draws the body, the strap and the arrows. The model has the
+	 * number of arrows that the state of the quiver gives. The ammo item gives the style of the arrows. A tipped arrow
+	 * keeps its potion, so the tips take the color of the potion.
+	 */
+	private static void quiver(DisplayItems display, boolean sitting, Map<Slot, Desired> map) {
+		int shown = display.quiver();
+		if (shown < 0) {
+			return;
+		}
+		QuiverParts.Style style = QuiverParts.Style.of(display.ammo());
+		ItemStack stack = new ItemStack(style == QuiverParts.Style.TIPPED ? Items.TIPPED_ARROW : Items.ARROW);
+		stack.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath("wolfarmor",
+			QuiverParts.modelName(style, shown)));
+		if (style == QuiverParts.Style.TIPPED) {
+			stack.set(DataComponents.POTION_CONTENTS, display.ammo().get(DataComponents.POTION_CONTENTS));
+		}
+		map.put(Slot.QUIVER, new Desired(stack, ItemDisplayContext.NONE, QuiverParts.frame(sitting)));
+	}
+
+	/**
+	 * The potion particles of a quiver of tipped arrows, for the players without the mod. A client with the mod makes
+	 * its own particles. The server sends them to each player of the rig, and not to the other players.
+	 */
+	private void particles(Wolf wolf, ServerLevel level, List<ServerPlayer> targets) {
+		DisplayItems display = this.lastDisplay;
+		if (display.quiver() <= 0 || !display.ammo().is(Items.TIPPED_ARROW) || !wolf.isAlive() || wolf.isBaby()
+			|| wolf.isInvisible() || wolf.getRandom().nextFloat() > QUIVER_PARTICLE_CHANCE) {
+			return;
+		}
+		var contents = display.ammo().get(DataComponents.POTION_CONTENTS);
+		int color = contents == null ? 0xFFFFFF : contents.getColorOr(0xFFFFFF);
+		Vec3 at = QuiverParts.particleAt(wolf.position(), wolf.yBodyRot, wolf.isInSittingPose(), wolf.getRandom());
+		var particle = net.minecraft.core.particles.ColorParticleOption.create(
+			net.minecraft.core.particles.ParticleTypes.ENTITY_EFFECT, net.minecraft.util.ARGB.opaque(color));
+		for (ServerPlayer player : targets) {
+			level.sendParticles(player, particle, false, false, at.x, at.y, at.z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
+		}
 	}
 
 	/**

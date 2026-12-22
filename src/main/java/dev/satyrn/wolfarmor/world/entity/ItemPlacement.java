@@ -232,6 +232,17 @@ public final class ItemPlacement {
 			.rotateX(sitting ? MANE_SIT_TURN : PI / 2.0F);
 	}
 
+	/**
+	 * A part of the quiver. The quiver follows the body of the wolf. The turn and the move undo the standing pose of the
+	 * body, so a standing wolf has the frame of the model parts, as the layer of the client has it. The pose is the offset
+	 * in model pixels and the turn in degrees about x, y and z, in the order of a model part.
+	 */
+	public static Matrix4f quiverPart(final boolean sitting, final float px, final float py, final float pz,
+		final float rx, final float ry, final float rz) {
+		return finish(body(sitting).rotateX(rad(-90.0F)).translate(0.0F, -STAND_Y / 16.0F, -STAND_Z / 16.0F)
+			.translate(px / 16.0F, py / 16.0F, pz / 16.0F).rotateZYX(rad(rz), rad(ry), rad(rx)));
+	}
+
 	/** The shield that leans on the back. */
 	public static Matrix4f shield(final boolean sitting) {
 		return finish(body(sitting).translate(0.0F, SHIELD_Y, SHIELD_Z).rotateX(rad(-SHIELD_TILT)).rotateZ(rad(180.0F))

@@ -6,6 +6,7 @@ package dev.satyrn.wolfarmor.data;
 import dev.satyrn.wolfarmor.data.provider.client.ChestModelProvider;
 import dev.satyrn.wolfarmor.data.provider.client.EquipmentProvider;
 import dev.satyrn.wolfarmor.data.provider.client.MangudaiModelProvider;
+import dev.satyrn.wolfarmor.data.provider.client.QuiverModelProvider;
 import dev.satyrn.wolfarmor.data.provider.client.SlotPlaceholderProvider;
 import dev.satyrn.wolfarmor.data.provider.client.SoundDefinitionsProvider;
 import dev.satyrn.wolfarmor.data.provider.client.USEnglishLanguageProvider;
@@ -41,6 +42,7 @@ public final class ModDataGenerator implements DataGeneratorEntrypoint {
 		pack.addProvider((FabricDataGenerator.Pack.Factory<SlotPlaceholderProvider>) SlotPlaceholderProvider::new);
 		pack.addProvider((FabricDataGenerator.Pack.Factory<ChestModelProvider>) ChestModelProvider::new);
 		pack.addProvider((FabricDataGenerator.Pack.Factory<MangudaiModelProvider>) MangudaiModelProvider::new);
+		pack.addProvider((FabricDataGenerator.Pack.Factory<QuiverModelProvider>) QuiverModelProvider::new);
 		pack.addProvider((FabricDataGenerator.Pack.Factory<SoundDefinitionsProvider>) SoundDefinitionsProvider::new);
 		pack.addProvider((FabricDataGenerator.Pack.Factory<USEnglishLanguageProvider>) USEnglishLanguageProvider::new);
 	}
