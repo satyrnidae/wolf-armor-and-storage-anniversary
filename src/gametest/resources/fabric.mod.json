@@ -12,7 +12,8 @@
 			"dev.satyrn.wolfarmor.gametest.HungerGameTests"
 		],
 		"fabric-client-gametest": [
-			"dev.satyrn.wolfarmor.gametest.client.JoinClientGameTests"
+			"dev.satyrn.wolfarmor.gametest.client.JoinClientGameTests",
+			"dev.satyrn.wolfarmor.gametest.client.ChestVariantClientGameTests"
 		]
 	},
 	"depends": { "wolfarmor": "*" }
