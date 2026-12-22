@@ -3,7 +3,9 @@
 // on the server. Slung: the main hand bow, crossbow, or enchanted spear or trident, else the first bow, crossbow,
 // sword, spear or trident in the chest. Sides: the first 2 items of
 // the tag wolfarmor:equipment/on_back/hung_from_side. Charm: the totem in the off hand, or the first item of
-// the tag wolfarmor:equipment/charms in the off hand or the main hand. The chest gives no charm.
+// the tag wolfarmor:equipment/charms in the off hand or the main hand. The chest gives no charm. Quiver: the arrows
+// that the ammo count of the off hand and the plain chest shows.
+// Ammo: one item of the first ammo stack, which sets the arrow texture of the quiver.
 package dev.satyrn.wolfarmor.world.entity.animal.wolf.gear;
 
 import dev.satyrn.wolfarmor.tags.WolfArmorItemTags;
@@ -18,15 +20,41 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.DeathProtection;
 import net.minecraft.world.level.Level;
 
 /**
  * The items of a wolf on its body. The main hand item that the Mangudai rider holds is not the slung item.
  */
-public record DisplayItems(ItemStack slung, ItemStack side1, ItemStack side2, ItemStack charm) {
+public record DisplayItems(ItemStack slung, ItemStack side1, ItemStack side2, ItemStack charm, int quiver,
+	ItemStack ammo) {
+	/** The quiver state of a wolf that shows no quiver. The other states are the arrows in the quiver, 0 to 3. */
+	public static final int QUIVER_HIDDEN = -1;
+
 	public static final DisplayItems EMPTY =
-		new DisplayItems(ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY);
+		new DisplayItems(ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY, QUIVER_HIDDEN,
+			ItemStack.EMPTY);
+
+	/**
+	 * The quiver state from the ammo count. 1 to 20 gives 1 arrow, 21 to 40 gives 2 and 41 or more gives 3. With no ammo,
+	 * the quiver is empty if the main hand holds a bow or a crossbow, and else hidden. A shield on the wolf hides the
+	 * quiver, because the two clip into each other.
+	 */
+	public static int quiverState(int ammo, boolean launcherInMainHand, boolean shield) {
+		if (shield) {
+			return QUIVER_HIDDEN;
+		}
+		if (ammo <= 0) {
+			return launcherInMainHand ? 0 : QUIVER_HIDDEN;
+		}
+		return Math.min(3, (ammo + 19) / 20);
+	}
+
+	/** The ammo of a stack that the quiver counts, or 0 for another item. */
+	private static int ammoOf(ItemStack stack) {
+		return stack.is(WolfArmorItemTags.OFFHAND_PROJECTILES) ? stack.getCount() : 0;
+	}
 
 	/**
 	 * True if an item hangs from the side of the wolf. An item of the tag chest_side_mount_items hangs from the chest.
@@ -90,8 +118,30 @@ public record DisplayItems(ItemStack slung, ItemStack side1, ItemStack side2, It
 			}
 		}
 		ItemStack charm = charmSource(wolf).copyWithCount(1);
+		// The ammo of the off hand and the plain chest. A copper or an ender chest gives an empty list.
+		int ammo = ammoOf(off);
+		for (ItemStack stack : chest) {
+			ammo += ammoOf(stack);
+		}
+		// The first arrow stack sets the kind of arrow in the quiver. The off hand comes first. A rocket counts only if
+		// no arrow is there.
+		ItemStack kind = ItemStack.EMPTY;
+		for (boolean rockets : new boolean[] {false, true}) {
+			if (!kind.isEmpty()) {
+				break;
+			}
+			List<ItemStack> order = new ArrayList<>(List.of(off));
+			order.addAll(chest);
+			for (ItemStack stack : order) {
+				if (ammoOf(stack) > 0 && stack.is(Items.FIREWORK_ROCKET) == rockets) {
+					kind = stack.copyWithCount(1);
+					break;
+				}
+			}
+		}
 		return new DisplayItems(slung, sides.isEmpty() ? ItemStack.EMPTY : sides.get(0),
-			sides.size() < 2 ? ItemStack.EMPTY : sides.get(1), charm);
+			sides.size() < 2 ? ItemStack.EMPTY : sides.get(1), charm, quiverState(ammo, Gear.isLauncher(main),
+			Gear.shieldSlot(wolf) != null), kind);
 	}
 
 	/**
@@ -162,6 +212,7 @@ public record DisplayItems(ItemStack slung, ItemStack side1, ItemStack side2, It
 	/** True if both show the same items. */
 	public boolean sameAs(DisplayItems other) {
 		return ItemStack.matches(this.slung, other.slung) && ItemStack.matches(this.side1, other.side1)
-			&& ItemStack.matches(this.side2, other.side2) && ItemStack.matches(this.charm, other.charm);
+			&& ItemStack.matches(this.side2, other.side2) && ItemStack.matches(this.charm, other.charm)
+			&& this.quiver == other.quiver && ItemStack.matches(this.ammo, other.ammo);
 	}
 }

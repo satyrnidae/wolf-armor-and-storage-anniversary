@@ -1,6 +1,6 @@
 // Optional payload. It gives a client with the mod the items that a wolf shows on its body. Those are a bow on the
-// back, 2 tools on the sides and a charm at the collar. The items come from all slots of the wolf, and the chest stays
-// on the server.
+// back, 2 tools on the sides and a charm at the collar, and the state of the quiver. The items come from all slots of
+// the wolf, and the chest stays on the server.
 package dev.satyrn.wolfarmor.network;
 
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.gear.DisplayItems;
@@ -12,7 +12,7 @@ import net.minecraft.world.item.ItemStack;
 
 public record DisplayPayload(int wolfId, DisplayItems display) implements CustomPacketPayload {
 	public static final Type<DisplayPayload> TYPE =
-		new Type<>(Identifier.fromNamespaceAndPath("wolfarmor", "wolf_display"));
+		new Type<>(Identifier.fromNamespaceAndPath("wolfarmor", "wolf_display_v3"));
 
 	public static final StreamCodec<RegistryFriendlyByteBuf, DisplayPayload> CODEC =
 		StreamCodec.of(DisplayPayload::write, DisplayPayload::read);
@@ -23,6 +23,9 @@ public record DisplayPayload(int wolfId, DisplayItems display) implements Custom
 		ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, payload.display.side1());
 		ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, payload.display.side2());
 		ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, payload.display.charm());
+		// The state is -1 to 3. It fits 3 bits as 0 to 4.
+		buf.writeByte(payload.display.quiver() + 1);
+		ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, payload.display.ammo());
 	}
 
 	private static DisplayPayload read(RegistryFriendlyByteBuf buf) {
@@ -31,7 +34,9 @@ public record DisplayPayload(int wolfId, DisplayItems display) implements Custom
 		ItemStack side1 = ItemStack.OPTIONAL_STREAM_CODEC.decode(buf);
 		ItemStack side2 = ItemStack.OPTIONAL_STREAM_CODEC.decode(buf);
 		ItemStack charm = ItemStack.OPTIONAL_STREAM_CODEC.decode(buf);
-		return new DisplayPayload(wolfId, new DisplayItems(slung, side1, side2, charm));
+		int quiver = Math.max(DisplayItems.QUIVER_HIDDEN, Math.min(3, (buf.readByte() & 7) - 1));
+		ItemStack ammo = ItemStack.OPTIONAL_STREAM_CODEC.decode(buf);
+		return new DisplayPayload(wolfId, new DisplayItems(slung, side1, side2, charm, quiver, ammo));
 	}
 
 	@Override

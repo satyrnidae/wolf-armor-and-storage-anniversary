@@ -3,6 +3,7 @@ package dev.satyrn.wolfarmor.client.renderer.entity.state;
 
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.resources.Identifier;
 
 /**
  * The wolf data that the layers need for one frame. The render state extraction copies it off the entity. A render
@@ -27,11 +28,16 @@ import net.minecraft.client.renderer.item.ItemStackRenderState;
  * @param jab the forward slide of the spear in blocks during an attack, see ItemPlacement.jab
  * @param mangudai the pose of the Mangudai rider, or null if the wolf has no rider
  * @param enderChest true if the chest of the wolf is an ender chest. The chest layer then draws the ender texture
+ * @param quiver the quiver state from the server, -1 for no quiver or the number of arrows, 0 to 3
+ * @param arrowTexture the entity texture of the shafts of the arrows in the quiver, from the ammo item of the wolf
+ * @param tipTexture the entity texture of the heads of the arrows
+ * @param tipColor the ARGB tint of the heads. It is the potion color of a tipped arrow, else white
  */
 public record LayerExtras(boolean hasChest, ItemStackRenderState heldItem, ItemStackRenderState shield,
 	ItemStackRenderState totem, float swingPitch, float swingRoll,
 	boolean tool, boolean spear, boolean trident, boolean axe, ItemStackRenderState hung, ItemStackRenderState hung2, boolean leftHanded,
 	ItemStackRenderState slung, dev.satyrn.wolfarmor.world.entity.animal.wolf.gear.Gear.Back slungBack, float jab,
-	MangudaiPose mangudai, boolean enderChest) {
+	MangudaiPose mangudai, boolean enderChest, int quiver,
+	Identifier arrowTexture, Identifier tipTexture, int tipColor) {
 	public static final RenderStateDataKey<LayerExtras> KEY = RenderStateDataKey.create(() -> "wolfarmor:extras");
 }

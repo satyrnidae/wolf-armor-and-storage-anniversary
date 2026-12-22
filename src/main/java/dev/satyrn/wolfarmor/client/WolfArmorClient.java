@@ -7,10 +7,12 @@ import dev.satyrn.wolfarmor.client.multiplayer.ClientMangudaiStore;
 import dev.satyrn.wolfarmor.client.multiplayer.ClientWolfDisplay;
 import dev.satyrn.wolfarmor.client.multiplayer.ClientWolfEffects;
 import dev.satyrn.wolfarmor.client.multiplayer.ClientWolfStatus;
+import dev.satyrn.wolfarmor.client.multiplayer.QuiverParticles;
 import dev.satyrn.wolfarmor.client.renderer.entity.layers.BackItemLayer;
 import dev.satyrn.wolfarmor.client.renderer.entity.layers.ChestLayer;
 import dev.satyrn.wolfarmor.client.renderer.entity.layers.MangudaiLayer;
 import dev.satyrn.wolfarmor.client.renderer.entity.layers.MouthItemLayer;
+import dev.satyrn.wolfarmor.client.renderer.entity.layers.QuiverLayer;
 import dev.satyrn.wolfarmor.client.renderer.entity.state.TotemSwing;
 import dev.satyrn.wolfarmor.network.ChestPayload;
 import dev.satyrn.wolfarmor.network.DisplayPayload;
@@ -20,6 +22,7 @@ import dev.satyrn.wolfarmor.network.OpenWolfGuiPayload;
 import dev.satyrn.wolfarmor.network.StatusPayload;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
@@ -31,6 +34,7 @@ public final class WolfArmorClient implements ClientModInitializer {
 		LivingEntityRenderLayerRegistrationCallback.EVENT.register((entityType, renderer, helper, context) -> {
 			if (renderer instanceof WolfRenderer wolfRenderer) {
 				helper.register(new ChestLayer(wolfRenderer));
+				helper.register(new QuiverLayer(wolfRenderer));
 				helper.register(new MouthItemLayer(wolfRenderer));
 				helper.register(new BackItemLayer(wolfRenderer));
 				helper.register(new MangudaiLayer(wolfRenderer));
@@ -57,6 +61,7 @@ public final class WolfArmorClient implements ClientModInitializer {
 			ClientChestStore.remove(entity.getId());
 			ClientWolfDisplay.remove(entity.getId());
 		});
+		ClientTickEvents.END_LEVEL_TICK.register(QuiverParticles::tick);
 		CreativeTabs.register();
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			ClientChestStore.clear();
