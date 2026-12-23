@@ -1,6 +1,7 @@
-// The wolf as a plain container for the generic_9x3 menu of a client without the mod. PlainLayout says what each of the
-// 27 slots is. The view reads the state of the wolf each time, so a chest that appears or goes shows at the next
-// broadcast of the menu. A slot that is not usable returns a placeholder.
+// The wolf as a plain container for a client without the mod. The menu is generic_9x3 with 27 slots, or generic_9x6
+// with 54 slots for an ender or a copper chest wolf. PlainLayout says what each slot is. The view reads the state of
+// the wolf each time, so a chest that appears or goes shows at the next broadcast of the menu. A slot that is not
+// usable returns a placeholder.
 package dev.satyrn.wolfarmor.world.inventory;
 
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfData;
@@ -14,12 +15,11 @@ import net.minecraft.world.entity.ContainerUser;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 
 public final class PlainWolfView implements Container {
 	private final Wolf wolf;
 	private final GearContainer gear;
-	/** The ender view of an ender chest wolf, or null for a plain chest. */
+	/** The storage of an ender chest or a copper chest wolf, or null for a plain chest. */
 	private final Container ender;
 	/** The container that startOpen opened. The wolf may get a new chest container while the menu is open. */
 	private Container opened;
@@ -44,7 +44,7 @@ public final class PlainWolfView implements Container {
 		return cell.kind() == Kind.BLANK || cell.kind() == Kind.CHEST && !this.hasChestSlots();
 	}
 
-	/** True if the wolf has a chest with its own slots. An ender chest wolf has none. */
+	/** True if the wolf has a plain chest with its 12 slots in the upper rows. A large menu has none. */
 	boolean hasChestSlots() {
 		WolfData data = this.data();
 		return this.ender == null && data.hasChest() && ChestKind.of(data) == ChestKind.PLAIN;
@@ -67,7 +67,7 @@ public final class PlainWolfView implements Container {
 			case GEAR -> this.gear.getItem(cell.index());
 			// The chest item is only a picture of the chest of the wolf.
 			case INDICATOR -> !this.data().hasChest() ? ItemStack.EMPTY
-				: new ItemStack(ChestKind.of(this.data()) == ChestKind.ENDER ? Items.ENDER_CHEST : Items.CHEST);
+				: new ItemStack(ChestKind.indicator(this.data().chestItem().getItem()));
 			case CHEST -> this.hasChestSlots() ? this.data().inventory().getItem(cell.index())
 				: Placeholders.of(cell.texture());
 			case ENDER -> this.ender.getItem(cell.index());

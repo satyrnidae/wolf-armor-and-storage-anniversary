@@ -90,4 +90,30 @@ class ChestKindTest {
 		assertNull(CopperWeatheringStage.of(Items.ENDER_CHEST));
 		assertNull(CopperWeatheringStage.of(ItemStack.EMPTY.getItem()));
 	}
+
+	@Test
+	void enderAndCopperUseTheLargeMenu() {
+		assertEquals(false, ChestKind.PLAIN.hasLargeMenu());
+		assertEquals(true, ChestKind.ENDER.hasLargeMenu());
+		assertEquals(true, ChestKind.COPPER.hasLargeMenu());
+	}
+
+	@Test
+	void indicatorShowsTheCopperChestOfTheStep() {
+		Item[] unwaxed = {Items.COPPER_CHEST.weathering().unaffected(), Items.COPPER_CHEST.weathering().exposed(),
+			Items.COPPER_CHEST.weathering().weathered(), Items.COPPER_CHEST.weathering().oxidized()};
+		Item[] waxed = {Items.COPPER_CHEST.waxed().unaffected(), Items.COPPER_CHEST.waxed().exposed(),
+			Items.COPPER_CHEST.waxed().weathered(), Items.COPPER_CHEST.waxed().oxidized()};
+		for (int i = 0; i < 4; i++) {
+			assertEquals(unwaxed[i], ChestKind.indicator(unwaxed[i]));
+			assertEquals(unwaxed[i], ChestKind.indicator(waxed[i]));
+		}
+	}
+
+	@Test
+	void indicatorShowsTheEnderAndPlainChests() {
+		assertEquals(Items.ENDER_CHEST, ChestKind.indicator(Items.ENDER_CHEST));
+		assertEquals(Items.CHEST, ChestKind.indicator(Items.TRAPPED_CHEST));
+		assertEquals(Items.CHEST, ChestKind.indicator(ItemStack.EMPTY.getItem()));
+	}
 }

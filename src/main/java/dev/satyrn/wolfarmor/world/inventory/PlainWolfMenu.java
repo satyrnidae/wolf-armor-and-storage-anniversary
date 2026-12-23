@@ -1,8 +1,9 @@
-// The plain menu of a wolf for a client without the mod. The menu is generic_9x3, or generic_9x6 for an ender chest
-// wolf. PlainLayout says what each slot is. A plain slot takes any item, so each slot gets a replacement with the rule
-// of its place. A placeholder slot takes and gives no item. A click on the chest slot of a wolf with a chest removes
-// the chest. A chest item put in the chest slot of a wolf without a chest attaches it. The view then shows the chest
-// slots at the next broadcast. An ender chest has other slots, so the menu reopens as the ender menu after the click.
+// The plain menu of a wolf for a client without the mod. The menu is generic_9x3, or generic_9x6 for an ender or a
+// copper chest wolf. PlainLayout says what each slot is. A plain slot takes any item, so each slot gets a
+// replacement with the rule of its place. A placeholder slot takes and gives no item. A click on the chest slot of a
+// wolf with a chest removes the chest. A chest item put in the chest slot of a wolf without a chest attaches it. The
+// view then shows the chest slots at the next broadcast. An ender or a copper chest has other slots, so the menu
+// reopens as the large menu after the click.
 package dev.satyrn.wolfarmor.world.inventory;
 
 import dev.satyrn.wolfarmor.tags.WolfArmorItemTags;
@@ -26,7 +27,7 @@ public class PlainWolfMenu extends ChestMenu {
 	private final Wolf wolf;
 	private final PlainWolfView view;
 	private final Player viewer;
-	/** True after the player attached an ender chest. The click handler then opens the ender menu. */
+	/** True after the player attached an ender or a copper chest. The click handler then opens the large menu. */
 	private boolean reopen;
 
 	public PlainWolfMenu(int containerId, Inventory inventory, Wolf wolf) {
@@ -37,7 +38,10 @@ public class PlainWolfMenu extends ChestMenu {
 		this(MenuType.GENERIC_9x3, 3, containerId, inventory, wolf, view);
 	}
 
-	/** The rows are 3 for a plain chest wolf and 6 for an ender chest wolf. The view must have 9 slots in each row. */
+	/**
+	 * The rows are 3 for the small menu of 27 slots and 6 for the large menu of 54 slots. An ender or a copper chest
+	 * wolf has the large menu. The view must have 9 slots in each row.
+	 */
 	protected PlainWolfMenu(MenuType<?> type, int rows, int containerId, Inventory inventory, Wolf wolf,
 		PlainWolfView view) {
 		super(type, containerId, inventory, view, rows);
@@ -111,7 +115,7 @@ public class PlainWolfMenu extends ChestMenu {
 						if (!stack.isEmpty() && this.mayPlace(stack)
 							&& PlainWolfMenu.this.viewer instanceof ServerPlayer player) {
 							PlayerActions.attachChestFromMenu(player, wolf, stack);
-							PlainWolfMenu.this.reopen = ChestKind.of(WolfHooks.of(wolf)) == ChestKind.ENDER;
+							PlainWolfMenu.this.reopen = ChestKind.of(WolfHooks.of(wolf)).hasLargeMenu();
 						}
 					}
 				};
@@ -153,7 +157,7 @@ public class PlainWolfMenu extends ChestMenu {
 		ItemStack moved = stack.copy();
 		boolean any = false;
 		for (int i = 0; i < this.view.getContainerSize() && !stack.isEmpty(); i++) {
-			// The food goes to the chest slots, or to the ender slots of an ender chest wolf.
+			// The food goes to the chest slots, or to the storage slots of the large menu.
 			PlainLayout.Kind kind = PlainLayout.cell(i).kind();
 			if (kind == PlainLayout.Kind.CHEST || kind == PlainLayout.Kind.ENDER) {
 				any |= this.moveItemStackTo(stack, i, i + 1, false);
@@ -174,8 +178,10 @@ public class PlainWolfMenu extends ChestMenu {
 	public void clicked(int slotIndex, int button, ContainerInput input, Player player) {
 		if (slotIndex >= 0 && slotIndex < PlainLayout.SLOTS) {
 			if (slotIndex == PlainLayout.INDICATOR_SLOT && WolfHooks.of(this.wolf).hasChest()) {
-				// A click with an empty cursor takes the chest off. A click with an item in the cursor does nothing.
-				if (this.getCarried().isEmpty() && player instanceof ServerPlayer serverPlayer) {
+				// A plain click with an empty cursor takes the chest off. All other clicks do nothing, so a shift click
+				// or the drop key cannot drop the items of the chest.
+				if (input == ContainerInput.PICKUP && this.getCarried().isEmpty()
+					&& player instanceof ServerPlayer serverPlayer) {
 					PlayerActions.removeChestFromMenu(serverPlayer, this.wolf);
 				}
 				return;
@@ -187,7 +193,7 @@ public class PlainWolfMenu extends ChestMenu {
 		}
 		super.clicked(slotIndex, button, input, player);
 		if (this.reopen) {
-			// The click is done, so the menu may close. The new menu has the ender slots of the new chest.
+			// The click is done, so the menu may close. The new menu has the storage slots of the new chest.
 			this.reopen = false;
 			if (player instanceof ServerPlayer serverPlayer && WolfHooks.of(this.wolf).hasChest()) {
 				ChestOpener.open(serverPlayer, this.wolf);

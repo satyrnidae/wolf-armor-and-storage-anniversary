@@ -42,7 +42,7 @@ public class ChestInventory extends SimpleContainer {
 
 	@Override
 	public boolean stillValid(Player player) {
-		return this.wolf.isAlive() && this.wolf.distanceToSqr(player) <= MAX_DISTANCE_SQR;
+		return this.wolf.isAlive() && this.wolf.isOwnedBy(player) && this.wolf.distanceToSqr(player) <= MAX_DISTANCE_SQR;
 	}
 
 	public boolean isOpen() {

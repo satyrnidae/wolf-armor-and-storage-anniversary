@@ -19,6 +19,17 @@ public enum CopperWeatheringStage {
 		return stage != null ? stage : of(item, chests.waxed());
 	}
 
+	/** The unwaxed copper chest item of the step. */
+	public Item chestItem() {
+		WeatheringCopperCollection.ByState<Item> group = Items.COPPER_CHEST.weathering();
+		return switch (this) {
+			case UNAFFECTED -> group.unaffected();
+			case EXPOSED -> group.exposed();
+			case WEATHERED -> group.weathered();
+			case OXIDIZED -> group.oxidized();
+		};
+	}
+
 	private static CopperWeatheringStage of(Item item, WeatheringCopperCollection.ByState<Item> group) {
 		if (item == group.unaffected()) {
 			return UNAFFECTED;

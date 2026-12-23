@@ -1,5 +1,6 @@
-// Opens the chest of a wolf for a player. A player without the mod gets the plain chest menu, generic_9x3 or generic_9x6 for an ender chest. The wolf name
-// is the title. The code creates the menu for each player, so a player with the mod can get a custom menu.
+// Opens the chest of a wolf for a player. A player without the mod gets the plain chest menu, generic_9x3, or
+// generic_9x6 for an ender or a copper chest. The wolf name is the title. The code creates the menu for each player,
+// so a player with the mod can get a custom menu.
 package dev.satyrn.wolfarmor.world.inventory;
 
 import dev.satyrn.wolfarmor.config.WolfConfig;
@@ -17,9 +18,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.Container;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.animal.wolf.Wolf;
-import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.MenuType;
 
@@ -32,7 +33,8 @@ public final class ChestOpener {
 		boolean custom = ClientSupport.hasMod(player);
 		player.openMenu(new SimpleMenuProvider((containerId, playerInventory, ignored) -> {
 			if (!custom) {
-				return kind == ChestKind.ENDER ? new PlainEnderMenu(containerId, playerInventory, wolf)
+				return kind.hasLargeMenu() ? new PlainEnderMenu(containerId, playerInventory, wolf,
+					storage(wolf, player, kind))
 					: new PlainWolfMenu(containerId, playerInventory, wolf);
 			}
 			// The payload goes first on the same connection. The client uses it to replace the plain chest screen.
@@ -41,9 +43,9 @@ public final class ChestOpener {
 				Mth.ceil(wolf.getAbsorptionAmount()), kind.code()));
 			Runnable effects = () -> ServerPlayNetworking.send(player,
 				new EffectsPayload(wolf.getId(), List.copyOf(wolf.getActiveEffects())));
-			if (kind == ChestKind.ENDER) {
+			if (kind.hasLargeMenu()) {
 				WolfEnderMenu menu = new WolfEnderMenu(MenuType.GENERIC_9x6, containerId, playerInventory,
-					EnderView.of(wolf, player), new GearContainer(wolf), stats(wolf));
+					storage(wolf, player, kind), new GearContainer(wolf), stats(wolf));
 				menu.setEffectSync(effects);
 				return menu;
 			}
@@ -52,6 +54,11 @@ public final class ChestOpener {
 			menu.setEffectSync(effects);
 			return menu;
 		}, title(wolf)));
+	}
+
+	/** The 27 slots of the large menu. A copper chest is the inventory of the wolf. An ender chest is the owner view. */
+	private static Container storage(Wolf wolf, ServerPlayer player, ChestKind kind) {
+		return kind == ChestKind.COPPER ? WolfHooks.of(wolf).inventory() : EnderView.of(wolf, player);
 	}
 
 	/** The wolf name, then the personality in brackets, as "Name [Personality]". An unnamed wolf shows as Wolf. */

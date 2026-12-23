@@ -152,7 +152,8 @@ public final class PlayerActions {
 		WolfData data = WolfHooks.of(wolf);
 		boolean ownMenu = player.containerMenu instanceof WolfMenu menu && menu.chestContainer() == data.inventory()
 			|| player.containerMenu instanceof WolfEnderMenu ender
-				&& ender.enderContainer() instanceof EnderView view && view.viewsWolf(data.inventory());
+				&& (ender.enderContainer() == data.inventory()
+					|| ender.enderContainer() instanceof EnderView view && view.viewsWolf(data.inventory()));
 		if (!ownMenu || !data.hasChest() || !mayUse(player, wolf)) {
 			return;
 		}

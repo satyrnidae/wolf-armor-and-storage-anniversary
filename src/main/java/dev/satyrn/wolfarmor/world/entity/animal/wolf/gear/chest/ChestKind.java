@@ -26,6 +26,21 @@ public enum ChestKind {
 		};
 	}
 
+	/** True if the kind has the large menu, a generic_9x6 menu with 27 storage slots. */
+	public boolean hasLargeMenu() {
+		return this != PLAIN;
+	}
+
+	/** The item that the indicator slot of the plain menu shows. A copper chest shows the unwaxed item of its step. */
+	public static Item indicator(Item chestItem) {
+		ChestKind kind = of(chestItem);
+		if (kind == ENDER) {
+			return Items.ENDER_CHEST;
+		}
+		CopperWeatheringStage stage = CopperWeatheringStage.of(chestItem);
+		return kind == COPPER && stage != null ? stage.chestItem() : Items.CHEST;
+	}
+
 	public static ChestKind of(Item chestItem) {
 		if (chestItem == Items.ENDER_CHEST) {
 			return ENDER;
