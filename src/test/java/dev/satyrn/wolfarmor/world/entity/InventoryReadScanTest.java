@@ -17,9 +17,12 @@ import org.junit.jupiter.api.Test;
 
 class InventoryReadScanTest {
 	private static final Path ROOT = Path.of("src/main/java/dev/satyrn/wolfarmor/world/entity");
-	/** The container itself, its save code, the drops, the attach and remove actions, and the launcher eviction. */
+	/**
+	 * The container itself, its save code, the drops, the attach and remove actions, and the launcher eviction. The
+	 * golem pickup is here too, because a Copper Golem takes items from the copper chest of a wolf.
+	 */
 	private static final Set<String> ALLOWED = Set.of("WolfData.java", "ChestInventory.java", "ChestInventoryIO.java",
-		"WolfHooks.java", "PlayerActions.java", "Gear.java");
+		"WolfHooks.java", "PlayerActions.java", "Gear.java", "PickUpFromWolf.java");
 	/** A read of the field. The open state of the container is a menu state, so it may stay. */
 	private static final Pattern READ = Pattern.compile(
 		"\\.inventory\\(\\)(?!\\.isOpen\\(\\))");
