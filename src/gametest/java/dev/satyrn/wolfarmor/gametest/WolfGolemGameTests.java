@@ -11,6 +11,7 @@ import java.util.function.Consumer;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.animal.golem.CopperGolem;
@@ -24,6 +25,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
 public class WolfGolemGameTests {
@@ -166,6 +168,32 @@ public class WolfGolemGameTests {
 	@GameTest(maxTicks = 320, environment = "wolfarmor-test:config_off")
 	public void golemPickupOffGetsNoVisit(GameTestHelper helper) {
 		noVisit(helper, 40, wolf -> WolfConfig.golemPickup = false);
+	}
+
+	/**
+	 * A wolf is a source, so a golem visits it with no chest to deliver to. Vanilla does the same at a copper chest.
+	 * The golem holds the items. The test removes every chest in range,
+	 * so it runs in an environment of its own.
+	 */
+	@GameTest(maxTicks = 900, environment = "wolfarmor-test:no_destination")
+	public void golemWithNoDestinationTakesFromTheWolfAndHoldsTheItems(GameTestHelper helper) {
+		floor(helper);
+		BlockPos center = helper.absolutePos(new BlockPos(3, 1, 3));
+		for (BlockPos pos : BlockPos.betweenClosed(center.offset(-32, -8, -32), center.offset(32, 8, 32))) {
+			BlockState state = helper.getLevel().getBlockState(pos);
+			if (state.is(Blocks.CHEST) || state.is(Blocks.TRAPPED_CHEST) || state.is(BlockTags.COPPER_CHESTS)) {
+				// An earlier batch can leave a chest in range. The block entity goes first, so no items drop.
+				helper.getLevel().removeBlockEntity(pos);
+				helper.getLevel().setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+			}
+		}
+		Wolf wolf = sittingWolf(helper, new BlockPos(1, 1, 1), new ItemStack(Items.COBBLESTONE, 40));
+		CopperGolem golem = helper.spawn(EntityTypes.COPPER_GOLEM, new BlockPos(3, 1, 3));
+		helper.runAfterDelay(800, () -> {
+			helper.assertTrue(golem.getMainHandItem().getCount() == 16
+				&& count(WolfHooks.of(wolf).inventory(), Items.COBBLESTONE) == 24, "the golem holds 16 items");
+			helper.succeed();
+		});
 	}
 
 	/** A player opens the menu while a golem has its claim and visits. The golem takes nothing from the open wolf. */
