@@ -220,9 +220,10 @@ Render:
 
 - The model has three arrow parts: `arrow`, `arrow2` and `arrow3`. The layer draws the first N parts for N arrows.
 - A copper chest or an ender chest never counts or shows a quiver, because the wolf does not use their items.
-- The quiver shows without a rider and with a rider. Rockets count as ammo for the number of arrows.
-- The quiver shows if the ammo count is 1 or more. If the count is 0, the quiver shows empty only if the main hand holds
-  a bow or a crossbow. Else no quiver shows.
+- A Mangudai rider or a shield hides the quiver, because they clip into it.
+- Rockets count as ammo for the number of arrows.
+- Without a rider and a shield, the quiver shows if the ammo count is 1 or more. If the count is 0, the quiver shows
+  empty only if the main hand holds a bow or a crossbow. Otherwise, no quiver shows.
 - The layer reads a state from the synced wolf data: hidden, or 0 to 3 arrows. The server recomputes the state when the
   off hand, the plain chest or the main hand changes. The state adds 3 bits to the data that the client already
   receives.
