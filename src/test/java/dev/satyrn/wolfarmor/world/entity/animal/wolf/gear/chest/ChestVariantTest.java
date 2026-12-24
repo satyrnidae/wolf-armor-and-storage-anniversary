@@ -85,6 +85,28 @@ class ChestVariantTest {
 	}
 
 	@Test
+	void enderAndCopperUseTheLargeMenu() {
+		assertEquals(false, ChestVariant.PLAIN.hasLargeMenu());
+		assertEquals(true, ChestVariant.ENDER.hasLargeMenu());
+		assertEquals(true, ChestVariant.COPPER.hasLargeMenu());
+	}
+
+	@Test
+	void indicatorShowsTheCopperChestOfTheStep() {
+		for (int i = 0; i < 4; i++) {
+			assertEquals(copper()[i], ChestVariant.indicator(copper()[i]));
+			assertEquals(copper()[i], ChestVariant.indicator(waxed()[i]));
+		}
+	}
+
+	@Test
+	void indicatorShowsTheEnderAndPlainChests() {
+		assertEquals(Items.ENDER_CHEST, ChestVariant.indicator(Items.ENDER_CHEST));
+		assertEquals(Items.CHEST, ChestVariant.indicator(Items.TRAPPED_CHEST));
+		assertEquals(Items.CHEST, ChestVariant.indicator(ItemStack.EMPTY.getItem()));
+	}
+
+	@Test
 	void stageOfOtherItemsIsNull() {
 		assertNull(CopperWeatheringStage.of(Items.CHEST));
 		assertNull(CopperWeatheringStage.of(Items.ENDER_CHEST));

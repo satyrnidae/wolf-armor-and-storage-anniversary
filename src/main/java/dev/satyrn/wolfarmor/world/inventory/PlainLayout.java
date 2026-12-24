@@ -1,8 +1,8 @@
 // The layout of the plain wolf menu, a generic_9x3 menu for a client without the mod. The class maps a slot index to
 // the cell of that slot. Slot index is row * 9 + column. Column 0 has the 3 gear slots, columns 4 to 7 are the chest
-// area and slot 26 is the chest indicator. Columns 1 to 3 of the first 3 rows are the bordered portrait panel. All other
-// slots are blank. The menu of an ender chest wolf has 3 more rows
-// of ender slots. The class has no game state.
+// area and slot 26 is the chest indicator. Columns 1 to 3 of the first 3 rows are the bordered portrait panel. All
+// other slots are blank. The menu of an ender chest wolf or a copper chest wolf has 3 more rows of storage slots.
+// The class has no game state.
 package dev.satyrn.wolfarmor.world.inventory;
 
 import java.util.List;
@@ -35,7 +35,7 @@ public final class PlainLayout {
 		CHEST,
 		/** A slot that is always a placeholder. */
 		BLANK,
-		/** A slot of the ender inventory, in the 3 last rows of the ender menu. The index is the slot minus 27. */
+		/** A storage slot, in the 3 last rows of the large menu of 54 slots. The index is the slot minus 27. */
 		ENDER
 	}
 

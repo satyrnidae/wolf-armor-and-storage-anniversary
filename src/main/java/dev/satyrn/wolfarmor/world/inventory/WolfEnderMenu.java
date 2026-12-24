@@ -1,7 +1,8 @@
-// Menu of a wolf with an ender chest, for a player with the mod. The menu type is generic_9x6, so the layout is the
-// layout of a chest with 6 rows. Slots 0 to 26 are the ender inventory of the owner, row by row. Slots 27 to 62 are the
-// player inventory. Slot 63 is the body armor, 64 is the weapon and 65 is the off hand. The server and the client build
-// the same class, so the slot packets of the server fit the client.
+// Menu of a wolf with an ender chest or a copper chest, for a player with the mod. The menu type is generic_9x6, so
+// the layout is the layout of a chest with 6 rows. Slots 0 to 26 are the storage, row by row. The storage is the
+// ender inventory of the owner or the copper chest of the wolf. Slots 27 to 62 are the player inventory. Slot 63 is
+// the body armor, 64 is the weapon and 65 is the off hand. The server and the client build the same class, so the
+// slot packets of the server fit the client.
 package dev.satyrn.wolfarmor.world.inventory;
 
 import dev.satyrn.wolfarmor.tags.WolfArmorItemTags;
@@ -114,7 +115,7 @@ public class WolfEnderMenu extends AbstractContainerMenu implements StatsMenu {
 		return this.stats.get(2);
 	}
 
-	/** The ender view. The server uses it to check that a menu belongs to a wolf. */
+	/** The storage container. The server uses it to check that a menu belongs to a wolf. */
 	public Container enderContainer() {
 		return this.ender;
 	}

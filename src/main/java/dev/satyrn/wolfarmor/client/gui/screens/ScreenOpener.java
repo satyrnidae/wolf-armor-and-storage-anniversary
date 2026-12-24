@@ -50,7 +50,7 @@ public final class ScreenOpener {
 
 	/** True if this open-screen packet is for the wolf screen. It opens the screen and the caller cancels the packet. */
 	public static boolean tryOpen(Minecraft minecraft, int containerId, MenuType<?> type, Component title) {
-		boolean ender = pendingChestVariant == ChestVariant.ENDER.code();
+		boolean ender = ChestVariant.fromCode(pendingChestVariant).hasLargeMenu();
 		if (containerId != pendingContainerId || minecraft.player == null
 			|| type != (ender ? MenuType.GENERIC_9x6 : MenuType.GENERIC_9x1)) {
 			return false;

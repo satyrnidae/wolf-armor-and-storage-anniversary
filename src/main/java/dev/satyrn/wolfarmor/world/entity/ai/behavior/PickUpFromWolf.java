@@ -93,9 +93,9 @@ public class PickUpFromWolf extends Behavior<CopperGolem> {
 	}
 
 	/** True if a wolf with these values is a source of items for a golem. */
-	public static boolean isTarget(boolean tame, boolean alive, boolean sitting, boolean chest, ChestVariant kind,
+	public static boolean isTarget(boolean tame, boolean alive, boolean sitting, boolean chest, ChestVariant variant,
 		boolean hasItems, boolean menuOpen) {
-		return tame && alive && sitting && chest && kind == ChestVariant.COPPER && hasItems && !menuOpen;
+		return tame && alive && sitting && chest && variant == ChestVariant.COPPER && hasItems && !menuOpen;
 	}
 
 	public static boolean isTarget(Wolf wolf) {
