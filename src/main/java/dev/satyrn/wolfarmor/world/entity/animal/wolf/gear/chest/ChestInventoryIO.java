@@ -40,7 +40,7 @@ public final class ChestInventoryIO {
 			ValueInput child = input.childOrEmpty(KEY);
 			data.setChestItem(child.read("chest_item", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY));
 			// A save of an old wolf has no size. It has 12 slots. The chest item sets the least size.
-			int least = data.chestItem().isEmpty() ? ChestInventory.SIZE : ChestInventory.sizeOf(ChestKind.of(data));
+			int least = data.chestItem().isEmpty() ? ChestInventory.SIZE : ChestInventory.sizeOf(ChestVariant.of(data));
 			data.resizeInventory(Mth.clamp(Math.max(child.getIntOr(SIZE, ChestInventory.SIZE), least), 1,
 				ChestInventory.MAX_SIZE));
 			data.inventory().getItems().clear();

@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.gear.chest.ChestKind;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.gear.chest.ChestVariant;
 import org.junit.jupiter.api.Test;
 
 class MendingTest {
@@ -27,9 +27,9 @@ class MendingTest {
 
 	@Test
 	void onlyAPlainChestCountsForRepair() {
-		assertTrue(Mending.chestRepairs(true, ChestKind.PLAIN));
-		assertFalse(Mending.chestRepairs(true, ChestKind.ENDER));
-		assertFalse(Mending.chestRepairs(false, ChestKind.PLAIN));
+		assertTrue(Mending.chestRepairs(true, ChestVariant.PLAIN));
+		assertFalse(Mending.chestRepairs(true, ChestVariant.ENDER));
+		assertFalse(Mending.chestRepairs(false, ChestVariant.PLAIN));
 	}
 
 	@Test

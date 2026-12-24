@@ -1,7 +1,7 @@
 // Optional payload. The server sends it before it opens the chest menu of a wolf, to a client that has the mod.
 // The client then opens the custom screen in place of the plain chest screen. A client without the mod never gets it.
-// The id has a version suffix. A client with an old version of the mod cannot read the kind field. The server sees that
-// such a client cannot receive this type and gives it the plain menu.
+// The id has a version suffix. A client with an old version of the mod cannot read the variant field. The server sees
+// that such a client cannot receive this type and gives it the plain menu.
 package dev.satyrn.wolfarmor.network;
 
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -10,7 +10,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 
 public record OpenWolfGuiPayload(int containerId, int wolfId, int foodLevel, int absorption,
-	int kind) implements CustomPacketPayload {
+	int chestVariant) implements CustomPacketPayload {
 	public static final Type<OpenWolfGuiPayload> TYPE =
 		new Type<>(Identifier.fromNamespaceAndPath("wolfarmor", "open_gui_2"));
 
@@ -23,8 +23,8 @@ public record OpenWolfGuiPayload(int containerId, int wolfId, int foodLevel, int
 		// The first stats, so the screen has its final size at once. The food level is -1 without hunger.
 		buf.writeVarInt(payload.foodLevel + 1);
 		buf.writeVarInt(payload.absorption);
-		// The chest kind. 0 is a plain chest and 1 is an ender chest.
-		buf.writeVarInt(payload.kind);
+		// The chest variant. The code of ChestVariant: 0 plain, 1 ender, 2 copper.
+		buf.writeVarInt(payload.chestVariant);
 	}
 
 	private static OpenWolfGuiPayload read(RegistryFriendlyByteBuf buf) {

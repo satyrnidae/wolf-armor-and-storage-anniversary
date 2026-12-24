@@ -1,4 +1,4 @@
-// Checks the size of the chest container per kind, and that the save format keeps old 12 slot saves loadable.
+// Checks the size of the chest container per variant, and that the save format keeps old 12 slot saves loadable.
 package dev.satyrn.wolfarmor.world.entity.animal.wolf.gear.chest;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -15,8 +15,8 @@ import org.junit.jupiter.api.Test;
 class InventorySizeTest {
 	@Test
 	void sizeDependsOnKind() {
-		assertEquals(12, ChestInventory.sizeOf(ChestKind.PLAIN));
-		assertEquals(27, ChestInventory.sizeOf(ChestKind.COPPER));
+		assertEquals(12, ChestInventory.sizeOf(ChestVariant.PLAIN));
+		assertEquals(27, ChestInventory.sizeOf(ChestVariant.COPPER));
 	}
 
 	@Test

@@ -8,7 +8,7 @@ import dev.satyrn.wolfarmor.world.entity.animal.wolf.behavior.Personality;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.enchantment.mangudai.MangudaiState;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.gear.DisplayItems;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.gear.chest.ChestInventory;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.gear.chest.ChestKind;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.gear.chest.ChestVariant;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.hunger.Hunger;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.hunger.MouthFood;
 import java.util.ArrayList;
@@ -142,19 +142,19 @@ public final class WolfData {
 	 * outside the menus, the drops and the save code must use this method and not {@link #inventory}.
 	 */
 	public SimpleContainer carried() {
-		return carried(ChestKind.of(this), this.inventory);
+		return carried(ChestVariant.of(this), this.inventory);
 	}
 
-	/** The container that a wolf with a chest of this kind may use. */
-	static SimpleContainer carried(ChestKind kind, SimpleContainer inventory) {
-		return kind == ChestKind.PLAIN ? inventory : NOTHING;
+	/** The container that a wolf with a chest of this variant may use. */
+	static SimpleContainer carried(ChestVariant chestVariant, SimpleContainer inventory) {
+		return chestVariant == ChestVariant.PLAIN ? inventory : NOTHING;
 	}
 
-	/** Attaches the chest of an item. The container gets the size of the kind of the chest. */
+	/** Attaches the chest of an item. The container gets the size of the variant of the chest. */
 	public void attachChest(ItemStack item) {
 		this.chest = true;
 		this.chestItem = item.copyWithCount(1);
-		this.resizeInventory(ChestInventory.sizeOf(ChestKind.of(item)));
+		this.resizeInventory(ChestInventory.sizeOf(ChestVariant.of(item)));
 	}
 
 	/** Removes the chest and resets the container. Returns the item that attached the chest. It may be empty. */
@@ -180,7 +180,7 @@ public final class WolfData {
 	 * does not drop, as before.
 	 */
 	public void dropChestItem(ServerLevel level) {
-		if (this.chest && ChestKind.of(this) != ChestKind.PLAIN) {
+		if (this.chest && ChestVariant.of(this) != ChestVariant.PLAIN) {
 			this.wolf.spawnAtLocation(level, this.chestItem.copy());
 			this.chestItem = ItemStack.EMPTY;
 			this.chest = false;
