@@ -319,7 +319,7 @@ The conversation did not settle these points. Each one may change.
 - Game test: a wolf with a totem in the chest is not saved from death. A wolf with a totem in the off hand is.
 - Client game test: the quiver, the main hand weapon on the back and a screenshot of the rider with a main hand bow.
 - Game test: the weathering step of the chest item does not change over a long time, with the wolf in rain.
-- Client game test: the 4 steps of the layer on a wolf, a screenshot of the screen at the gui scales 1 to 4.
+- Client game test: the 4 steps of the layer on a wolf, a screenshot of the screen at the gui scales 1 and 2.
 - Datagen: the tag `wolf_chests` has the 8 items, and the 4 model pairs exist.
 
 ## Decided by the user
@@ -327,6 +327,7 @@ The conversation did not settle these points. Each one may change.
 - A golem visits a sitting wolf only. A standing or walking wolf is not a target.
 - The chest makes no sound at the wolf. The golem animation and the golem sound are the only feedback.
 - A wolf is never a destination for a golem. This matches vanilla, where a copper chest is a source only.
+- Client game tests use the default window size. The screen screenshots cover the gui scales 1 and 2 only.
 
 ## Open questions
 

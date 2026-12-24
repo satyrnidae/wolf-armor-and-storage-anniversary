@@ -270,7 +270,7 @@ The builder makes these files from the mockups:
 - Game test: the option `enderChests` false refuses a new ender chest and keeps an old one.
 - Game test: a wolf with an ender chest and an enchanted trident in the main hand has a rider. With an enchanted bow and
   arrows only in the ender inventory, it has no rider.
-- Client game test: the custom screen shows 27 slots and the 3 gear slots, with a screenshot at the gui scales 1 to 4.
+- Client game test: the custom screen shows 27 slots and the 3 gear slots, with a screenshot at the gui scales 1 and 2.
   The plain client path (`wolfarmor.test.noHello`) shows the 9x6 menu, with a screenshot.
 - Datagen: the tag `wolf_chests` has the ender chest.
 

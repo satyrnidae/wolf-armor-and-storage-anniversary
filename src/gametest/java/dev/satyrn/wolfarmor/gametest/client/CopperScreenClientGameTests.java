@@ -30,7 +30,7 @@ public final class CopperScreenClientGameTests implements FabricClientGameTest {
 				ChestOpener.open(player, wolf);
 			});
 			context.waitForScreen(WolfEnderScreen.class);
-			// the default 854x480 window caps out at scale 2
+			// stay at the default window size. 854x480 only fits gui scales 1 and 2
 			for (int scale = 1; scale <= 2; scale++) {
 				int guiScale = scale;
 				context.runOnClient(client -> {
