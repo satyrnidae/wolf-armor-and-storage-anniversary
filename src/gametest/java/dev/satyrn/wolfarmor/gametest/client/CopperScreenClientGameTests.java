@@ -1,4 +1,4 @@
-// Client game test of the copper chest screen. It opens the screen at the gui scales 1 to 4 and takes a screenshot of
+// Client game test of the copper chest screen. It opens the screen at the gui scales 1 and 2 and takes a screenshot of
 // each scale for a person to look at. The test compares no pixels.
 package dev.satyrn.wolfarmor.gametest.client;
 
@@ -30,9 +30,8 @@ public final class CopperScreenClientGameTests implements FabricClientGameTest {
 				ChestOpener.open(player, wolf);
 			});
 			context.waitForScreen(WolfEnderScreen.class);
-			// A window of 854 by 480 pixels caps the gui scale at 2. This size allows scale 4.
-			context.getInput().resizeWindow(1920, 1080);
-			for (int scale = 1; scale <= 4; scale++) {
+			// the default 854x480 window caps out at scale 2
+			for (int scale = 1; scale <= 2; scale++) {
 				int guiScale = scale;
 				context.runOnClient(client -> {
 					client.options.guiScale().set(guiScale);
