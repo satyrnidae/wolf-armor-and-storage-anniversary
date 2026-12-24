@@ -1,16 +1,16 @@
 # Copper chest wolves: a chest of 27 slots that a Copper Golem empties
 
-Status: approved. Scope: a new chest kind, a golem behavior, a menu and screen that reuse the ender layout, a render with 4
-weathering steps, a rule that a wolf never uses or shows the chest items, a change that moves the Mangudai weapon from
-the chest to the main hand, ammo in the off hand with a quiver, and the end of the chest charm, tests.
-Depends on the pull request "Add ender chest wolves" (`2026-12-04-ender-chest-wolves.md`). That pull request adds
-`WolfChestKind`, `AbstractWolfScreen`, `ScreenLayout`, `WolfEnderMenu`, `PlainEnderMenu` and the `kind` field of the chest
-and open payloads. This spec builds on them. If the pull request changes, this spec changes. The code wins.
+Status: approved. Scope: a new chest kind, a golem behavior, a menu and screen that reuse the ender layout, a render
+with 4 weathering steps, a rule that a wolf never uses or shows the chest items, a change that moves the Mangudai weapon
+from the chest to the main hand, ammo in the off hand with a quiver, and the end of the chest charm, tests. Depends on
+the pull request "Add ender chest wolves" (`2026-12-04-ender-chest-wolves.md`). That pull request adds `WolfChestKind`,
+`AbstractWolfScreen`, `ScreenLayout`, `WolfEnderMenu`, `PlainEnderMenu` and the `kind` field of the chest and open
+payloads. This spec builds on them. If the pull request changes, this spec changes. The code wins.
 
 ## Goal
 
-A player attaches a copper chest to an owned wolf. The chest holds 27 items. A Copper Golem takes items from the wolf, as
-it takes items from a copper chest block.
+A player attaches a copper chest to an owned wolf. The chest holds 27 items. A Copper Golem takes items from the wolf,
+as it takes items from a copper chest block.
 
 - The wolf is a source of items for a Copper Golem. It is never a destination.
 - The menu has the layout of the ender chest wolf and 27 slots that belong to the wolf.
@@ -29,7 +29,8 @@ it takes items from a copper chest block.
 
 ## Vanilla facts (26.3 source)
 
-- `CopperGolemAi` sets the sources to blocks of the tag `copper_chests` and the destinations to `chest` and `trapped_chest`.
+- `CopperGolemAi` sets the sources to blocks of the tag `copper_chests` and the destinations to `chest` and
+  `trapped_chest`.
 - `TransportItemsBetweenContainers` finds a target by a scan of the `ChestBlockEntity` objects of loaded chunks. The
   search box is 32 blocks wide and 8 blocks high. The record `TransportItemTarget` holds a `BlockPos`, a `BlockEntity`
   and a `BlockState`. The range check uses the collision shape of the block. An entity cannot be a target.
@@ -57,8 +58,8 @@ it takes items from a copper chest block.
 - `WolfChestKind` gets the value `COPPER` (payload code 2).
 - `WolfChestKind.of(Item)` returns `COPPER` for the 4 copper chest items and the 4 waxed copper chest items. The builder
   uses the vanilla item tag for copper chests if it exists. If it does not, the builder lists the 8 items.
-- A new enum `CopperStep` has `UNAFFECTED`, `EXPOSED`, `WEATHERED` and `OXIDIZED`. `CopperStep.of(Item)` maps the 8 items
-  to a step. A waxed item has the step of its unwaxed item. Nothing new is saved, because `chestItem` is saved.
+- A new enum `CopperStep` has `UNAFFECTED`, `EXPOSED`, `WEATHERED` and `OXIDIZED`. `CopperStep.of(Item)` maps the 8
+  items to a step. A waxed item has the step of its unwaxed item. Nothing new is saved, because `chestItem` is saved.
 - Datagen adds the 8 items to the tag `wolfarmor:wolf_chests`.
 - A new server option `copperChests` (default true) refuses a new copper chest, as `enderChests` does. A wolf that
   carries one keeps it. The builder puts the option in the config system that exists when the work starts (see
@@ -126,21 +127,22 @@ The layout is the layout of the ender chest wolf: a `generic_9x6` plain menu and
 - `WolfEnderMenu` and `PlainEnderMenu` become menus for a container of 27 slots. The ender kind passes the ender view.
   The copper kind passes `data.inventory`. The builder renames the classes if the new names are clearer. The slot order,
   the gear slots and the quick move rules stay.
-- `WolfChest.open` picks the menu by `WolfChestKind`. `COPPER` uses the 27 slot menus. The `stillValid` rule is the rule of
-  the plain chest menu: owner, alive, 8 blocks.
-- `OpenWolfGuiPayload` accepts kind 2. The client opens the screen of the ender layout for kinds 1 and 2. The screen uses
-  the texture `wolf_ender_chest.png` for both kinds and the same button sprites. No new GUI art is needed.
+- `WolfChest.open` picks the menu by `WolfChestKind`. `COPPER` uses the 27 slot menus. The `stillValid` rule is the rule
+  of the plain chest menu: owner, alive, 8 blocks.
+- `OpenWolfGuiPayload` accepts kind 2. The client opens the screen of the ender layout for kinds 1 and 2. The screen
+  uses the texture `wolf_ender_chest.png` for both kinds and the same button sprites. No new GUI art is needed.
 - The indicator slot of the plain menu (slot 26) shows the copper chest item of the right step.
 - The title is the wolf name.
 - The payload id changes again, as in the ender pull request, so a client with an older version gets the plain menu.
 
 ### 6. Render
 
-- `WolfChestPayload` carries the kind and a `step` (a varint from 0 to 3, 0 for the other kinds).
-- `WolfExtras` and `WolfChestLayer` pick the texture by kind and step.
+- `ChestPayload` carries `chestVariant` and `weathering` (a `CopperWeatheringStage`, sent as a varint from 0 to 3, 0 for
+  the other variants).
+- `LayerExtras` and `ChestLayer` pick the texture by variant and weathering stage.
 - A vanilla client: datagen writes 4 pairs of item models, `wolf_copper_chest_left` and `_right`, and the same for
-  `exposed`, `weathered` and `oxidized`. `DisplayRig` picks the pair by `CopperStep`. The builder follows the way that the
-  ender chest models use the item atlas.
+  `exposed`, `weathered` and `oxidized`. `DisplayRig` picks the pair by `CopperWeatheringStage`. The builder follows the
+  way that the ender chest models use the item atlas.
 - The 4 textures are 16 by 32 pixels, with the UV layout of `chest.png`:
   - `textures/entity/wolf/copper_chest.png`
   - `textures/entity/wolf/exposed_copper_chest.png`
@@ -160,17 +162,17 @@ This reverses the "Main hand rule" of `2026-12-02-mangudai-enchantment.md` and t
 - `Mangudai.armed` goes away. An enchanted main hand item gives a rider and does not stop it.
 - The main hand slot of `WolfMenu` and `PlainWolfMenu` accepts every bow and crossbow. The code that moves a launcher
   from a hand to the chest at load and at menu open goes away. Shift click may put a launcher in the main hand.
-- The rider rules of presence stay (adult, standing, no shield, no passenger, option on). One more rule applies. The rider
-  is away while a meal swaps the main hand (`data.swapped`), because the weapon is in the stash.
+- The rider rules of presence stay (adult, standing, no shield, no passenger, option on). One more rule applies. The
+  rider is away while a meal swaps the main hand (`data.swapped`), because the weapon is in the stash.
 - `MangudaiState.slot` no longer names a chest slot. The state records only the kind. The builder updates the state, the
   sync payload and `ClientMangudaiStore`.
-- A copper chest or an ender chest does not change the rider. A spear or a trident rider needs no ammo, so it works on any
-  wolf. A bow or a crossbow rider needs ammo from section 8.
+- A copper chest or an ender chest does not change the rider. A spear or a trident rider needs no ammo, so it works on
+  any wolf. A bow or a crossbow rider needs ammo from section 8.
 
 Render:
 
-- A bow or a crossbow in the main hand always shows on the back, with or without the enchantment, because it has no mouth
-  model. A spear or a trident with the Mangudai enchantment shows on the back. A spear or a trident without the
+- A bow or a crossbow in the main hand always shows on the back, with or without the enchantment, because it has no
+  mouth model. A spear or a trident with the Mangudai enchantment shows on the back. A spear or a trident without the
   enchantment shows in the mouth, as now. A sword, an axe or another item in the main hand shows in the mouth as now.
 - A Mangudai item uses the back placement of the slung item and not the placement of the main hand. A bow or a crossbow
   uses `WolfPlacement.slung`. A spear or a trident uses `WolfPlacement.slungPolearm`. A wolf with a Mangudai item in the
@@ -179,15 +181,15 @@ Render:
   it is now.
 - While the rider exists, the rider holds the item and the back shows nothing for it, as now.
 - `WolfDisplay.of` takes the slung item from the main hand first and then from the plain chest, as the chest order is
-  now. The hand entries no longer skip the slung rule. `DisplayRig` and `WolfRendererMixin` lose the mouth case for a bow, a
-  crossbow and an enchanted spear or trident.
+  now. The hand entries no longer skip the slung rule. `DisplayRig` and `WolfRendererMixin` lose the mouth case for a
+  bow, a crossbow and an enchanted spear or trident.
 
 ### 8. Ammo in the off hand and the quiver
 
 - A new item tag `wolfarmor:offhand_projectiles` lists `arrow`, `spectral_arrow`, `tipped_arrow` and `firework_rocket`.
   Datagen writes it. A data pack may add items.
-- The off hand slot accepts a shield, a totem and an item of this tag. The slot holds one stack, so a wolf has a shield, a
-  totem or ammo in the off hand. A wolf with a shield has no ammo in the off hand, and the rider goes away, as now.
+- The off hand slot accepts a shield, a totem and an item of this tag. The slot holds one stack, so a wolf has a shield,
+  a totem or ammo in the off hand. A wolf with a shield has no ammo in the off hand, and the rider goes away, as now.
 - Ammo order for a shot: first the off hand stack, if the weapon accepts it. Then the first fitting stack of the plain
   chest. The chest of a copper or an ender wolf is never a source (`data.carried()`).
 - `MangudaiAmmo.find` and `draw` take the location of the ammo. The location is the off hand or a plain chest slot.
@@ -218,11 +220,13 @@ Render:
 
 - The model has three arrow parts: `arrow`, `arrow2` and `arrow3`. The layer draws the first N parts for N arrows.
 - A copper chest or an ender chest never counts or shows a quiver, because the wolf does not use their items.
-- The quiver shows without a rider and with a rider. Rockets count as ammo for the number of arrows.
-- The quiver shows if the ammo count is 1 or more. If the count is 0, the quiver shows empty only if the main hand holds
-  a bow or a crossbow. Else no quiver shows.
+- A Mangudai rider or a shield hides the quiver, because they clip into it.
+- Rockets count as ammo for the number of arrows.
+- Without a rider and a shield, the quiver shows if the ammo count is 1 or more. If the count is 0, the quiver shows
+  empty only if the main hand holds a bow or a crossbow. Otherwise, no quiver shows.
 - The layer reads a state from the synced wolf data: hidden, or 0 to 3 arrows. The server recomputes the state when the
-  off hand, the plain chest or the main hand changes. The state adds 3 bits to the data that the client already receives.
+  off hand, the plain chest or the main hand changes. The state adds 3 bits to the data that the client already
+  receives.
 
 ### 9. The chest charm ends
 
@@ -244,7 +248,7 @@ The builder updates these documents in the same change, so the code and the text
 ## Approaches
 
 | Approach | Description | Trade-off |
-|----------|-------------|-----------|
+|---|---|---|
 | A | A mixin in `TransportItemsBetweenContainers` so that its search, range check and open code accept a wolf. | The behavior keeps queueing and memory. The record and the checks assume a block in about 8 places. Each game update may break it. Refused. |
 | B (picked) | A new behavior `PickUpFromWolf`, added by one thin mixin. The vanilla behavior delivers the item. | One injection point. The behavior has its own queue and memory, about 150 lines. |
 | C | A hidden copper chest block that follows the wolf. | It changes the world and the chunk data, and it fails when the wolf moves. Refused. |
@@ -260,7 +264,8 @@ The conversation did not settle these points. Each one may change.
 - The copper chest reuses the ender GUI texture and the ender button sprites.
 - A golem does not make the wolf stand up or sit. The wolf stays as it is.
 - The names of the options `copperChests` and `golemPickup`.
-- A bow or a crossbow in the main hand shows on the back. A spear or a trident shows on the back only with the enchantment.
+- A bow or a crossbow in the main hand shows on the back. A spear or a trident shows on the back only with the
+  enchantment.
 - The chest charm ends. The off hand and the main hand still give a charm. The user said "from the base wolf chest".
 - The off hand holds one stack, so a quiver, a shield and a totem exclude each other.
 - The off hand ammo comes before the plain chest ammo.
@@ -271,13 +276,13 @@ The conversation did not settle these points. Each one may change.
 
 ## Risks
 
-- The injection point in `CopperGolemAi` may change in a new game version. The behavior list is built in a static method.
-  The builder checks the mixin with a test that builds a golem brain.
+- The injection point in `CopperGolemAi` may change in a new game version. The behavior list is built in a static
+  method. The builder checks the mixin with a test that builds a golem brain.
 - A golem and a player act on the wolf container at the same time. The claim and the `isOpen` check prevent it. A test
   must open the menu while a golem has a claim.
 - A change of `WolfInventory.SIZE` must not break the old saves. The rider state no longer holds a slot (section 7).
-- An old wolf with a bow in the main hand cannot exist, so no hand migration is needed. An old wolf with a Mangudai weapon
-  in the chest loses its rider until the owner moves the weapon to the main hand. The owner may not expect this.
+- An old wolf with a bow in the main hand cannot exist, so no hand migration is needed. An old wolf with a Mangudai
+  weapon in the chest loses its rider until the owner moves the weapon to the main hand. The owner may not expect this.
 - The off hand now serves 4 uses. The slot hint icon and the shift click order need care.
 - The main hand meal swap and the rider share the main hand. A test must cover a meal during a shot.
 - The golem path to a sitting wolf may fail where a block has a collision shape. The vanilla code uses the shape of the
@@ -295,7 +300,8 @@ The conversation did not settle these points. Each one may change.
 - JUnit: `Mangudai.find` returns the main hand item only. A weapon in the chest gives no rider.
 - JUnit: the ammo order. Off hand first, then the plain chest. A copper or an ender wolf uses the off hand only.
 - JUnit: `WolfDisplay.charmSource` ignores a totem in the chest.
-- JUnit: the back rule. A main hand bow and crossbow go to the back. A spear and a trident go to the back with the enchantment and to the mouth without it.
+- JUnit: the back rule. A main hand bow and crossbow go to the back. A spear and a trident go to the back with the
+  enchantment and to the mouth without it.
 - JUnit: the codec round trip of `WolfChestPayload` and `OpenWolfGuiPayload` with kind 2 and every step.
 - JUnit: the layout of the plain menu for a copper wolf has 54 cells and the same cells as the ender wolf.
 - Game test: a player attaches each of the 8 items. The kind is `COPPER` and the step is right. A non-owner cannot.
