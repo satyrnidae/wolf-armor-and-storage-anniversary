@@ -4,8 +4,8 @@ Status: draft. Scope: datagen (enchantment, tags, lang), server code, client cod
 
 ## Goal
 
-A bow, a crossbow or a trident with the Mangudai enchantment gives the wolf a rider. The rider is a small skeleton
-on the back of the wolf. It shoots at the targets of the wolf. It is not a real entity.
+A bow, a crossbow, a spear or a trident with the Mangudai enchantment gives the wolf a rider. The rider is a small
+skeleton on the back of the wolf. It shoots at the targets of the wolf. It is not a real entity.
 
 ## Rules
 
@@ -17,22 +17,21 @@ on the back of the wolf. It shoots at the targets of the wolf. It is not a real 
 
 ## Main hand rule
 
-A wolf cannot hold a bow or a crossbow in the main hand. This applies to all bows and crossbows, not only to
-Mangudai items.
+The weapon of the rider is the main hand item of the wolf.
 
-- A bow and a crossbow can live only in the chest. The main hand slot and the off hand slot of both menus
-  (`WolfMenu`, `PlainWolfMenu`) refuse them in `mayPlace`.
-- A bow or a crossbow in a hand of an old wolf moves to the chest, or drops if the chest is full. Run the check
-  when the wolf loads and when the menu opens.
-- Shift click must skip both hand slots for these items.
-- A trident stays allowed. The wolf holds it in the mouth.
-- The slung item rule of `WolfDisplay.of` and the mouth rule of `DisplayRig` and `WolfRendererMixin` lose the
-  bow and crossbow case for the hands. The slung item comes from the chest.
+- The main hand slot of both menus (`WolfMenu`, `PlainWolfMenu`) accepts every bow and crossbow. The off hand slot
+  refuses them.
+- Shift click moves a bow or a crossbow to the empty main hand slot.
+- A bow or a crossbow in the main hand always shows on the back, because it has no mouth model.
+- A spear or a trident in the main hand shows on the back with the Mangudai enchantment. Without it, the wolf holds it
+  in the mouth.
+- `DisplayItems.of` takes the slung item from the main hand first and then from the plain chest.
 
 ## The enchantment
 
 - Id: `wolfarmor:mangudai`. Max level 1. It has no effect on a player. It works only in a wolf.
-- Items: tag `wolfarmor:enchantable/mangudai` = bow, crossbow, trident. Datagen writes the tag and the enchantment.
+- Items: tag `wolfarmor:enchantable/mangudai` = bow, crossbow, trident and the tag `minecraft:spears`. Datagen writes
+  the tag and the enchantment.
 - Exclusive set: Loyalty and Riptide. Both conflict with Mangudai, because the rider throws the trident and the
   trident must stay in the hand of the rider. Datagen writes the exclusive set tag.
 - It is not in the tag `in_enchanting_table`, because it is too strong for the table. It is in the tags `treasure` and
@@ -40,19 +39,20 @@ Mangudai items.
 
 ## When the rider appears
 
-The source item is the first item with Mangudai. The search order is the main hand (a trident only), then the
-chest slots. A bow or a crossbow is always in the chest. The order is the order of `WolfDisplay.of`.
+The source item is the main hand item, if it has Mangudai. The search never reads the chest.
 
-- The rider appears if the wolf has a source item and no shield, and no real passenger rides it.
-  The wolf must stand, and it must be an adult.
-- The rider uses the ammo rules below. If the wolf has no ammo, the rider does not appear.
-- A source item in the chest or in a hand does not matter for the rule. The first one wins.
+- The rider appears if the wolf has a source item, a target and no shield, and no real passenger rides it.
+  The wolf must stand, and it must be an adult. The `mangudai` config option must be on.
+- The rider uses the ammo rules below. If a bow or a crossbow has no ammo, the rider does not appear.
+- A spear or a trident needs no ammo.
+- A meal puts the food in the main hand and the weapon in the stash. The rider is away during a meal.
+- A copper chest or an ender chest does not change these rules.
 - The source item does not show as the slung item or the mouth item while the rider exists. The rider holds it.
-  The first back item of the chest then shows as normal (the next bow, crossbow or tool in the order).
+  The first back item of the plain chest then shows as normal.
 
 ## When the rider goes away
 
-The rider goes away with a puff of smoke at the place of the rider when:
+The rider goes away with a puff of soul particles at the place of the rider when:
 
 - The wolf has a shield. The shield shows as normal. The rider returns when the shield is gone.
 - The wolf sits (`wolf.isInSittingPose()`). The rider returns when the wolf stands.
@@ -60,10 +60,10 @@ The rider goes away with a puff of smoke at the place of the rider when:
   the wolf has no passenger.
 - The wolf has no ammo.
 - The source item breaks.
-- The source item leaves the wolf: it moves out of the inventory, or a player takes it.
-- A better source item does not replace a working rider. The rider changes only when the old source goes.
+- The source item leaves the main hand, or a meal starts.
+- The wolf has no target for about 5 seconds (100 ticks, 20 more or less).
 
-After a dismissal, the search for a source item runs again at the next tick.
+After a dismissal, the search for a source item runs again when the rules above allow a rider.
 
 ## Soul particles
 
@@ -78,22 +78,25 @@ While the rider exists, it sometimes emits soul particles.
 ## Shooting
 
 The projectile starts at the eyes of the rider, as for a skeleton, not at the mouth of the wolf. The aim is from the
-eyes of the rider to the target. The rider uses the target of the wolf, and it shoots only if the target is in line of sight.
+eyes of the rider to the target. The rider uses the target of the wolf, and it shoots only if the target is in line of
+sight.
 
-| Source   | Projectile                | Ammo                                | Pose of the rider                    |
-|----------|---------------------------|-------------------------------------|--------------------------------------|
-| bow      | arrow                     | arrow in the chest, or free (Infinity) | skeleton bow pose, draws and fires |
-| crossbow | arrow or firework rocket  | ammo in the chest, or free (Infinity)  | skeleton crossbow pose, loads, fires |
-| trident  | thrown trident            | the trident itself, returns at once    | trident above the head, as Drowned   |
+| Source | Projectile | Ammo | Pose of the rider |
+|---|---|---|---|
+| bow | arrow | arrow in the off hand or plain chest | skeleton bow pose, draws and fires |
+| crossbow | arrow or firework rocket | ammo in the off hand or plain chest | skeleton crossbow pose, loads, fires |
+| spear | none, the rider thrusts | none | spear charge |
+| trident | thrown trident | the trident itself, returns at once | trident above the head, as Drowned |
 
-- Arrows and the tipped arrow effects come from the real stack in the chest. The arrow keeps its potion effects.
-- Infinity: a bow with Infinity needs at least 1 arrow in the chest, as for a player. A shot does not use the arrow.
+- The off hand comes first. Then the first fitting stack of the plain chest comes. A copper chest or an ender chest is
+  never a source. A bow skips a rocket in the off hand and reads the plain chest.
+- Arrows and the tipped arrow effects come from the real stack. The arrow keeps its potion effects.
+- Infinity: a bow with Infinity needs at least 1 arrow, as for a player. A shot does not use the arrow.
   The supply stays the same. A spectral arrow or a tipped arrow still uses the ammo it needs, as vanilla does.
 - Multishot: a crossbow fires 3 arrows and costs 1 arrow, as for a player.
 - Infinite trident: the rider throws the trident and does not lose it. The thrown trident is a visual and a hit
   only. A player cannot pick it up. It does not drop an item.
-- Ammo cost: take 1 arrow from the chest for each shot that costs ammo. The ammo goes through the inventory of the
-  wolf, so the menu updates.
+- Ammo cost: take 1 projectile from the off hand or the plain chest for each shot that costs ammo. The menu updates.
 - Durability: each shot costs durability from the source item, as for a player. Unbreaking applies.
 - The shot has the owner set to the wolf, so the damage and the aggro rules are the rules of the wolf.
 
@@ -126,9 +129,9 @@ the design.
 
 ## The rider on a client without the mod
 
-- The rider is an item display approximation. It uses a custom item model, as the chest pack does: a chest item
-  with `item_model` `wolfarmor:mangudai_rider`, `tooltip_display` hidden. Datagen writes the model with the
-  boxes of the bbmodel, and the texture is `entity/wolf/mangudai/skeleton_baby.png`, used directly through the item atlas.
+- The rider is an item display approximation. It uses a custom item model, as the chest pack does: a chest item with
+  `item_model` `wolfarmor:mangudai_rider`, `tooltip_display` hidden. Datagen writes the model with the boxes of the
+  bbmodel, and the texture is `entity/wolf/mangudai/skeleton_baby.png`, used directly through the item atlas.
 - The item model has the boxes of the JEM, with the legs fixed in the sitting pose.
 - The rider can only swivel. The entity changes its yaw to the aim of the wolf. It has no arm animation.
 - The held item shows as a second item display in the hand place of the rider (bow, crossbow or trident), with
@@ -141,7 +144,7 @@ the design.
 
 ## Server logic
 
-- A class `Mangudai` holds the state of the rider for a wolf: the source stack, the pose, the cooldown. It is
+- A class `Mangudai` holds the rules. `MangudaiState` holds the kind, the phase and the timers of the rider. It is
   transient and the wolf data does not save it.
 - A tick hook checks the rules above once each second, and runs the shot logic each tick while a target exists.
 - The shot cooldown follows the rules of the item: bow draw time, crossbow load time with Quick Charge, trident
@@ -167,9 +170,10 @@ the design.
 ## Tests
 
 - Datagen: the enchantment, the item tag and the exclusive set exist. Loyalty and Riptide are in the exclusive set.
-- `Mangudai`: source choice by the search order; dismissal on shield, no ammo, break and removal.
-- Ammo: a bow with Infinity needs 1 arrow in the chest and does not use it. With no arrow, the rider goes away. A crossbow with Multishot takes 1 arrow and fires 3. An infinite trident
-  stays in the hand.
+- `Mangudai`: the source is the main hand item only; dismissal on shield, no ammo, break and removal.
+- Ammo: the off hand comes before the plain chest. A bow with Infinity needs 1 arrow and does not use it. With no arrow,
+  the rider goes away. A crossbow with Multishot takes 1 arrow and fires 3. An infinite trident stays in the hand.
 - Rig: slot list with a rider, with a rider and a shield (no rider), and with no source (no rider).
 - In game, with and without the mod: the rider appears, aims, shoots from its eyes, and goes away with smoke on a
   shield, on no ammo and on a break.
+- Render: a main hand bow or crossbow shows on the back. A spear or a trident shows on the back with the enchantment.

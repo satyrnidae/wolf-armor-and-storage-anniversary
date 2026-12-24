@@ -65,8 +65,9 @@ Phase 11 replaces the stand-in art of `WolfScreen` with the menu of the 1.12.2 m
 of `D:\satyrnidae\minecraft\mods\wolf-armor-and-storage-1.12.2`. The files to read are `GuiWolfInventory.java` and
 `ContainerWolfInventory.java`.
 
-- Art: copy `wolf.png` from `src/main/resources/assets/wolfarmor/textures/gui/` of that repo into `src/main/resources/assets/wolfarmor/textures/gui/`. The files are hand made, not generated. The texture
-  is 256x256. `WolfScreen` draws it with the 26.3 `GuiGraphicsExtractor`.
+- Art: copy `wolf.png` from `src/main/resources/assets/wolfarmor/textures/gui/` of that repo into
+  `src/main/resources/assets/wolfarmor/textures/gui/`. The files are hand made, not generated. The texture is 256x256.
+  `WolfScreen` draws it with the 26.3 `GuiGraphicsExtractor`.
 - Regions of `wolf.png` (x, y, width, height):
   - Background: 0, 0, 176, 169.
   - Empty slot lining: 176, 72, 18, 18. Draw it under the armor slot when the wolf wears armor, and under each chest
@@ -105,8 +106,9 @@ The art was migrated by hand and differs from the plan above. The code and the f
   `chest_button_highlighted`, `chest_button_selected`, and `wolf/chest_background` (72 by 72, tiles of 18).
 - Gear slots, one column at x 8: armor 18, weapon 36, off hand 54. The weapon and off hand slots reuse the armor slot
   frame. The empty off hand icon is the vanilla shield sprite.
-- Chest: 3 by 3 slots from 98, 18. Without a chest the slots are inactive and the screen draws one empty outline
-  of 54 by 54 pixels, the part of `chest_background` from 18, 18. The health bar is centered. The player inventory is at 8, 84 and the hotbar at 8, 142.
+- Chest: 3 by 3 slots from 98, 18. Without a chest the slots are inactive and the screen draws one empty outline of 54
+  by 54 pixels, the part of `chest_background` from 18, 18. The health bar is centered. The player inventory is at 8, 84
+  and the hotbar at 8, 142.
 - Remove chest button: 152, 54, 16 by 16. A press sends `RemoveChestPayload`. The server checks the open menu, the
   owner and the chest, drops the contents and one chest, and closes the menu.
 - Wolf view: `InventoryScreen.extractEntityInInventoryFollowsMouse` in the box above.
@@ -120,6 +122,10 @@ The art was migrated by hand and differs from the plan above. The code and the f
 
 Phase 9 adds an off hand slot. The slot holds a totem of undying or a shield. The slot is the off hand of the wolf.
 
+Later changes: the slot also holds a charm and one stack of ammo (`wolfarmor:offhand_projectiles`), see
+`2026-12-04-copper-chest-wolves.md`. A charm or a totem works from the off hand or the main hand only. A totem or a
+charm in the chest does not show on the wolf and does not save it.
+
 - Slot: `WolfGearContainer` gets a third slot over `EquipmentSlot.OFFHAND`. `WolfMenu` and `WolfScreen` get a slot
   for it. The slot accepts a stack with the `minecraft:death_protection` component or the `minecraft:blocks_attacks`
   component. The server checks the components, not item ids, so a modded item with the same component also works.
@@ -128,15 +134,16 @@ Phase 9 adds an off hand slot. The slot holds a totem of undying or a shield. Th
   back. Players with the mod see it. Vanilla clients see no model, but see a name sprite (see below).
 - Name: the vanilla client name gets the sprite of the off hand item after the weapon sprite. Same rule as the weapon:
   `<namespace>:item/<path>` from the `minecraft:items` atlas. `NameSync` resends the name data when the item changes.
-  A shield has no sprite in that atlas, so an item with `blocks_attacks` shows `mob_effect/resistance` from the `gui` atlas.
+  A shield has no sprite in that atlas, so an item with `blocks_attacks` shows `mob_effect/resistance` from the `gui`
+  atlas.
 - Shield: damage that comes from behind the wolf is blocked. "Behind" is the half plane that is opposite to the body
   direction of the wolf (the attack angle to the body yaw is more than 90 degrees). The shield uses the
   `minecraft:blocks_attacks` data of the stack: damage reduction, item damage and block sound. A shield does not block
   damage from the front. The back position is the reason.
-- Totem: no mixin is needed. The vanilla totem check of `LivingEntity` reads both hands, and the off hand of the wolf
-  is one of them. The wolf survives with 1 health, the stack is consumed, and the effects of the component apply. The
-  wolf gets the same effects as a player. A totem in the main hand also works. The sound and particles play for all
-  clients.
+- Totem: the vanilla totem check of `LivingEntity` reads both hands, and the off hand of the wolf is one of them.
+  `LivingEntityMixin` also uses the charm of a hand if it has death protection. The wolf survives with 1 health, the
+  stack is consumed, and the effects of the component apply. The wolf gets the same effects as a player. A totem in the
+  main hand also works. The sound and particles play for all clients.
 - Shield: `LivingEntityMixin` injects into `applyItemBlocking`. `WolfShield` does the work. The shield loses
   durability by the `item_damage` rule, and it plays its block sound. The disable-by-axe rule does not apply.
 - Drop chance: the slots use 2.0, which marks the item as kept, so it drops on every death. A chance of 1.0 drops
@@ -156,8 +163,9 @@ Phase 8 granted `armor_up` and `wolf_pack` from a once per second check. Phase 1
 
 - Main hand: a shield or a totem in the main hand works and renders as in the off hand. The mouth layer does not draw
   it. `WolfGear` finds the slot, the off hand first. A shield in the main hand blocks, and the name shows its sprite.
-- Shift click, in order: wolf armor to the armor slot. A shield or a totem to the off hand slot, then the main hand slot,
-  then the chest. A tool or a weapon (the `tool` or `weapon` component) to the main hand slot if it is empty, else the
+- Shift click, in order: wolf armor to the armor slot. A shield or a totem to the off hand slot, then the main hand
+  slot, then the chest. Ammo goes to the off hand slot if it is empty, else the chest. A bow, a crossbow or an item of
+  the tag `wolfarmor:equipment/main_hand` goes to the main hand slot if it is empty, else the chest. Food goes to the
   chest.
 
 ## Data generation
@@ -188,9 +196,10 @@ Phase 7 ports both from the legacy mod, `wolf-armor-and-storage-legacy`.
   saves it with the other wolf state, and adds exhaustion for actions.
 - Auto eat: the prototype heals a wolf from the first `#minecraft:wolf_food` stack in the chest. Phase 7 reads the
   inventory directly and feeds the hunger data, with the eat sound and the item particles at the mouth.
-- Config: the `common` section of `config/wolfarmor.yaml` (JSON until `2026-12-04-yaml-config.md`) has `hunger` (default true), `auto_eat` (default true) and `starvation` (default
-  false). When `hunger` is off, a wolf has no hunger state, food heals the wolf directly, and its name has no hunger
-  part. When `auto_eat` is off, a wolf does not eat from the chest.
+- Config: the `common` section of `config/wolfarmor.yaml` (JSON until `2026-12-04-yaml-config.md`) has `hunger` (default
+  true), `auto_eat` (default true) and `starvation` (default false). When `hunger` is off, a wolf has no hunger state,
+  food heals the wolf directly, and its name has no hunger part. When `auto_eat` is off, a wolf does not eat from the
+  chest.
 - Name: the vanilla client name ends with `<number>x` and the hunger sprite `hud/food_full` from the `gui` atlas,
   after the chest and weapon sprites. The number is the food level in drumsticks, rounded up (food level 0 to 20 gives
   0 to 10). The server resends the name data when the number changes. A tamed wolf always shows the hunger part.
@@ -212,8 +221,8 @@ Phase 7 ports both from the legacy mod, `wolf-armor-and-storage-legacy`.
 - Eat display: while a wolf eats, the food is in its real main hand, so every client shows it. The main hand item
   waits in `WolfData.stash`, and the wolf saves the stash and a `swapped` flag. The meal ends in 5 ways: the meal
   finishes, auto eat or the chest goes away, a player opens the menu or takes the weapon, the wolf dies, or the wolf
-  loads with `swapped` set. Each of them gives the main hand item back. The weapon slot of the menu accepts any item.
-  A wolf with an open menu does not start a meal.
+  loads with `swapped` set. Each of them gives the main hand item back. The weapon slot of the menu accepts a bow, a
+  crossbow or an item of the tag `wolfarmor:equipment/main_hand`. A wolf with an open menu does not start a meal.
 - Danger: a wolf does not start a meal, and it ends a meal without eating, if it has an attack target, a mob hurt it in
   the last 5 seconds, or a hostile mob (`Enemy`) is within 8 blocks. The food stays in the chest. The wolf waits 2
   seconds before it tries again. The check runs every 10 ticks before a meal and every 4 ticks during a meal.

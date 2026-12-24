@@ -1,8 +1,8 @@
 # Mangudai enchantment: design
 
 Status: built, not tested in game. The spec is `2026-12-02-mangudai-enchantment.md`. This file picks the approach, lists
-the classes, and fixes the numbers. Steps 1 to 5 of the order of work are in the code. Step 6 (in game checks and tuning)
-is open. The numbers that need tuning by eye are in `WolfPlacement` (the rider block) and `MangudaiRiderModel`.
+the classes, and fixes the numbers. Steps 1 to 5 of the order of work are in the code. Step 6 (in game checks and
+tuning) is open. The numbers that need tuning by eye are in `WolfPlacement` (the rider block) and `MangudaiRiderModel`.
 
 ## Facts from the 26.3 source
 
@@ -34,43 +34,46 @@ is open. The numbers that need tuning by eye are in `WolfPlacement` (the rider b
 | 2 | Tick | One call from the existing `aiStep` hook of `WolfMixin`: `Mangudai.tick(wolf, level, data)`. |
 | 3 | Shooting | No `Goal`. The rider does not move the wolf. A goal would take the MOVE and LOOK flags. |
 | 4 | Target | `wolf.getTarget()`. The rider shoots only if the shot line is clear of the owner and allies. |
-| 5 | Source stack | A reference to the real stack and its slot, found each 20 ticks, and checked at once on change.|
+| 5 | Source stack | The main hand stack. The check runs each 20 ticks, and at once on change. |
 | 6 | Server data | The server finds everything. A client with the mod gets a pose payload. The rig does the rest. |
 | 7 | Enchantment | Datapack JSON from datagen. No registry code. Tags for the items and the exclusive set. |
 
 ### 1. State (`MangudaiState`)
 
-Fields: `slot` (an index into the chest, or -1 for no rider), `kind` (BOW, CROSSBOW, TRIDENT), `phase`,
-`phaseStart` (game time), `phaseLength` (ticks), `cooldown` (ticks to the next draw), `shots` (the count since the
-rider appeared, for the sound), and `visible` (the last state sent). A save does not write it. A load starts with no
-rider, and the first check makes one.
+Fields: `kind` (NONE for no rider, BOW, CROSSBOW, TRIDENT, SPEAR), `phase`, `phaseStart` (game time), `phaseLength`
+(ticks), `shots` (the count since the rider appeared), the check and grace timers, the look angles and the last state
+sent. No field names a chest slot. A save does not write it. A load starts with no rider, and the first check makes one.
 
 ### 2. Search and the rules of presence
 
-`Mangudai.find(wolf, data)` returns the source or null. The search covers the chest slots from the first. The main hand
-never gives a rider. A wolf with an enchanted item in its main hand has no rider. The item must have the enchantment `wolfarmor:mangudai`. The check is
+`Mangudai.find(wolf, data, level)` returns the main hand item as the source, or null. The chest is never searched. The
+item must be a bow, a crossbow, a spear or a trident with the enchantment `wolfarmor:mangudai`. The check is
 `EnchantmentHelper.getItemEnchantmentLevel(holder, stack)`, and the holder comes from the registry access of the level.
+A meal (`data.swapped`) gives no source, because the weapon is in the stash.
 
 The rider exists if all of these hold: a source, an adult wolf, not sitting, no shield, no real passenger
 (`isVehicle()`), the config allows it, a target (`wolf.getTarget()` is alive), and ammo (below). A change from yes to
-no is a dismissal: a `SMOKE` particle at the rider, and the state resets. A wolf with no target has no rider, so the
-rider appears when the wolf gets a target. The target check runs each tick. The other checks run each 20 ticks, and
-also when the inventory changes
-(`WolfInventory.setChanged`) and when the sitting pose or the shield changes (the same tick hook sees both).
+no is a dismissal: `SOUL` particles at the rider, and the state resets. A wolf with no target gets no rider. A rider
+that loses its target stays for 80 to 120 ticks. The target, the sitting pose, the shield and the meal checks run each
+tick. The source and ammo checks run each 20 ticks, and also when `MangudaiState.dirty` is set. A change of the plain
+chest (`ChestInventory.setChanged`) sets it.
 
-The main hand rule (no bow or crossbow in a hand) is a separate change that comes first. See the order below.
+An enchanted main hand item gives a rider. An older rule (`Mangudai.armed`) stopped the rider for that item, and the
+code no longer has it.
 
 ### 3. Ammo (`MangudaiAmmo`)
 
 | Kind | Ammo needed | Cost of a shot |
 |---|---|---|
-| bow | 1 arrow in the chest, also with Infinity | `processAmmoUse(level, weapon, ammo, 1)`; Infinity gives 0 |
-| crossbow | 1 arrow or rocket in the chest, also with Infinity | the same; Multishot fires 3 and still costs 1 |
+| bow | 1 arrow in the off hand or the plain chest, also with Infinity | `processAmmoUse(level, weapon, ammo, 1)`; Infinity gives 0 |
+| crossbow | 1 arrow or rocket there, also with Infinity | the same; Multishot fires 3 and still costs 1 |
+| spear | none | none; the rider thrusts |
 | trident | none | none; the thrown trident is a copy and cannot be picked up |
 
-- The first arrow in the chest is the ammo. The search order is the chest order. A tipped arrow keeps its effects,
-  because the wolf passes the real stack (a copy with count 1) to `getMobArrow`.
-- With Infinity, the wolf still needs 1 arrow in the chest. The shot uses that arrow type and does not remove it.
+- The off hand stack is the ammo, if the weapon accepts it. Else the first fitting stack of the plain chest is the ammo.
+  A copper chest or an ender chest is never a source. A tipped arrow keeps its effects, because the wolf passes the real
+  stack (a copy with count 1) to `getMobArrow`.
+- With Infinity, the wolf still needs 1 arrow. The shot uses that arrow type and does not remove it.
   With no arrow, the rider goes away.
 - Pickup follows the arrow type, as for a player. A player can pick up any arrow, except an arrow of an Infinity
   shot and an extra arrow of a Multishot shot. These two have `pickup = CREATIVE_ONLY`. Every other arrow of the
@@ -119,8 +122,7 @@ wolf of the owner, or if a block is in the way, the rider holds the shot and tri
 - The aim of the model on the client is the head yaw and pitch of the wolf. The wolf looks at its target in a fight.
   If the shot aim differs, the model is slightly off. This is a known limit.
 - Clients without the mod get display entities through `DisplayRig` (below).
-- `WolfDisplay` gets a flag `riding`, so the mouth layer, the slung layer, the rig and `WolfRendererMixin` hide the
-  source item while the rider holds it.
+- `DisplayItems.of` reads `data.mangudai.present()`, so the back does not show the source item while the rider holds it.
 
 ### 7. Clients with the mod: the layer
 
@@ -133,19 +135,18 @@ wolf of the owner, or if a block is in the way, the rider holds the shot and tri
   the draw), crossbow charge, crossbow hold, trident raise (right arm up, as the Drowned). The reload animation is the
   charge: the crossbow arm goes down and comes up over `phaseLength`. The bow draw moves the string hand back.
 - The held item uses the same use properties as a mob: the layer calls `ItemModelResolver` with a living entity whose
-  use state matches the phase. The wolf entity is the source. The properties `using_item` and the `pull` value are then
-  read from the real wolf. For this, the server sets a real use state on the wolf (`startUsingItem` needs an item in a
-  hand). This does not work for an item in the chest. So the layer builds the item state with its own pull value
-  instead. See "Open points" 3.
+  use state matches the phase. The server sets no use state on the wolf. So the layer builds the item state from the
+  stage of the phase instead. See "Open points" 3.
 
 ### 8. Clients without the mod: the rig
 
 `DisplayRig` gets 2 slots: `RIDER` and `RIDER_ITEM`.
 
 - `RIDER`: a chest item with `item_model = wolfarmor:mangudai_rider`. Datagen writes the item definition and the model
-  with the boxes of the JEM, with the legs fixed. The model uses the entity texture of the rider (`entity/wolf/mangudai/skeleton_baby.png` for a bow) through a single source of the item atlas. The matrix puts it
-  on the back of the wolf (`WolfPlacement.rider`). The yaw is the head yaw of the wolf at 5 degree steps (the
-  `HEAD_STEP` rule of the mouth item). The rider swivels only.
+  with the boxes of the JEM, with the legs fixed. The model uses the entity texture of the rider
+  (`entity/wolf/mangudai/skeleton_baby.png` for a bow) through a single source of the item atlas. The matrix puts it on
+  the back of the wolf (`WolfPlacement.rider`). The yaw is the head yaw of the wolf at 5 degree steps (the `HEAD_STEP`
+  rule of the mouth item). The rider swivels only.
 - `RIDER_ITEM`: the source item in the hand of the rider. A bow or a crossbow with the stage of the phase:
   `item_model` `wolfarmor:mangudai_bow_pull_0..2` and `wolfarmor:mangudai_crossbow_pull_0..2`, `_charged` and
   `_charged_firework`. Each definition points to the vanilla models (`minecraft:item/bow_pulling_N` and so on). The
@@ -162,32 +163,34 @@ wolf of the owner, or if a block is in the way, the rider holds the shot and tri
   "fallback": "Mangudai"}`, `supported_items` `#wolfarmor:enchantable/mangudai`, `max_level` 1, `weight` 1, `slots`
   `["mainhand"]`, `exclusive_set` `#wolfarmor:exclusive_set/mangudai`, `anvil_cost` 8, no effects. The enchantment does
   nothing for a player.
-- `min_cost` and `max_cost` for the full power table, in case a data pack adds the enchantment to the table. The top slot of a 15 shelf table costs 30. The enchantability of
-  a bow, a crossbow and a trident is 1, so the modified level of the top slot is 31 times 0.85 to 1.15, that is 26.4 to
-  35.6. The second slot reaches at most about 24. Use `min_cost` 26 and `max_cost` 50. A table with 14 or 13 shelves
-  offers it some of the time. This is fine for "almost full power". Check by a unit test of the cost function.
-- `data/wolfarmor/tags/item/enchantable/mangudai.json` (bow, crossbow, trident), `data/wolfarmor/tags/enchantment/
-  exclusive_set/mangudai.json` (loyalty, riptide), and the `treasure` and `tradeable` tags in `data/minecraft/tags/enchantment/`
-  (`wolfarmor:mangudai`). It is not in `in_enchanting_table`, `on_random_loot` or `non_treasure`.
+- `min_cost` and `max_cost` for the full power table, in case a data pack adds the enchantment to the table. The top
+  slot of a 15 shelf table costs 30. The enchantability of a bow, a crossbow and a trident is 1, so the modified level
+  of the top slot is 31 times 0.85 to 1.15, that is 26.4 to 35.6. The second slot reaches at most about 24. Use
+  `min_cost` 26 and `max_cost` 50. A table with 14 or 13 shelves offers it some of the time. This is fine for "almost
+  full power". Check by a unit test of the cost function.
+- `data/wolfarmor/tags/item/enchantable/mangudai.json` (bow, crossbow, trident),
+  `data/wolfarmor/tags/enchantment/ exclusive_set/mangudai.json` (loyalty, riptide), and the `treasure` and `tradeable`
+  tags in `data/minecraft/tags/enchantment/` (`wolfarmor:mangudai`). It is not in `in_enchanting_table`,
+  `on_random_loot` or `non_treasure`.
 - The rider item definitions of section 8 and the lang key `enchantment.wolfarmor.mangudai` in the pack.
 
 ### 10. Classes
 
 | Class                                       | Package   | Job                                              |
 |---------------------------------------------|-----------|--------------------------------------------------|
-| `Mangudai`                                  | storage   | search, presence, tick, the shot logic           |
-| `MangudaiState`                             | storage   | transient state in `WolfData`                    |
-| `MangudaiAmmo`                              | storage   | ammo search, cost, projectile spawn              |
-| `MangudaiTiming`                            | storage   | the constants of section 4                       |
-| `MangudaiPayload`                           | net       | state sync to clients with the mod               |
+| `Mangudai`                                  | enchantment.mangudai | search, presence, tick, the shot logic |
+| `MangudaiState`                             | enchantment.mangudai | transient state in `WolfData`    |
+| `MangudaiAmmo`                              | enchantment.mangudai | ammo search, cost, projectile spawn |
+| `MangudaiTiming`                            | enchantment.mangudai | the constants of section 4       |
+| `MangudaiPayload`                           | network   | state sync to clients with the mod               |
 | `ClientMangudaiStore`                       | client    | state on the client                              |
-| `MangudaiRiderModel`, `WolfMangudaiLayer`   | client    | model and layer                                  |
-| `WolfPlacement` (new methods)               | display   | `rider`, `riderEye`, `riderItem` matrices       |
-| `DisplayRig` (2 slots)                      | display   | the display entities                             |
-| `WolfDisplay` (a flag)                      | storage   | hide the source item while it rides              |
-| `WolfJsonProvider` (new JSON)               | datagen   | enchantment, tags, rider item definitions        |
+| `MangudaiRiderModel`, `MangudaiLayer`       | client    | model and layer                                  |
+| `ItemPlacement`                             | world.entity | `rider`, `riderEye`, `riderItem` matrices     |
+| `DisplayRig` (2 slots)                      | world.entity | the display entities                          |
+| `DisplayItems`                              | gear      | hide the source item while it rides              |
+| `WolfEnchantmentProvider`, `MangudaiModelProvider` | datagen | enchantment, rider item definitions       |
 
-Mixins: no new mixin. The tick call goes into the `aiStep` hook of `WolfMixin`. The menus change for the main hand rule.
+Mixins: the tick call goes into the `aiStep` hook of `WolfMixin`.
 
 ## Order of work
 
@@ -202,6 +205,9 @@ Mixins: no new mixin. The tick call goes into the `aiStep` hook of `WolfMixin`. 
 
 Each step builds and passes `./gradlew compileJava test`. Step 1 can ship alone.
 
+`2026-12-04-copper-chest-wolves.md` section 7 reverses step 1. The main hand accepts a bow and a crossbow, and the load
+does not move them.
+
 ## Open points
 
 Decided by the user: the distance rule of the bow (1), the pickup rule (2), the durability cost (5), the target rule
@@ -210,7 +216,7 @@ Decided by the user: the distance rule of the bow (1), the pickup rule (2), the 
 1. **Skeleton rule.** Decided: the bow uses the `RangedAttackGoal` rule.
 2. **Pickup of arrows.** Decided: see the ammo section.
 3. **Pull animation of the held item for a client with the mod.** The vanilla item model reads the use state of the
-   holder. The wolf holds the item in the chest, so the layer must pass its own pull value. The simplest way is a
+   holder. The wolf does not use the item, so the layer must pass its own pull value. The simplest way is a
    `ItemStackRenderState` update with a faked `ItemStack` that has `CHARGED_PROJECTILES` set for the crossbow, and a
    transform of the string for the bow. Decide in step 5 after a test of the model.
 4. **Wolf aggro and the rider.** Decided: the rider shoots the target of the wolf only. With no target, the rider
