@@ -7,7 +7,7 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.mojang.datafixers.util.Pair;
 import dev.satyrn.wolfarmor.config.WolfConfig;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.gear.chest.ChestKind;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.gear.chest.ChestVariant;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfData;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfGolemClaims;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfHooks;
@@ -93,14 +93,14 @@ public class PickUpFromWolf extends Behavior<CopperGolem> {
 	}
 
 	/** True if a wolf with these values is a source of items for a golem. */
-	public static boolean isTarget(boolean tame, boolean alive, boolean sitting, boolean chest, ChestKind kind,
+	public static boolean isTarget(boolean tame, boolean alive, boolean sitting, boolean chest, ChestVariant variant,
 		boolean hasItems, boolean menuOpen) {
-		return tame && alive && sitting && chest && kind == ChestKind.COPPER && hasItems && !menuOpen;
+		return tame && alive && sitting && chest && variant == ChestVariant.COPPER && hasItems && !menuOpen;
 	}
 
 	public static boolean isTarget(Wolf wolf) {
 		WolfData data = WolfHooks.of(wolf);
-		return isTarget(wolf.isTame(), wolf.isAlive(), wolf.isInSittingPose(), data.hasChest(), ChestKind.of(data),
+		return isTarget(wolf.isTame(), wolf.isAlive(), wolf.isInSittingPose(), data.hasChest(), ChestVariant.of(data),
 			!data.inventory().isEmpty(), data.inventory().isOpen());
 	}
 

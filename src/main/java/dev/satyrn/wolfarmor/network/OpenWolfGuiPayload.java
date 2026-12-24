@@ -1,7 +1,8 @@
 // Optional payload. The server sends it before it opens the chest menu of a wolf, to a client that has the mod.
 // The client then opens the custom screen in place of the plain chest screen. A client without the mod never gets it.
-// The id has a version suffix. A client with an old version of the mod cannot read the variant field. The server sees
-// that such a client cannot receive this type and gives it the plain menu.
+// The id has a version suffix. A client with an old version of the mod cannot read the variant field.
+// ClientSupport.hasMod uses this type, so the server treats such a client as a client without the mod. That client gets
+// the plain menu and the display entities. It gets no chest, display, status or Mangudai payload.
 package dev.satyrn.wolfarmor.network;
 
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -12,7 +13,7 @@ import net.minecraft.resources.Identifier;
 public record OpenWolfGuiPayload(int containerId, int wolfId, int foodLevel, int absorption,
 	int chestVariant) implements CustomPacketPayload {
 	public static final Type<OpenWolfGuiPayload> TYPE =
-		new Type<>(Identifier.fromNamespaceAndPath("wolfarmor", "open_gui_2"));
+		new Type<>(Identifier.fromNamespaceAndPath("wolfarmor", "open_gui_3"));
 
 	public static final StreamCodec<RegistryFriendlyByteBuf, OpenWolfGuiPayload> CODEC =
 		StreamCodec.of(OpenWolfGuiPayload::write, OpenWolfGuiPayload::read);

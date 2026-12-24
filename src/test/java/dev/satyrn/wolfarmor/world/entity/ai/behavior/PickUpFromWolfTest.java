@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.common.collect.ImmutableList;
 import com.mojang.datafixers.util.Pair;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.gear.chest.ChestKind;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.gear.chest.ChestVariant;
 import java.lang.reflect.Method;
 import java.util.List;
 import net.minecraft.SharedConstants;
@@ -52,15 +52,15 @@ class PickUpFromWolfTest {
 
 	@Test
 	void onlyASittingTamedCopperWolfWithItemsIsATarget() {
-		assertTrue(PickUpFromWolf.isTarget(true, true, true, true, ChestKind.COPPER, true, false));
-		assertFalse(PickUpFromWolf.isTarget(false, true, true, true, ChestKind.COPPER, true, false), "wild");
-		assertFalse(PickUpFromWolf.isTarget(true, false, true, true, ChestKind.COPPER, true, false), "dead");
-		assertFalse(PickUpFromWolf.isTarget(true, true, false, true, ChestKind.COPPER, true, false), "standing");
-		assertFalse(PickUpFromWolf.isTarget(true, true, true, false, ChestKind.COPPER, true, false), "no chest");
-		assertFalse(PickUpFromWolf.isTarget(true, true, true, true, ChestKind.PLAIN, true, false), "plain");
-		assertFalse(PickUpFromWolf.isTarget(true, true, true, true, ChestKind.ENDER, true, false), "ender");
-		assertFalse(PickUpFromWolf.isTarget(true, true, true, true, ChestKind.COPPER, false, false), "empty");
-		assertFalse(PickUpFromWolf.isTarget(true, true, true, true, ChestKind.COPPER, true, true), "menu open");
+		assertTrue(PickUpFromWolf.isTarget(true, true, true, true, ChestVariant.COPPER, true, false));
+		assertFalse(PickUpFromWolf.isTarget(false, true, true, true, ChestVariant.COPPER, true, false), "wild");
+		assertFalse(PickUpFromWolf.isTarget(true, false, true, true, ChestVariant.COPPER, true, false), "dead");
+		assertFalse(PickUpFromWolf.isTarget(true, true, false, true, ChestVariant.COPPER, true, false), "standing");
+		assertFalse(PickUpFromWolf.isTarget(true, true, true, false, ChestVariant.COPPER, true, false), "no chest");
+		assertFalse(PickUpFromWolf.isTarget(true, true, true, true, ChestVariant.PLAIN, true, false), "plain");
+		assertFalse(PickUpFromWolf.isTarget(true, true, true, true, ChestVariant.ENDER, true, false), "ender");
+		assertFalse(PickUpFromWolf.isTarget(true, true, true, true, ChestVariant.COPPER, false, false), "empty");
+		assertFalse(PickUpFromWolf.isTarget(true, true, true, true, ChestVariant.COPPER, true, true), "menu open");
 	}
 
 	@Test
