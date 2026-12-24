@@ -9,7 +9,7 @@ import dev.satyrn.wolfarmor.config.WolfConfig;
 import dev.satyrn.wolfarmor.tags.WolfArmorItemTags;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfData;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfHooks;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.gear.chest.ChestKind;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.gear.chest.ChestVariant;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.hunger.AutoEat;
 import dev.satyrn.wolfarmor.world.inventory.ChestOpener;
 import dev.satyrn.wolfarmor.world.inventory.EnderView;
@@ -37,9 +37,9 @@ public final class PlayerActions {
 		if (!stack.is(WolfArmorItemTags.CHEST)) {
 			return false;
 		}
-		ChestKind kind = ChestKind.of(stack);
-		return (WolfConfig.enderChests || kind != ChestKind.ENDER)
-			&& (WolfConfig.copperChests || kind != ChestKind.COPPER);
+		ChestVariant chestVariant = ChestVariant.of(stack);
+		return (WolfConfig.enderChests || chestVariant != ChestVariant.ENDER)
+			&& (WolfConfig.copperChests || chestVariant != ChestVariant.COPPER);
 	}
 
 	/** True if the wolf is an adult wolf of this player. The code refuses tamed pups and wolves of others. */

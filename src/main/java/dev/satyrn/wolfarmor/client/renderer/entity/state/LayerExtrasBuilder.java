@@ -8,7 +8,6 @@ import dev.satyrn.wolfarmor.client.multiplayer.ClientWolfDisplay;
 import dev.satyrn.wolfarmor.network.MangudaiPayload;
 import dev.satyrn.wolfarmor.tags.WolfArmorItemTags;
 import dev.satyrn.wolfarmor.world.entity.ItemPlacement;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.behavior.PlayerActions;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.enchantment.mangudai.MangudaiTiming;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.gear.DisplayItems;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.gear.Gear;
@@ -16,7 +15,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -103,6 +101,6 @@ public final class LayerExtrasBuilder {
 		return new LayerExtras(hasChest, held, shield, totem, swing[0], swing[1], tool, spear, trident,
 				axePose, hung, hung2, entity.isLeftHanded(), slung, slungBack,
 			spear ? ItemPlacement.jab(entity.getSwingAnimation(partialTicks)) : 0.0F, rider,
-			hasChest && ClientChestStore.isEnder(entity.getId()));
+			ClientChestStore.chestVariant(entity.getId()), ClientChestStore.weathering(entity.getId()));
 	}
 }

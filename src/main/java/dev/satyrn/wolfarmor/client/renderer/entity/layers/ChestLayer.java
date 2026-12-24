@@ -4,6 +4,9 @@ package dev.satyrn.wolfarmor.client.renderer.entity.layers;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.satyrn.wolfarmor.client.model.WolfChestModel;
 import dev.satyrn.wolfarmor.client.renderer.entity.state.LayerExtras;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.gear.chest.ChestVariant;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.gear.chest.ChestTextureLookup;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.gear.chest.CopperWeatheringStage;
 import net.fabricmc.fabric.api.client.rendering.v1.FabricRenderState;
 import net.minecraft.client.model.animal.wolf.WolfModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -14,10 +17,9 @@ import net.minecraft.resources.Identifier;
 
 /** Draws the chest on the flanks of the wolf. It draws for adult wolves only, because the pack has no pup size. */
 public class ChestLayer extends RenderLayer<WolfRenderState, WolfModel> {
-	private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath("wolfarmor", "textures/entity/wolf/chest.png");
-
-	private static final Identifier ENDER_TEXTURE =
-		Identifier.fromNamespaceAndPath("wolfarmor", "textures/entity/wolf/ender_chest.png");
+	private static Identifier texture(ChestVariant chestVariant, CopperWeatheringStage weathering) {
+		return Identifier.fromNamespaceAndPath("wolfarmor", "textures/entity/wolf/" + ChestTextureLookup.texture(chestVariant, weathering) + ".png");
+	}
 
 	private final WolfChestModel model = new WolfChestModel(WolfChestModel.createLayer().bakeRoot());
 
@@ -39,6 +41,6 @@ public class ChestLayer extends RenderLayer<WolfRenderState, WolfModel> {
 			return;
 		}
 		this.model.setupAnim(state);
-		coloredCutoutModelCopyLayerRender(this.model, extras.enderChest() ? ENDER_TEXTURE : TEXTURE, poseStack, submitNodeCollector, lightCoords, state, -1, 1);
+		coloredCutoutModelCopyLayerRender(this.model, texture(extras.chestVariant(), extras.chestWeathering()), poseStack, submitNodeCollector, lightCoords, state, -1, 1);
 	}
 }

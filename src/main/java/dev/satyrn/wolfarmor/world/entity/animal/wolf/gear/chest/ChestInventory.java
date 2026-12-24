@@ -28,9 +28,9 @@ public class ChestInventory extends SimpleContainer {
 		this.wolf = wolf;
 	}
 
-	/** The number of slots of the chest of a kind. An ender chest has no wolf container, so it counts as plain. */
-	public static int sizeOf(ChestKind kind) {
-		return kind == ChestKind.COPPER ? COPPER_SIZE : SIZE;
+	/** The number of slots of the chest of a variant. An ender chest has no wolf container, so it counts as plain. */
+	public static int sizeOf(ChestVariant chestVariant) {
+		return chestVariant == ChestVariant.COPPER ? COPPER_SIZE : SIZE;
 	}
 
 	/** A change of the chest makes the Mangudai rider check its source and its ammo at the next tick. */

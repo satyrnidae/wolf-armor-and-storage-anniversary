@@ -5,7 +5,7 @@ package dev.satyrn.wolfarmor.world.entity.animal.wolf.enchantment.mending;
 
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfData;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfHooks;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.gear.chest.ChestKind;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.gear.chest.ChestVariant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -170,15 +170,15 @@ public final class Mending {
 	}
 
 	/** True if the chest of the wolf repairs. An ender chest is the chest of the owner, so it does not. */
-	public static boolean chestRepairs(boolean chest, ChestKind kind) {
-		return chest && kind == ChestKind.PLAIN;
+	public static boolean chestRepairs(boolean chest, ChestVariant chestVariant) {
+		return chest && chestVariant == ChestVariant.PLAIN;
 	}
 
 	/** The damaged stacks in the plain chest of the wolf that have a repair enchantment. */
 	private static List<ItemStack> chestStacks(Wolf wolf) {
 		WolfData data = WolfHooks.of(wolf);
 		List<ItemStack> stacks = new ArrayList<>();
-		if (chestRepairs(data.hasChest(), ChestKind.of(data))) {
+		if (chestRepairs(data.hasChest(), ChestVariant.of(data))) {
 			for (ItemStack stack : data.carried().getItems()) {
 				if (stack.isDamaged() && EnchantmentHelper.has(stack, EnchantmentEffectComponents.REPAIR_WITH_XP)) {
 					stacks.add(stack);

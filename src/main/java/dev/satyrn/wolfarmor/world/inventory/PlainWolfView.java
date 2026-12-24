@@ -7,7 +7,7 @@ package dev.satyrn.wolfarmor.world.inventory;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfData;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfHooks;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.gear.GearContainer;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.gear.chest.ChestKind;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.gear.chest.ChestVariant;
 import dev.satyrn.wolfarmor.world.inventory.PlainLayout.Cell;
 import dev.satyrn.wolfarmor.world.inventory.PlainLayout.Kind;
 import net.minecraft.world.Container;
@@ -47,7 +47,7 @@ public final class PlainWolfView implements Container {
 	/** True if the wolf has a plain chest with its 12 slots in the upper rows. A large menu has none. */
 	boolean hasChestSlots() {
 		WolfData data = this.data();
-		return this.ender == null && data.hasChest() && ChestKind.of(data) == ChestKind.PLAIN;
+		return this.ender == null && data.hasChest() && ChestVariant.of(data) == ChestVariant.PLAIN;
 	}
 
 	@Override
@@ -67,7 +67,7 @@ public final class PlainWolfView implements Container {
 			case GEAR -> this.gear.getItem(cell.index());
 			// The chest item is only a picture of the chest of the wolf.
 			case INDICATOR -> !this.data().hasChest() ? ItemStack.EMPTY
-				: new ItemStack(ChestKind.indicator(this.data().chestItem().getItem()));
+				: new ItemStack(ChestVariant.indicator(this.data().chestItem().getItem()));
 			case CHEST -> this.hasChestSlots() ? this.data().inventory().getItem(cell.index())
 				: Placeholders.of(cell.texture());
 			case ENDER -> this.ender.getItem(cell.index());

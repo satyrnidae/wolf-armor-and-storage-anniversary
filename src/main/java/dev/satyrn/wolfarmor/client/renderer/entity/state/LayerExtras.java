@@ -26,12 +26,14 @@ import net.minecraft.client.renderer.item.ItemStackRenderState;
  *     spine. A crossbow has its own angle
  * @param jab the forward slide of the spear in blocks during an attack, see ItemPlacement.jab
  * @param mangudai the pose of the Mangudai rider, or null if the wolf has no rider
- * @param enderChest true if the chest of the wolf is an ender chest. The chest layer then draws the ender texture
+ * @param chestVariant the variant of the chest. The chest layer picks the texture by the variant and the weathering
+ * @param chestWeathering the copper weathering stage of the chest
  */
 public record LayerExtras(boolean hasChest, ItemStackRenderState heldItem, ItemStackRenderState shield,
 	ItemStackRenderState totem, float swingPitch, float swingRoll,
 	boolean tool, boolean spear, boolean trident, boolean axe, ItemStackRenderState hung, ItemStackRenderState hung2, boolean leftHanded,
 	ItemStackRenderState slung, dev.satyrn.wolfarmor.world.entity.animal.wolf.gear.Gear.Back slungBack, float jab,
-	MangudaiPose mangudai, boolean enderChest) {
+	MangudaiPose mangudai, dev.satyrn.wolfarmor.world.entity.animal.wolf.gear.chest.ChestVariant chestVariant,
+	dev.satyrn.wolfarmor.world.entity.animal.wolf.gear.chest.CopperWeatheringStage chestWeathering) {
 	public static final RenderStateDataKey<LayerExtras> KEY = RenderStateDataKey.create(() -> "wolfarmor:extras");
 }

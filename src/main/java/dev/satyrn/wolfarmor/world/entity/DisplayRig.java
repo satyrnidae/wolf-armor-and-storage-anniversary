@@ -8,18 +8,17 @@ import com.mojang.math.Transformation;
 import dev.satyrn.wolfarmor.WolfArmorMod;
 import dev.satyrn.wolfarmor.config.WolfConfig;
 import dev.satyrn.wolfarmor.network.ClientSupport;
-import dev.satyrn.wolfarmor.network.NameRewrite;
 import dev.satyrn.wolfarmor.tags.WolfArmorItemTags;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfData;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfHooks;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.behavior.PlayerActions;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.enchantment.mangudai.Mangudai;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.enchantment.mangudai.MangudaiKind;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.enchantment.mangudai.MangudaiState;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.enchantment.mangudai.MangudaiTiming;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.gear.DisplayItems;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.gear.Gear;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.gear.chest.ChestKind;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.gear.chest.ChestVariant;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.gear.chest.ChestTextureLookup;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashSet;
@@ -365,7 +364,7 @@ public final class DisplayRig {
 			map.put(Slot.CHARM, new Desired(display.charm(), ItemDisplayContext.GROUND, ItemPlacement.charm(sitting)));
 		}
 		if (data.hasChest()) {
-			String chest = ChestKind.of(data) == ChestKind.ENDER ? "wolf_ender_chest" : "wolf_chest";
+			String chest = ChestTextureLookup.model(ChestVariant.of(data), ChestTextureLookup.weathering(data));
 			map.put(Slot.CHEST_LEFT, new Desired(pack(chest + "_left"), ItemDisplayContext.NONE,
 				ItemPlacement.chestPack(sitting, true)));
 			map.put(Slot.CHEST_RIGHT, new Desired(pack(chest + "_right"), ItemDisplayContext.NONE,
