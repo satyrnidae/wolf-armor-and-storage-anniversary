@@ -3,7 +3,6 @@
 package dev.satyrn.wolfarmor.world.inventory;
 
 import dev.satyrn.wolfarmor.tags.WolfArmorItemTags;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.behavior.PlayerActions;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.gear.Gear;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.tags.ItemTags;
@@ -33,16 +32,32 @@ public final class GearRules {
 	}
 
 	/**
-	 * True if the stack is in the tag wolfarmor:equipment/off_hand, which holds charms and shields. A totem or a
-	 * shield that a mod adds also fits, found by component.
+	 * True if the stack is in the tag wolfarmor:equipment/off_hand, which holds charms and shields, or in the tag
+	 * wolfarmor:offhand_projectiles, which holds ammo. A totem or a shield that a mod adds also fits, found by component.
 	 */
 	public static boolean fitsOffhand(ItemStack stack) {
 		return fitsOffhand(Gear.isLauncher(stack), stack.is(WolfArmorItemTags.OFF_HAND),
-			Gear.isBackItem(stack) || stack.has(DataComponents.DEATH_PROTECTION));
+			Gear.isBackItem(stack) || stack.has(DataComponents.DEATH_PROTECTION),
+			stack.is(WolfArmorItemTags.OFFHAND_PROJECTILES));
+	}
+
+	/** The off hand rule on plain flags, without ammo. */
+	static boolean fitsOffhand(boolean launcher, boolean inTag, boolean byComponent) {
+		return fitsOffhand(launcher, inTag, byComponent, false);
 	}
 
 	/** The off hand rule on plain flags. */
-	static boolean fitsOffhand(boolean launcher, boolean inTag, boolean byComponent) {
-		return !launcher && (inTag || byComponent);
+	static boolean fitsOffhand(boolean launcher, boolean inTag, boolean byComponent, boolean ammo) {
+		return !launcher && (inTag || byComponent || ammo);
+	}
+
+	/** The most items that the off hand slot takes of this stack. Ammo stacks to the item limit. Other items take 1. */
+	public static int offhandLimit(ItemStack stack) {
+		return offhandLimit(stack.is(WolfArmorItemTags.OFFHAND_PROJECTILES), stack.getMaxStackSize());
+	}
+
+	/** The off hand stack limit on plain values. */
+	static int offhandLimit(boolean ammo, int itemMax) {
+		return ammo ? itemMax : 1;
 	}
 }

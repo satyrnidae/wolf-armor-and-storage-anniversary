@@ -10,10 +10,12 @@
 			"dev.satyrn.wolfarmor.gametest.ArmorGameTests",
 			"dev.satyrn.wolfarmor.gametest.ChestGameTests",
 			"dev.satyrn.wolfarmor.gametest.HungerGameTests",
+			"dev.satyrn.wolfarmor.gametest.AmmoGameTests",
 			"dev.satyrn.wolfarmor.gametest.WolfGolemGameTests"
 		],
 		"fabric-client-gametest": [
 			"dev.satyrn.wolfarmor.gametest.client.JoinClientGameTests",
+			"dev.satyrn.wolfarmor.gametest.client.QuiverClientGameTests",
 			"dev.satyrn.wolfarmor.gametest.client.ChestVariantClientGameTests",
 			"dev.satyrn.wolfarmor.gametest.client.CopperScreenClientGameTests"
 		]

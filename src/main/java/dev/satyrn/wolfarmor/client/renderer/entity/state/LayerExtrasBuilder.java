@@ -101,6 +101,8 @@ public final class LayerExtrasBuilder {
 		return new LayerExtras(hasChest, held, shield, totem, swing[0], swing[1], tool, spear, trident,
 				axePose, hung, hung2, entity.isLeftHanded(), slung, slungBack,
 			spear ? ItemPlacement.jab(entity.getSwingAnimation(partialTicks)) : 0.0F, rider,
-			ClientChestStore.chestVariant(entity.getId()), ClientChestStore.weathering(entity.getId()));
+			ClientChestStore.chestVariant(entity.getId()), ClientChestStore.weathering(entity.getId()), display.quiver(),
+			QuiverArrows.shaftTexture(display.ammo()), QuiverArrows.tipTexture(display.ammo()),
+			QuiverArrows.tipColor(display.ammo()));
 	}
 }

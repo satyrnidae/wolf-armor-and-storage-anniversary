@@ -212,7 +212,7 @@ public final class BoxModel {
 	}
 
 	/** A face with its picture mirrored on the u axis, or on the v axis if vertical is true. */
-	private static JsonObject mirrored(final JsonObject face, final boolean vertical) {
+	static JsonObject mirrored(final JsonObject face, final boolean vertical) {
 		JsonArray uv = face.getAsJsonArray("uv");
 		float u0 = uv.get(0).getAsFloat();
 		float v0 = uv.get(1).getAsFloat();

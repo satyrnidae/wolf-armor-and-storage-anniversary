@@ -13,6 +13,7 @@ import dev.satyrn.wolfarmor.world.entity.animal.wolf.gear.chest.ChestVariant;
 import dev.satyrn.wolfarmor.world.inventory.PlainLayout.Cell;
 import dev.satyrn.wolfarmor.world.item.enchantment.ArmorEnchantments;
 import java.util.function.Predicate;
+import java.util.function.ToIntFunction;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.player.Inventory;
@@ -64,6 +65,12 @@ public class PlainWolfMenu extends ChestMenu {
 
 	/** As above. If binding is true, Curse of Binding keeps the stack in the slot, except for a creative player. */
 	private Slot single(int i, int x, int y, Predicate<ItemStack> accepts, boolean binding) {
+		return this.single(i, x, y, accepts, binding, 1, stack -> 1);
+	}
+
+	/** As above, with a stack limit that depends on the stack. */
+	private Slot single(int i, int x, int y, Predicate<ItemStack> accepts, boolean binding, int max,
+		ToIntFunction<ItemStack> limit) {
 		return new Slot(this.view, i, x, y) {
 			@Override
 			public boolean mayPlace(ItemStack stack) {
@@ -77,7 +84,12 @@ public class PlainWolfMenu extends ChestMenu {
 
 			@Override
 			public int getMaxStackSize() {
-				return 1;
+				return max;
+			}
+
+			@Override
+			public int getMaxStackSize(ItemStack stack) {
+				return limit.applyAsInt(stack);
 			}
 		};
 	}
@@ -90,7 +102,8 @@ public class PlainWolfMenu extends ChestMenu {
 				return switch (cell.index()) {
 					case WolfMenu.GEAR_ARMOR -> this.single(i, x, y, stack -> stack.is(WolfArmorItemTags.ARMOR), true);
 					case WolfMenu.GEAR_WEAPON -> this.single(i, x, y, GearRules::fitsMainHand);
-					default -> this.single(i, x, y, GearRules::fitsOffhand);
+					default -> this.single(i, x, y, GearRules::fitsOffhand, false, 1,
+						GearRules::offhandLimit);
 				};
 			case INDICATOR:
 				return new Slot(this.view, i, x, y) {

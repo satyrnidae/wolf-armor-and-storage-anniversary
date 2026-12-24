@@ -1,6 +1,7 @@
 // Checks the main hand rule of the wolf. Plain logic, so the test needs no game bootstrap.
 package dev.satyrn.wolfarmor.world.inventory;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -44,5 +45,22 @@ class GearRulesTest {
 	@Test
 	void otherItemsDoNotFitTheOffHand() {
 		assertFalse(GearRules.fitsOffhand(false, false, false));
+	}
+
+	@Test
+	void anAmmoItemFitsTheOffHand() {
+		assertTrue(GearRules.fitsOffhand(false, false, false, true));
+	}
+
+	@Test
+	void aLauncherNeverFitsTheOffHandEvenWithTheAmmoTag() {
+		assertFalse(GearRules.fitsOffhand(true, false, false, true));
+	}
+
+	@Test
+	void theOffHandHoldsAFullStackOfAmmoAndOneOfOtherItems() {
+		assertEquals(64, GearRules.offhandLimit(true, 64));
+		assertEquals(16, GearRules.offhandLimit(true, 16));
+		assertEquals(1, GearRules.offhandLimit(false, 64));
 	}
 }

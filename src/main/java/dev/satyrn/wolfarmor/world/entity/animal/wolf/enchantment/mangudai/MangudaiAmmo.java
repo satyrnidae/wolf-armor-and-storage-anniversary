@@ -1,6 +1,7 @@
-// The ammo of a Mangudai rider. The rider takes it from the chest of the wolf. The rules follow ProjectileWeaponItem.
-// Infinity gives no cost but the wolf still needs 1 arrow. Multishot fires 3 projectiles for 1 arrow. A player cannot
-// pick up the extra projectiles and the free ones (the intangible component makes the arrow CREATIVE_ONLY).
+// The ammo of a Mangudai rider. The rider takes it from the off hand of the wolf, then from the plain chest. The rules
+// follow ProjectileWeaponItem. Infinity gives no cost but the wolf still needs 1 arrow. Multishot fires 3 projectiles
+// for 1 arrow. A player cannot pick up the extra projectiles and the free ones (the intangible component makes the
+// arrow CREATIVE_ONLY).
 package dev.satyrn.wolfarmor.world.entity.animal.wolf.enchantment.mangudai;
 
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfData;
@@ -20,27 +21,42 @@ public final class MangudaiAmmo {
 	private MangudaiAmmo() {
 	}
 
-	/** The chest slot of the first stack that the weapon can fire, or -1. A trident needs no ammo and gives -1. */
-	public static int find(WolfData data, ItemStack weapon) {
-		if (!(weapon.getItem() instanceof ProjectileWeaponItem launcher)) {
-			return -1;
-		}
-		Predicate<ItemStack> accepts = launcher.getSupportedHeldProjectiles();
-		for (int i = 0; i < data.carried().getContainerSize(); i++) {
-			ItemStack stack = data.carried().getItem(i);
-			if (!stack.isEmpty() && accepts.test(stack)) {
-				return i;
-			}
-		}
-		return -1;
+	/** Where a stack of ammo lies. A shot takes it from the off hand or from a slot of the plain chest. */
+	public record Location(boolean offhand, int slot) {
 	}
 
 	/**
-	 * Takes the ammo of 1 volley from the chest slot. The list holds one stack for each projectile. A player cannot pick
+	 * The location of the first stack that the weapon can fire, or null. The off hand comes first. Then the first fitting
+	 * stack of the plain chest comes. A copper or an ender chest is never a source, because carried() is empty for
+	 * them. A trident needs no ammo and gives null.
+	 */
+	public static Location find(Wolf wolf, WolfData data, ItemStack weapon) {
+		if (!(weapon.getItem() instanceof ProjectileWeaponItem launcher)) {
+			return null;
+		}
+		Predicate<ItemStack> accepts = launcher.getSupportedHeldProjectiles();
+		return locate(wolf.getOffhandItem(), data.carried().getItems(), stack -> !stack.isEmpty() && accepts.test(stack));
+	}
+
+	/** The ammo order on any stack type. The off hand wins if it fits. Else the first fitting chest slot wins. */
+	static <T> Location locate(T offhand, List<T> chest, Predicate<T> usable) {
+		if (usable.test(offhand)) {
+			return new Location(true, 0);
+		}
+		for (int i = 0; i < chest.size(); i++) {
+			if (usable.test(chest.get(i))) {
+				return new Location(false, i);
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * Takes the ammo of 1 volley from the location. The list holds one stack for each projectile. A player cannot pick
 	 * up a stack with the intangible component. The list is empty if the weapon cannot use the stack.
 	 */
-	public static List<ItemStack> draw(ServerLevel level, Wolf wolf, ItemStack weapon, WolfData data, int slot) {
-		ItemStack ammo = data.carried().getItem(slot);
+	public static List<ItemStack> draw(ServerLevel level, Wolf wolf, ItemStack weapon, WolfData data, Location where) {
+		ItemStack ammo = where.offhand() ? wolf.getOffhandItem() : data.carried().getItem(where.slot());
 		if (ammo.isEmpty()) {
 			return List.of();
 		}
@@ -53,7 +69,12 @@ public final class MangudaiAmmo {
 				drawn.add(one);
 			}
 		}
-		data.carried().setChanged();
+		if (where.offhand()) {
+			// The rider must check its ammo again, as it does after a change of the chest.
+			data.mangudai.dirty = true;
+		} else {
+			data.carried().setChanged();
+		}
 		return drawn;
 	}
 

@@ -15,7 +15,7 @@ public final class DisplaySync {
 	}
 
 	public static void send(ServerPlayer player, Wolf wolf) {
-		if (ClientSupport.hasMod(player)) {
+		if (ClientSupport.hasMod(player) && ClientSupport.hasDisplay(player)) {
 			ServerPlayNetworking.send(player, new DisplayPayload(wolf.getId(), DisplayItems.of(wolf)));
 		}
 	}
@@ -38,7 +38,7 @@ public final class DisplaySync {
 		data.sentDisplay = now;
 		DisplayPayload payload = new DisplayPayload(wolf.getId(), now);
 		for (ServerPlayer player : PlayerLookup.tracking(wolf)) {
-			if (ClientSupport.hasMod(player)) {
+			if (ClientSupport.hasMod(player) && ClientSupport.hasDisplay(player)) {
 				ServerPlayNetworking.send(player, payload);
 			}
 		}

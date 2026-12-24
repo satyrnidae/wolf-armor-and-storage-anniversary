@@ -43,6 +43,22 @@
     {
       "type": "minecraft:single",
       "resource": "minecraft:entity/zombie/drowned_outer_layer_baby"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "wolfarmor:entity/wolf/quiver"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "minecraft:entity/projectiles/arrow"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "minecraft:entity/projectiles/arrow_spectral"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "minecraft:entity/projectiles/arrow_tipped"
     }
   ]
 }

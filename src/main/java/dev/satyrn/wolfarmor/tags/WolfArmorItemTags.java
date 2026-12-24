@@ -23,6 +23,9 @@ public final class WolfArmorItemTags {
 	/** Items that fit the off hand slot of the wolf menu. The datapack of the mod defines the tag. */
 	public static final TagKey<Item> OFF_HAND = bind("equipment/off_hand");
 
+	/** Ammo that the off hand slot accepts and that the quiver counts. The default items are arrows and rockets. */
+	public static final TagKey<Item> OFFHAND_PROJECTILES = bind("offhand_projectiles");
+
 	/** Items that the wolf holds by the handle in its mouth, like an axe. The datapack of the mod defines the tag. */
 	public static final TagKey<Item> HELD_BY_HANDLE = bind("equipment/held/by_handle");
 

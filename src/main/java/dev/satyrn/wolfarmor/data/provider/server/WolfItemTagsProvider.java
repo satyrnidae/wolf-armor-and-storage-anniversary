@@ -39,6 +39,9 @@ public final class WolfItemTagsProvider extends FabricTagsProvider.ItemTagsProvi
 			.forceAddTag(ItemTags.SPEARS).addAll(items("trident", "mace")).forceAddTag(ItemTags.WOLF_FOOD);
 		// The items that the off hand slot of a wolf accepts.
 		this.tag(WolfArmorItemTags.OFF_HAND).forceAddTag(WolfArmorItemTags.CHARMS).add(item("shield"));
+		// The ammo that the off hand slot accepts and that the quiver counts.
+		this.tag(WolfArmorItemTags.OFFHAND_PROJECTILES)
+			.addAll(items("arrow", "spectral_arrow", "tipped_arrow", "firework_rocket"));
 		// Items that hang from the collar of a wolf.
 		this.tag(WolfArmorItemTags.CHARMS).addAll(items("totem_of_undying", "bell"));
 

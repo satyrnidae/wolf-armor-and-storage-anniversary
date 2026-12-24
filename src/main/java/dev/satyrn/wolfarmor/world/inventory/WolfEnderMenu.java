@@ -84,9 +84,15 @@ public class WolfEnderMenu extends AbstractContainerMenu implements StatsMenu {
 				return GearRules.fitsOffhand(stack);
 			}
 
+			/** The slot takes 1 item. The overload with a stack gives the limit of ammo. */
 			@Override
 			public int getMaxStackSize() {
 				return 1;
+			}
+
+			@Override
+			public int getMaxStackSize(ItemStack stack) {
+				return GearRules.offhandLimit(stack);
 			}
 		});
 	}
