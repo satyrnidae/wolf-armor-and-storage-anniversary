@@ -5,7 +5,7 @@ package dev.satyrn.wolfarmor.client.gui.screens;
 import dev.satyrn.wolfarmor.client.gui.screens.inventory.WolfEnderScreen;
 import dev.satyrn.wolfarmor.client.gui.screens.inventory.WolfScreen;
 import dev.satyrn.wolfarmor.client.multiplayer.ClientChestStore;
-import dev.satyrn.wolfarmor.world.entity.animal.wolf.gear.chest.ChestKind;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.gear.chest.ChestVariant;
 import dev.satyrn.wolfarmor.world.inventory.WolfEnderMenu;
 import dev.satyrn.wolfarmor.world.inventory.WolfMenu;
 import net.minecraft.client.Minecraft;
@@ -24,7 +24,7 @@ public final class ScreenOpener {
 
 	private static int pendingFood = -1;
 	private static int pendingAbsorption;
-	private static int pendingKind;
+	private static int pendingChestVariant;
 
 	private static SimpleContainerData clientStats(int food, int absorption) {
 		SimpleContainerData stats = new SimpleContainerData(3);
@@ -34,8 +34,8 @@ public final class ScreenOpener {
 		return stats;
 	}
 
-	public static void expect(int containerId, int wolfId, int food, int absorption, int kind) {
-		pendingKind = kind;
+	public static void expect(int containerId, int wolfId, int food, int absorption, int chestVariant) {
+		pendingChestVariant = chestVariant;
 		pendingFood = food;
 		pendingAbsorption = absorption;
 		pendingContainerId = containerId;
@@ -50,7 +50,7 @@ public final class ScreenOpener {
 
 	/** True if this open-screen packet is for the wolf screen. It opens the screen and the caller cancels the packet. */
 	public static boolean tryOpen(Minecraft minecraft, int containerId, MenuType<?> type, Component title) {
-		boolean ender = pendingKind == ChestKind.ENDER.code();
+		boolean ender = pendingChestVariant == ChestVariant.ENDER.code();
 		if (containerId != pendingContainerId || minecraft.player == null
 			|| type != (ender ? MenuType.GENERIC_9x6 : MenuType.GENERIC_9x1)) {
 			return false;

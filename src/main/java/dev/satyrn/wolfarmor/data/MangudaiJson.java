@@ -6,7 +6,11 @@ import static dev.satyrn.wolfarmor.data.ArmorTiers.array;
 import static dev.satyrn.wolfarmor.data.ArmorTiers.obj;
 
 import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.gear.chest.ChestVariant;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.gear.chest.ChestTextureLookup;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.gear.chest.CopperWeatheringStage;
 import dev.satyrn.wolfarmor.world.entity.RiderBoxes;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.enchantment.mangudai.MangudaiKind;
 
@@ -99,9 +103,14 @@ public final class MangudaiJson {
 
 	/** The atlas file of the items. It adds the entity textures of the riders and the chests as single sources. */
 	public static JsonObject itemAtlas() {
-		return obj("sources", array(
-			obj("type", "minecraft:single", "resource", "wolfarmor:entity/wolf/chest"),
-			obj("type", "minecraft:single", "resource", "wolfarmor:entity/wolf/ender_chest"),
+		JsonArray sources = array();
+		for (ChestVariant chestVariant : ChestVariant.values()) {
+			for (CopperWeatheringStage weathering : ChestTextureLookup.stagesOf(chestVariant)) {
+				sources.add(obj("type", "minecraft:single", "resource",
+					"wolfarmor:entity/wolf/" + ChestTextureLookup.texture(chestVariant, weathering)));
+			}
+		}
+		for (JsonElement source : array(
 			obj("type", "minecraft:single", "resource", "wolfarmor:entity/wolf/mangudai/skeleton_baby"),
 			obj("type", "minecraft:single", "resource", "wolfarmor:entity/wolf/mangudai/pillager_baby"),
 			obj("type", "minecraft:single", "resource", "wolfarmor:entity/wolf/mangudai/goblin"),
@@ -110,7 +119,10 @@ public final class MangudaiJson {
 			obj("type", "minecraft:single", "resource", QuiverJson.TEXTURES[0]),
 			obj("type", "minecraft:single", "resource", QuiverJson.TEXTURES[1]),
 			obj("type", "minecraft:single", "resource", QuiverJson.TEXTURES[2]),
-			obj("type", "minecraft:single", "resource", QuiverJson.TEXTURES[3])));
+			obj("type", "minecraft:single", "resource", QuiverJson.TEXTURES[3]))) {
+			sources.add(source);
+		}
+		return obj("sources", sources);
 	}
 
 	/** An item definition that draws one model. */

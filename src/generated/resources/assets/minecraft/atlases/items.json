@@ -10,6 +10,22 @@
     },
     {
       "type": "minecraft:single",
+      "resource": "wolfarmor:entity/wolf/copper_chest"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "wolfarmor:entity/wolf/exposed_copper_chest"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "wolfarmor:entity/wolf/weathered_copper_chest"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "wolfarmor:entity/wolf/oxidized_copper_chest"
+    },
+    {
+      "type": "minecraft:single",
       "resource": "wolfarmor:entity/wolf/mangudai/skeleton_baby"
     },
     {

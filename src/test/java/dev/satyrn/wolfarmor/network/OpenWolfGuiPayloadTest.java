@@ -1,4 +1,4 @@
-// Checks that the open payload keeps the chest kind through its codec.
+// Checks that the open payload keeps the chest variant through its codec.
 package dev.satyrn.wolfarmor.network;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
