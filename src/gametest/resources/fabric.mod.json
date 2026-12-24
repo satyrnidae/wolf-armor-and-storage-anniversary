@@ -9,7 +9,8 @@
 			"dev.satyrn.wolfarmor.gametest.SmokeGameTests",
 			"dev.satyrn.wolfarmor.gametest.ArmorGameTests",
 			"dev.satyrn.wolfarmor.gametest.ChestGameTests",
-			"dev.satyrn.wolfarmor.gametest.HungerGameTests"
+			"dev.satyrn.wolfarmor.gametest.HungerGameTests",
+			"dev.satyrn.wolfarmor.gametest.WolfGolemGameTests"
 		],
 		"fabric-client-gametest": [
 			"dev.satyrn.wolfarmor.gametest.client.JoinClientGameTests",
