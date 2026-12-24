@@ -6,7 +6,7 @@ Happy ~~ten~~ eleven-and-a-bit years!
 
 ## AI Usage Disclosure
 
-This mod was developed with the use of a generative coding agent, Claude Code by Anthropic. No art assets were generated with this agent.
+This mod was developed with the use of a generative coding agent, Claude Code by Anthropic. No art assets were generated with this agent. Code was, because I am lazy. The original version remains AI free.
 
 ## Architecture
 
