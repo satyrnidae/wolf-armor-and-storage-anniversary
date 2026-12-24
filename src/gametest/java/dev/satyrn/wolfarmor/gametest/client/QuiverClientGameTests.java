@@ -5,11 +5,13 @@ package dev.satyrn.wolfarmor.gametest.client;
 
 import dev.satyrn.wolfarmor.client.multiplayer.ClientWolfDisplay;
 import dev.satyrn.wolfarmor.world.entity.QuiverParts;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfHooks;
 import java.util.List;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.animal.pig.Pig;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 
 public final class QuiverClientGameTests implements FabricClientGameTest {
@@ -17,6 +19,9 @@ public final class QuiverClientGameTests implements FabricClientGameTest {
 	private static final String CROSSBOW = "{id:\"minecraft:crossbow\",count:1}";
 	private static final String MANGUDAI_BOW = "{id:\"minecraft:bow\",count:1,components:{\"minecraft:enchantments\":"
 		+ "{\"wolfarmor:mangudai\":1}}}";
+
+	/** The case with a Mangudai rider. The rider appears only while the wolf has a target. */
+	private static final String RIDER_CASE = "11_mangudai_rider_hides_quiver";
 
 	private static final String TIPPED_REGENERATION = "{id:\"minecraft:tipped_arrow\",count:30,components:"
 		+ "{\"minecraft:potion_contents\":{potion:\"minecraft:regeneration\"}}}";
@@ -87,7 +92,7 @@ public final class QuiverClientGameTests implements FabricClientGameTest {
 		new Case("08_copper_chest_offhand_10", equip(null, stack("arrow", 10), null) + "," + chest("copper_chest", 64), 1),
 		new Case("09_sitting_30_arrows", "Sitting:1b," + equip(null, stack("arrow", 30), null), 2),
 		new Case("10_crossbow_offhand_rockets", equip(CROSSBOW, stack("firework_rocket", 64), null), 3),
-		new Case("11_mangudai_bow_rider_arrows", equip(MANGUDAI_BOW, stack("arrow", 30), null), 2),
+		new Case(RIDER_CASE, equip(MANGUDAI_BOW, stack("arrow", 30), null), -1),
 		new Case("12_shield_offhand_chest_arrows_hidden", equip(null, stack("shield", 1), null) + "," + chest("chest", 30), -1),
 		new Case("13_totem_offhand_bare", equip(null, stack("totem_of_undying", 1), null), -1),
 		new Case("14_armor_and_quiver_3", equip(null, stack("arrow", 64), stack("diamond_wolf_armor", 1)), 3),
@@ -148,8 +153,18 @@ public final class QuiverClientGameTests implements FabricClientGameTest {
 		world.getConnection().waitForClientboundEntityUpdates(EntityTypes.WOLF);
 		context.waitFor(client -> client.level != null && client.player != null
 			&& !client.level.getEntitiesOfClass(Wolf.class, client.player.getBoundingBox().inflate(8.0)).isEmpty());
+		if (test.name().equals(RIDER_CASE)) {
+			this.giveTarget(world);
+		}
 		// The server sends the display data twice each second. The camera needs a few ticks to turn.
 		context.waitTicks(25);
+		if (test.name().equals(RIDER_CASE) && !world.getServer().computeOnServer(server -> {
+			var player = server.getPlayerList().getPlayers().get(0);
+			return player.level().getEntitiesOfClass(Wolf.class, player.getBoundingBox().inflate(8.0)).stream()
+				.anyMatch(wolf -> WolfHooks.of(wolf).mangudai.present());
+		})) {
+			throw new AssertionError(test.name() + ": the wolf has no rider");
+		}
 		int quiver = context.computeOnClient(client -> {
 			Wolf wolf = client.level.getEntitiesOfClass(Wolf.class, client.player.getBoundingBox().inflate(8.0)).get(0);
 			return ClientWolfDisplay.get(wolf.getId()).quiver();
@@ -184,5 +199,18 @@ public final class QuiverClientGameTests implements FabricClientGameTest {
 				+ test.quiver() + ". The wolf data was " + test.nbt());
 		}
 		context.takeScreenshot(test.name() + (view == 0 ? "_side" : view == 1 ? "_rear" : view == 2 ? "_top" : "_front"));
+		// The pig goes away, so it is not in the pictures of the next case.
+		world.getServer().runCommand("execute at @p run tp @e[type=minecraft:pig] ~ 300 ~");
+	}
+
+	/** Gives the wolf a pig behind it as its target. The wolf has no AI, so the target stays. */
+	private void giveTarget(TestSingleplayerContext world) {
+		world.getServer().runCommand("execute at @p run summon minecraft:pig ~10 ~ ~3 {NoAI:1b}");
+		world.getServer().runOnServer(server -> {
+			var player = server.getPlayerList().getPlayers().get(0);
+			Wolf wolf = player.level().getEntitiesOfClass(Wolf.class, player.getBoundingBox().inflate(8.0)).get(0);
+			Pig pig = player.level().getEntitiesOfClass(Pig.class, player.getBoundingBox().inflate(16.0)).get(0);
+			wolf.setTarget(pig);
+		});
 	}
 }

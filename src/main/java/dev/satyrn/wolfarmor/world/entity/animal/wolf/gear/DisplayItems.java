@@ -38,11 +38,11 @@ public record DisplayItems(ItemStack slung, ItemStack side1, ItemStack side2, It
 
 	/**
 	 * The quiver state from the ammo count. 1 to 20 gives 1 arrow, 21 to 40 gives 2 and 41 or more gives 3. With no ammo,
-	 * the quiver is empty if the main hand holds a bow or a crossbow, and else hidden. A shield on the wolf hides the
-	 * quiver, because the two clip into each other.
+	 * the quiver is empty if the main hand holds a bow or a crossbow, and else hidden. A shield on the wolf or a
+	 * Mangudai rider hides the quiver, because they clip into it.
 	 */
-	public static int quiverState(int ammo, boolean launcherInMainHand, boolean shield) {
-		if (shield) {
+	public static int quiverState(int ammo, boolean launcherInMainHand, boolean shield, boolean rider) {
+		if (shield || rider) {
 			return QUIVER_HIDDEN;
 		}
 		if (ammo <= 0) {
@@ -141,7 +141,7 @@ public record DisplayItems(ItemStack slung, ItemStack side1, ItemStack side2, It
 		}
 		return new DisplayItems(slung, sides.isEmpty() ? ItemStack.EMPTY : sides.get(0),
 			sides.size() < 2 ? ItemStack.EMPTY : sides.get(1), charm, quiverState(ammo, Gear.isLauncher(main),
-			Gear.shieldSlot(wolf) != null), kind);
+			Gear.shieldSlot(wolf) != null, data.mangudai.present()), kind);
 	}
 
 	/**
