@@ -3,6 +3,7 @@
 // the wolf, and the chest stays on the server.
 package dev.satyrn.wolfarmor.network;
 
+import dev.satyrn.wolfarmor.world.entity.QuiverParts;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.gear.DisplayItems;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -23,8 +24,8 @@ public record DisplayPayload(int wolfId, DisplayItems display) implements Custom
 		ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, payload.display.side1());
 		ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, payload.display.side2());
 		ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, payload.display.charm());
-		// The state is -1 to 3. It fits 3 bits as 0 to 4.
-		buf.writeByte(payload.display.quiver() + 1);
+		// The state is -1 or more. It goes over the wire as 0 or more.
+		buf.writeVarInt(payload.display.quiver() + 1);
 		ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, payload.display.ammo());
 	}
 
@@ -34,7 +35,7 @@ public record DisplayPayload(int wolfId, DisplayItems display) implements Custom
 		ItemStack side1 = ItemStack.OPTIONAL_STREAM_CODEC.decode(buf);
 		ItemStack side2 = ItemStack.OPTIONAL_STREAM_CODEC.decode(buf);
 		ItemStack charm = ItemStack.OPTIONAL_STREAM_CODEC.decode(buf);
-		int quiver = Math.max(DisplayItems.QUIVER_HIDDEN, Math.min(3, (buf.readByte() & 7) - 1));
+		int quiver = Math.max(DisplayItems.QUIVER_HIDDEN, Math.min(QuiverParts.ARROWS.size(), buf.readVarInt() - 1));
 		ItemStack ammo = ItemStack.OPTIONAL_STREAM_CODEC.decode(buf);
 		return new DisplayPayload(wolfId, new DisplayItems(slung, side1, side2, charm, quiver, ammo));
 	}

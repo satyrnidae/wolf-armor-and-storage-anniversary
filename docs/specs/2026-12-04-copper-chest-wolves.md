@@ -198,35 +198,34 @@ Render:
   then checks the plain chest.
 - The off hand ammo changes the slot rules in `WolfMenu.fitsOffhand`, the shift click, the empty slot icon and the plain
   menu. A shift click of ammo goes to the off hand if the slot is empty and the item fits, and else to the chest.
-- Ammo shows as a quiver on the wolf. The user made the model and the texture. They are in the main worktree:
-  - `src/main/resources/quiver.bbmodel` and `src/main/resources/quiver.jem` hold the boxes.
-  - `src/main/resources/assets/wolfarmor/textures/entity/wolf/quiver.png` is the texture.
-  - The model has the quiver body and three arrows. The arrows use the vanilla arrow texture.
-  - The builder commits these files and does not change them.
-- A new entity layer, `WolfQuiverLayer`, draws the quiver. The layer follows `WolfChestLayer`.
-  - A hand coded `EntityModel`, `WolfQuiverModel`, copies the boxes of `quiver.jem`, as `MangudaiRiderModel` does.
-  - The layer uses the translate and the rotate of the part `quiver`, relative to the body of the wolf.
-  - The layer is a client only feature. A vanilla client sees no quiver.
+- Ammo shows as a quiver on the wolf. The user made the model and the textures.
+  - `src/main/resources/models/quiver_generic_model.bbmodel` is the source of the layout.
+  - `BbModel` reads the file, and `QuiverParts` makes the table of parts.
+  - A cube outside of all groups is a box, such as the quiver body or the strap.
+  - Each group whose name starts with `arrow` is one arrow. A model has 1 to 64 of them.
+  - The cubes of an arrow are planes. The name of a plane starts with `shaft`, `tip` or `back`.
+  - The quiver uses `textures/entity/wolf/quiver.png`. The arrows use the vanilla arrow textures.
+  - A model that breaks a rule stops the build with a message that names the rule.
+- A client with the mod draws the quiver with the layer `QuiverLayer` and the model `QuiverModel`. The layer follows
+  the body of the wolf.
+- A client without the mod sees an item display. `QuiverModelProvider` writes its item models with `QuiverJson`.
 - The ammo count is the sum of the stack sizes of all items of
   `wolfarmor:offhand_projectiles` in the off hand and in the plain chest.
-- The ammo count sets the number of arrows in the quiver:
-
-  | Ammo count | Arrows shown |
-  |---|---|
-  | 0 | none, and a quiver only if the main hand holds a bow or a crossbow |
-  | 1 to 20 | 1 |
-  | 21 to 40 | 2 |
-  | 41 or more | 3 |
-
-- The model has three arrow parts: `arrow`, `arrow2` and `arrow3`. The layer draws the first N parts for N arrows.
+- The ammo count sets the number of arrow groups that the quiver shows:
+  - 1 or more ammo shows the first group.
+  - The other groups turn on at even steps along a stack.
+  - The stack size is the max stack size of the first arrow stack that the quiver counts. A rocket stack sets it only
+    if no arrow is there.
+  - The last group turns on before a full stack, unless the number of groups is the stack size or more.
+  - With 6 groups and a stack of 64, the steps are 1, 11, 22, 33, 43 and 54.
+- The groups turn on in the order of the numbers in their names.
 - A copper chest or an ender chest never counts or shows a quiver, because the wolf does not use their items.
 - A Mangudai rider or a shield hides the quiver, because they clip into it.
 - Rockets count as ammo for the number of arrows.
 - Without a rider and a shield, the quiver shows if the ammo count is 1 or more. If the count is 0, the quiver shows
   empty only if the main hand holds a bow or a crossbow. Otherwise, no quiver shows.
-- The layer reads a state from the synced wolf data: hidden, or 0 to 3 arrows. The server recomputes the state when the
-  off hand, the plain chest or the main hand changes. The state adds 3 bits to the data that the client already
-  receives.
+- The layer reads a state from the synced wolf data: hidden, or the number of arrow groups to show. The server
+  recomputes the state when the off hand, the plain chest or the main hand changes.
 
 ### 9. The chest charm ends
 

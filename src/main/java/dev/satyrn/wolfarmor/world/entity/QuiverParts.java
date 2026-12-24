@@ -1,20 +1,30 @@
-// The parts of the quiver, with the boxes and the poses of quiver_generic_model.bbmodel. The model of the client and the
-// item models of the clients without the mod both come from this table, so both look the same. A pose is the offset in
-// model pixels and the turn in degrees about x, y and z of the part. A box is the corner of the box in the frame of the
-// part, before the scale of a plane. The class has no client classes, so the server can use it.
+// The parts of the quiver, from quiver_generic_model.bbmodel. The model of the client and the item models of the
+// clients without the mod both come from this table, so both look the same. A top level cube is a box, such as the body
+// or the strap. A group whose name starts with "arrow" is one arrow, and its cubes are planes. The number of these
+// groups is the number of arrows that the game shows at most. A model can have 1 to 64 of them. The name of a plane
+// starts with shaft, tip or back. The turn of a group is added to the pose of each plane. A pose is the offset in model
+// pixels and the turn in degrees about x, y and z of the part. A box is the corner of the box in the frame of the part,
+// before the scale of a plane. The class has no client classes, so the server can use it.
 package dev.satyrn.wolfarmor.world.entity;
 
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Stream;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix3f;
 import org.joml.Matrix4f;
+import org.joml.Vector3f;
 
 public final class QuiverParts {
 	/** The kind of a part. A plane is a shaft, a tip or a back. */
 	public enum Kind {
-		BODY, STRAP, SHAFT, TIP, BACK
+		BOX, SHAFT, TIP, BACK
 	}
 
 	/** The look of the arrows. It sets the textures of the shafts, the fletching and the tips. */
@@ -30,42 +40,202 @@ public final class QuiverParts {
 		}
 	}
 
-	/** One part. group is the name of the arrow, or an empty string for the body and the strap. */
-	public record Part(String name, String group, Kind kind, float x, float y, float z, float px, float py, float pz,
+	/**
+	 * One part. group is the name of the arrow, or an empty string for a box. The size is in texture pixels, and the
+	 * scale turns it into model pixels. southU is the texture column of the south face, which differs from texU on a
+	 * shaft.
+	 */
+	public record Part(String name, String group, Kind kind, int texU, int texV, int southU, int width, int height,
+		int depth, float x, float y, float z, float scaleX, float scaleY, float scaleZ, float px, float py, float pz,
 		float rx, float ry, float rz) {
+
+		private Part named(String name) {
+			return new Part(name, this.group, this.kind, this.texU, this.texV, this.southU, this.width, this.height, this.depth,
+				this.x, this.y, this.z, this.scaleX, this.scaleY, this.scaleZ, this.px, this.py, this.pz, this.rx, this.ry,
+				this.rz);
+		}
 	}
 
-	/** The scale of a plane in x and y. The texture strip is 16 by 5 pixels, and the plane is 8 by 2 pixels. */
-	public static final float SCALE_X = 0.5F;
-	public static final float SCALE_Y = 0.4F;
-	/** The scale of the fletching in y and z. */
-	public static final float BACK_SCALE = 0.4F;
-	/** The arrows, in the order that the quiver shows them. */
-	public static final List<String> ARROWS = List.of("arrow", "arrow2", "arrow3");
+	/** The largest number of arrow groups of a model. */
+	public static final int MAX_ARROWS = 64;
 
-	public static final List<Part> ALL = List.of(
-		new Part("quiver", "", Kind.BODY, -2F, -8F, 0F, -0.25535F, 7.69422F, -1.47267F, -97.7614F, 14.8687F, -2.0031F),
-		new Part("strap", "", Kind.STRAP, -5F, -8F, 0F, -0.27314F, 18.0415F, 1.07337F, -4.4433F, 51.6142F, -5.642F),
-		new Part("arrow_back", "arrow", Kind.BACK, 7F, -12.37997F, 16.30677F, -3.92741F, -1.33179F, -9.0712F, 164.8857F, -75.0841F, 58.9867F),
-		new Part("arrow_shaft_we", "arrow", Kind.SHAFT, -8F, -9.94325F, -3.5227F, -0.3071F, 13.42936F, -1.55445F, -105.1143F, -75.0841F, 58.9867F),
-		new Part("arrow_tip_we", "arrow", Kind.TIP, 5F, -9.94325F, -3.5227F, -0.3071F, 13.42936F, -1.55445F, -105.1143F, -75.0841F, 58.9867F),
-		new Part("arrow_shaft_ns", "arrow", Kind.SHAFT, -8F, -12.46835F, -3.48735F, 5.27682F, 8.41178F, -1.17532F, 164.8857F, -75.0841F, 58.9867F),
-		new Part("arrow_tip_ns", "arrow", Kind.TIP, 5F, -12.46835F, -3.48735F, 5.27682F, 8.41178F, -1.17532F, 164.8857F, -75.0841F, 58.9867F),
-		new Part("arrow2_shaft_ns", "arrow2", Kind.SHAFT, -8F, -12.46835F, -3.48735F, 3.83087F, 8.10241F, -2.55659F, -163.3917F, -62.0081F, 25.2421F),
-		new Part("arrow2_tip_ns", "arrow2", Kind.TIP, 5F, -12.46835F, -3.48735F, 3.83087F, 8.10241F, -2.55659F, -163.3917F, -62.0081F, 25.2421F),
-		new Part("arrow2_back", "arrow2", Kind.BACK, 7F, -12.37997F, 16.30675F, -7.91733F, -0.91245F, -7.32231F, -163.3917F, -62.0081F, 25.2421F),
-		new Part("arrow2_shaft_we", "arrow2", Kind.SHAFT, -8F, -9.94325F, -3.5227F, -1.26794F, 13.48633F, -1.32556F, -73.3917F, -62.0081F, 25.2421F),
-		new Part("arrow2_tip_we", "arrow2", Kind.TIP, 5F, -9.94325F, -3.5227F, -1.26794F, 13.48633F, -1.32556F, -73.3917F, -62.0081F, 25.2421F),
-		new Part("arrow3_shaft_ns", "arrow3", Kind.SHAFT, -8F, -9.94325F, -3.5227F, -0.73802F, 13.00913F, -1.99746F, -95.368F, -68.7675F, 52.3299F),
-		new Part("arrow3_tip_ns", "arrow3", Kind.TIP, 5F, -9.94325F, -3.5227F, -0.73802F, 13.00913F, -1.99746F, -95.368F, -68.7675F, 52.3299F),
-		new Part("arrow3_back", "arrow3", Kind.BACK, 7F, -12.37997F, 16.30677F, -4.39407F, -2.33782F, -8.21073F, 174.632F, -68.7675F, 52.3299F),
-		new Part("arrow3_shaft_we", "arrow3", Kind.SHAFT, -8F, -12.46837F, -3.48734F, 5.09343F, 8.26689F, -1.92364F, 174.632F, -68.7675F, 52.3299F),
-		new Part("arrow3_tip_we", "arrow3", Kind.TIP, 5F, -12.46837F, -3.48734F, 5.09343F, 8.26689F, -1.92364F, 174.632F, -68.7675F, 52.3299F));
+	private static final BbModel MODEL = check(BbModel.load("quiver_generic_model"));
+
+	/** The arrows, in the order of the numbers in their names, which is the order that the quiver shows them. */
+	public static final List<String> ARROWS = arrows(MODEL);
+
+	public static final List<Part> ALL = parts(MODEL);
+
+	/** The width of the quiver texture in pixels. */
+	public static final int TEXTURE_WIDTH = texture(false).textureWidth();
+	/** The height of the quiver texture in pixels. */
+	public static final int TEXTURE_HEIGHT = texture(false).textureHeight();
+	/** The width of the arrow textures in pixels. */
+	public static final int ARROW_TEXTURE_WIDTH = texture(true).textureWidth();
+	/** The height of the arrow textures in pixels. */
+	public static final int ARROW_TEXTURE_HEIGHT = texture(true).textureHeight();
+
+	private static BbModel.Cube texture(boolean arrow) {
+		return groups(MODEL).filter(g -> g.name().isEmpty() != arrow).findFirst().orElseThrow().cubes().getFirst();
+	}
+
+	/** The groups and the top level cubes of the quiver, without the reference wolf. */
+	private static Stream<BbModel.Group> groups(BbModel model) {
+		return model.groups().stream().filter(g -> !g.reference());
+	}
+
+	static List<String> arrows(BbModel model) {
+		return groups(model).map(BbModel.Group::name).filter(n -> !n.isEmpty())
+			.sorted(Comparator.comparingLong(QuiverParts::number).thenComparing(Comparator.naturalOrder())).toList();
+	}
+
+	/** The number at the end of a name, so arrow_2 comes before arrow_10. A name with no number gives 0. */
+	private static long number(String name) {
+		int start = name.length();
+		while (start > 0 && name.length() - start < 18 && Character.isDigit(name.charAt(start - 1))) {
+			start--;
+		}
+		return start == name.length() ? 0L : Long.parseLong(name.substring(start));
+	}
+
+	/** Stops if the model breaks a rule of the quiver. The message names the rule. */
+	static BbModel check(BbModel model) {
+		List<String> arrows = arrows(model);
+		if (arrows.isEmpty() || arrows.size() > MAX_ARROWS || arrows.stream().distinct().count() != arrows.size()
+			|| !arrows.stream().allMatch(n -> n.startsWith("arrow"))) {
+			throw new IllegalStateException(
+				"The quiver model needs 1 to " + MAX_ARROWS
+					+ " groups with different names that start with arrow. It has " + arrows + ".");
+		}
+		List<BbModel.Cube> boxes = groups(model).filter(g -> g.name().isEmpty()).flatMap(g -> g.cubes().stream()).toList();
+		if (boxes.isEmpty()) {
+			throw new IllegalStateException("The quiver model needs a cube outside of all groups, for the quiver.");
+		}
+		for (BbModel.Cube cube : boxes) {
+			cube.checkBox();
+			if (cube.inflate() != 0.0F) {
+				throw new IllegalStateException("The cube " + cube.name() + " of the quiver cannot have an inflate value.");
+			}
+			sameSize(cube, boxes.getFirst());
+		}
+		BbModel.Cube firstPlane = null;
+		for (BbModel.Group group : groups(model).filter(g -> !g.name().isEmpty()).toList()) {
+			if (group.cubes().isEmpty()) {
+				throw new IllegalStateException("The group " + group.name() + " has no cube.");
+			}
+			for (BbModel.Cube cube : group.cubes()) {
+				firstPlane = firstPlane == null ? cube : firstPlane;
+				checkPlane(cube);
+				sameSize(cube, firstPlane);
+			}
+		}
+		return model;
+	}
+
+	private static void sameSize(BbModel.Cube cube, BbModel.Cube other) {
+		if (cube.textureWidth() != other.textureWidth() || cube.textureHeight() != other.textureHeight()) {
+			throw new IllegalStateException("The texture of the cube " + cube.name() + " has a different size.");
+		}
+	}
+
+	/** A shaft and a tip are flat along z. A back is flat along x. */
+	private static void checkPlane(BbModel.Cube cube) {
+		boolean back = cube.name().startsWith("back");
+		if (!back && !cube.name().startsWith("shaft") && !cube.name().startsWith("tip")) {
+			throw new IllegalStateException("The name of the plane " + cube.name() + " must start with shaft, tip or back.");
+		}
+		if (cube.texture() == null) {
+			throw new IllegalStateException("The plane " + cube.name() + " has no texture.");
+		}
+		if (cube.size(back ? 0 : 2) != 0.0F || cube.size(back ? 2 : 0) == 0.0F || cube.size(1) == 0.0F) {
+			throw new IllegalStateException("The plane " + cube.name() + " must be flat along " + (back ? "x" : "z") + ".");
+		}
+		for (String side : back ? List.of("east") : List.of("north", "south")) {
+			float[] face = cube.faces().get(side);
+			if (face == null || Math.round(Math.abs(face[2] - face[0])) == 0 || Math.round(Math.abs(face[3] - face[1])) == 0) {
+				throw new IllegalStateException("The plane " + cube.name() + " needs a picture on its " + side + " face.");
+			}
+		}
+	}
+
+	/** The parts of a model that passed the check. Each part has its own name. */
+	static List<Part> parts(BbModel model) {
+		List<Part> parts = new ArrayList<>();
+		Set<String> names = new HashSet<>(arrows(model));
+		groups(model).forEach(group -> {
+			for (BbModel.Cube cube : group.cubes()) {
+				Part part = group.name().isEmpty() ? box(cube) : turned(plane(group.name(), cube), group);
+				String name = part.name();
+				for (int i = 2; !names.add(name); i++) {
+					name = part.name() + "_" + i;
+				}
+				parts.add(part.named(name));
+			}
+		});
+		return List.copyOf(parts);
+	}
+
+	/** The part with the turn of its group about the origin of the group added to its pose. */
+	private static Part turned(Part part, BbModel.Group group) {
+		float[] turn = BbModel.turn(group.rotation());
+		if (turn[0] == 0.0F && turn[1] == 0.0F && turn[2] == 0.0F) {
+			return part;
+		}
+		float[] pivot = BbModel.point(group.origin());
+		Matrix3f rotation = rotation(turn[0], turn[1], turn[2]);
+		Vector3f offset = rotation.transform(new Vector3f(part.px - pivot[0], part.py - pivot[1], part.pz - pivot[2]))
+			.add(pivot[0], pivot[1], pivot[2]);
+		Vector3f angles = rotation.mul(rotation(part.rx, part.ry, part.rz)).getEulerAnglesZYX(new Vector3f())
+			.mul((float) (180.0D / Math.PI));
+		return new Part(part.name, part.group, part.kind, part.texU, part.texV, part.southU, part.width, part.height,
+			part.depth, part.x, part.y, part.z, part.scaleX, part.scaleY, part.scaleZ, offset.x, offset.y, offset.z, angles.x,
+			angles.y, angles.z);
+	}
+
+	/** A turn in degrees about x, y and z, in the order of a model part. */
+	private static Matrix3f rotation(float x, float y, float z) {
+		float radians = (float) (Math.PI / 180.0D);
+		return new Matrix3f().rotationZYX(z * radians, y * radians, x * radians);
+	}
+
+	private static Part box(BbModel.Cube cube) {
+		return part(cube.name(), "", Kind.BOX, cube, cube.texU(), cube.texV(), cube.texU(), cube.pixels(0), cube.pixels(1),
+			cube.pixels(2), 1.0F, 1.0F, 1.0F);
+	}
+
+	/**
+	 * A plane has its own picture area on each of its 2 faces. The size of the area sets the size in texture pixels.
+	 */
+	private static Part plane(String group, BbModel.Cube cube) {
+		Kind kind = cube.name().startsWith("shaft") ? Kind.SHAFT : cube.name().startsWith("tip") ? Kind.TIP : Kind.BACK;
+		float[] face = cube.faces().get(kind == Kind.BACK ? "east" : "north");
+		int across = Math.round(Math.abs(face[2] - face[0]));
+		int height = Math.round(Math.abs(face[3] - face[1]));
+		int width = kind == Kind.BACK ? 0 : across;
+		int depth = kind == Kind.BACK ? across : 0;
+		// A box texture has the north face after a strip of the depth, and the east face after that strip too.
+		int texU = Math.round(face[0]);
+		int texV = Math.round(face[1]) - depth;
+		int southU = kind == Kind.BACK ? texU : Math.round(cube.faces().get("south")[0]) - width;
+		String name = group + "_" + cube.name().replace("_cross", "");
+		return part(name, group, kind, cube, texU, texV, southU, width, height, depth,
+			width == 0 ? 1.0F : cube.size(0) / width, cube.size(1) / height, depth == 0 ? 1.0F : cube.size(2) / depth);
+	}
+
+	private static Part part(String name, String group, Kind kind, BbModel.Cube cube, int texU, int texV, int southU,
+		int width, int height, int depth, float scaleX, float scaleY, float scaleZ) {
+		float[] corner = cube.corner(cube.origin());
+		float[] offset = BbModel.point(cube.origin());
+		float[] turn = BbModel.turn(cube.rotation());
+		return new Part(name, group, kind, texU, texV, southU, width, height, depth, corner[0] / scaleX,
+			corner[1] / scaleY, corner[2] / scaleZ, scaleX, scaleY, scaleZ, offset[0], offset[1], offset[2], turn[0], turn[1],
+			turn[2]);
+	}
 
 	/**
 	 * The name of the item model and the item definition of a quiver, in the namespace wolfarmor. One model has the body,
-	 * the strap and the arrows, because the quiver does not move. The count is the number of arrows, 0 to 3. A quiver
-	 * with no arrows has the same model for each style.
+	 * the strap and the arrows, because the quiver does not move. The count is the number of arrows, from 0 to the size
+	 * of ARROWS. A quiver with no arrows has the same model for each style.
 	 */
 	public static String modelName(Style style, int count) {
 		return count <= 0 ? "wolf_quiver_0" : "wolf_quiver_" + style.id() + "_" + count;

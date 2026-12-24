@@ -95,48 +95,41 @@ public final class QuiverJson {
 		}
 	}
 
-	/** The elements of one part. A tip has its own element, and a shaft has one element with 2 faces. */
+	/** The faces of a box of the size of a part, with a box texture at the column u. */
+	private static JsonObject faces(Part part, int u, int textureWidth, int textureHeight) {
+		return BoxModel.faces(new BoxModel.Box(u, part.texV(), part.x(), part.y(), part.z(), part.width(), part.height(),
+			part.depth()), textureWidth, textureHeight);
+	}
+
+	/** The elements of one part. A box has inner faces too. A plane has one element with 2 faces. */
 	private static void add(JsonArray elements, Part part) {
-		float sx = QuiverParts.SCALE_X;
-		float sy = QuiverParts.SCALE_Y;
-		float x = part.x();
-		float y = part.y();
-		float z = part.z();
+		float x0 = part.x() * part.scaleX();
+		float y0 = part.y() * part.scaleY();
+		float z0 = part.z() * part.scaleZ();
+		float x1 = (part.x() + part.width()) * part.scaleX();
+		float y1 = (part.y() + part.height()) * part.scaleY();
+		float z1 = (part.z() + part.depth()) * part.scaleZ();
+		int width = part.kind() == QuiverParts.Kind.BOX ? QuiverParts.TEXTURE_WIDTH : QuiverParts.ARROW_TEXTURE_WIDTH;
+		int height = part.kind() == QuiverParts.Kind.BOX ? QuiverParts.TEXTURE_HEIGHT : QuiverParts.ARROW_TEXTURE_HEIGHT;
+		JsonObject all = faces(part, part.texU(), width, height);
 		switch (part.kind()) {
-			case BODY -> {
-				JsonObject faces = BoxModel.faces(new BoxModel.Box(0, 0, x, y, z, 3, 8, 2), 32, 32);
-				texture(faces, "#0", false);
-				elements.add(element(part, x, y, z, x + 3, y + 8, z + 2, faces));
-				inner(elements, part, x, y, z, 3, 8, 2, faces);
+			case BOX -> {
+				texture(all, "#0", false);
+				elements.add(element(part, x0, y0, z0, x1, y1, z1, all));
+				inner(elements, part, part.x(), part.y(), part.z(), part.width(), part.height(), part.depth(), all);
 			}
-			case STRAP -> {
-				JsonObject faces = BoxModel.faces(new BoxModel.Box(0, 10, x, y, z, 12, 8, 1), 32, 32);
-				texture(faces, "#0", false);
-				elements.add(element(part, x, y, z, x + 12, y + 8, z + 1, faces));
-				inner(elements, part, x, y, z, 12, 8, 1, faces);
-			}
-			case SHAFT -> {
-				// The shaft takes the first 13 pixels of the north face and the last 13 of the south face.
-				JsonObject faces = new JsonObject();
-				faces.add("north", only(BoxModel.faces(new BoxModel.Box(0, 0, x, y, z, 13, 5, 0), 32, 32), "north")
-					.getAsJsonObject("north"));
-				faces.add("south", only(BoxModel.faces(new BoxModel.Box(6, 0, x, y, z, 13, 5, 0), 32, 32), "south")
-					.getAsJsonObject("south"));
-				texture(faces, "#1", false);
-				elements.add(element(part, x * sx, y * sy, z, (x + 13) * sx, (y + 5) * sy, z, faces));
-			}
-			case TIP -> {
-				// The tip takes the 3 pixels between the 2 shaft areas.
-				JsonObject faces = only(BoxModel.faces(new BoxModel.Box(13, 0, x, y, z, 3, 5, 0), 32, 32), "north", "south");
-				texture(faces, "#2", true);
-				elements.add(element(part, x * sx, y * sy, z, (x + 3) * sx, (y + 5) * sy, z, faces));
+			case SHAFT, TIP -> {
+				JsonObject faces = only(all, "north");
+				faces.add("south", faces(part, part.southU(), width, height).getAsJsonObject("south"));
+				boolean tip = part.kind() == QuiverParts.Kind.TIP;
+				texture(faces, tip ? "#2" : "#1", tip);
+				elements.add(element(part, x0, y0, z0, x1, y1, z1, faces));
 			}
 			case BACK -> {
-				// A flat box, 5 by 5 pixels of texture and 2 by 2 in the model. Only the 2 faces along x have a picture.
-				JsonObject faces = only(BoxModel.faces(new BoxModel.Box(0, 0, x, y, z, 0, 5, 5), 32, 32), "east", "west");
+				// A flat box. Only the 2 faces along x have a picture.
+				JsonObject faces = only(all, "east", "west");
 				texture(faces, "#1", false);
-				float s = QuiverParts.BACK_SCALE;
-				elements.add(element(part, x, y * s, z * s, x, (y + 5) * s, (z + 5) * s, faces));
+				elements.add(element(part, x0, y0, z0, x1, y1, z1, faces));
 			}
 		}
 	}

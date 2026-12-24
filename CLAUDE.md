@@ -17,6 +17,9 @@ Java 25 is required, JDK at `C:\Users\maskr\.jdks\temurin-25.0.4.1`. Loom is `ne
 Edit the providers and the tier table in `src/main/java/dev/satyrn/wolfarmor/datagen`, then run `runDatagen`. Do not edit
 `src/generated/resources`. Textures and sounds in `src/main/resources/assets` are hand made and are not generated.
 
+The layouts of the chest and the quiver come from the Blockbench files in `src/main/resources/models`. After a change to
+one of them, run `runDatagen`.
+
 ## Rules
 
 - Register nothing in a game registry. A vanilla client must join.

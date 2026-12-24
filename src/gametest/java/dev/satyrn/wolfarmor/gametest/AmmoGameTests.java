@@ -16,6 +16,7 @@ import net.minecraft.world.item.Items;
 
 public final class AmmoGameTests {
 	/** A bow takes arrows from the off hand first, and a shot takes 1 arrow. */
+	@SuppressWarnings("removal")
 	@GameTest
 	public void offhandAmmoComesFirst(GameTestHelper helper) {
 		ServerPlayer owner = helper.makeMockServerPlayerInLevel();
@@ -29,6 +30,7 @@ public final class AmmoGameTests {
 	}
 
 	/** A bow does not take an off hand rocket, so the plain chest gives the arrow. */
+	@SuppressWarnings("removal")
 	@GameTest
 	public void bowIgnoresOffhandRocket(GameTestHelper helper) {
 		ServerPlayer owner = helper.makeMockServerPlayerInLevel();
@@ -44,6 +46,7 @@ public final class AmmoGameTests {
 	}
 
 	/** Arrows in an ender chest are no source for a bow and make no quiver. */
+	@SuppressWarnings("removal")
 	@GameTest
 	public void enderChestIsNoSource(GameTestHelper helper) {
 		ServerPlayer owner = helper.makeMockServerPlayerInLevel();
@@ -57,13 +60,15 @@ public final class AmmoGameTests {
 	}
 
 	/** The server counts the ammo of the off hand and the plain chest for the quiver. */
+	@SuppressWarnings("removal")
 	@GameTest
 	public void quiverCountsOffhandAndChest(GameTestHelper helper) {
 		ServerPlayer owner = helper.makeMockServerPlayerInLevel();
 		Wolf wolf = TestKit.tamedWolf(helper, owner);
 		wolf.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.ARROW, 15));
 		TestKit.giveChest(wolf, new ItemStack(Items.CHEST), new ItemStack(Items.ARROW, 10));
-		helper.assertTrue(DisplayItems.of(wolf).quiver() == 2, Component.literal("25 arrows must show 2."));
+		helper.assertTrue(DisplayItems.of(wolf).quiver() == DisplayItems.quiverState(25, 64, false, false, false),
+			Component.literal("The quiver must count 25 arrows."));
 		helper.succeed();
 	}
 }

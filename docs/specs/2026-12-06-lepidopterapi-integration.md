@@ -34,7 +34,7 @@ players without the mod.
 - A command or a packet that sends a placement from a client to the server. The owner copies text.
 - Following a bone on a client without the mod. See Fixed transform.
 - Simulating a wolf model on the server.
-- Editing the Mangudai rider and the chest models. They keep their constants.
+- Editing the Mangudai rider and the chest models. This spec does not change their layouts.
 - A data pack source for placements. The record does not depend on its storage, so a later spec may add one.
 - A change to the pendulum physics. `TotemSwing` and the hung tool swing stay in wolfarmor.
 
