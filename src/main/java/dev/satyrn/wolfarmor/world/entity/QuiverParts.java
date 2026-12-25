@@ -1,4 +1,4 @@
-// The parts of the quiver, from quiver_generic_model.bbmodel. The model of the client and the item models of the
+// The parts of the quiver, from quiver.bbmodel. The model of the client and the item models of the
 // clients without the mod both come from this table, so both look the same. A top level cube is a box, such as the
 // strap. A cube of the group "quiver" is a box too. The animation when_rider moves groups out of the way of a Mangudai
 // rider or a shield. A group whose name starts with "arrow" is one arrow, and its cubes are planes. The number of these
@@ -64,7 +64,7 @@ public final class QuiverParts {
 	private static final String BOX_GROUP = "quiver";
 	private static final String RIDER_ANIMATION = "when_rider";
 
-	private static final BbModel MODEL = check(BbModel.load("quiver_generic_model"));
+	private static final BbModel MODEL = check(BbModel.load("quiver"));
 
 	/** The arrows, in the order of the numbers in their names, which is the order that the quiver shows them. */
 	public static final List<String> ARROWS = arrows(MODEL);

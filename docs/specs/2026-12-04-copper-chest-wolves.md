@@ -199,7 +199,7 @@ Render:
 - The off hand ammo changes the slot rules in `WolfMenu.fitsOffhand`, the shift click, the empty slot icon and the plain
   menu. A shift click of ammo goes to the off hand if the slot is empty and the item fits, and else to the chest.
 - Ammo shows as a quiver on the wolf. The user made the model and the textures.
-  - `src/main/resources/models/quiver_generic_model.bbmodel` is the source of the layout.
+  - `src/main/resources/models/quiver.bbmodel` is the source of the layout.
   - `BbModel` reads the file, and `QuiverParts` makes the table of parts.
   - A cube outside of all groups is a box, such as the quiver body or the strap.
   - Each group whose name starts with `arrow` is one arrow. A model has 1 to 64 of them.

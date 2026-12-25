@@ -16,7 +16,7 @@ import net.minecraft.util.Mth;
 
 /**
  * The chest on the flanks of a wolf, with the animation of ModelWolfBackpack of the 1.12 mod. The boxes, hinges and
- * tilts come from backpack_generic_model.bbmodel, see ChestParts. It sways with the walk and shakes with the body when
+ * tilts come from backpack.bbmodel, see ChestParts. It sways with the walk and shakes with the body when
  * the wolf dries off.
  */
 public class WolfChestModel extends EntityModel<WolfRenderState> {

@@ -48,7 +48,7 @@ move to one shared class, `WolfPlacement`. It has no client classes. The layers 
 
 The chest packs are a model and textures on the client. A display entity needs an item.
 
-- `src/main/resources/models/backpack_generic_model.bbmodel` is the source of the layout. `ChestParts` reads it.
+- `src/main/resources/models/backpack.bbmodel` is the source of the layout. `ChestParts` reads it.
 - The groups `backpack_left` and `backpack_right` are the 2 packs. Each group sets the hinge and the tilt of its pack.
 - `ChestModelProvider` writes an item model and an item definition for each pack and each chest texture, with
   `ChestJson`.
@@ -56,7 +56,7 @@ The chest packs are a model and textures on the client. A display entity needs a
 
 ### Quiver model
 
-- `src/main/resources/models/quiver_generic_model.bbmodel` is the source of the layout. `QuiverParts` reads it.
+- `src/main/resources/models/quiver.bbmodel` is the source of the layout. `QuiverParts` reads it.
 - `QuiverModelProvider` writes an item model and an item definition for each arrow style and each number of arrows,
   with `QuiverJson`.
 - The rig uses 1 display entity for the whole quiver.

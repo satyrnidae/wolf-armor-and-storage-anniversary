@@ -1,4 +1,4 @@
-// The quiver on the back of a wolf. The boxes, pivots and angles come from quiver_generic_model.bbmodel, see
+// The quiver on the back of a wolf. The boxes, pivots and angles come from quiver.bbmodel, see
 // QuiverParts. The model has 4 passes. The quiver pass draws the body and the strap with the quiver texture. The shaft
 // pass draws the arrow shafts and the fletching. The tip pass draws the arrow heads, so a tipped arrow can tint the
 // heads and keep the shafts plain. The arrow pass draws all of them for an arrow with no tint.
