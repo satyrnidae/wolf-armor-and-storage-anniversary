@@ -27,6 +27,8 @@ public class QuiverModel extends EntityModel<WolfRenderState> {
 	private final List<ModelPart> boxes;
 	private final List<ModelPart> arrows;
 	private final Pass pass;
+	/** The posed part of each entry of QuiverParts.RIDER, in the same order. */
+	private final List<ModelPart> parts;
 
 	/** The part of the model that one draw call shows. Each pass has its own texture and tint. */
 	public enum Pass {
@@ -46,6 +48,8 @@ public class QuiverModel extends EntityModel<WolfRenderState> {
 	public QuiverModel(final ModelPart root, final Pass pass) {
 		super(root);
 		this.pass = pass;
+		this.parts = QuiverParts.ALL.stream()
+			.map(p -> (p.group().isEmpty() ? root : root.getChild(p.group())).getChild(p.name())).toList();
 		this.boxes = QuiverParts.ALL.stream().filter(p -> p.kind() == QuiverParts.Kind.BOX)
 			.map(p -> root.getChild(p.name())).toList();
 		this.arrows = ARROWS.stream().map(root::getChild).toList();
@@ -110,6 +114,13 @@ public class QuiverModel extends EntityModel<WolfRenderState> {
 		super.setupAnim(state);
 		LayerExtras extras = ((FabricRenderState) state).getData(LayerExtras.KEY);
 		int shown = extras == null ? -1 : extras.quiver();
+		// A rider moves the quiver out of the way. super.setupAnim reset the poses.
+		if (extras != null && extras.mangudai() != null) {
+			for (int i = 0; i < this.parts.size(); i++) {
+				QuiverParts.Part part = QuiverParts.RIDER.get(i);
+				this.parts.get(i).loadPose(pose(part.px(), part.py(), part.pz(), part.rx(), part.ry(), part.rz()));
+			}
+		}
 		this.boxes.forEach(box -> box.visible = shown >= 0);
 		for (int i = 0; i < this.arrows.size(); i++) {
 			this.arrows.get(i).visible = this.pass != Pass.QUIVER && i < shown;

@@ -21,14 +21,14 @@ class QuiverJsonTest {
 	@Test
 	void aQuiverHasTheElementsOfItsBoxesAndOfTheArrowsThatItShows() {
 		for (int count = 0; count <= QuiverParts.ARROWS.size(); count++) {
-			assertEquals(elements(count), QuiverJson.model(Style.ARROW, count).getAsJsonArray("elements").size());
+			assertEquals(elements(count), QuiverJson.model(Style.ARROW, count, false).getAsJsonArray("elements").size());
 		}
 	}
 
 	@Test
 	void onlyTheTipsTakeATintAndEachElementTurnsByAnEulerRotation() {
 		int tinted = 0;
-		for (var element : QuiverJson.model(Style.TIPPED, QuiverParts.ARROWS.size()).getAsJsonArray("elements")) {
+		for (var element : QuiverJson.model(Style.TIPPED, QuiverParts.ARROWS.size(), false).getAsJsonArray("elements")) {
 			JsonObject e = element.getAsJsonObject();
 			assertTrue(e.getAsJsonObject("rotation").has("x"));
 			for (String face : e.getAsJsonObject("faces").keySet()) {
@@ -44,15 +44,16 @@ class QuiverJsonTest {
 
 	@Test
 	void onlyATippedQuiverHasATintSourceAndItIsThePotion() {
-		JsonObject tipped = QuiverJson.definition(Style.TIPPED, 2).getAsJsonObject("model");
+		JsonObject tipped = QuiverJson.definition(Style.TIPPED, 2, false).getAsJsonObject("model");
 		assertEquals("minecraft:potion", tipped.getAsJsonArray("tints").get(0).getAsJsonObject().get("type").getAsString());
-		assertFalse(QuiverJson.definition(Style.ARROW, 2).getAsJsonObject("model").has("tints"));
-		assertFalse(QuiverJson.definition(Style.TIPPED, 0).getAsJsonObject("model").has("tints"));
+		assertFalse(QuiverJson.definition(Style.ARROW, 2, false).getAsJsonObject("model").has("tints"));
+		assertFalse(QuiverJson.definition(Style.TIPPED, 0, false).getAsJsonObject("model").has("tints"));
 	}
 
 	@Test
 	void theModelNamesShareTheEmptyQuiver() {
-		assertEquals(QuiverParts.modelName(Style.ARROW, 0), QuiverParts.modelName(Style.TIPPED, 0));
-		assertEquals("wolf_quiver_tipped_2", QuiverParts.modelName(Style.TIPPED, 2));
+		assertEquals(QuiverParts.modelName(Style.ARROW, 0, false), QuiverParts.modelName(Style.TIPPED, 0, false));
+		assertEquals("wolf_quiver_tipped_2", QuiverParts.modelName(Style.TIPPED, 2, false));
+		assertEquals("wolf_quiver_rider_tipped_2", QuiverParts.modelName(Style.TIPPED, 2, true));
 	}
 }

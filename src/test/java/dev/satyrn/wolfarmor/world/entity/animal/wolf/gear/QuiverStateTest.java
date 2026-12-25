@@ -9,12 +9,12 @@ import org.junit.jupiter.api.Test;
 class QuiverStateTest {
 	@Test
 	void noAmmoAndNoLauncherHidesTheQuiver() {
-		assertEquals(DisplayItems.QUIVER_HIDDEN, DisplayItems.quiverState(0, 64, false, false, false));
+		assertEquals(DisplayItems.QUIVER_HIDDEN, DisplayItems.quiverState(0, 64, false, false));
 	}
 
 	@Test
 	void noAmmoWithALauncherInTheMainHandShowsAnEmptyQuiver() {
-		assertEquals(0, DisplayItems.quiverState(0, 64, true, false, false));
+		assertEquals(0, DisplayItems.quiverState(0, 64, true, false));
 	}
 
 	@Test
@@ -27,24 +27,18 @@ class QuiverStateTest {
 				for (int k = 0; k < arrows; k++) {
 					expected += ammo * arrows > k * stack ? 1 : 0;
 				}
-				assertEquals(expected, DisplayItems.quiverState(ammo, stack, false, false, false), ammo + " of " + stack);
+				assertEquals(expected, DisplayItems.quiverState(ammo, stack, false, false), ammo + " of " + stack);
 			}
 			// With a stack of 1, one ammo is a full stack and shows all arrows.
-			assertEquals(stack == 1 ? arrows : 1, DisplayItems.quiverState(1, stack, true, false, false));
-			assertEquals(arrows, DisplayItems.quiverState(stack, stack, false, false, false));
-			assertEquals(arrows, DisplayItems.quiverState(2000, stack, true, false, false));
+			assertEquals(stack == 1 ? arrows : 1, DisplayItems.quiverState(1, stack, true, false));
+			assertEquals(arrows, DisplayItems.quiverState(stack, stack, false, false));
+			assertEquals(arrows, DisplayItems.quiverState(2000, stack, true, false));
 		}
 	}
 
 	@Test
 	void aShieldHidesTheQuiver() {
-		assertEquals(DisplayItems.QUIVER_HIDDEN, DisplayItems.quiverState(30, 64, false, true, false));
-		assertEquals(DisplayItems.QUIVER_HIDDEN, DisplayItems.quiverState(0, 64, true, true, false));
-	}
-
-	@Test
-	void aMangudaiRiderHidesTheQuiver() {
-		assertEquals(DisplayItems.QUIVER_HIDDEN, DisplayItems.quiverState(30, 64, true, false, true));
-		assertEquals(DisplayItems.QUIVER_HIDDEN, DisplayItems.quiverState(0, 64, true, false, true));
+		assertEquals(DisplayItems.QUIVER_HIDDEN, DisplayItems.quiverState(30, 64, false, true));
+		assertEquals(DisplayItems.QUIVER_HIDDEN, DisplayItems.quiverState(0, 64, true, true));
 	}
 }

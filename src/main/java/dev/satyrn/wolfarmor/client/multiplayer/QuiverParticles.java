@@ -35,7 +35,8 @@ public final class QuiverParticles {
 			}
 			PotionContents contents = display.ammo().get(DataComponents.POTION_CONTENTS);
 			int color = contents == null ? 0xFFFFFF : contents.getColorOr(0xFFFFFF);
-			Vec3 at = QuiverParts.particleAt(wolf.position(), wolf.yBodyRot, wolf.isInSittingPose(), wolf.getRandom());
+			Vec3 at = QuiverParts.particleAt(wolf.position(), wolf.yBodyRot, wolf.isInSittingPose(),
+				ClientMangudaiStore.get(wolf.getId()) != null, wolf.getRandom());
 			level.addParticle(ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, ARGB.opaque(color)), at.x, at.y, at.z,
 				0.0D, 0.0D, 0.0D);
 		}

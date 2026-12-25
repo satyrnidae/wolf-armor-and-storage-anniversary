@@ -67,7 +67,7 @@ public final class AmmoGameTests {
 		Wolf wolf = TestKit.tamedWolf(helper, owner);
 		wolf.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.ARROW, 15));
 		TestKit.giveChest(wolf, new ItemStack(Items.CHEST), new ItemStack(Items.ARROW, 10));
-		helper.assertTrue(DisplayItems.of(wolf).quiver() == DisplayItems.quiverState(25, 64, false, false, false),
+		helper.assertTrue(DisplayItems.of(wolf).quiver() == DisplayItems.quiverState(25, 64, false, false),
 			Component.literal("The quiver must count 25 arrows."));
 		helper.succeed();
 	}

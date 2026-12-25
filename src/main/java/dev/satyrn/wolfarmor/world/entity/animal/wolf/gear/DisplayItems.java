@@ -45,8 +45,8 @@ public record DisplayItems(ItemStack slung, ItemStack side1, ItemStack side2, It
 	 * if the main hand holds a bow or a crossbow, and else hidden. A shield on the wolf or a Mangudai rider hides the
 	 * quiver, because they clip into it.
 	 */
-	public static int quiverState(int ammo, int stackSize, boolean launcherInMainHand, boolean shield, boolean rider) {
-		if (shield || rider) {
+	public static int quiverState(int ammo, int stackSize, boolean launcherInMainHand, boolean shield) {
+		if (shield) {
 			return QUIVER_HIDDEN;
 		}
 		if (ammo <= 0) {
@@ -146,7 +146,7 @@ public record DisplayItems(ItemStack slung, ItemStack side1, ItemStack side2, It
 		}
 		return new DisplayItems(slung, sides.isEmpty() ? ItemStack.EMPTY : sides.get(0),
 			sides.size() < 2 ? ItemStack.EMPTY : sides.get(1), charm, quiverState(ammo, kind.getMaxStackSize(), Gear.isLauncher(main),
-			Gear.shieldSlot(wolf) != null, data.mangudai.present()), kind);
+			Gear.shieldSlot(wolf) != null), kind);
 	}
 
 	/**

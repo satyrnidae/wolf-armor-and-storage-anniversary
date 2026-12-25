@@ -377,17 +377,17 @@ public final class DisplayRig {
 				ItemPlacement.chestPack(sitting, false)));
 		}
 		this.rider(wolf, data, map);
-		quiver(display, sitting, map);
+		quiver(display, sitting, data.mangudai.present(), map);
 		map.replaceAll((slot, want) -> new Desired(want.stack, want.context, DisplayRide.moved(want.matrix, seat)));
 		return map;
 	}
 
 	/**
-	 * The quiver. It does not move, so one display entity draws the body, the strap and the arrows. The model has the
-	 * number of arrows that the state of the quiver gives. The ammo item gives the style of the arrows. A tipped arrow
-	 * keeps its potion, so the tips take the color of the potion.
+	 * The quiver. One display entity draws the body, the strap and the arrows. A rider picks its own model. The model
+	 * has the number of arrows that the state of the quiver gives. The ammo item gives the style of the arrows. A
+	 * tipped arrow keeps its potion, so the tips take the color of the potion.
 	 */
-	private static void quiver(DisplayItems display, boolean sitting, Map<Slot, Desired> map) {
+	private static void quiver(DisplayItems display, boolean sitting, boolean rider, Map<Slot, Desired> map) {
 		int shown = display.quiver();
 		if (shown < 0) {
 			return;
@@ -395,7 +395,7 @@ public final class DisplayRig {
 		QuiverParts.Style style = QuiverParts.Style.of(display.ammo());
 		ItemStack stack = new ItemStack(style == QuiverParts.Style.TIPPED ? Items.TIPPED_ARROW : Items.ARROW);
 		stack.set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath("wolfarmor",
-			QuiverParts.modelName(style, shown)));
+			QuiverParts.modelName(style, shown, rider)));
 		if (style == QuiverParts.Style.TIPPED) {
 			stack.set(DataComponents.POTION_CONTENTS, display.ammo().get(DataComponents.POTION_CONTENTS));
 		}
@@ -414,7 +414,8 @@ public final class DisplayRig {
 		}
 		var contents = display.ammo().get(DataComponents.POTION_CONTENTS);
 		int color = contents == null ? 0xFFFFFF : contents.getColorOr(0xFFFFFF);
-		Vec3 at = QuiverParts.particleAt(wolf.position(), wolf.yBodyRot, wolf.isInSittingPose(), wolf.getRandom());
+		Vec3 at = QuiverParts.particleAt(wolf.position(), wolf.yBodyRot, wolf.isInSittingPose(),
+			WolfHooks.of(wolf).mangudai.present(), wolf.getRandom());
 		var particle = net.minecraft.core.particles.ColorParticleOption.create(
 			net.minecraft.core.particles.ParticleTypes.ENTITY_EFFECT, net.minecraft.util.ARGB.opaque(color));
 		for (ServerPlayer player : targets) {
