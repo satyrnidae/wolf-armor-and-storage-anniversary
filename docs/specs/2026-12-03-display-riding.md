@@ -109,12 +109,12 @@ The first version uses Y1. If the test shows a jump of the item at a turn, use Y
 
 ## Approaches
 
-| Approach | Description | Trade-off |
-|----------|-------------|-----------|
-| A (picked) | Each display rides the wolf. The offset is in the matrix. The yaw is Y1 or Y2. | Exact position and no position packets. Needs an in-game check of passengers on a wolf. |
-| B | Keep the teleports and tune the delay and `teleport_duration`. | No new risk. The drift stays, because 2 smoothings never match. |
-| C | One display rides the wolf and the other displays ride it. | No gain. The yaw is not inherited, so each child needs its own. It adds depth to the client tick. |
-| D | Real invisible entities as seats. | They save, tick and count in the entity limits. They break the rule that the rig is packet only. |
+| Approach   | Description                                                                    | Trade-off                                                                                         |
+|------------|--------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------|
+| A (picked) | Each display rides the wolf. The offset is in the matrix. The yaw is Y1 or Y2. | Exact position and no position packets. Needs an in-game check of passengers on a wolf.           |
+| B          | Keep the teleports and tune the delay and `teleport_duration`.                 | No new risk. The drift stays, because 2 smoothings never match.                                   |
+| C          | One display rides the wolf and the other displays ride it.                     | No gain. The yaw is not inherited, so each child needs its own. It adds depth to the client tick. |
+| D          | Real invisible entities as seats.                                              | They save, tick and count in the entity limits. They break the rule that the rig is packet only.  |
 
 ## Risks and checks
 
@@ -152,6 +152,7 @@ These were not run in game. The builder must run them first, with a vanilla clie
 - JUnit: the matrix with the seat move puts a known point of `WolfPlacement` at the same world place as the old matrix
   at the position of the wolf, for yaw 0 and for yaw 90.
 - JUnit: the rig sends no position packet when only the position of the wolf changes.
-- In game, with a vanilla client and the pack: walk, sprint, turn, jump, swim, sit, stand, sleep, ride a boat, unload the
-  chunk and load it again, use `/ride`, and fight. Each item stays at its place in each frame, and no item stays behind.
+- In game, with a vanilla client and the pack: walk, sprint, turn, jump, swim, sit, stand, sleep, ride a boat, unload
+  the chunk and load it again, use `/ride`, and fight. Each item stays at its place in each frame, and no item stays
+  behind.
 - In game: count the packets of 10 walking wolves for 10 seconds, before and after. The count must drop.

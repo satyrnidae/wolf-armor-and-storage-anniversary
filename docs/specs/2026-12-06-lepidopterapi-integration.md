@@ -48,11 +48,11 @@ players without the mod.
 
 ## Approaches
 
-| Approach | Storage | Server default | Trade-off |
-|----------|---------|----------------|-----------|
-| A. Config files (chosen) | Client file for personal placements, server file for defaults | The owner pastes an exported YAML block | Reuses the config path. A restart applies a change. |
-| B. Data pack files | Server JSON in a data pack, client config for personal placements | The owner edits the data pack | Needs a second format and a reload path. |
-| C. Both | Data pack defaults, config override | Either source | Most flexible. Two sources of truth. |
+| Approach                 | Storage                                                           | Server default                          | Trade-off                                           |
+|--------------------------|-------------------------------------------------------------------|-----------------------------------------|-----------------------------------------------------|
+| A. Config files (chosen) | Client file for personal placements, server file for defaults     | The owner pastes an exported YAML block | Reuses the config path. A restart applies a change. |
+| B. Data pack files       | Server JSON in a data pack, client config for personal placements | The owner edits the data pack           | Needs a second format and a reload path.            |
+| C. Both                  | Data pack defaults, config override                               | Either source                           | Most flexible. Two sources of truth.                |
 
 The owner chose approach A. The record does not depend on the storage, so B may be added later.
 
@@ -68,14 +68,14 @@ The owner chose approach A. The record does not depend on the storage, so B may 
 
 Wolfarmor cannot start this work before these issues in `satyrnidae/lepidopterapi` are done.
 
-| Issue | Content |
-|-------|---------|
-| 3 | Port to Minecraft 26.3 |
-| 4 | Remove the custom test item, use a data-component item |
-| 5 | Server-side only recipes with data, no registry entries |
-| 6 | Fabric data generation helper classes |
-| 7 | Editor: entity display, parent bone selection, export and import |
-| 8 | Editor: pivot point for pendulum items |
+| Issue | Content                                                          |
+|-------|------------------------------------------------------------------|
+|     3 | Port to Minecraft 26.3                                           |
+|     4 | Remove the custom test item, use a data-component item           |
+|     5 | Server-side only recipes with data, no registry entries          |
+|     6 | Fabric data generation helper classes                            |
+|     7 | Editor: entity display, parent bone selection, export and import |
+|     8 | Editor: pivot point for pendulum items                           |
 
 Issues 3 to 5 are the contingencies of the owner. Issues 6 to 8 serve the editor and the datagen of wolfarmor.
 
@@ -103,13 +103,13 @@ Issues 3 to 5 are the contingencies of the owner. Issues 6 to 8 serve the editor
 
 One record per attachment. The fields are:
 
-| Field | Meaning |
-|-------|---------|
-| `bone` | Name of the parent model part, for example `body`, `upper_body`, `head`, `tail` |
-| `offset` | x, y, z in blocks, in the space of the bone |
-| `rotation` | pitch, yaw, roll in degrees |
-| `scale` | Uniform or per axis, as LepidopterAPI defines it |
-| `pivot` | Optional point in the space of the bone. Present for items that swing |
+| Field      | Meaning                                                                         |
+|------------|---------------------------------------------------------------------------------|
+| `bone`     | Name of the parent model part, for example `body`, `upper_body`, `head`, `tail` |
+| `offset`   | x, y, z in blocks, in the space of the bone                                     |
+| `rotation` | pitch, yaw, roll in degrees                                                     |
+| `scale`    | Uniform or per axis, as LepidopterAPI defines it                                |
+| `pivot`    | Optional point in the space of the bone. Present for items that swing           |
 
 The attachments that the record covers:
 

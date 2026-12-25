@@ -21,8 +21,8 @@ GitHub Actions builds and tests each change, and publishes a release when a pers
 
 ## Now
 
-No `.github` folder exists. The repository has 33 commits and no tag. `gradle.properties` holds `version=0.1.0`. The build
-makes a jar and a resource pack zip with that version. The only checks are `./gradlew build` and its JUnit tests.
+No `.github` folder exists. The repository has 33 commits and no tag. `gradle.properties` holds `version=0.1.0`. The
+build makes a jar and a resource pack zip with that version. The only checks are `./gradlew build` and its JUnit tests.
 
 ## Design
 
@@ -124,12 +124,12 @@ Steps:
 
 ## Approaches
 
-| Approach | Description | Trade-off |
-|----------|-------------|-----------|
-| A (picked) | 2 workflow files, `build.yml` reusable, and the release rebuilds from the tag. | The release always has a green test run on the same commit. One more build in the release. |
-| B | One file with all jobs and conditions on `github.ref`. | One file to read. The conditions are hard to follow and the write permission is wider. Refused. |
-| C | The release uses the artifact of the `build` run. | No second build. The jar names carry the version of a non-release build. Refused. |
-| D | Release with a tool such as release-please that edits the version in a commit. | It adds commits and a changelog file. The user wants tags to make the version. Refused. |
+| Approach   | Description                                                                    | Trade-off                                                                                       |
+|------------|--------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------|
+| A (picked) | 2 workflow files, `build.yml` reusable, and the release rebuilds from the tag. | The release always has a green test run on the same commit. One more build in the release.      |
+| B          | One file with all jobs and conditions on `github.ref`.                         | One file to read. The conditions are hard to follow and the write permission is wider. Refused. |
+| C          | The release uses the artifact of the `build` run.                              | No second build. The jar names carry the version of a non-release build. Refused.               |
+| D          | Release with a tool such as release-please that edits the version in a commit. | It adds commits and a changelog file. The user wants tags to make the version. Refused.         |
 
 ## Risks
 

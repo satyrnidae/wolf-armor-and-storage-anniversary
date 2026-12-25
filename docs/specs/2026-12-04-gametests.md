@@ -21,7 +21,8 @@ The mod has automated tests that run in a real game.
 ## Now
 
 9 JUnit tests exist. They cover pure code: JSON output, names, status values, placement matrices and menu layouts. No
-test starts a game. The 26.x client jar harness (`tests/java` of the foxcraft repo) is for datapacks and is not used here.
+test starts a game. The 26.x client jar harness (`tests/java` of the foxcraft repo) is for datapacks and is not used
+here.
 
 ## Facts
 
@@ -76,21 +77,21 @@ A text scan test makes sure that every body has a thin method on each loader.
 
 ### 3. Server game tests: the first list
 
-| Test                          | Check                                                                                         |
-|-------------------------------|-----------------------------------------------------------------------------------------------|
-| armor_equip                   | A player puts wolf armor on a wolf. The body slot holds it. The armor value of the wolf rises. |
-| armor_not_horse               | Vanilla horse armor does not go on a wolf. Wolf armor does not go on a horse.                 |
-| chest_persist                 | A chest with items saves and loads with the wolf. A new wolf from the saved data has the items. |
-| chest_drop                    | A dead wolf drops the chest items and the armor once.                                         |
-| weapon_attack                 | A wolf with a sword deals the damage of the sword.                                            |
-| shield_block                  | A wolf with a shield takes less damage from the front.                                        |
-| sync_has_mod                  | A player with the mod gets the 4 sync payloads on start of tracking. A player without it gets none. |
-| display_rig                   | A player without the mod gets the display entities of the rig. They are removed on stop of tracking. |
+| Test                          | Check                                                                                                                  |
+|-------------------------------|------------------------------------------------------------------------------------------------------------------------|
+| armor_equip                   | A player puts wolf armor on a wolf. The body slot holds it. The armor value of the wolf rises.                         |
+| armor_not_horse               | Vanilla horse armor does not go on a wolf. Wolf armor does not go on a horse.                                          |
+| chest_persist                 | A chest with items saves and loads with the wolf. A new wolf from the saved data has the items.                        |
+| chest_drop                    | A dead wolf drops the chest items and the armor once.                                                                  |
+| weapon_attack                 | A wolf with a sword deals the damage of the sword.                                                                     |
+| shield_block                  | A wolf with a shield takes less damage from the front.                                                                 |
+| sync_has_mod                  | A player with the mod gets the 4 sync payloads on start of tracking. A player without it gets none.                    |
+| display_rig                   | A player without the mod gets the display entities of the rig. They are removed on stop of tracking.                   |
 | plain_menu                    | A player without the mod opens the plain menu with the placeholder items. A player with the mod gets the open payload. |
-| name_rewrite                  | The status name of a wolf shows for a vanilla player and not twice for a mod player.          |
-| auto_eat                      | A hurt wolf with food in its gear eats and heals.                                             |
-| mangudai_phase                | A wolf with a Mangudai rider moves through WAIT, DRAW and HOLD with the set timing.           |
-| loot_dungeon                  | The loot table of a dungeon chest has the wolf armor entry.                                   |
+| name_rewrite                  | The status name of a wolf shows for a vanilla player and not twice for a mod player.                                   |
+| auto_eat                      | A hurt wolf with food in its gear eats and heals.                                                                      |
+| mangudai_phase                | A wolf with a Mangudai rider moves through WAIT, DRAW and HOLD with the set timing.                                    |
+| loot_dungeon                  | The loot table of a dungeon chest has the wolf armor entry.                                                            |
 
 Specs that are not built yet add their tests when they are built: enchantments (Protection reduces damage, Curse of
 Binding blocks removal, a book joins wolf armor and not horse armor) and Mending (an orb flies to the wolf and repairs
@@ -103,13 +104,13 @@ Each test has a small structure. The structure is a platform of 5 by 5 blocks, e
 
 Client tests run on Fabric only (see the open questions).
 
-| Test              | Steps                                                                                                  |
-|-------------------|--------------------------------------------------------------------------------------------------------|
+| Test              | Steps                                                                                                                                                        |
+|-------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | join_and_layers   | Create a world. Spawn a tame wolf with iron armor and a chest through commands. Look at it. Take a screenshot. Check that the world has no error in the log. |
-| wolf_screen       | Interact with the wolf. Wait for the screen. Check that the menu is the mod menu. Take a screenshot. Close it. |
-| no_mod_path       | Start with `-Dwolfarmor.test.noHello=true`. The client does not send the hello payload. Interact with the wolf. The menu is the plain menu. |
-| status_nameplate  | A hurt wolf shows the status line. A screenshot is taken.                                              |
-| config_reload     | Change the config file (YAML). The renderer reads the new value after a reload.                       |
+| wolf_screen       | Interact with the wolf. Wait for the screen. Check that the menu is the mod menu. Take a screenshot. Close it.                                               |
+| no_mod_path       | Start with `-Dwolfarmor.test.noHello=true`. The client does not send the hello payload. Interact with the wolf. The menu is the plain menu.                  |
+| status_nameplate  | A hurt wolf shows the status line. A screenshot is taken.                                                                                                    |
+| config_reload     | Change the config file (YAML). The renderer reads the new value after a reload.                                                                              |
 
 - The property `wolfarmor.test.noHello` is read only in the hello sender. It sits in the mod code, not in the test code.
   Its only effect is to skip the send. The name is documented in the code comment.
@@ -129,12 +130,12 @@ Client tests run on Fabric only (see the open questions).
 
 ## Approaches
 
-| Approach | Description | Trade-off |
-|----------|-------------|-----------|
-| A (picked) | Test bodies in `common`. Thin loader classes. Server tests on both loaders. Client tests on Fabric. | Most code is shared. The client tests do not cover NeoForge. |
-| B | Write each test twice, once for each loader. | No shared helper. Twice the work and the 2 sets drift apart. Refused. |
-| C | Use the vanilla test framework with data-driven `TEST_INSTANCE` files only. | No loader API. Hard to write the fake connection and the hello state in data. Refused for now. |
-| D | Test through a bot client that joins a real server. | It tests the real wire. It needs a bot library. It is a good tool for the 6 combinations of the multi-loader spec, but it is out of scope here. |
+| Approach   | Description                                                                                         | Trade-off                                                                                                                                       |
+|------------|-----------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------|
+| A (picked) | Test bodies in `common`. Thin loader classes. Server tests on both loaders. Client tests on Fabric. | Most code is shared. The client tests do not cover NeoForge.                                                                                    |
+| B          | Write each test twice, once for each loader.                                                        | No shared helper. Twice the work and the 2 sets drift apart. Refused.                                                                           |
+| C          | Use the vanilla test framework with data-driven `TEST_INSTANCE` files only.                         | No loader API. Hard to write the fake connection and the hello state in data. Refused for now.                                                  |
+| D          | Test through a bot client that joins a real server.                                                 | It tests the real wire. It needs a bot library. It is a good tool for the 6 combinations of the multi-loader spec, but it is out of scope here. |
 
 ## Risks
 

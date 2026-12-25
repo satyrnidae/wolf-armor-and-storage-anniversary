@@ -7,7 +7,8 @@ Related specs: `2026-12-02-mod-compatibility.md` (optional integrations), `2026-
 
 ## Goal
 
-Server admins edit `config/wolfarmor.yaml` by hand. The file has a `common` section. Each option has a comment above it that explains the option.
+Server admins edit `config/wolfarmor.yaml` by hand. The file has a `common` section. Each option has a comment above it
+that explains the option.
 
 - The comment comes from the Javadoc of the option field. The Javadoc is the single source of the text.
 - Players use a config screen from Mod Menu instead of the file.
@@ -16,7 +17,8 @@ Server admins edit `config/wolfarmor.yaml` by hand. The file has a `common` sect
 ## Why
 
 - The JSON files have no comments. An admin must read the source or the docs to learn what an option does.
-- `WolfConfig` and the client config repeated the same Gson load and save code. Each new option needs 3 edits in 3 places.
+- `WolfConfig` and the client config repeated the same Gson load and save code. Each new option needs 3 edits in 3
+  places.
 - The ender chest, mending XP and personality specs each add options.
 
 ## Goals
@@ -44,11 +46,11 @@ Server admins edit `config/wolfarmor.yaml` by hand. The file has a `common` sect
 
 ## Approaches
 
-| Approach | Comment source | YAML writer | Trade-off |
-|----------|----------------|-------------|-----------|
-| 1. Processor and own emitter (chosen) | Javadoc, read at compile time | Own emitter | Needs a processor source set. Comments cannot misplace. |
-| 2. Port the LepidopterAPI injector | Annotation only, no Javadoc | SnakeYAML dump, then text splice | Fragile key matching. Still needs a Javadoc source. |
-| 3. Depend on LepidopterAPI | Annotation only | AutoConfig serializer | Excluded by the owner. |
+| Approach                              | Comment source                | YAML writer                      | Trade-off                                               |
+|---------------------------------------|-------------------------------|----------------------------------|---------------------------------------------------------|
+| 1. Processor and own emitter (chosen) | Javadoc, read at compile time | Own emitter                      | Needs a processor source set. Comments cannot misplace. |
+| 2. Port the LepidopterAPI injector    | Annotation only, no Javadoc   | SnakeYAML dump, then text splice | Fragile key matching. Still needs a Javadoc source.     |
+| 3. Depend on LepidopterAPI            | Annotation only               | AutoConfig serializer            | Excluded by the owner.                                  |
 
 The owner chose approach 1. The code stays free of project imports, so LepidopterAPI can absorb it later. LepidopterAPI
 uses the SnakeYAML copy that Cloth Config shades, so the YAML reader is the only part that needs an adapter.
@@ -125,8 +127,8 @@ client config. A client reads the same file. The serializer supports more sectio
 |--------------|-------------------------|----------|
 | `WolfConfig` | `config/wolfarmor.json` | `common` |
 
-The old `wolfarmor-client.json` had 1 option, `status_in_nameplate`. The option moved to `common`. The mod does not read the
-old client file.
+The old `wolfarmor-client.json` had 1 option, `status_in_nameplate`. The option moved to `common`. The mod does not read
+the old client file.
 
 - The keys keep the names that the JSON files use now.
 - If the `.yaml` file does not exist, the mod reads each old `.json` file with the old rules. It writes the YAML
@@ -151,15 +153,15 @@ list of options of its own.
     default value. A press sets the default value.
 - The label is the lang key `wolfarmor.config.option.<key>`. If the key is missing, the label is the file key. Datagen
   writes the keys.
-- The row tooltip is the lang key `wolfarmor.config.option.<key>.tooltip` if it exists. If not, the tooltip is the Javadoc
-  comment. The Javadoc comment is English only.
+- The row tooltip is the lang key `wolfarmor.config.option.<key>.tooltip` if it exists. If not, the tooltip is the
+  Javadoc comment. The Javadoc comment is English only.
 - Buttons are Done and Cancel. Done writes the file and sets the fields. Cancel discards the edits.
 - Sections:
   - The screen has 1 editor for the whole file. Done writes the file.
   - Server options show only if the client is on the title screen or in a single-player world. Edits apply to the fields
     of the same JVM. In a remote world the screen hides the server section and shows 1 line that says why.
-  - A server option that the code reads only at world load gets the tag "applies after rejoining the world". The audit found
-    no such option. Every server option is read at each use.
+  - A server option that the code reads only at world load gets the tag "applies after rejoining the world". The audit
+    found no such option. Every server option is read at each use.
 
 ### 7. Mod Menu
 
@@ -186,7 +188,8 @@ Package `dev.satyrn.wolfarmor.compat.modmenu`. This is Fabric-only code.
 JUnit, no loader needed.
 
 - Emitter: comment placement, wrap at 120 characters, quoting, enum case, blank-line layout.
-- Reader: wrong type keeps the defaults, missing key keeps the default, unknown key is kept on rewrite, flow style input.
+- Reader: wrong type keeps the defaults, missing key keeps the default, unknown key is kept on rewrite, flow style
+  input.
 - Rewrite rule: an unchanged file is not written.
 - Migration: the 4 cases of section 5.
 - Processor: compile a sample class in process with `javax.tools.JavaCompiler`. Check the resource text for the Javadoc
@@ -214,6 +217,7 @@ The `config_reload` game test in the gametests spec changes the client config fi
 
 ## Open questions
 
-- Should the mod add a `/wolfarmor reload` command for admins? Proposal: no, not in this spec. Admins restart the server.
+- Should the mod add a `/wolfarmor reload` command for admins? Proposal: no, not in this spec. Admins restart the
+  server.
 - Should the processor warn instead of fail for an option without a comment? Proposal: fail, so no option ships
   undocumented.

@@ -113,15 +113,15 @@ A new class. It does not extend `WolfMenu`, because the slot numbers differ.
 The layout comes from the mockup `docs/mockups/ender-chest/anniversary.png`. The panel is 176 by 222 pixels, the size of
 a `generic_9x6` screen. It is not wider than `WolfScreen`. Positions are read from the mockup (slot borders at 7, 17).
 
-| Part | Position (x, y) | Note |
-|---|---|---|
-| Gear slots | 8, 18 / 8, 36 / 8, 54 | As in `WolfScreen`. Armor, weapon, off hand, with the slot icons. |
-| Wolf view | 25, 17 to 77, 70 | The black square, as in `WolfScreen`. |
-| Empty panel | 80, 17 to 152, 70 | The place of the 4 by 3 chest. An ender wolf has no chest slots there. |
-| Remove button | 152, 54 | The same place as in `WolfScreen`. The sprites are ender variants. |
-| Ender slots | 8, 72 (9 columns, 3 rows) | Slots 0 to 26, row by row. |
-| Player inventory | 8, 140 | The hotbar is at 8, 198. |
-| Title | 8, 6 | The wolf name, as in the mockup ("Wolf"). |
+| Part             | Position (x, y)           | Note                                                                   |
+|------------------|---------------------------|------------------------------------------------------------------------|
+| Gear slots       | 8, 18 / 8, 36 / 8, 54     | As in `WolfScreen`. Armor, weapon, off hand, with the slot icons.      |
+| Wolf view        | 25, 17 to 77, 70          | The black square, as in `WolfScreen`.                                  |
+| Empty panel      | 80, 17 to 152, 70         | The place of the 4 by 3 chest. An ender wolf has no chest slots there. |
+| Remove button    | 152, 54                   | The same place as in `WolfScreen`. The sprites are ender variants.     |
+| Ender slots      | 8, 72 (9 columns, 3 rows) | Slots 0 to 26, row by row.                                             |
+| Player inventory | 8, 140                    | The hotbar is at 8, 198.                                               |
+| Title            | 8, 6                      | The wolf name, as in the mockup ("Wolf").                              |
 
 - The texture is `textures/gui/container/wolf_ender_chest.png`. It is the area 0, 0 to 176, 222 of the mockup
   `anniversary_no_deco.png` (256 by 256 file). The slot icons, the title and the remove button are not in the texture.
@@ -164,9 +164,9 @@ row 5   E  E  E  E  E  E  E  E  E
 
 `WolfChest.open` picks the menu by `WolfChestKind`:
 
-| Kind  | Client with the mod              | Client without the mod |
-|-------|----------------------------------|------------------------|
-| PLAIN | `OpenWolfGuiPayload` kind 0, `WolfMenu`   | `PlainWolfMenu` (9x3) |
+| Kind  | Client with the mod                          | Client without the mod |
+|-------|----------------------------------------------|------------------------|
+| PLAIN | `OpenWolfGuiPayload` kind 0, `WolfMenu`      | `PlainWolfMenu` (9x3)  |
 | ENDER | `OpenWolfGuiPayload` kind 1, `WolfEnderMenu` | `PlainEnderMenu` (9x6) |
 
 ### 7. Render
@@ -199,14 +199,14 @@ row 5   E  E  E  E  E  E  E  E  E
 
 The user made the mockups and the button sprites. They are in `docs/mockups/ender-chest/`.
 
-| File | What it is |
-|---|---|
-| `anniversary.png` | The custom screen as it must look, with the slot icons, the title and the remove button. |
-| `anniversary_no_deco.png` | The same screen without the decoration. It is the source of the texture `wolf_ender_chest.png`. |
-| `unmodded.png` | The plain menu (`generic_9x6`) as a vanilla player sees it. It matches section 5. |
-| `chest_button.png`, `chest_button_highlighted.png`, `chest_button_selected.png` | The 3 states of the remove button (16 by 16). |
-| `legacy_ender_chest_layer.png` | The legacy chest layer texture. It is used as it is (see below). |
-| `legacy_wolf_ender_chest.png` | The legacy screen. For reference only. |
+| File                                                                            | What it is                                                                                      |
+|---------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------|
+| `anniversary.png`                                                               | The custom screen as it must look, with the slot icons, the title and the remove button.        |
+| `anniversary_no_deco.png`                                                       | The same screen without the decoration. It is the source of the texture `wolf_ender_chest.png`. |
+| `unmodded.png`                                                                  | The plain menu (`generic_9x6`) as a vanilla player sees it. It matches section 5.               |
+| `chest_button.png`, `chest_button_highlighted.png`, `chest_button_selected.png` | The 3 states of the remove button (16 by 16).                                                   |
+| `legacy_ender_chest_layer.png`                                                  | The legacy chest layer texture. It is used as it is (see below).                                |
+| `legacy_wolf_ender_chest.png`                                                   | The legacy screen. For reference only.                                                          |
 
 The user also moved the 2 mockups of the plain wolf menu to `docs/mockups/wolf-chest/` and updated them
 (`wolfarmor_unmodded.png` for a wolf with a chest, `wolfarmor_unmodded_no_chest.png` for a wolf without one). The first
@@ -225,12 +225,12 @@ The builder makes these files from the mockups:
 
 ## Approaches
 
-| Approach | Description | Trade-off |
-|---|---|---|
+| Approach   | Description                                                                                                     | Trade-off                                                                                                 |
+|------------|-----------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------|
 | A (picked) | A wrapper container over the ender inventory of the owner. A new menu, screen and plain layout (`generic_9x6`). | No item copy. 3 new classes for the menu and screen. The plain menu has 54 slots, 27 of them ender slots. |
-| B | Give each wolf its own ender-like inventory of 27 slots, saved with the wolf. | No link to the owner and no ender chest block. It is a bigger plain chest, not an ender chest. Refused. |
-| C | Keep the 4x3 layout and show 12 of the 27 slots with a scroll bar. | Reuses the screen. Scrolling in the plain menu is not possible. Refused. |
-| D | A `generic_9x4` plain menu with a gear row at the bottom. | A shorter window. It loses the wolf and chest panels and does not match the mockup of the user. Refused. |
+| B          | Give each wolf its own ender-like inventory of 27 slots, saved with the wolf.                                   | No link to the owner and no ender chest block. It is a bigger plain chest, not an ender chest. Refused.   |
+| C          | Keep the 4x3 layout and show 12 of the 27 slots with a scroll bar.                                              | Reuses the screen. Scrolling in the plain menu is not possible. Refused.                                  |
+| D          | A `generic_9x4` plain menu with a gear row at the bottom.                                                       | A shorter window. It loses the wolf and chest panels and does not match the mockup of the user. Refused.  |
 
 ## Risks
 

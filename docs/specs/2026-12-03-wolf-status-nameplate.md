@@ -20,7 +20,8 @@ Source: `wolf-armor-and-storage-1.12.2`, classes `RenderEventHandler` and `WolfR
 - Depth: the stats draw through blocks. The depth test is off while they draw.
 - Rows, top to bottom: armor (only if the wolf wears armor and the armor value is above 0), health, hunger (only if
   hunger is on).
-- Hearts: 10 hearts in a row. More hearts for absorption go to rows above. The row distance is `max(10 - (rows - 2), 3)`.
+- Hearts: 10 hearts in a row. More hearts for absorption go to rows above. The row distance is
+  `max(10 - (rows - 2), 3)`.
 - Effects: poison and wither change the heart sprite. Regeneration lifts 1 heart at a time. A wolf with 2 health or
   less shakes its hearts. A wolf with no saturation shakes its food icons at an interval from the food level.
 
@@ -51,8 +52,8 @@ One class, `WolfStatus`, holds the rules. The server code, the client code and t
 The server builds the name. The text uses atlas sprites from the `gui` atlas. The sprites for the quarter hearts need
 the resource pack of the mod. A name tag has 1 line, so the status is one part of the name.
 
-- Format: `[armor]x5 [heart]x10 [food]x7`. Each stat is a sprite, "x" and the value. A space separates the stats. The armor
-  stat shows only if the armor value is above 0. The heart value is the health in hearts, rounded up. The food
+- Format: `[armor]x5 [heart]x10 [food]x7`. Each stat is a sprite, "x" and the value. A space separates the stats. The
+  armor stat shows only if the armor value is above 0. The heart value is the health in hearts, rounded up. The food
   stat shows only if hunger is on. The heart sprite follows poison and wither.
 - Name: the custom name of the wolf, then the status. A wolf with no custom name shows the status only.
 - Items: if `display_entities` is off, the chest, weapon and off hand sprites go between the name and the status. If it
@@ -61,7 +62,8 @@ the resource pack of the mod. A name tag has 1 line, so the status is one part o
   while the player looks at the wolf, as for a name tag item.
 - Sync: `NameSync` sends the name again when the values change. A change of the hearts alone sends at most once every
   5 ticks.
-- Option: a server option `show_health` in the `common` section of `config/wolfarmor.yaml`, default true. It turns the hearts off.
+- Option: a server option `show_health` in the `common` section of `config/wolfarmor.yaml`, default true. It turns the
+  hearts off.
 - Option: a server option `status_in_nameplate` in the `common` section, default true. If false, a client without the
   mod sees no armor, hearts or food in the name.
 - The text display label of the earlier design is removed.
@@ -81,14 +83,15 @@ The client draws the stats. The server does not rewrite the name for this client
   heart shows its empty part.
 - Position: the stats are centered under the name tag. They start 22 units below it if the wolf shows a name tag.
 - Data: the client has the health and the armor of the wolf. It does not have the food level, the saturation or the
-  absorption. A new payload `WolfStatusPayload(wolfId, food, saturationTenths, absorption, effects)` goes to the players that
-  track the wolf and have the mod. The server sends it when a value changes. The effects come from `ClientWolfEffects`.
+  absorption. A new payload `WolfStatusPayload(wolfId, food, saturationTenths, absorption, effects)` goes to the players
+  that track the wolf and have the mod. The server sends it when a value changes. The effects come from
+  `ClientWolfEffects`.
 
 ## Files
 
 - New: `WolfStatus`, `WolfStatusPayload`, `client/WolfStatusRenderer`, a client mixin.
-- Changed: `WolfName` (hearts part), `NameRewrite`, `NameSync`, `DisplayRig` (label removed), `WolfConfig` (`show_health`),
-  `WolfArmorClient` (payload receiver), the design spec.
+- Changed: `WolfName` (hearts part), `NameRewrite`, `NameSync`, `DisplayRig` (label removed), `WolfConfig`
+  (`show_health`), `WolfArmorClient` (payload receiver), the design spec.
 
 ## Open questions
 

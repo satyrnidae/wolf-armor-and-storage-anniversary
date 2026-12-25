@@ -50,8 +50,8 @@ Checked with the decompiled `Entity`, `LivingEntity`, `LocalPlayer`, `Attributes
   adds it. A wolf has no `sneaking_speed`.
 - Swift Sneak is an attribute effect on `sneaking_speed`. It uses the slot group `legs`. The base spec maps the wolf
   body slot to the armor slot groups, so the slot group of Swift Sneak already matches.
-- `Entity.isDiscrete`, `isSteppingCarefully` and `isSuppressingBounce` return `isShiftKeyDown`. The renderer shortens the
-  name tag range for a discrete entity. The wolf status spec already lowers its name tag for a sneaking wolf.
+- `Entity.isDiscrete`, `isSteppingCarefully` and `isSuppressingBounce` return `isShiftKeyDown`. The renderer shortens
+  the name tag range for a discrete entity. The wolf status spec already lowers its name tag for a sneaking wolf.
 - The builder must check these 2 facts.
   - Step game events. A sneaking entity should not send step vibrations. Then a sneaking wolf does not wake a sculk
     sensor or a Warden.
@@ -129,11 +129,11 @@ Approach A is the only one with no missed state. The cost is small, because `fol
 
 ### Sneak speed and Swift Sneak
 
-| Approach     | Description                                                                                                       | Trade-off                                                                         |
-|--------------|-------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------|
+| Approach     | Description                                                                                                       | Trade-off                                                                                      |
+|--------------|-------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------|
 | A            | Add `sneaking_speed` to the wolf attributes with a mixin on `Wolf.createAttributes`. Read the real value.         | Modded and vanilla enchantments work. A vanilla client logs a warning for each attribute sync. |
-| B (proposed) | Keep the wolf attributes. `sneakSpeed` sums the `sneaking_speed` modifiers of the worn enchantments by itself.   | No attribute change and no client warning. The sum runs in Java and needs a cache. |
-| C            | Read only the level of Swift Sneak and compute `0.3 + 0.15 * level`.                                              | Simple. Modded effects on `sneaking_speed` do not work.                           |
+| B (proposed) | Keep the wolf attributes. `sneakSpeed` sums the `sneaking_speed` modifiers of the worn enchantments by itself.    | No attribute change and no client warning. The sum runs in Java and needs a cache.             |
+| C            | Read only the level of Swift Sneak and compute `0.3 + 0.15 * level`.                                              | Simple. Modded effects on `sneaking_speed` do not work.                                        |
 
 Approach B keeps the rule that a vanilla client must join without noise. The builder must find the vanilla call that
 visits the attribute effects of a stack. The call `EnchantmentHelper.forEachModifier` is the first candidate. The result
@@ -158,8 +158,8 @@ changes only when the equipment changes, so the class caches it and clears the c
 - Leashed wolf. The wolf follows the stance. The leash does not change this.
 - Chunk unload and reload. The flags are entity data and save to disk. The next tick resets them, so a stale flag lives
   for at most 1 tick.
-- Wolf death and owner death. A dead wolf stops ticking. An owner who dies leaves `follows` false, because the owner is not
-  alive. The wolf then resets.
+- Wolf death and owner death. A dead wolf stops ticking. An owner who dies leaves `follows` false, because the owner is
+  not alive. The wolf then resets.
 - Server restart with a sneaking wolf. The saved flag clears on the first tick.
 - Breeding, taming and the wolf `Brain`. None reads the 2 flags.
 
@@ -182,7 +182,8 @@ changes only when the equipment changes, so the class caches it and clears the c
   and `sprintWhenChasing` off.
 - JUnit: a chasing wolf gives `SPRINT` when the owner sneaks, and when the owner is far or absent.
 - JUnit: a wolf with a target at 1 block gives `NONE`, not the owner stance.
-- Game test: a wolf runs at a zombie 10 blocks away, sets the sprint flag, and clears it within 1 tick of the bite range.
+- Game test: a wolf runs at a zombie 10 blocks away, sets the sprint flag, and clears it within 1 tick of the bite
+  range.
 - Game test: a wolf that loses its target clears the sprint flag within 1 tick.
 - JUnit: `sneakSpeed` for no armor, Swift Sneak 1, 2 and 3, and a value above 1 that clamps.
 - JUnit: `apply` is idempotent and makes no write when the state already matches.
@@ -203,9 +204,10 @@ changes only when the equipment changes, so the class caches it and clears the c
 - Chase minimum distance. Proposal: 2 blocks.
 - Radius. Proposal: 24 blocks, a little above the follow distance of a wolf. A smaller value lets a distant wolf keep
   its own pace.
-- Sprint while the wolf stands still. Proposal: clear the flag, as this spec does. A wolf that sprints in place looks wrong.
+- Sprint while the wolf stands still. Proposal: clear the flag, as this spec does. A wolf that sprints in place looks
+  wrong.
 - A visual sneak or sprint pose for the wolf model on a client with the mod. Proposal: a later spec. The first version
   uses the vanilla flags only.
 - Swift Sneak table row. Proposal: change the row of the base spec to "yes". The builder edits that spec with this one.
-- Wolves with a rider display. The display riding spec may attach a display entity. Proposal: the stance of the wolf does
-  not change the display, because a display entity has no stance.
+- Wolves with a rider display. The display riding spec may attach a display entity. Proposal: the stance of the wolf
+  does not change the display, because a display entity has no stance.

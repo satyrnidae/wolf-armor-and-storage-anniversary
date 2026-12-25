@@ -23,13 +23,13 @@ A player unlocks each wolf armor recipe in the recipe book when the player gets 
 
 `WolfJsonProvider.data` writes these recipes.
 
-| Recipe id                                          | Type                        | Result                 |
-|----------------------------------------------------|-----------------------------|------------------------|
-| `wolfarmor:leather_wolf_armor`                     | `crafting_shaped`           | leather wolf armor     |
-| `wolfarmor:copper_wolf_armor`                      | `crafting_shaped`           | copper wolf armor      |
-| `wolfarmor:iron_wolf_armor`                        | `crafting_shaped`           | iron wolf armor        |
-| `wolfarmor:golden_wolf_armor`                      | `crafting_shaped`           | golden wolf armor      |
-| `wolfarmor:diamond_wolf_armor`                     | `crafting_shaped`           | diamond wolf armor     |
+| Recipe id                                          | Type                        | Result                                                       |
+|----------------------------------------------------|-----------------------------|--------------------------------------------------------------|
+| `wolfarmor:leather_wolf_armor`                     | `crafting_shaped`           | leather wolf armor                                           |
+| `wolfarmor:copper_wolf_armor`                      | `crafting_shaped`           | copper wolf armor                                            |
+| `wolfarmor:iron_wolf_armor`                        | `crafting_shaped`           | iron wolf armor                                              |
+| `wolfarmor:golden_wolf_armor`                      | `crafting_shaped`           | golden wolf armor                                            |
+| `wolfarmor:diamond_wolf_armor`                     | `crafting_shaped`           | diamond wolf armor                                           |
 | `minecraft:netherite_horse_armor_smithing`         | `smithing_transform`        | netherite wolf armor (the mod overrides this vanilla recipe) |
 
 The chainmail tier and the netherite tier have no crafting recipe. A shaped recipe has the pattern ` H `, `XBX`, ` B `,
@@ -53,8 +53,8 @@ Datagen writes 6 files in `data/wolfarmor/advancement/recipes/equipment/`.
 | `diamond_wolf_armor.json`               | `wolfarmor:diamond_wolf_armor`                |
 | `netherite_wolf_armor.json`             | `minecraft:netherite_horse_armor_smithing`    |
 
-The path follows the vanilla rule `recipes/<category>/<recipe name>`. The loop in `WolfJsonProvider.data` that writes the
-crafting recipes also writes the advancement. The smithing recipe gets its own call.
+The path follows the vanilla rule `recipes/<category>/<recipe name>`. The loop in `WolfJsonProvider.data` that writes
+the crafting recipes also writes the advancement. The smithing recipe gets its own call.
 
 ### 2. Contents of a crafting recipe advancement
 
@@ -127,12 +127,12 @@ Requirements and rewards are as in section 2, with the vanilla recipe id in `rew
 
 ## Approaches
 
-| Approach | Description | Trade-off |
-|----------|-------------|-----------|
-| A (picked) | 1 advancement for each recipe. Triggers: the wolf armor, the helmet or boots, and the recipe itself. No display. | Matches the vanilla recipe advancements. 6 small files. |
-| B | 1 advancement that unlocks all recipes when the player has any wolf armor. | 1 file. A player who holds 1 tier sees all tiers, including diamond. Refused. |
-| C | Reuse `armor_up` or `wolf_pack` with a reward. | Those advancements have a toast and fire when a wolf is equipped. They are too late for a recipe. Refused. |
-| D | Set `doLimitedCrafting` off, so all recipes show at once. | No file. It changes a game rule of the whole world. Refused. |
+| Approach   | Description                                                                                                      | Trade-off                                                                                                  |
+|------------|------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------|
+| A (picked) | 1 advancement for each recipe. Triggers: the wolf armor, the helmet or boots, and the recipe itself. No display. | Matches the vanilla recipe advancements. 6 small files.                                                    |
+| B          | 1 advancement that unlocks all recipes when the player has any wolf armor.                                       | 1 file. A player who holds 1 tier sees all tiers, including diamond. Refused.                              |
+| C          | Reuse `armor_up` or `wolf_pack` with a reward.                                                                   | Those advancements have a toast and fire when a wolf is equipped. They are too late for a recipe. Refused. |
+| D          | Set `doLimitedCrafting` off, so all recipes show at once.                                                        | No file. It changes a game rule of the whole world. Refused.                                               |
 
 ## Interactions
 
@@ -151,9 +151,9 @@ Requirements and rewards are as in section 2, with the vanilla recipe id in `rew
 
 ## Risks
 
-- The `predicates` field of the item predicate is the form for the 26.x data components. The builder must check the exact
-  JSON of 26.3 against the game, and must check that the `custom_data` predicate matches a partial value. If it needs
-  an exact value, put the full `custom_data` value in the predicate.
+- The `predicates` field of the item predicate is the form for the 26.x data components. The builder must check the
+  exact JSON of 26.3 against the game, and must check that the `custom_data` predicate matches a partial value. If it
+  needs an exact value, put the full `custom_data` value in the predicate.
 - The `recipe_unlocked` criterion with a recipe of another namespace (`minecraft:`) must load without a warning.
 - The check that a vanilla client does not get the advancement is by the rule of the game, not by a test of the packets
   of this mod. The in game test covers it.
@@ -163,12 +163,12 @@ Requirements and rewards are as in section 2, with the vanilla recipe id in `rew
 - JUnit: `WolfTiers.recipeAdvancement` for each tier that has a recipe. The file has 4 criteria, 1 requirement group of
   4, a reward with the id of the recipe and no `display` key.
 - JUnit: `smithingAdvancement` has the 3 criteria, the vanilla recipe id in the reward and no `display` key.
-- JUnit: the predicate of the iron tier has `tier` `iron` and the predicate of the chainmail tier has `tier` `chainmail`,
-  with the same item.
+- JUnit: the predicate of the iron tier has `tier` `iron` and the predicate of the chainmail tier has `tier`
+  `chainmail`, with the same item.
 - JUnit: the provider writes exactly 6 advancement files in the new folder.
 - Datagen: `runDatagen` writes the 6 files. A second run changes nothing.
-- Game test: a player gets an iron wolf armor with `/give`. The recipe `wolfarmor:iron_wolf_armor` is in the recipe book.
-  The other tiers stay locked.
+- Game test: a player gets an iron wolf armor with `/give`. The recipe `wolfarmor:iron_wolf_armor` is in the recipe
+  book. The other tiers stay locked.
 - Game test: a player gets an iron helmet. The iron recipe unlocks. A player who gets a vanilla iron horse armor
   (no `custom_data`) unlocks nothing.
 - Game test: a player who gets a diamond wolf armor unlocks the diamond recipe and the smithing recipe.

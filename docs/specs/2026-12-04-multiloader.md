@@ -57,7 +57,8 @@ fabric/       Fabric entrypoints, Fabric API calls, fabric.mod.json, the datagen
 neoforge/     NeoForge entrypoints, NeoForge event calls, neoforge.mods.toml
 ```
 
-- `common` compiles with ModDevGradle in vanilla mode (`neoFormVersion`), as the template does. Loom is not needed there.
+- `common` compiles with ModDevGradle in vanilla mode (`neoFormVersion`), as the template does. Loom is not needed
+  there.
 - Each loader module adds the `common` sources and resources to its own source set. Mixins stay inside the jar of the
   loader.
 - Package names stay `dev.satyrn.wolfarmor`. The loader packages are `dev.satyrn.wolfarmor.fabric` and
@@ -69,13 +70,13 @@ neoforge/     NeoForge entrypoints, NeoForge event calls, neoforge.mods.toml
 `common` defines the interface `Platform` and loads the implementation with `ServiceLoader`. Each loader module
 provides one implementation. The interface has only what the code needs.
 
-| Method                                            | Fabric                                  | NeoForge                                   |
-|---------------------------------------------------|-----------------------------------------|--------------------------------------------|
-| `configDir()`                                     | `FabricLoader.getConfigDir`             | `FMLPaths.CONFIGDIR`                       |
-| `isClient()`                                      | `FabricLoader.getEnvironmentType`       | `FMLEnvironment.dist`                      |
-| `send(player, payload)`                           | `ServerPlayNetworking.send`             | `PacketDistributor.sendToPlayer`           |
+| Method                                            | Fabric                                  | NeoForge                                        |
+|---------------------------------------------------|-----------------------------------------|-------------------------------------------------|
+| `configDir()`                                     | `FabricLoader.getConfigDir`             | `FMLPaths.CONFIGDIR`                            |
+| `isClient()`                                      | `FabricLoader.getEnvironmentType`       | `FMLEnvironment.dist`                           |
+| `send(player, payload)`                           | `ServerPlayNetworking.send`             | `PacketDistributor.sendToPlayer`                |
 | `sendToTracking(entity, payload)`                 | `PlayerLookup.tracking` and `send`      | `PacketDistributor.sendToPlayersTrackingEntity` |
-| `sendToServer(payload)`                           | `ClientPlayNetworking.send`             | `PacketDistributor.sendToServer`           |
+| `sendToServer(payload)`                           | `ClientPlayNetworking.send`             | `PacketDistributor.sendToServer`                |
 
 The events are not methods of `Platform`. Each loader calls the common handlers from its own event.
 
@@ -126,7 +127,8 @@ format (`2026-12-04-yaml-config.md`) stay. A config from a Fabric install works 
 
 ### 7. Datagen
 
-- The providers move to `common`. They extend vanilla `DataProvider`, not the Fabric API classes, where this is possible.
+- The providers move to `common`. They extend vanilla `DataProvider`, not the Fabric API classes, where this is
+  possible.
 - The Fabric module runs datagen (`runDatagen`) and writes the output to `common/src/generated/resources`.
   NeoForge does not run datagen. It reads the same files.
 - Where a provider needs a Fabric API class, a thin Fabric subclass stays in the `fabric` module.
@@ -139,32 +141,33 @@ format (`2026-12-04-yaml-config.md`) stay. A config from a Fabric install works 
   on Minecraft and NeoForge, and no required client side.
 - Both files get the version by `processResources` expansion.
 - The mixin config files stay in `common`. Each loader metadata file lists them.
-- The jar names are `wolfarmor-fabric-<version>.jar` and `wolfarmor-neoforge-<version>.jar`. The standalone resource pack
-  `wolfarmor-resourcepack-<version>.zip` stays as it is and is built once from `common`.
+- The jar names are `wolfarmor-fabric-<version>.jar` and `wolfarmor-neoforge-<version>.jar`. The standalone resource
+  pack `wolfarmor-resourcepack-<version>.zip` stays as it is and is built once from `common`.
 
 ### 9. Launch tasks
 
 Each loader module has its own launch tasks for a development client and a development server.
 
-| Task                       | Starts                                   | Run folder       |
-|----------------------------|------------------------------------------|------------------|
-| `:fabric:runClient`        | Fabric development client                | `run/fabric/client` |
-| `:fabric:runServer`        | Fabric dedicated server                  | `run/fabric/server` |
-| `:neoforge:runClient`      | NeoForge development client              | `run/neoforge/client` |
-| `:neoforge:runServer`      | NeoForge dedicated server                | `run/neoforge/server` |
-| `:fabric:runDatagen`       | Datagen, output to `common/src/generated/resources` | `run/fabric/datagen` |
+| Task                       | Starts                                              | Run folder            |
+|----------------------------|-----------------------------------------------------|-----------------------|
+| `:fabric:runClient`        | Fabric development client                           | `run/fabric/client`   |
+| `:fabric:runServer`        | Fabric dedicated server                             | `run/fabric/server`   |
+| `:neoforge:runClient`      | NeoForge development client                         | `run/neoforge/client` |
+| `:neoforge:runServer`      | NeoForge dedicated server                           | `run/neoforge/server` |
+| `:fabric:runDatagen`       | Datagen, output to `common/src/generated/resources` | `run/fabric/datagen`  |
 
 - Fabric: Loom creates `runClient` and `runServer`. The `loom { runs { ... } }` block sets the run folder, the
   program arguments and the `eula` file.
 - NeoForge: ModDevGradle creates the tasks from `neoForge { runs { client { client() } server { server() } } }`. The
   block sets `gameDirectory` and `programArguments`. The builder must check the exact DSL for the ModDevGradle version
   of the template.
-- The 2 loaders must not share a run folder. A world, a config file or a `mods` folder of one loader must not load in the
-  other.
+- The 2 loaders must not share a run folder. A world, a config file or a `mods` folder of one loader must not load in
+  the other.
 - The client tasks keep the dev account argument that the build has now (`--username`). A property `dev_username` in
   `gradle.properties` holds the name, so each loader reads 1 value.
 - The server tasks write `eula=true` in their run folder, with the same comment as the build has now. They set
-  `online-mode=false` in `server.properties` if the file does not exist, so a development client of any account can join.
+  `online-mode=false` in `server.properties` if the file does not exist, so a development client of any account can
+  join.
 - A server task does not end by itself. A developer stops it with `stop` in the console or with Ctrl+C. A script or a
   test must not call it. The server checks of the actions spec use the built jar instead.
 - A client and a server of different loaders run together for the 6 combinations. The default ports do not conflict,
@@ -187,18 +190,18 @@ Each loader module has its own launch tasks for a development client and a devel
 
 ## Approaches
 
-| Approach | Description | Trade-off |
-|----------|-------------|-----------|
-| A (picked) | `common`, `fabric` and `neoforge` modules. Source inclusion. A `Platform` interface and `ServiceLoader`. | The layout of the public templates. The most code stays in `common`. Mixin targets must be vanilla classes. |
-| B | Architectury API and its Loom. | Event and network wrappers exist. It adds a runtime dependency, and 26.x support is not confirmed. Refused. |
-| C | Stonecutter with one source tree. | It also handles many versions. This spec needs only 1 version. The preprocessor markers make the code harder to read. Refused. |
-| D | Keep the Fabric module and copy the code into a second NeoForge project. | Fast to start. Every change needs 2 edits. Refused. |
+| Approach   | Description                                                                                              | Trade-off                                                                                                                      |
+|------------|----------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------|
+| A (picked) | `common`, `fabric` and `neoforge` modules. Source inclusion. A `Platform` interface and `ServiceLoader`. | The layout of the public templates. The most code stays in `common`. Mixin targets must be vanilla classes.                    |
+| B          | Architectury API and its Loom.                                                                           | Event and network wrappers exist. It adds a runtime dependency, and 26.x support is not confirmed. Refused.                    |
+| C          | Stonecutter with one source tree.                                                                        | It also handles many versions. This spec needs only 1 version. The preprocessor markers make the code harder to read. Refused. |
+| D          | Keep the Fabric module and copy the code into a second NeoForge project.                                 | Fast to start. Every change needs 2 edits. Refused.                                                                            |
 
 ## Risks
 
-- The wire compatibility between the 2 loaders is not proved. Each loader may add its own framing or a channel check that
-  blocks the other loader. The hello handshake lowers the risk. The builder must run all 6 combinations first, before
-  the rest of the work.
+- The wire compatibility between the 2 loaders is not proved. Each loader may add its own framing or a channel check
+  that blocks the other loader. The hello handshake lowers the risk. The builder must run all 6 combinations first,
+  before the rest of the work.
 - The vanilla client path needs the NeoForge server to accept a client that has no mod. The `optional` setting of the
   payloads must do this. The builder must check.
 - `common` compiles against vanilla. A class that uses a Fabric-only mixin extra fails there. Mixin extras are not
@@ -216,8 +219,8 @@ Each loader module has its own launch tasks for a development client and a devel
   handler.
 - The display rig, the Mangudai sync and the status sync use `PlayerLookup` and `EntityTrackingEvents` now. They use
   `Platform` and the handlers after the move.
-- The enchantment spec uses a Fabric event (`TAGS_LOADED`) to rebuild a set. NeoForge has `TagsUpdatedEvent`. Add it to the
-  handler list when that spec is built.
+- The enchantment spec uses a Fabric event (`TAGS_LOADED`) to rebuild a set. NeoForge has `TagsUpdatedEvent`. Add it to
+  the handler list when that spec is built.
 
 ## Tests
 
@@ -226,8 +229,8 @@ Each loader module has its own launch tasks for a development client and a devel
   `net.fabricmc` or `net.neoforged` (a text scan of the sources).
 - JUnit: the `HelloPayload` codec round trip. The `hasMod` set adds on hello and clears on disconnect.
 - The gametest spec holds the game tests for each loader.
-- Manual or CI, 6 combinations: server Fabric and NeoForge against client Fabric, NeoForge and vanilla. Each client joins,
-  opens the wolf screen and sees the layers (mod clients) or the plain menu (vanilla).
+- Manual or CI, 6 combinations: server Fabric and NeoForge against client Fabric, NeoForge and vanilla. Each client
+  joins, opens the wolf screen and sees the layers (mod clients) or the plain menu (vanilla).
 - Both jars start a dedicated server with no error in the log.
 - The 4 launch tasks exist (`./gradlew :fabric:tasks --all` and `:neoforge:tasks --all` list them). A developer client
   starts from each client task and reaches the title screen. A developer server starts from each server task and prints
@@ -235,9 +238,10 @@ Each loader module has its own launch tasks for a development client and a devel
 
 ## Open questions
 
-- Is the Fabric Loom plugin able to build the `fabric` module with a `common` module that uses ModDevGradle? The template
-  of the same layout says yes. The builder must confirm with Loom `1.19`.
+- Is the Fabric Loom plugin able to build the `fabric` module with a `common` module that uses ModDevGradle? The
+  template of the same layout says yes. The builder must confirm with Loom `1.19`.
 - Does NeoForge for 26.3 exist as a stable build? The builder must pick the newest build for 26.3 and write it in
   `gradle.properties`.
-- Should the NeoForge jar carry a Fabric-independent config screen? Not now. The config is a YAML file with comments. The screen class stays in `common`.
+- Should the NeoForge jar carry a Fabric-independent config screen? Not now. The config is a YAML file with comments.
+  The screen class stays in `common`.
 - Should the protocol number be a payload field or part of the mod version? Proposal: payload field.

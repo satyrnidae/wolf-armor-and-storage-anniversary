@@ -246,11 +246,11 @@ The builder updates these documents in the same change, so the code and the text
 
 ## Approaches
 
-| Approach | Description | Trade-off |
-|---|---|---|
-| A | A mixin in `TransportItemsBetweenContainers` so that its search, range check and open code accept a wolf. | The behavior keeps queueing and memory. The record and the checks assume a block in about 8 places. Each game update may break it. Refused. |
-| B (picked) | A new behavior `PickUpFromWolf`, added by one thin mixin. The vanilla behavior delivers the item. | One injection point. The behavior has its own queue and memory, about 150 lines. |
-| C | A hidden copper chest block that follows the wolf. | It changes the world and the chunk data, and it fails when the wolf moves. Refused. |
+| Approach   | Description                                                                                               | Trade-off                                                                                                                                   |
+|------------|-----------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------|
+| A          | A mixin in `TransportItemsBetweenContainers` so that its search, range check and open code accept a wolf. | The behavior keeps queueing and memory. The record and the checks assume a block in about 8 places. Each game update may break it. Refused. |
+| B (picked) | A new behavior `PickUpFromWolf`, added by one thin mixin. The vanilla behavior delivers the item.         | One injection point. The behavior has its own queue and memory, about 150 lines.                                                            |
+| C          | A hidden copper chest block that follows the wolf.                                                        | It changes the world and the chunk data, and it fails when the wolf moves. Refused.                                                         |
 
 The user picked B and added the rule of section 3: a wolf does not display or use the items of the copper chest.
 
