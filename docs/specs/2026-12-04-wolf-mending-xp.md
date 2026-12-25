@@ -21,9 +21,9 @@ A tame wolf that wears or holds a damaged item with Mending collects nearby expe
 
 ## Legacy behavior
 
-Source: `D:\satyrnidae\minecraft\mods\wolf-armor-and-storage-1.12.2`. The wolf repaired its armor from the orbs that touched
-it. The legacy mod did not pull the orbs and did not pass the rest to the owner. The 1.19.2 and Fabric 4.x ports have no
-such code.
+Source: `D:\satyrnidae\minecraft\mods\wolf-armor-and-storage-1.12.2`. The wolf repaired its armor from the orbs that
+touched it. The legacy mod did not pull the orbs and did not pass the rest to the owner. The 1.19.2 and Fabric 4.x ports
+have no such code.
 
 ## Facts of Minecraft 26.3
 
@@ -36,9 +36,10 @@ Checked with the decompiled `ExperienceOrb` and `EnchantmentHelper`.
   `player.take(orb, 1)`, repairs items, gives the rest with `giveExperiencePoints`, then lowers `count`. At 0 the orb
   is discarded. An orb with `count` above 1 is a merged stack of orbs with the same value.
 - Only a `ServerPlayer` collects an orb. A wolf has no pickup path.
-- `repairPlayerItems` is private. It calls `EnchantmentHelper.getRandomItemWith(REPAIR_WITH_XP, entity, ItemStack::isDamaged)`
-  and `EnchantmentHelper.modifyDurabilityToRepairFromXp`. It repairs 2 durability for each experience point by default.
-  It recurses with the remainder.
+- `repairPlayerItems` is private. It calls
+  `EnchantmentHelper.getRandomItemWith(REPAIR_WITH_XP, entity, ItemStack::isDamaged)` and
+  `EnchantmentHelper.modifyDurabilityToRepairFromXp`. It repairs 2 durability for each experience point by default. It
+  recurses with the remainder.
 - Mending uses the slot group `any`. `getRandomItemWith` already includes the `BODY`, `MAINHAND` and `OFFHAND` slots of
   a wolf. The builder must confirm this on the third part of `EnchantmentHelper` that this check did not read.
 - The orb ticks on the client too (`MoveSimulationType.SERVER_AND_CLIENT`). The client orb follows only the local
@@ -86,17 +87,17 @@ The mixin has no other logic.
 
 ### 3. The remainder with no online owner
 
-If the owner is offline, the wolf cannot pass the rest on. Proposal: the wolf keeps nothing. The rest becomes new orbs at
-the wolf position with `ExperienceOrb.award(level, pos, remainder)`. The wolf has no damaged item then, so `wants` is
+If the owner is offline, the wolf cannot pass the rest on. Proposal: the wolf keeps nothing. The rest becomes new orbs
+at the wolf position with `ExperienceOrb.award(level, pos, remainder)`. The wolf has no damaged item then, so `wants` is
 false and no loop starts. A player may collect these orbs later. The experience is never lost.
 
 ## Approaches
 
-| Approach | Description | Trade-off |
-|----------|-------------|-----------|
-| A (picked) | Mixin on `ExperienceOrb`. The orb finds the wolf and calls the plain class. | 1 thin mixin. Orbs fly to the wolf. Needs a check of the client motion. |
-| B | Mixin on `Wolf`. The wolf scans for orbs each tick and takes them. | No orb mixin. Orbs do not fly to the wolf, and a scan runs for each wolf. Refused. |
-| C | Event hook on orb spawn that gives the experience to the wolf at once. | No motion and no touch. It breaks the rule that an orb goes to the nearest taker. Refused. |
+| Approach   | Description                                                                 | Trade-off                                                                                  |
+|------------|-----------------------------------------------------------------------------|--------------------------------------------------------------------------------------------|
+| A (picked) | Mixin on `ExperienceOrb`. The orb finds the wolf and calls the plain class. | 1 thin mixin. Orbs fly to the wolf. Needs a check of the client motion.                    |
+| B          | Mixin on `Wolf`. The wolf scans for orbs each tick and takes them.          | No orb mixin. Orbs do not fly to the wolf, and a scan runs for each wolf. Refused.         |
+| C          | Event hook on orb spawn that gives the experience to the wolf at once.      | No motion and no touch. It breaks the rule that an orb goes to the nearest taker. Refused. |
 
 The user asked for travel to the wolf. Approach A is the only one that does this.
 
@@ -133,7 +134,8 @@ The user asked for travel to the wolf. Approach A is the only one that does this
   orb of 10 on a stack with 4 damage returns 8.
 - JUnit: `collect` with an owner online gives the remainder to the owner. With no owner online, it makes new orbs.
 - JUnit: `wants` is false for an untamed, dead or sleeping wolf.
-- Game test: an orb of 3 near a wolf with a damaged Mending stack flies to the wolf and repairs the stack. The orb is gone.
+- Game test: an orb of 3 near a wolf with a damaged Mending stack flies to the wolf and repairs the stack. The orb is
+  gone.
 - Game test: the nearer of a player and a wolf takes the orb.
 - Game test: a wolf with undamaged gear leaves the orb to the player.
 - Game test: with 20 orbs and no player near, the wolf gear repairs fully, and the owner gets the remainder.

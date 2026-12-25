@@ -104,9 +104,9 @@ Target: `Enchantment`. Inject at `HEAD` of `isSupportedItem(ItemStack)` and `can
 
 Wolf armor detection reuses the existing check of the `wolfarmor_item` custom data.
 
-`WolfEnchantments.accepts` tests membership of the enchantment in the tag `wolfarmor:wolf_armor`. A mixin on `Enchantment`
-has no holder, so the plain class keeps a `Set<Enchantment>`. The set is rebuilt when tags load. Use the Fabric
-`CommonLifecycleEvents.TAGS_LOADED` event, with the registry access of the server. An empty set refuses all.
+`WolfEnchantments.accepts` tests membership of the enchantment in the tag `wolfarmor:wolf_armor`. A mixin on
+`Enchantment` has no holder, so the plain class keeps a `Set<Enchantment>`. The set is rebuilt when tags load. Use the
+Fabric `CommonLifecycleEvents.TAGS_LOADED` event, with the registry access of the server. An empty set refuses all.
 
 ### Mixin 2: `EnchantmentHelperMixin`
 
@@ -129,12 +129,12 @@ BiConsumer)` instead, or redirect the lambda with a captured argument. The build
 
 ## Approaches
 
-| Approach | Description | Trade-off |
-|----------|-------------|-----------|
-| A (picked) | Mixins on `Enchantment` and `EnchantmentHelper`, with the tag as the allow list. | 2 thin mixins. Data pack control. Needs the `matchingSlot` call sites. |
-| B | Add the horse armor items to the vanilla enchantable tags. | No mixin, but horse armor becomes enchantable too. The slot problem stays. Refused. |
-| C | Copy the effects to the wolf in Java (legacy style): read the level, change damage in a mixin on `Wolf`. | No slot mixin, but 1 handler per effect, and modded enchantments do not work. Refused. |
-| D | Move the armor to a slot of the group `armor`. | Breaks the slot, the render and the menu. Refused. |
+| Approach   | Description                                                                                              | Trade-off                                                                              |
+|------------|----------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------|
+| A (picked) | Mixins on `Enchantment` and `EnchantmentHelper`, with the tag as the allow list.                         | 2 thin mixins. Data pack control. Needs the `matchingSlot` call sites.                 |
+| B          | Add the horse armor items to the vanilla enchantable tags.                                               | No mixin, but horse armor becomes enchantable too. The slot problem stays. Refused.    |
+| C          | Copy the effects to the wolf in Java (legacy style): read the level, change damage in a mixin on `Wolf`. | No slot mixin, but 1 handler per effect, and modded enchantments do not work. Refused. |
+| D          | Move the armor to a slot of the group `armor`.                                                           | Breaks the slot, the render and the menu. Refused.                                     |
 
 The user chose a mixin because of the horse armor rule. This spec uses approach A.
 

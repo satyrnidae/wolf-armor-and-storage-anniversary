@@ -98,7 +98,8 @@ in a plain class `WolfPersonality`.
   subclass of the slime class, so the check must exclude it. Aggressive
   and the other personalities do not refuse it.
 - The Creeper rule is the first check of `allows`. The vanilla `wantsToAttack` is the second.
-- The vanilla reasons map to the owner command (`OwnerHurtTargetGoal`) and to owner protection (`OwnerHurtByTargetGoal`).
+- The vanilla reasons map to the owner command (`OwnerHurtTargetGoal`) and to owner protection
+  (`OwnerHurtByTargetGoal`).
 - New goals (gallant and aggressive scan, timid flight) need a goal each. Use a 20 tick scan.
 - Priority between candidates. The scan sorts the hostile mobs in range by the rank of their target. Gallant: the
   owner, then the wolf itself, then an ally. Aggressive: the wolf itself, then the owner, then an ally, then no target.

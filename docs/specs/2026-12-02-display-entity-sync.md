@@ -46,12 +46,20 @@ move to one shared class, `WolfPlacement`. It has no client classes. The layers 
 
 ### Chest model
 
-The chest pack is a model and a texture on the client. A display entity needs an item. Use `minecraft:chest` with
-the `item_model` `wolfarmor:wolf_chest_pack`, `tooltip_display` hidden, as the placeholders do.
+The chest packs are a model and textures on the client. A display entity needs an item.
 
-- Datagen writes `items/wolf_chest_pack.json` and a model with the boxes of `WolfChestModel`.
-- The texture is `textures/entity/wolf/chest.png`. A client without the pack shows a plain chest item.
-- The chest uses 1 display entity for both packs, or 2 if the boxes cannot join in one model. Decide in the design.
+- `src/main/resources/models/backpack_generic_model.bbmodel` is the source of the layout. `ChestParts` reads it.
+- The groups `backpack_left` and `backpack_right` are the 2 packs. Each group sets the hinge and the tilt of its pack.
+- `ChestModelProvider` writes an item model and an item definition for each pack and each chest texture, with
+  `ChestJson`.
+- The rig uses 1 display entity for each pack. `ItemPlacement.chestPack` sets the hinge and the tilt.
+
+### Quiver model
+
+- `src/main/resources/models/quiver_generic_model.bbmodel` is the source of the layout. `QuiverParts` reads it.
+- `QuiverModelProvider` writes an item model and an item definition for each arrow style and each number of arrows,
+  with `QuiverJson`.
+- The rig uses 1 display entity for the whole quiver.
 
 ## Transform
 
@@ -97,7 +105,6 @@ A passenger follows the position of the wolf, but not the yaw. The rig sends the
 
 ## Open questions
 
-- Join both chest packs in one model, or use 2 entities?
 - Should the head turn update the mouth item? If yes, at what step?
 - Is a packet budget needed for a server with many wolves?
 
@@ -106,6 +113,6 @@ A passenger follows the position of the wolf, but not the yaw. The rig sends the
 - `WolfPlacement`: a known layer constant gives the known matrix for the standing pose and the sitting pose.
   The model to entity conversion keeps the sign of z.
 - Rig: the slot list for a `WolfDisplay` with every slot filled, and with every slot empty.
-- Datagen: the chest item definition and model exist, and the model has the boxes of `WolfChestModel`.
+- Datagen: the chest item definitions and models exist, and each model has the boxes of `ChestParts`.
 - In game, on a client without the mod and with the pack: each item shows at the same place as on a client
   with the mod, for a standing wolf and for a sitting wolf, and the entities go away on stop tracking.

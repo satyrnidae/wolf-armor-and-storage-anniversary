@@ -32,7 +32,8 @@ Rows and columns count from 0, from the top left.
 
 ## Item
 
-Each placeholder is `minecraft:gray_stained_glass_pane` with the `item_name` "Placeholder", a `tooltip_display` with `hide_tooltip` true, and an `item_model`.
+Each placeholder is `minecraft:gray_stained_glass_pane` with the `item_name` "Placeholder", a `tooltip_display` with
+`hide_tooltip` true, and an `item_model`.
 The client shows no tooltip for a placeholder, so the name never shows.
 The item model changes with the position:
 

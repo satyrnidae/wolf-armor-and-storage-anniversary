@@ -8,6 +8,7 @@
 // Ammo: one item of the first ammo stack, which sets the arrow texture of the quiver.
 package dev.satyrn.wolfarmor.world.entity.animal.wolf.gear;
 
+import dev.satyrn.wolfarmor.world.entity.QuiverParts;
 import dev.satyrn.wolfarmor.tags.WolfArmorItemTags;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfData;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfHooks;
@@ -29,7 +30,7 @@ import net.minecraft.world.level.Level;
  */
 public record DisplayItems(ItemStack slung, ItemStack side1, ItemStack side2, ItemStack charm, int quiver,
 	ItemStack ammo) {
-	/** The quiver state of a wolf that shows no quiver. The other states are the arrows in the quiver, 0 to 3. */
+	/** The quiver state of a wolf that shows no quiver. The other states are the arrows in the quiver, 0 or more. */
 	public static final int QUIVER_HIDDEN = -1;
 
 	public static final DisplayItems EMPTY =
@@ -37,18 +38,22 @@ public record DisplayItems(ItemStack slung, ItemStack side1, ItemStack side2, It
 			ItemStack.EMPTY);
 
 	/**
-	 * The quiver state from the ammo count. 1 to 20 gives 1 arrow, 21 to 40 gives 2 and 41 or more gives 3. With no ammo,
-	 * the quiver is empty if the main hand holds a bow or a crossbow, and else hidden. A shield on the wolf or a
-	 * Mangudai rider hides the quiver, because they clip into it.
+	 * The quiver state from the ammo count. The quiver model sets the number of arrows. One ammo shows the first arrow.
+	 * The other arrows turn on at even steps along a stack. The stack size is the max stack size of the arrows in the
+	 * quiver. With 6 arrows and a stack of 64, the steps are 1, 11, 22, 33, 43 and 54. The last arrow turns on before
+	 * the stack is full, except when the number of arrows is the stack size or more. With no ammo, the quiver is empty
+	 * if the main hand holds a bow or a crossbow, and else hidden. A shield on the wolf or a Mangudai rider hides the
+	 * quiver, because they clip into it.
 	 */
-	public static int quiverState(int ammo, boolean launcherInMainHand, boolean shield, boolean rider) {
+	public static int quiverState(int ammo, int stackSize, boolean launcherInMainHand, boolean shield, boolean rider) {
 		if (shield || rider) {
 			return QUIVER_HIDDEN;
 		}
 		if (ammo <= 0) {
 			return launcherInMainHand ? 0 : QUIVER_HIDDEN;
 		}
-		return Math.min(3, (ammo + 19) / 20);
+		int arrows = QuiverParts.ARROWS.size();
+		return (int) Math.min(arrows, ((long) ammo * arrows + stackSize - 1) / stackSize);
 	}
 
 	/** The ammo of a stack that the quiver counts, or 0 for another item. */
@@ -140,7 +145,7 @@ public record DisplayItems(ItemStack slung, ItemStack side1, ItemStack side2, It
 			}
 		}
 		return new DisplayItems(slung, sides.isEmpty() ? ItemStack.EMPTY : sides.get(0),
-			sides.size() < 2 ? ItemStack.EMPTY : sides.get(1), charm, quiverState(ammo, Gear.isLauncher(main),
+			sides.size() < 2 ? ItemStack.EMPTY : sides.get(1), charm, quiverState(ammo, kind.getMaxStackSize(), Gear.isLauncher(main),
 			Gear.shieldSlot(wolf) != null, data.mangudai.present()), kind);
 	}
 

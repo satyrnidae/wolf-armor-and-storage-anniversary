@@ -46,11 +46,12 @@ class ItemPlacementTest {
 		Vector3f point = new Vector3f(0.0F, 0.0F, -1.0F);
 		new Matrix4f().rotateY((float) Math.PI).transformPosition(point);
 		matrix.transformPosition(point);
-		// The hinge is at the model position (0, 14, 2) pixels. So the entity position is (0, 1.501 - 14 / 16, -2 / 16). The
-		// point is 1 block further to the front of the wolf, which is +z in the entity frame.
-		assertEquals(0.0F, point.x, 0.001F);
-		assertEquals(1.501F - 14.0F / 16.0F, point.y, 0.001F);
-		assertEquals(-2.0F / 16.0F + 1.0F, point.z, 0.001F);
+		// The hinge is at the model position that the chest model gives, in pixels. The point is 1 block further to the
+		// front of the wolf, which is +z in the entity frame.
+		ChestParts.Side side = ChestParts.side(true);
+		assertEquals(-side.pivotX() / 16.0F, point.x, 0.001F);
+		assertEquals(1.501F - side.pivotY() / 16.0F, point.y, 0.001F);
+		assertEquals(-side.pivotZ() / 16.0F + 1.0F, point.z, 0.001F);
 	}
 
 	@Test

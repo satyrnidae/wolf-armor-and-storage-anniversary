@@ -22,6 +22,8 @@ public final class GiveFunctionProvider implements DataProvider {
 		this.functions = output.createPathProvider(PackOutput.Target.DATA_PACK, "function");
 	}
 
+	// Deprecation ignored because sha1 is not used in a security-critical context.
+	@SuppressWarnings("deprecation")
 	@Override
 	public CompletableFuture<?> run(CachedOutput cache) {
 		return CompletableFuture.allOf(ArmorTiers.TIERS.stream().map(tier -> CompletableFuture.runAsync(() -> {

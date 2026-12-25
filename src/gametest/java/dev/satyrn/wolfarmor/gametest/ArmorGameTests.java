@@ -11,6 +11,7 @@ import net.minecraft.world.item.Items;
 
 public final class ArmorGameTests {
 	/** Wolf armor in the body slot stays there and the wolf reports it. */
+	@SuppressWarnings("removal")
 	@GameTest
 	public void armorEquip(GameTestHelper helper) {
 		ServerPlayer owner = helper.makeMockServerPlayerInLevel();

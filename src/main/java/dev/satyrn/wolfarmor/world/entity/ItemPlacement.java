@@ -117,7 +117,6 @@ public final class ItemPlacement {
 	// Chest model
 
 
-	public static final float TILT = 0.139626F;
 	public static final float STAND_Y = 14.0F;
 	public static final float STAND_Z = 2.0F;
 	public static final float SIT_Y = 18.0F;
@@ -388,8 +387,9 @@ public final class ItemPlacement {
 	 * so the matrix only moves and tilts that frame. The left pack tilts one way and the right pack the other way.
 	 */
 	public static Matrix4f chestPack(final boolean sitting, final boolean left) {
-		float y = sitting ? SIT_Y + SIT_DY : STAND_Y;
-		float z = sitting ? SIT_Z + SIT_DZ : STAND_Z;
-		return finish(start().translate(0.0F, y / 16.0F, z / 16.0F).rotateZ(left ? TILT : -TILT));
+		ChestParts.Side side = ChestParts.side(left);
+		float y = side.pivotY() + (sitting ? SIT_Y + SIT_DY - STAND_Y : 0.0F);
+		float z = side.pivotZ() + (sitting ? SIT_Z + SIT_DZ - STAND_Z : 0.0F);
+		return finish(start().translate(side.pivotX() / 16.0F, y / 16.0F, z / 16.0F).rotateZ(side.roll()));
 	}
 }

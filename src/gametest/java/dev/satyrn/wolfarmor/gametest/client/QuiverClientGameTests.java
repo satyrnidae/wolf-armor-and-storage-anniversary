@@ -5,6 +5,7 @@ package dev.satyrn.wolfarmor.gametest.client;
 
 import dev.satyrn.wolfarmor.client.multiplayer.ClientWolfDisplay;
 import dev.satyrn.wolfarmor.world.entity.QuiverParts;
+import dev.satyrn.wolfarmor.world.entity.animal.wolf.gear.DisplayItems;
 import dev.satyrn.wolfarmor.world.entity.animal.wolf.WolfHooks;
 import java.util.List;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -81,34 +82,47 @@ public final class QuiverClientGameTests implements FabricClientGameTest {
 		return sb.append('}').toString();
 	}
 
+	/** The number of arrows of a full quiver. */
+	private static final int ALL = QuiverParts.ARROWS.size();
+
+	/** The number of arrows that the quiver shows for some ammo. */
+	private static int shown(int ammo) {
+		return DisplayItems.quiverState(ammo, 64, false, false, false);
+	}
+
 	private static final List<Case> CASES = List.of(
 		new Case("01_bare", "", -1),
 		new Case("02_bow_no_ammo_empty_quiver", equip(BOW, null, null), 0),
-		new Case("03_offhand_10_arrows", equip(null, stack("arrow", 10), null), 1),
-		new Case("04_offhand_30_arrows", equip(null, stack("arrow", 30), null), 2),
-		new Case("05_offhand_64_chest_10_arrows", equip(null, stack("arrow", 64), null) + "," + chest("chest", 10), 3),
-		new Case("06_plain_chest_25_arrows", chest("chest", 25), 2),
+		new Case("03_offhand_10_arrows", equip(null, stack("arrow", 10), null), shown(10)),
+		new Case("04_offhand_30_arrows", equip(null, stack("arrow", 30), null), shown(30)),
+		new Case("05_offhand_64_chest_10_arrows", equip(null, stack("arrow", 64), null) + "," + chest("chest", 10),
+			shown(74)),
+		new Case("06_plain_chest_25_arrows", chest("chest", 25), shown(25)),
 		new Case("07_ender_chest_arrows_hidden", chest("ender_chest", 64), -1),
-		new Case("08_copper_chest_offhand_10", equip(null, stack("arrow", 10), null) + "," + chest("copper_chest", 64), 1),
-		new Case("09_sitting_30_arrows", "Sitting:1b," + equip(null, stack("arrow", 30), null), 2),
-		new Case("10_crossbow_offhand_rockets", equip(CROSSBOW, stack("firework_rocket", 64), null), 3),
+		new Case("08_copper_chest_offhand_10", equip(null, stack("arrow", 10), null) + "," + chest("copper_chest", 64),
+			shown(10)),
+		new Case("09_sitting_30_arrows", "Sitting:1b," + equip(null, stack("arrow", 30), null), shown(30)),
+		new Case("10_crossbow_offhand_rockets", equip(CROSSBOW, stack("firework_rocket", 64), null), shown(64)),
 		new Case(RIDER_CASE, equip(MANGUDAI_BOW, stack("arrow", 30), null), -1),
 		new Case("12_shield_offhand_chest_arrows_hidden", equip(null, stack("shield", 1), null) + "," + chest("chest", 30), -1),
 		new Case("13_totem_offhand_bare", equip(null, stack("totem_of_undying", 1), null), -1),
-		new Case("14_armor_and_quiver_3", equip(null, stack("arrow", 64), stack("diamond_wolf_armor", 1)), 3),
-		new Case("15_sword_main_chest_arrows", equip(stack("iron_sword", 1), null, null) + "," + chest("chest", 5), 1),
-		new Case("16_spectral_arrows", equip(null, stack("spectral_arrow", 30), null), 2, "minecraft:spectral_arrow"),
-		new Case("17_tipped_arrows_regeneration", equip(null, TIPPED_REGENERATION, null), 2, "minecraft:tipped_arrow"),
-		new Case("18_tipped_arrows_harming", equip(null, TIPPED_HARMING, null), 2, "minecraft:tipped_arrow"),
+		new Case("14_armor_and_full_quiver", equip(null, stack("arrow", 64), stack("diamond_wolf_armor", 1)), shown(64)),
+		new Case("15_sword_main_chest_arrows", equip(stack("iron_sword", 1), null, null) + "," + chest("chest", 5),
+			shown(5)),
+		new Case("16_spectral_arrows", equip(null, stack("spectral_arrow", 30), null),
+			shown(30), "minecraft:spectral_arrow"),
+		new Case("17_tipped_arrows_regeneration", equip(null, TIPPED_REGENERATION, null),
+			shown(30), "minecraft:tipped_arrow"),
+		new Case("18_tipped_arrows_harming", equip(null, TIPPED_HARMING, null), shown(30), "minecraft:tipped_arrow"),
 		// The cases of the display entity. The wolf has no quiver, and an item display shows what a client without the
 		// mod sees. The item display has the model of the pack and the placement of DisplayRig.
-		new Case("19_rig_arrows_3", "", -1, null, rig("arrow", 3, false, null)),
+		new Case("19_rig_all_arrows", "", -1, null, rig("arrow", ALL, false, null)),
 		new Case("20_rig_arrows_1", "", -1, null, rig("arrow", 1, false, null)),
 		new Case("21_rig_empty", "", -1, null, rig("arrow", 0, false, null)),
-		new Case("22_rig_spectral_3", "", -1, null, rig("spectral", 3, false, null)),
-		new Case("23_rig_tipped_regeneration_3", "", -1, null, rig("tipped", 3, false, "regeneration")),
+		new Case("22_rig_all_spectral", "", -1, null, rig("spectral", ALL, false, null)),
+		new Case("23_rig_all_tipped_regeneration", "", -1, null, rig("tipped", ALL, false, "regeneration")),
 		new Case("24_rig_tipped_harming_2", "", -1, null, rig("tipped", 2, false, "harming")),
-		new Case("25_rig_sitting_arrows_3", "Sitting:1b", -1, null, rig("arrow", 3, true, null)));
+		new Case("25_rig_sitting_all_arrows", "Sitting:1b", -1, null, rig("arrow", ALL, true, null)));
 
 	@Override
 	public void runTest(ClientGameTestContext context) {

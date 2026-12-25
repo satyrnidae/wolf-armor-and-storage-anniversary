@@ -140,16 +140,17 @@ a `composite` entry for the outer layer, as now. The count is about 50 models. D
 ### 5. Client with the mod
 
 `MangudaiRiderModel.arms` reads `RiderPoses`, so the 2 client kinds share all numbers. The trident throw and the
-follow-through are new in this model too. The legs keep their angles, which now come from the same constants as the datagen.
+follow-through are new in this model too. The legs keep their angles, which now come from the same constants as the
+datagen.
 
 ## Approaches
 
-| Approach | Description | Trade-off |
-|----------|-------------|-----------|
-| A (picked) | Pose models from datagen with element rotation. One item model for each frame. | No new entity. About 50 small models. The frame count sets the smoothness. |
-| B | Arms as 2 more display entities. Each takes a matrix, and the client interpolates between 2 matrices. | Smooth and exact, with 1 packet for each phase. It adds 2 entities for each rider, which the packet budget refused. |
-| C | The `transformation` field of the item definition, with 1 arm model and `range_dispatch` frames. | Fewer model files, but the `transformation` is fixed for each entry and the file still has 1 entry per frame. |
-| D (fallback) | Quantize all angles to 22.5 degrees and use the old rules. | Needed only if the bake test of the investigation fails. The poses look rough. |
+| Approach     | Description                                                                                           | Trade-off                                                                                                           |
+|--------------|-------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------|
+| A (picked)   | Pose models from datagen with element rotation. One item model for each frame.                        | No new entity. About 50 small models. The frame count sets the smoothness.                                          |
+| B            | Arms as 2 more display entities. Each takes a matrix, and the client interpolates between 2 matrices. | Smooth and exact, with 1 packet for each phase. It adds 2 entities for each rider, which the packet budget refused. |
+| C            | The `transformation` field of the item definition, with 1 arm model and `range_dispatch` frames.      | Fewer model files, but the `transformation` is fixed for each entry and the file still has 1 entry per frame.       |
+| D (fallback) | Quantize all angles to 22.5 degrees and use the old rules.                                            | Needed only if the bake test of the investigation fails. The poses look rough.                                      |
 
 Approach A matches the rule that datagen writes all models and that the pose chooses the item model, as for the bow
 stages now. Approach B stays an option if smooth motion is more important than the entity count.
@@ -170,8 +171,8 @@ stages now. Approach B stays an option if smooth motion is more important than t
 - Datagen: each model file exists, and its arm elements have a `rotation` with a non-zero angle. The element count of a
   pose model equals the box count of the part list.
 - Client harness: the bake of a model with an arm at a fraction of a degree does not throw.
-- In game, with and without the mod, for each kind: the poses look the same, the weapon stays in the hand, and the packet
-  count of a 10 second fight is below 1 packet for each 5 ticks for each wolf.
+- In game, with and without the mod, for each kind: the poses look the same, the weapon stays in the hand, and the
+  packet count of a 10 second fight is below 1 packet for each 5 ticks for each wolf.
 
 ## Open questions
 
