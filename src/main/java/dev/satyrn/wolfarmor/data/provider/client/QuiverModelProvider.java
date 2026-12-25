@@ -20,12 +20,12 @@ public final class QuiverModelProvider extends JsonProvider {
 		Set<String> done = new HashSet<>();
 		for (Style style : Style.values()) {
 			for (int count = 0; count <= QuiverParts.ARROWS.size(); count++) {
-				for (boolean rider : new boolean[] {false, true}) {
-					String name = QuiverParts.modelName(style, count, rider);
+				for (boolean aside : new boolean[] {false, true}) {
+					String name = QuiverParts.modelName(style, count, aside);
 					// A quiver with no arrows has the same model for each style.
 					if (done.add(name)) {
-						sink.save("models/item", "wolfarmor", name, QuiverJson.model(style, count, rider));
-						sink.save("items", "wolfarmor", name, QuiverJson.definition(style, count, rider));
+						sink.save("models/item", "wolfarmor", name, QuiverJson.model(style, count, aside));
+						sink.save("items", "wolfarmor", name, QuiverJson.definition(style, count, aside));
 					}
 				}
 			}

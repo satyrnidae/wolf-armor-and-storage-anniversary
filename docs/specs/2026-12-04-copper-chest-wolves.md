@@ -220,11 +220,10 @@ Render:
   - With 6 groups and a stack of 64, the steps are 1, 11, 22, 33, 43 and 54.
 - The groups turn on in the order of the numbers in their names.
 - A copper chest or an ender chest never counts or shows a quiver, because the wolf does not use their items.
-- A shield hides the quiver, because it clips into it.
-- A Mangudai rider moves the quiver. The model animation `when_rider` sets the new pose.
+- A Mangudai rider or a shield moves the quiver to the side. The model animation `when_rider` sets the new pose.
 - Rockets count as ammo for the number of arrows.
-- Without a shield, the quiver shows if the ammo count is 1 or more. If the count is 0, the quiver shows
-  empty only if the main hand holds a bow or a crossbow. Otherwise, no quiver shows.
+- The quiver shows if the ammo count is 1 or more. If the count is 0, the quiver shows empty
+  only if the main hand holds a bow or a crossbow. Otherwise, no quiver shows.
 - The layer reads a state from the synced wolf data: hidden, or the number of arrow groups to show. The server
   recomputes the state when the off hand, the plain chest or the main hand changes.
 

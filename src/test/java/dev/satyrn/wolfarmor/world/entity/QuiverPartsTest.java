@@ -33,18 +33,18 @@ class QuiverPartsTest {
 	}
 
 	@Test
-	void aRiderMovesTheParticlesToTheLeftSide() {
+	void theAsideParticlesAreOnTheLeftSide() {
 		Vec3 at = QuiverParts.particleAt(Vec3.ZERO, 0.0F, false, true, RandomSource.create(3L));
 		assertEquals(0.34D, at.x, 0.11D);
 	}
 
 	@Test
-	void aRiderMovesTheQuiverAndKeepsTheParts() {
+	void theAsidePoseMovesTheQuiverAndKeepsTheParts() {
 		assertEquals(QuiverParts.ALL.stream().map(QuiverParts.Part::name).toList(),
-			QuiverParts.RIDER.stream().map(QuiverParts.Part::name).toList());
+			QuiverParts.ASIDE.stream().map(QuiverParts.Part::name).toList());
 		for (int i = 0; i < QuiverParts.ALL.size(); i++) {
 			// The strap stays. All other parts move.
-			assertEquals(QuiverParts.ALL.get(i).name().equals("strap"), QuiverParts.ALL.get(i).equals(QuiverParts.RIDER.get(i)),
+			assertEquals(QuiverParts.ALL.get(i).name().equals("strap"), QuiverParts.ALL.get(i).equals(QuiverParts.ASIDE.get(i)),
 				QuiverParts.ALL.get(i).name());
 		}
 	}

@@ -88,7 +88,7 @@ public final class QuiverClientGameTests implements FabricClientGameTest {
 
 	/** The number of arrows that the quiver shows for some ammo. */
 	private static int shown(int ammo) {
-		return DisplayItems.quiverState(ammo, 64, false, false);
+		return DisplayItems.quiverState(ammo, 64, false);
 	}
 
 	private static final List<Case> CASES = List.of(
@@ -106,7 +106,10 @@ public final class QuiverClientGameTests implements FabricClientGameTest {
 		new Case("10_crossbow_offhand_rockets", equip(CROSSBOW, stack("firework_rocket", 64), null), shown(64)),
 		new Case(RIDER_CASE, equip(MANGUDAI_BOW, stack("arrow", 30), null), shown(30)),
 		new Case(RIDER_CASE + "_chest", equip(MANGUDAI_BOW, stack("arrow", 64), null) + "," + chest("chest", 10), shown(74)),
-		new Case("12_shield_offhand_chest_arrows_hidden", equip(null, stack("shield", 1), null) + "," + chest("chest", 30), -1),
+		new Case("12_shield_offhand_chest_arrows_moved", equip(null, stack("shield", 1), null) + "," + chest("chest", 30),
+			shown(30)),
+		new Case("12_shield_mainhand_offhand_arrows_moved", equip(stack("shield", 1), stack("arrow", 30), null),
+			shown(30)),
 		new Case("13_totem_offhand_bare", equip(null, stack("totem_of_undying", 1), null), -1),
 		new Case("14_armor_and_full_quiver", equip(null, stack("arrow", 64), stack("diamond_wolf_armor", 1)), shown(64)),
 		new Case("15_sword_main_chest_arrows", equip(stack("iron_sword", 1), null, null) + "," + chest("chest", 5),

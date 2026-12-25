@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "wolfarmor:item/wolf_quiver_rider_0"
+    "model": "wolfarmor:item/wolf_quiver_side_0"
   }
 }

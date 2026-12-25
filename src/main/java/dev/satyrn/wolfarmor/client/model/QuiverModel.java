@@ -27,7 +27,7 @@ public class QuiverModel extends EntityModel<WolfRenderState> {
 	private final List<ModelPart> boxes;
 	private final List<ModelPart> arrows;
 	private final Pass pass;
-	/** The posed part of each entry of QuiverParts.RIDER, in the same order. */
+	/** The posed part of each entry of QuiverParts.ASIDE, in the same order. */
 	private final List<ModelPart> parts;
 
 	/** The part of the model that one draw call shows. Each pass has its own texture and tint. */
@@ -114,10 +114,10 @@ public class QuiverModel extends EntityModel<WolfRenderState> {
 		super.setupAnim(state);
 		LayerExtras extras = ((FabricRenderState) state).getData(LayerExtras.KEY);
 		int shown = extras == null ? -1 : extras.quiver();
-		// A rider moves the quiver out of the way. super.setupAnim reset the poses.
-		if (extras != null && extras.mangudai() != null) {
+		// A rider or a shield moves the quiver out of the way. super.setupAnim reset the poses.
+		if (extras != null && (extras.mangudai() != null || !extras.shield().isEmpty())) {
 			for (int i = 0; i < this.parts.size(); i++) {
-				QuiverParts.Part part = QuiverParts.RIDER.get(i);
+				QuiverParts.Part part = QuiverParts.ASIDE.get(i);
 				this.parts.get(i).loadPose(pose(part.px(), part.py(), part.pz(), part.rx(), part.ry(), part.rz()));
 			}
 		}

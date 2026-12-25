@@ -1,7 +1,7 @@
 // The parts of the quiver, from quiver_generic_model.bbmodel. The model of the client and the item models of the
 // clients without the mod both come from this table, so both look the same. A top level cube is a box, such as the
 // strap. A cube of the group "quiver" is a box too. The animation when_rider moves groups out of the way of a Mangudai
-// rider. A group whose name starts with "arrow" is one arrow, and its cubes are planes. The number of these
+// rider or a shield. A group whose name starts with "arrow" is one arrow, and its cubes are planes. The number of these
 // groups is the number of arrows that the game shows at most. A model can have 1 to 64 of them. The name of a plane
 // starts with shaft, tip or back. The turn of a group is added to the pose of each plane. A pose is the offset in model
 // pixels and the turn in degrees about x, y and z of the part. A box is the corner of the box in the frame of the part,
@@ -71,12 +71,12 @@ public final class QuiverParts {
 
 	public static final List<Part> ALL = parts(MODEL);
 
-	/** The parts of a wolf with a rider. Same names and order as ALL, with the poses of the animation when_rider. */
-	public static final List<Part> RIDER = parts(MODEL, RIDER_ANIMATION);
+	/** The parts for a rider or a shield. Same names and order as ALL, with the poses of the animation when_rider. */
+	public static final List<Part> ASIDE = parts(MODEL, RIDER_ANIMATION);
 
-	/** The parts of a wolf, with or without a rider. */
-	public static List<Part> of(boolean rider) {
-		return rider ? RIDER : ALL;
+	/** The parts of the quiver. aside is true if a rider or a shield is on the back. */
+	public static List<Part> of(boolean aside) {
+		return aside ? ASIDE : ALL;
 	}
 
 	/** The width of the quiver texture in pixels. */
@@ -269,11 +269,11 @@ public final class QuiverParts {
 
 	/**
 	 * The name of the item model and the item definition of a quiver, in the namespace wolfarmor. One model has the
-	 * body, the strap and the arrows. A wolf with a rider has its own models. The count is the number of arrows, from 0
+	 * body, the strap and the arrows. A quiver that is moved aside has its own models. The count is the number of arrows, from 0
 	 * to the size of ARROWS. A quiver with no arrows has the same model for each style.
 	 */
-	public static String modelName(Style style, int count, boolean rider) {
-		String base = rider ? "wolf_quiver_rider_" : "wolf_quiver_";
+	public static String modelName(Style style, int count, boolean aside) {
+		String base = aside ? "wolf_quiver_side_" : "wolf_quiver_";
 		return count <= 0 ? base + "0" : base + style.id() + "_" + count;
 	}
 
@@ -291,13 +291,13 @@ public final class QuiverParts {
 	/**
 	 * The place of a potion particle of a quiver of tipped arrows, from the position of the wolf and its body yaw in
 	 * degrees. The client and the server both use it. The quiver lies on the back, a little forward of the middle. A
-	 * rider moves it to the left side.
+	 * rider or a shield moves it to the left side.
 	 */
-	public static Vec3 particleAt(Vec3 wolf, float bodyYaw, boolean sitting, boolean rider, RandomSource random) {
+	public static Vec3 particleAt(Vec3 wolf, float bodyYaw, boolean sitting, boolean aside, RandomSource random) {
 		double yaw = Math.toRadians(bodyYaw);
 		double height = sitting ? 0.65D : 0.85D;
-		double forward = rider ? 0.2D : 0.1D;
-		double left = rider ? 0.34D : 0.0D;
+		double forward = aside ? 0.2D : 0.1D;
+		double left = aside ? 0.34D : 0.0D;
 		double x = wolf.x - Math.sin(yaw) * forward + Math.cos(yaw) * left;
 		double z = wolf.z + Math.cos(yaw) * forward + Math.sin(yaw) * left;
 		return new Vec3(x + (random.nextDouble() - 0.5D) * 0.2D, wolf.y + height + random.nextDouble() * 0.15D,

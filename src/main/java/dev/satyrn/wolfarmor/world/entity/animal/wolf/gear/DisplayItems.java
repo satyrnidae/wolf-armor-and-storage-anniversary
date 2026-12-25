@@ -42,13 +42,9 @@ public record DisplayItems(ItemStack slung, ItemStack side1, ItemStack side2, It
 	 * The other arrows turn on at even steps along a stack. The stack size is the max stack size of the arrows in the
 	 * quiver. With 6 arrows and a stack of 64, the steps are 1, 11, 22, 33, 43 and 54. The last arrow turns on before
 	 * the stack is full, except when the number of arrows is the stack size or more. With no ammo, the quiver is empty
-	 * if the main hand holds a bow or a crossbow, and else hidden. A shield on the wolf or a Mangudai rider hides the
-	 * quiver, because they clip into it.
+	 * if the main hand holds a bow or a crossbow, and else hidden.
 	 */
-	public static int quiverState(int ammo, int stackSize, boolean launcherInMainHand, boolean shield) {
-		if (shield) {
-			return QUIVER_HIDDEN;
-		}
+	public static int quiverState(int ammo, int stackSize, boolean launcherInMainHand) {
 		if (ammo <= 0) {
 			return launcherInMainHand ? 0 : QUIVER_HIDDEN;
 		}
@@ -145,8 +141,7 @@ public record DisplayItems(ItemStack slung, ItemStack side1, ItemStack side2, It
 			}
 		}
 		return new DisplayItems(slung, sides.isEmpty() ? ItemStack.EMPTY : sides.get(0),
-			sides.size() < 2 ? ItemStack.EMPTY : sides.get(1), charm, quiverState(ammo, kind.getMaxStackSize(), Gear.isLauncher(main),
-			Gear.shieldSlot(wolf) != null), kind);
+			sides.size() < 2 ? ItemStack.EMPTY : sides.get(1), charm, quiverState(ammo, kind.getMaxStackSize(), Gear.isLauncher(main)), kind);
 	}
 
 	/**

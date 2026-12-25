@@ -9,12 +9,12 @@ import org.junit.jupiter.api.Test;
 class QuiverStateTest {
 	@Test
 	void noAmmoAndNoLauncherHidesTheQuiver() {
-		assertEquals(DisplayItems.QUIVER_HIDDEN, DisplayItems.quiverState(0, 64, false, false));
+		assertEquals(DisplayItems.QUIVER_HIDDEN, DisplayItems.quiverState(0, 64, false));
 	}
 
 	@Test
 	void noAmmoWithALauncherInTheMainHandShowsAnEmptyQuiver() {
-		assertEquals(0, DisplayItems.quiverState(0, 64, true, false));
+		assertEquals(0, DisplayItems.quiverState(0, 64, true));
 	}
 
 	@Test
@@ -27,18 +27,12 @@ class QuiverStateTest {
 				for (int k = 0; k < arrows; k++) {
 					expected += ammo * arrows > k * stack ? 1 : 0;
 				}
-				assertEquals(expected, DisplayItems.quiverState(ammo, stack, false, false), ammo + " of " + stack);
+				assertEquals(expected, DisplayItems.quiverState(ammo, stack, false), ammo + " of " + stack);
 			}
 			// With a stack of 1, one ammo is a full stack and shows all arrows.
-			assertEquals(stack == 1 ? arrows : 1, DisplayItems.quiverState(1, stack, true, false));
-			assertEquals(arrows, DisplayItems.quiverState(stack, stack, false, false));
-			assertEquals(arrows, DisplayItems.quiverState(2000, stack, true, false));
+			assertEquals(stack == 1 ? arrows : 1, DisplayItems.quiverState(1, stack, true));
+			assertEquals(arrows, DisplayItems.quiverState(stack, stack, false));
+			assertEquals(arrows, DisplayItems.quiverState(2000, stack, true));
 		}
-	}
-
-	@Test
-	void aShieldHidesTheQuiver() {
-		assertEquals(DisplayItems.QUIVER_HIDDEN, DisplayItems.quiverState(30, 64, false, true));
-		assertEquals(DisplayItems.QUIVER_HIDDEN, DisplayItems.quiverState(0, 64, true, true));
 	}
 }

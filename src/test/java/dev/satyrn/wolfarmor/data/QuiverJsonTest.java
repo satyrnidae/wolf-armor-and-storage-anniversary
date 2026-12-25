@@ -54,6 +54,6 @@ class QuiverJsonTest {
 	void theModelNamesShareTheEmptyQuiver() {
 		assertEquals(QuiverParts.modelName(Style.ARROW, 0, false), QuiverParts.modelName(Style.TIPPED, 0, false));
 		assertEquals("wolf_quiver_tipped_2", QuiverParts.modelName(Style.TIPPED, 2, false));
-		assertEquals("wolf_quiver_rider_tipped_2", QuiverParts.modelName(Style.TIPPED, 2, true));
+		assertEquals("wolf_quiver_side_tipped_2", QuiverParts.modelName(Style.TIPPED, 2, true));
 	}
 }

@@ -1,7 +1,7 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "wolfarmor:item/wolf_quiver_rider_tipped_5",
+    "model": "wolfarmor:item/wolf_quiver_side_tipped_6",
     "tints": [
       {
         "type": "minecraft:potion",
