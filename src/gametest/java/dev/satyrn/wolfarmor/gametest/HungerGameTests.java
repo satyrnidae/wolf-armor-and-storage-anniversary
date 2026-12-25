@@ -13,6 +13,7 @@ import net.minecraft.world.entity.animal.wolf.Wolf;
 
 public final class HungerGameTests {
 	/** Exhaustion above 4 on a tamed wolf costs 1 saturation at the next hunger tick. */
+	@SuppressWarnings("removal")
 	@GameTest
 	public void tamedWolfTires(GameTestHelper helper) {
 		ServerPlayer owner = helper.makeMockServerPlayerInLevel();
@@ -50,6 +51,7 @@ public final class HungerGameTests {
 	}
 
 	/** Without the hunger option, a tamed wolf takes no exhaustion. */
+	@SuppressWarnings("removal")
 	@GameTest
 	public void hungerOptionOffStopsExhaustion(GameTestHelper helper) {
 		ServerPlayer owner = helper.makeMockServerPlayerInLevel();

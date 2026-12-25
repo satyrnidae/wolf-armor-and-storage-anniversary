@@ -40,7 +40,6 @@ public abstract class AbstractWolfScreen<T extends @NonNull AbstractContainerMen
 
 	/** The hints of the empty weapon slot. They change as the hints of the smithing table do. */
 	// The null analysis cannot match List.of with the parameter of the hint tick, so the check is off for this field.
-	@SuppressWarnings("null")
 	private static final List<Identifier> WEAPON_HINTS = List.of(
 		Identifier.withDefaultNamespace("container/slot/sword"),
 		Identifier.withDefaultNamespace("container/slot/axe"),

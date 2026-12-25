@@ -15,6 +15,7 @@ public interface MobAccessor {
 	@Accessor("targetSelector")
 	GoalSelector wolfarmor$targetSelector();
 
+	@SuppressWarnings("rawtypes")
 	@Accessor("moveControl")
 	void wolfarmor$setMoveControl(MoveControl control);
 }

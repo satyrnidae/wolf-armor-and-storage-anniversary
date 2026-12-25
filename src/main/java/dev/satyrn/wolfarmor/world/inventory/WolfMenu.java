@@ -32,7 +32,6 @@ public class WolfMenu extends AbstractContainerMenu implements StatsMenu {
 	private static final Identifier OFFHAND_ICON = Identifier.withDefaultNamespace("container/slot/shield");
 
 	private final Container chest;
-	private final BooleanSupplier hasChest;
 	private final ContainerData stats;
 	private Runnable effectSync;
 	private int syncTicks;
@@ -43,7 +42,6 @@ public class WolfMenu extends AbstractContainerMenu implements StatsMenu {
 		checkContainerSize(chest, CHEST_SLOTS);
 		checkContainerSize(gear, GEAR_SLOTS);
 		this.chest = chest;
-		this.hasChest = hasChest;
 		this.stats = stats;
 		this.addDataSlots(stats);
 		chest.startOpen(inventory.player);

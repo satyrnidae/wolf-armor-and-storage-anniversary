@@ -3,7 +3,6 @@ package dev.satyrn.wolfarmor.client.renderer.entity.layers;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.satyrn.wolfarmor.client.renderer.entity.state.LayerExtras;
-import dev.satyrn.wolfarmor.world.entity.ItemPlacement;
 import net.fabricmc.fabric.api.client.rendering.v1.FabricRenderState;
 import net.minecraft.client.model.animal.wolf.WolfModel;
 import net.minecraft.client.model.geom.ModelPart;
@@ -13,32 +12,13 @@ import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.WolfRenderState;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import static dev.satyrn.wolfarmor.world.entity.ItemPlacement.*;
 
 /**
  * Draws the main hand item of the wolf in its mouth. The item has the head part as its anchor, so it follows the head
  * wherever it looks. The layer is the same as FoxHeldItemLayer of the fox, with the snout of the wolf as the anchor.
  */
 public class MouthItemLayer extends RenderLayer<WolfRenderState, WolfModel> {
-	private static final float MOUTH_X = ItemPlacement.MOUTH_X;
-	private static final float MOUTH_Y = ItemPlacement.MOUTH_Y;
-	private static final float TRIDENT_X = ItemPlacement.TRIDENT_X;
-	private static final float SPEAR_X = ItemPlacement.SPEAR_X;
-	private static final float SPEAR_OUT = ItemPlacement.SPEAR_OUT;
-	private static final float TRIDENT_OUT = ItemPlacement.TRIDENT_OUT;
-	private static final float SPEAR_CHOKE = ItemPlacement.SPEAR_CHOKE;
-	private static final float TRIDENT_CHOKE = ItemPlacement.TRIDENT_CHOKE;
-	private static final float TRIDENT_DROP = ItemPlacement.TRIDENT_DROP;
-	private static final float SPEAR_ROLL = ItemPlacement.SPEAR_ROLL;
-	private static final float AXE_CHOKE = ItemPlacement.AXE_CHOKE;
-	private static final float AXE_X = ItemPlacement.AXE_X;
-	private static final float AXE_SCALE = ItemPlacement.AXE_SCALE;
-	private static final float AXE_Z = ItemPlacement.AXE_Z;
-	private static final float GROUND_SHIFT = ItemPlacement.GROUND_SHIFT;
-	private static final float MOUTH_Z = ItemPlacement.MOUTH_Z;
-	private static final float MOUTH_YAW = ItemPlacement.MOUTH_YAW;
-	private static final float FOOD_ROLL = ItemPlacement.FOOD_ROLL;
-
-	private static final float SNOUT_X = ItemPlacement.SNOUT_X;
 
 	/** The sideways offset for the wolf. A left handed wolf gets the mirror about the middle of the snout. */
 	private static float mirrorX(final float x, final float side) {
