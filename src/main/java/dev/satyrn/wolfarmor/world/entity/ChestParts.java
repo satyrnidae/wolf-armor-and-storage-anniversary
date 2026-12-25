@@ -1,4 +1,4 @@
-// The packs of the chest on the flanks of a wolf, from backpack_generic_model.bbmodel. The group backpack_right is the
+// The packs of the chest on the flanks of a wolf, from backpack.bbmodel. The group backpack_right is the
 // pack on the right of the wolf and backpack_left is the other. The origin of a group is the hinge of its pack and the
 // turn about z of the group is the rest tilt. The model of the client, the item models and the display entities of the
 // server read this class. It has no client classes.
@@ -16,7 +16,7 @@ public final class ChestParts {
 	public record Side(float pivotX, float pivotY, float pivotZ, float roll, List<Box> boxes) {
 	}
 
-	private static final BbModel MODEL = check(BbModel.load("backpack_generic_model"));
+	private static final BbModel MODEL = check(BbModel.load("backpack"));
 	private static final Side RIGHT = read(MODEL, "backpack_right");
 	private static final Side LEFT = read(MODEL, "backpack_left");
 

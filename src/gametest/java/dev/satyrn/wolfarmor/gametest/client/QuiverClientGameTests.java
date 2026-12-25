@@ -22,7 +22,7 @@ public final class QuiverClientGameTests implements FabricClientGameTest {
 		+ "{\"wolfarmor:mangudai\":1}}}";
 
 	/** The case with a Mangudai rider. The rider appears only while the wolf has a target. */
-	private static final String RIDER_CASE = "11_mangudai_rider_hides_quiver";
+	private static final String RIDER_CASE = "11_mangudai_rider_moves_quiver";
 
 	private static final String TIPPED_REGENERATION = "{id:\"minecraft:tipped_arrow\",count:30,components:"
 		+ "{\"minecraft:potion_contents\":{potion:\"minecraft:regeneration\"}}}";
@@ -52,7 +52,7 @@ public final class QuiverClientGameTests implements FabricClientGameTest {
 	}
 
 	/** The NBT of the item display of a quiver. The matrix is the placement of the rig, in the order of the saved data. */
-	private static String rig(String style, int count, boolean sitting, String potion) {
+	private static String rig(String style, int count, boolean sitting, boolean rider, String potion) {
 		org.joml.Matrix4f matrix = QuiverParts.frame(sitting);
 		StringBuilder numbers = new StringBuilder();
 		for (int row = 0; row < 4; row++) {
@@ -60,7 +60,8 @@ public final class QuiverClientGameTests implements FabricClientGameTest {
 				numbers.append(matrix.getRowColumn(row, column)).append("f,");
 			}
 		}
-		String model = QuiverParts.modelName(QuiverParts.Style.valueOf(style.toUpperCase(java.util.Locale.ROOT)), count);
+		String model = QuiverParts.modelName(QuiverParts.Style.valueOf(style.toUpperCase(java.util.Locale.ROOT)), count,
+			rider);
 		String item = style.equals("tipped")
 			? "{id:\"minecraft:tipped_arrow\",count:1,components:{\"minecraft:item_model\":\"wolfarmor:" + model
 				+ "\",\"minecraft:potion_contents\":{potion:\"minecraft:" + potion + "\"}}}"
@@ -87,7 +88,7 @@ public final class QuiverClientGameTests implements FabricClientGameTest {
 
 	/** The number of arrows that the quiver shows for some ammo. */
 	private static int shown(int ammo) {
-		return DisplayItems.quiverState(ammo, 64, false, false, false);
+		return DisplayItems.quiverState(ammo, 64, false);
 	}
 
 	private static final List<Case> CASES = List.of(
@@ -103,8 +104,12 @@ public final class QuiverClientGameTests implements FabricClientGameTest {
 			shown(10)),
 		new Case("09_sitting_30_arrows", "Sitting:1b," + equip(null, stack("arrow", 30), null), shown(30)),
 		new Case("10_crossbow_offhand_rockets", equip(CROSSBOW, stack("firework_rocket", 64), null), shown(64)),
-		new Case(RIDER_CASE, equip(MANGUDAI_BOW, stack("arrow", 30), null), -1),
-		new Case("12_shield_offhand_chest_arrows_hidden", equip(null, stack("shield", 1), null) + "," + chest("chest", 30), -1),
+		new Case(RIDER_CASE, equip(MANGUDAI_BOW, stack("arrow", 30), null), shown(30)),
+		new Case(RIDER_CASE + "_chest", equip(MANGUDAI_BOW, stack("arrow", 64), null) + "," + chest("chest", 10), shown(74)),
+		new Case("12_shield_offhand_chest_arrows_moved", equip(null, stack("shield", 1), null) + "," + chest("chest", 30),
+			shown(30)),
+		new Case("12_shield_mainhand_offhand_arrows_moved", equip(stack("shield", 1), stack("arrow", 30), null),
+			shown(30)),
 		new Case("13_totem_offhand_bare", equip(null, stack("totem_of_undying", 1), null), -1),
 		new Case("14_armor_and_full_quiver", equip(null, stack("arrow", 64), stack("diamond_wolf_armor", 1)), shown(64)),
 		new Case("15_sword_main_chest_arrows", equip(stack("iron_sword", 1), null, null) + "," + chest("chest", 5),
@@ -116,13 +121,14 @@ public final class QuiverClientGameTests implements FabricClientGameTest {
 		new Case("18_tipped_arrows_harming", equip(null, TIPPED_HARMING, null), shown(30), "minecraft:tipped_arrow"),
 		// The cases of the display entity. The wolf has no quiver, and an item display shows what a client without the
 		// mod sees. The item display has the model of the pack and the placement of DisplayRig.
-		new Case("19_rig_all_arrows", "", -1, null, rig("arrow", ALL, false, null)),
-		new Case("20_rig_arrows_1", "", -1, null, rig("arrow", 1, false, null)),
-		new Case("21_rig_empty", "", -1, null, rig("arrow", 0, false, null)),
-		new Case("22_rig_all_spectral", "", -1, null, rig("spectral", ALL, false, null)),
-		new Case("23_rig_all_tipped_regeneration", "", -1, null, rig("tipped", ALL, false, "regeneration")),
-		new Case("24_rig_tipped_harming_2", "", -1, null, rig("tipped", 2, false, "harming")),
-		new Case("25_rig_sitting_all_arrows", "Sitting:1b", -1, null, rig("arrow", ALL, true, null)));
+		new Case("19_rig_all_arrows", "", -1, null, rig("arrow", ALL, false, false, null)),
+		new Case("20_rig_arrows_1", "", -1, null, rig("arrow", 1, false, false, null)),
+		new Case("21_rig_empty", "", -1, null, rig("arrow", 0, false, false, null)),
+		new Case("22_rig_all_spectral", "", -1, null, rig("spectral", ALL, false, false, null)),
+		new Case("23_rig_all_tipped_regeneration", "", -1, null, rig("tipped", ALL, false, false, "regeneration")),
+		new Case("24_rig_tipped_harming_2", "", -1, null, rig("tipped", 2, false, false, "harming")),
+		new Case("25_rig_sitting_all_arrows", "Sitting:1b", -1, null, rig("arrow", ALL, true, false, null)),
+		new Case("26_rig_rider_all_arrows", "", -1, null, rig("arrow", ALL, false, true, null)));
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
@@ -167,12 +173,12 @@ public final class QuiverClientGameTests implements FabricClientGameTest {
 		world.getConnection().waitForClientboundEntityUpdates(EntityTypes.WOLF);
 		context.waitFor(client -> client.level != null && client.player != null
 			&& !client.level.getEntitiesOfClass(Wolf.class, client.player.getBoundingBox().inflate(8.0)).isEmpty());
-		if (test.name().equals(RIDER_CASE)) {
+		if (test.name().startsWith(RIDER_CASE)) {
 			this.giveTarget(world);
 		}
 		// The server sends the display data twice each second. The camera needs a few ticks to turn.
 		context.waitTicks(25);
-		if (test.name().equals(RIDER_CASE) && !world.getServer().computeOnServer(server -> {
+		if (test.name().startsWith(RIDER_CASE) && !world.getServer().computeOnServer(server -> {
 			var player = server.getPlayerList().getPlayers().get(0);
 			return player.level().getEntitiesOfClass(Wolf.class, player.getBoundingBox().inflate(8.0)).stream()
 				.anyMatch(wolf -> WolfHooks.of(wolf).mangudai.present());

@@ -34,7 +34,19 @@ public record BbModel(String name, List<Group> groups) {
 	 * wolf and for each group in it. hasGroups is true if the group has a group in it.
 	 */
 	public record Group(String name, float[] origin, float[] rotation, List<Cube> cubes, boolean reference,
-		boolean hasGroups) {
+		boolean hasGroups, Map<String, Move> animations) {
+		/** A group with no animation. */
+		public Group(final String name, final float[] origin, final float[] rotation, final List<Cube> cubes,
+			final boolean reference, final boolean hasGroups) {
+			this(name, origin, rotation, cubes, reference, hasGroups, Map.of());
+		}
+	}
+
+	/**
+	 * The last pose of a group in an animation, in the frame of Blockbench. The rotation adds to the rotation of the
+	 * group. The position moves the group.
+	 */
+	public record Move(float[] rotation, float[] position) {
 	}
 
 	/**
@@ -122,14 +134,16 @@ public record BbModel(String name, List<Group> groups) {
 				Cube cube = cube(elements.get(node.getAsString()), textures, boxUv);
 				groups.add(new Group("", new float[3], new float[3], List.of(cube), false, false));
 			} else {
-				group(node.getAsJsonObject(), false, elements, groupData, textures, boxUv, groups);
+				group(node.getAsJsonObject(), false, elements, groupData, textures, boxUv, json.getAsJsonArray("animations"),
+					groups);
 			}
 		}
 		return new BbModel(name, List.copyOf(groups));
 	}
 
 	private static void group(final JsonObject node, final boolean inReference, final Map<String, JsonObject> elements,
-		final Map<String, JsonObject> groupData, final JsonArray textures, final boolean boxUv, final List<Group> groups) {
+		final Map<String, JsonObject> groupData, final JsonArray textures, final boolean boxUv, final JsonArray animations,
+		final List<Group> groups) {
 		// Format 5 keeps the data of a group apart from the outliner. Older formats keep it in the outliner.
 		JsonObject data = groupData.getOrDefault(node.get("uuid").getAsString(), node);
 		String name = data.get("name").getAsString();
@@ -141,13 +155,46 @@ public record BbModel(String name, List<Group> groups) {
 				cubes.add(cube(elements.get(child.getAsString()), textures, boxUv));
 			} else if (reference) {
 				hasGroups = true;
-				group(child.getAsJsonObject(), true, elements, groupData, textures, boxUv, groups);
+				group(child.getAsJsonObject(), true, elements, groupData, textures, boxUv, animations, groups);
 			} else {
 				throw new IllegalStateException("The group " + name + " cannot have a group in it.");
 			}
 		}
 		groups.add(new Group(name, numbers(data, "origin", 3), numbers(data, "rotation", 3), List.copyOf(cubes), reference,
-			hasGroups));
+			hasGroups, moves(node.get("uuid").getAsString(), animations)));
+	}
+
+	/** The last pose of a group in each animation that moves it. The key is the name of the animation. */
+	private static Map<String, Move> moves(final String uuid, final JsonArray animations) {
+		Map<String, Move> moves = new HashMap<>();
+		if (animations != null) {
+			for (JsonElement element : animations) {
+				JsonObject animation = element.getAsJsonObject();
+				JsonObject animators = animation.getAsJsonObject("animators");
+				if (animators != null && animators.has(uuid) && animators.getAsJsonObject(uuid).has("keyframes")) {
+					JsonArray keyframes = animators.getAsJsonObject(uuid).getAsJsonArray("keyframes");
+					moves.put(animation.get("name").getAsString(),
+						new Move(last(keyframes, "rotation"), last(keyframes, "position")));
+				}
+			}
+		}
+		return Map.copyOf(moves);
+	}
+
+	/** The values of the latest keyframe of a channel, or zeros. */
+	private static float[] last(final JsonArray keyframes, final String channel) {
+		float[] values = new float[3];
+		float latest = -1.0F;
+		for (JsonElement element : keyframes) {
+			JsonObject keyframe = element.getAsJsonObject();
+			if (keyframe.get("channel").getAsString().equals(channel) && keyframe.get("time").getAsFloat() > latest) {
+				latest = keyframe.get("time").getAsFloat();
+				JsonObject point = keyframe.getAsJsonArray("data_points").get(0).getAsJsonObject();
+				values = new float[] {Float.parseFloat(point.get("x").getAsString()),
+					Float.parseFloat(point.get("y").getAsString()), Float.parseFloat(point.get("z").getAsString())};
+			}
+		}
+		return values;
 	}
 
 	private static Map<String, JsonObject> byUuid(final JsonArray array) {

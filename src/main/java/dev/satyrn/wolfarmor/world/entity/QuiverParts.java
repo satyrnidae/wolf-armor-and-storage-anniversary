@@ -1,6 +1,7 @@
-// The parts of the quiver, from quiver_generic_model.bbmodel. The model of the client and the item models of the
-// clients without the mod both come from this table, so both look the same. A top level cube is a box, such as the body
-// or the strap. A group whose name starts with "arrow" is one arrow, and its cubes are planes. The number of these
+// The parts of the quiver, from quiver.bbmodel. The model of the client and the item models of the
+// clients without the mod both come from this table, so both look the same. A top level cube is a box, such as the
+// strap. A cube of the group "quiver" is a box too. The animation when_rider moves groups out of the way of a Mangudai
+// rider or a shield. A group whose name starts with "arrow" is one arrow, and its cubes are planes. The number of these
 // groups is the number of arrows that the game shows at most. A model can have 1 to 64 of them. The name of a plane
 // starts with shaft, tip or back. The turn of a group is added to the pose of each plane. A pose is the offset in model
 // pixels and the turn in degrees about x, y and z of the part. A box is the corner of the box in the frame of the part,
@@ -59,12 +60,24 @@ public final class QuiverParts {
 	/** The largest number of arrow groups of a model. */
 	public static final int MAX_ARROWS = 64;
 
-	private static final BbModel MODEL = check(BbModel.load("quiver_generic_model"));
+	/** The group of boxes. It lets the animation move the body of the quiver. */
+	private static final String BOX_GROUP = "quiver";
+	private static final String RIDER_ANIMATION = "when_rider";
+
+	private static final BbModel MODEL = check(BbModel.load("quiver"));
 
 	/** The arrows, in the order of the numbers in their names, which is the order that the quiver shows them. */
 	public static final List<String> ARROWS = arrows(MODEL);
 
 	public static final List<Part> ALL = parts(MODEL);
+
+	/** The parts for a rider or a shield. Same names and order as ALL, with the poses of the animation when_rider. */
+	public static final List<Part> ASIDE = parts(MODEL, RIDER_ANIMATION);
+
+	/** The parts of the quiver. aside is true if a rider or a shield is on the back. */
+	public static List<Part> of(boolean aside) {
+		return aside ? ASIDE : ALL;
+	}
 
 	/** The width of the quiver texture in pixels. */
 	public static final int TEXTURE_WIDTH = texture(false).textureWidth();
@@ -76,7 +89,7 @@ public final class QuiverParts {
 	public static final int ARROW_TEXTURE_HEIGHT = texture(true).textureHeight();
 
 	private static BbModel.Cube texture(boolean arrow) {
-		return groups(MODEL).filter(g -> g.name().isEmpty() != arrow).findFirst().orElseThrow().cubes().getFirst();
+		return groups(MODEL).filter(g -> isBox(g) != arrow).findFirst().orElseThrow().cubes().getFirst();
 	}
 
 	/** The groups and the top level cubes of the quiver, without the reference wolf. */
@@ -84,8 +97,12 @@ public final class QuiverParts {
 		return model.groups().stream().filter(g -> !g.reference());
 	}
 
+	private static boolean isBox(BbModel.Group group) {
+		return group.name().isEmpty() || group.name().equals(BOX_GROUP);
+	}
+
 	static List<String> arrows(BbModel model) {
-		return groups(model).map(BbModel.Group::name).filter(n -> !n.isEmpty())
+		return groups(model).filter(g -> !isBox(g)).map(BbModel.Group::name)
 			.sorted(Comparator.comparingLong(QuiverParts::number).thenComparing(Comparator.naturalOrder())).toList();
 	}
 
@@ -107,7 +124,7 @@ public final class QuiverParts {
 				"The quiver model needs 1 to " + MAX_ARROWS
 					+ " groups with different names that start with arrow. It has " + arrows + ".");
 		}
-		List<BbModel.Cube> boxes = groups(model).filter(g -> g.name().isEmpty()).flatMap(g -> g.cubes().stream()).toList();
+		List<BbModel.Cube> boxes = groups(model).filter(QuiverParts::isBox).flatMap(g -> g.cubes().stream()).toList();
 		if (boxes.isEmpty()) {
 			throw new IllegalStateException("The quiver model needs a cube outside of all groups, for the quiver.");
 		}
@@ -119,7 +136,7 @@ public final class QuiverParts {
 			sameSize(cube, boxes.getFirst());
 		}
 		BbModel.Cube firstPlane = null;
-		for (BbModel.Group group : groups(model).filter(g -> !g.name().isEmpty()).toList()) {
+		for (BbModel.Group group : groups(model).filter(g -> !isBox(g)).toList()) {
 			if (group.cubes().isEmpty()) {
 				throw new IllegalStateException("The group " + group.name() + " has no cube.");
 			}
@@ -160,11 +177,16 @@ public final class QuiverParts {
 
 	/** The parts of a model that passed the check. Each part has its own name. */
 	static List<Part> parts(BbModel model) {
+		return parts(model, "");
+	}
+
+	/** The parts in the last pose of an animation. A group that the animation does not move keeps its pose. */
+	static List<Part> parts(BbModel model, String animation) {
 		List<Part> parts = new ArrayList<>();
 		Set<String> names = new HashSet<>(arrows(model));
 		groups(model).forEach(group -> {
 			for (BbModel.Cube cube : group.cubes()) {
-				Part part = group.name().isEmpty() ? box(cube) : turned(plane(group.name(), cube), group);
+				Part part = turned(isBox(group) ? box(cube) : plane(group.name(), cube), group, group.animations().get(animation));
 				String name = part.name();
 				for (int i = 2; !names.add(name); i++) {
 					name = part.name() + "_" + i;
@@ -175,16 +197,29 @@ public final class QuiverParts {
 		return List.copyOf(parts);
 	}
 
-	/** The part with the turn of its group about the origin of the group added to its pose. */
-	private static Part turned(Part part, BbModel.Group group) {
-		float[] turn = BbModel.turn(group.rotation());
-		if (turn[0] == 0.0F && turn[1] == 0.0F && turn[2] == 0.0F) {
+	/**
+	 * The part with the turn of its group about the origin of the group added to its pose. A move of an animation adds
+	 * to the turn and then shifts the part. move is null for the rest pose.
+	 */
+	private static Part turned(Part part, BbModel.Group group, BbModel.Move move) {
+		float[] sum = group.rotation().clone();
+		float[] shift = new float[3];
+		if (move != null) {
+			for (int i = 0; i < 3; i++) {
+				sum[i] += move.rotation()[i];
+			}
+			// x and y flip, as in BbModel.point.
+			shift = new float[] {-move.position()[0], -move.position()[1], move.position()[2]};
+		}
+		float[] turn = BbModel.turn(sum);
+		if (move == null && turn[0] == 0.0F && turn[1] == 0.0F && turn[2] == 0.0F) {
 			return part;
 		}
 		float[] pivot = BbModel.point(group.origin());
 		Matrix3f rotation = rotation(turn[0], turn[1], turn[2]);
 		Vector3f offset = rotation.transform(new Vector3f(part.px - pivot[0], part.py - pivot[1], part.pz - pivot[2]))
-			.add(pivot[0], pivot[1], pivot[2]);
+			.add(pivot[0], pivot[1], pivot[2])
+			.add(shift[0], shift[1], shift[2]);
 		Vector3f angles = rotation.mul(rotation(part.rx, part.ry, part.rz)).getEulerAnglesZYX(new Vector3f())
 			.mul((float) (180.0D / Math.PI));
 		return new Part(part.name, part.group, part.kind, part.texU, part.texV, part.southU, part.width, part.height,
@@ -233,12 +268,13 @@ public final class QuiverParts {
 	}
 
 	/**
-	 * The name of the item model and the item definition of a quiver, in the namespace wolfarmor. One model has the body,
-	 * the strap and the arrows, because the quiver does not move. The count is the number of arrows, from 0 to the size
-	 * of ARROWS. A quiver with no arrows has the same model for each style.
+	 * The name of the item model and the item definition of a quiver, in the namespace wolfarmor. One model has the
+	 * body, the strap and the arrows. A quiver that is moved aside has its own models. The count is the number of arrows, from 0
+	 * to the size of ARROWS. A quiver with no arrows has the same model for each style.
 	 */
-	public static String modelName(Style style, int count) {
-		return count <= 0 ? "wolf_quiver_0" : "wolf_quiver_" + style.id() + "_" + count;
+	public static String modelName(Style style, int count, boolean aside) {
+		String base = aside ? "wolf_quiver_side_" : "wolf_quiver_";
+		return count <= 0 ? base + "0" : base + style.id() + "_" + count;
 	}
 
 	private QuiverParts() {
@@ -254,13 +290,17 @@ public final class QuiverParts {
 
 	/**
 	 * The place of a potion particle of a quiver of tipped arrows, from the position of the wolf and its body yaw in
-	 * degrees. The client and the server both use it. The quiver lies on the back, a little forward of the middle.
+	 * degrees. The client and the server both use it. The quiver lies on the back, a little forward of the middle. A
+	 * rider or a shield moves it to the left side.
 	 */
-	public static Vec3 particleAt(Vec3 wolf, float bodyYaw, boolean sitting, RandomSource random) {
+	public static Vec3 particleAt(Vec3 wolf, float bodyYaw, boolean sitting, boolean aside, RandomSource random) {
 		double yaw = Math.toRadians(bodyYaw);
 		double height = sitting ? 0.65D : 0.85D;
-		double forward = 0.1D;
-		return new Vec3(wolf.x - Math.sin(yaw) * forward + (random.nextDouble() - 0.5D) * 0.2D,
-			wolf.y + height + random.nextDouble() * 0.15D, wolf.z + Math.cos(yaw) * forward + (random.nextDouble() - 0.5D) * 0.2D);
+		double forward = aside ? 0.2D : 0.1D;
+		double left = aside ? 0.34D : 0.0D;
+		double x = wolf.x - Math.sin(yaw) * forward + Math.cos(yaw) * left;
+		double z = wolf.z + Math.cos(yaw) * forward + Math.sin(yaw) * left;
+		return new Vec3(x + (random.nextDouble() - 0.5D) * 0.2D, wolf.y + height + random.nextDouble() * 0.15D,
+			z + (random.nextDouble() - 0.5D) * 0.2D);
 	}
 }

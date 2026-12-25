@@ -1,9 +1,9 @@
 // Writes the item models of the quiver for a client without the mod. The boxes come from QuiverParts, so the models
-// match QuiverModel of the client. The quiver does not move, so one model has the body, the strap and the arrows. There is one
-// model for each style of arrow and each number of arrows. Each box turns by its own pose, with the Euler rotation of an
-// element. An item model has no scale for a part, so the planes have their final size here. A plane has 2 faces that
-// look different ways, and each face has its own picture area, as the model of the client has. The tips of a plane are
-// on their own tint layer. A tipped arrow tints them with the potion color. The shafts never take a tint.
+// match QuiverModel of the client. One model has the body, the strap and the arrows. There is one model for each style
+// of arrow, each number of arrows, in the rest pose and aside. Each box turns by its own pose, with the Euler rotation
+// of an element. An item model has no scale for a part, so the planes have their final size here. A plane has 2 faces
+// that look different ways, and each face has its own picture area, as the model of the client has. The tips of a plane
+// are on their own tint layer. A tipped arrow tints them with the potion color. The shafts never take a tint.
 package dev.satyrn.wolfarmor.data;
 
 import static dev.satyrn.wolfarmor.data.ArmorTiers.array;
@@ -135,9 +135,9 @@ public final class QuiverJson {
 	}
 
 	/** The model of a quiver with some arrows, for a style of arrow. */
-	public static JsonObject model(Style style, int count) {
+	public static JsonObject model(Style style, int count, boolean aside) {
 		JsonArray elements = new JsonArray();
-		for (Part part : QuiverParts.ALL) {
+		for (Part part : QuiverParts.of(aside)) {
 			boolean arrow = !part.group().isEmpty();
 			if (!arrow || QuiverParts.ARROWS.indexOf(part.group()) < count) {
 				add(elements, part);
@@ -148,8 +148,8 @@ public final class QuiverJson {
 	}
 
 	/** The item definition of a quiver. A tipped arrow tints its tip layer with the potion color of the stack. */
-	public static JsonObject definition(Style style, int count) {
-		JsonObject inner = obj("type", "minecraft:model", "model", "wolfarmor:item/" + QuiverParts.modelName(style, count));
+	public static JsonObject definition(Style style, int count, boolean aside) {
+		JsonObject inner = obj("type", "minecraft:model", "model", "wolfarmor:item/" + QuiverParts.modelName(style, count, aside));
 		if (style == Style.TIPPED && count > 0) {
 			inner.add("tints", array(obj("type", "minecraft:potion", "default", 16777215)));
 		}

@@ -199,7 +199,7 @@ Render:
 - The off hand ammo changes the slot rules in `WolfMenu.fitsOffhand`, the shift click, the empty slot icon and the plain
   menu. A shift click of ammo goes to the off hand if the slot is empty and the item fits, and else to the chest.
 - Ammo shows as a quiver on the wolf. The user made the model and the textures.
-  - `src/main/resources/models/quiver_generic_model.bbmodel` is the source of the layout.
+  - `src/main/resources/models/quiver.bbmodel` is the source of the layout.
   - `BbModel` reads the file, and `QuiverParts` makes the table of parts.
   - A cube outside of all groups is a box, such as the quiver body or the strap.
   - Each group whose name starts with `arrow` is one arrow. A model has 1 to 64 of them.
@@ -220,10 +220,10 @@ Render:
   - With 6 groups and a stack of 64, the steps are 1, 11, 22, 33, 43 and 54.
 - The groups turn on in the order of the numbers in their names.
 - A copper chest or an ender chest never counts or shows a quiver, because the wolf does not use their items.
-- A Mangudai rider or a shield hides the quiver, because they clip into it.
+- A Mangudai rider or a shield moves the quiver to the side. The model animation `when_rider` sets the new pose.
 - Rockets count as ammo for the number of arrows.
-- Without a rider and a shield, the quiver shows if the ammo count is 1 or more. If the count is 0, the quiver shows
-  empty only if the main hand holds a bow or a crossbow. Otherwise, no quiver shows.
+- The quiver shows if the ammo count is 1 or more. If the count is 0, the quiver shows empty
+  only if the main hand holds a bow or a crossbow. Otherwise, no quiver shows.
 - The layer reads a state from the synced wolf data: hidden, or the number of arrow groups to show. The server
   recomputes the state when the off hand, the plain chest or the main hand changes.
 
