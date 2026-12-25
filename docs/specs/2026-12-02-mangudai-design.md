@@ -28,15 +28,15 @@ tuning) is open. The numbers that need tuning by eye are in `WolfPlacement` (the
 
 ## Decisions
 
-| # | Topic | Decision |
-|---|---|---|
-| 1 | State | `MangudaiState` in `WolfData`, transient (not saved). A plain class `Mangudai` holds the rules. |
-| 2 | Tick | One call from the existing `aiStep` hook of `WolfMixin`: `Mangudai.tick(wolf, level, data)`. |
-| 3 | Shooting | No `Goal`. The rider does not move the wolf. A goal would take the MOVE and LOOK flags. |
-| 4 | Target | `wolf.getTarget()`. The rider shoots only if the shot line is clear of the owner and allies. |
-| 5 | Source stack | The main hand stack. The check runs each 20 ticks, and at once on change. |
-| 6 | Server data | The server finds everything. A client with the mod gets a pose payload. The rig does the rest. |
-| 7 | Enchantment | Datapack JSON from datagen. No registry code. Tags for the items and the exclusive set. |
+| # | Topic        | Decision                                                                                        |
+|---|--------------|-------------------------------------------------------------------------------------------------|
+| 1 | State        | `MangudaiState` in `WolfData`, transient (not saved). A plain class `Mangudai` holds the rules. |
+| 2 | Tick         | One call from the existing `aiStep` hook of `WolfMixin`: `Mangudai.tick(wolf, level, data)`.    |
+| 3 | Shooting     | No `Goal`. The rider does not move the wolf. A goal would take the MOVE and LOOK flags.         |
+| 4 | Target       | `wolf.getTarget()`. The rider shoots only if the shot line is clear of the owner and allies.    |
+| 5 | Source stack | The main hand stack. The check runs each 20 ticks, and at once on change.                       |
+| 6 | Server data  | The server finds everything. A client with the mod gets a pose payload. The rig does the rest.  |
+| 7 | Enchantment  | Datapack JSON from datagen. No registry code. Tags for the items and the exclusive set.         |
 
 ### 1. State (`MangudaiState`)
 
@@ -63,12 +63,12 @@ code no longer has it.
 
 ### 3. Ammo (`MangudaiAmmo`)
 
-| Kind | Ammo needed | Cost of a shot |
-|---|---|---|
-| bow | 1 arrow in the off hand or the plain chest, also with Infinity | `processAmmoUse(level, weapon, ammo, 1)`; Infinity gives 0 |
-| crossbow | 1 arrow or rocket there, also with Infinity | the same; Multishot fires 3 and still costs 1 |
-| spear | none | none; the rider thrusts |
-| trident | none | none; the thrown trident is a copy and cannot be picked up |
+| Kind     | Ammo needed                                                    | Cost of a shot                                             |
+|----------|----------------------------------------------------------------|------------------------------------------------------------|
+| bow      | 1 arrow in the off hand or the plain chest, also with Infinity | `processAmmoUse(level, weapon, ammo, 1)`; Infinity gives 0 |
+| crossbow | 1 arrow or rocket there, also with Infinity                    | the same; Multishot fires 3 and still costs 1              |
+| spear    | none                                                           | none; the rider thrusts                                    |
+| trident  | none                                                           | none; the thrown trident is a copy and cannot be picked up |
 
 - The off hand stack is the ammo, if the weapon accepts it. Else the first fitting stack of the plain chest is the ammo.
   A copper chest or an ender chest is never a source. A tipped arrow keeps its effects, because the wolf passes the real
@@ -85,11 +85,11 @@ code no longer has it.
 
 All numbers are in ticks. The constants live in `MangudaiTiming`.
 
-| Kind | Cycle |
-|---|---|
-| trident | Raise the trident above the head, throw, then wait 40 ticks. Same as Drowned. |
+| Kind     | Cycle                                                                                                    |
+|----------|----------------------------------------------------------------------------------------------------------|
+| trident  | Raise the trident above the head, throw, then wait 40 ticks. Same as Drowned.                            |
 | crossbow | Reload for `getChargeDuration` ticks (the reload animation), hold 20 + random(20), shoot. Like Pillager. |
-| bow | Draw 20 ticks, release, wait `lerp(d / 15, 20, 40)` ticks. Power `clamp(d / 15, 0.1, 1.0)`. |
+| bow      | Draw 20 ticks, release, wait `lerp(d / 15, 20, 40)` ticks. Power `clamp(d / 15, 0.1, 1.0)`.              |
 
 - `d` is the horizontal distance from the rider to the target, taken at the time of the release.
 - The range limit is the radius of the vanilla mob: bow 15, crossbow 8, trident 10. They are constants, so tuning is
@@ -126,9 +126,10 @@ wolf of the owner, or if a block is in the way, the rider holds the shot and tri
 
 ### 7. Clients with the mod: the layer
 
-- `MangudaiRiderModel`: a hand coded `EntityModel`, built from the boxes of `mangudai_enchant_model.jem` (the same
-  approach as `WolfChestModel`). Parts: head, hat, body, 2 arms, 2 legs. The legs are fixed in the sitting pose
-  (about 90 degrees forward, bent at the hips, a small outward turn so they hang over the sides of the wolf).
+- `MangudaiRiderModel`: an `EntityModel`, built from the boxes of `RiderBoxes`. The riders come from the files in
+  `src/main/resources/models/mangudai_riders`, except the drowned. Parts: head, body, 2 arms, 2 legs. The legs are fixed
+  in the sitting pose (about 90 degrees forward, bent at the hips, a small outward turn so they hang over the sides of
+  the wolf).
 - `WolfMangudaiLayer`: draws the model on the back of the wolf, and the held item in the hands of the rider through
   the item render state. The anchor is the body part of the wolf, as the chest and the back item layers use.
 - The arm poses come from the vanilla skeleton model, copied as math: bow draw (arms forward, the left arm bent at
@@ -143,7 +144,7 @@ wolf of the owner, or if a block is in the way, the rider holds the shot and tri
 `DisplayRig` gets 2 slots: `RIDER` and `RIDER_ITEM`.
 
 - `RIDER`: a chest item with `item_model = wolfarmor:mangudai_rider`. Datagen writes the item definition and the model
-  with the boxes of the JEM, with the legs fixed. The model uses the entity texture of the rider
+  with the boxes of `RiderBoxes`, with the arms and the legs fixed. The model uses the entity texture of the rider
   (`entity/wolf/mangudai/skeleton_baby.png` for a bow) through a single source of the item atlas. The matrix puts it on
   the back of the wolf (`WolfPlacement.rider`). The yaw is the head yaw of the wolf at 5 degree steps (the `HEAD_STEP`
   rule of the mouth item). The rider swivels only.
@@ -176,19 +177,20 @@ wolf of the owner, or if a block is in the way, the rider holds the shot and tri
 
 ### 10. Classes
 
-| Class                                       | Package   | Job                                              |
-|---------------------------------------------|-----------|--------------------------------------------------|
-| `Mangudai`                                  | enchantment.mangudai | search, presence, tick, the shot logic |
-| `MangudaiState`                             | enchantment.mangudai | transient state in `WolfData`    |
-| `MangudaiAmmo`                              | enchantment.mangudai | ammo search, cost, projectile spawn |
-| `MangudaiTiming`                            | enchantment.mangudai | the constants of section 4       |
-| `MangudaiPayload`                           | network   | state sync to clients with the mod               |
-| `ClientMangudaiStore`                       | client    | state on the client                              |
-| `MangudaiRiderModel`, `MangudaiLayer`       | client    | model and layer                                  |
-| `ItemPlacement`                             | world.entity | `rider`, `riderEye`, `riderItem` matrices     |
-| `DisplayRig` (2 slots)                      | world.entity | the display entities                          |
-| `DisplayItems`                              | gear      | hide the source item while it rides              |
-| `WolfEnchantmentProvider`, `MangudaiModelProvider` | datagen | enchantment, rider item definitions       |
+| Class                                       | Package              | Job                                       |
+|---------------------------------------------|----------------------|-------------------------------------------|
+| `Mangudai`                                  | enchantment.mangudai | search, presence, tick, the shot logic    |
+| `MangudaiState`                             | enchantment.mangudai | transient state in `WolfData`             |
+| `MangudaiAmmo`                              | enchantment.mangudai | ammo search, cost, projectile spawn       |
+| `MangudaiTiming`                            | enchantment.mangudai | the constants of section 4                |
+| `MangudaiPayload`                           | network              | state sync to clients with the mod        |
+| `ClientMangudaiStore`                       | client               | state on the client                       |
+| `MangudaiRiderModel`, `MangudaiLayer`       | client               | model and layer                           |
+| `ItemPlacement`                             | world.entity         | `rider`, `riderEye`, `riderItem` matrices |
+| `DisplayRig` (2 slots)                      | world.entity         | the display entities                      |
+| `DisplayItems`                              | gear                 | hide the source item while it rides       |
+| `WolfEnchantmentProvider`                   | datagen              | enchantment                               |
+| `MangudaiModelProvider`                     | datagen              | rider item definitions                    |
 
 Mixins: the tick call goes into the `aiStep` hook of `WolfMixin`.
 

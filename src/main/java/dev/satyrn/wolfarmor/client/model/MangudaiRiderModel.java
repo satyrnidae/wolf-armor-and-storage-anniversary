@@ -28,7 +28,6 @@ public class MangudaiRiderModel extends EntityModel<WolfRenderState> {
 
 	private final ModelPart seat;
 	private final ModelPart head;
-	private final java.util.List<ModelPart> headParts = new java.util.ArrayList<>();
 	private final ModelPart leftArm;
 	private final ModelPart rightArm;
 
@@ -36,11 +35,6 @@ public class MangudaiRiderModel extends EntityModel<WolfRenderState> {
 		super(root);
 		this.seat = root.getChild("seat");
 		this.head = this.seat.getChild("head");
-		for (String name : RiderBoxes.HEAD_PARTS) {
-			if (this.seat.hasChild(name)) {
-				this.headParts.add(this.seat.getChild(name));
-			}
-		}
 		this.leftArm = this.seat.getChild("left_arm");
 		this.rightArm = this.seat.getChild("right_arm");
 	}
@@ -52,26 +46,21 @@ public class MangudaiRiderModel extends EntityModel<WolfRenderState> {
 		// The seat is a point on the back of the wolf. The rider turns about it.
 		PartDefinition seat = root.addOrReplaceChild("seat", CubeListBuilder.create(),
 			PartPose.offset(0.0F, ItemPlacement.RIDER_SEAT_Y, ItemPlacement.RIDER_SEAT_Z));
-		RiderBoxes.Leg leg = RiderBoxes.leg(kind);
 		for (RiderBoxes.Part part : outer ? RiderBoxes.outerParts(kind) : RiderBoxes.parts(kind)) {
-			if (part.name().endsWith("_leg")) {
-				// The legs of a rider, as a mob has them on a mount. The boxes start at the hips and turn forward and a little out.
-				// The item model of a client without the mod cannot turn a box this way, so it has flat boxes.
-				boolean left = part.name().startsWith("left");
-				float half = leg.width() / 2.0F;
-				float grow = part.boxes().get(0).grow();
-				seat.addOrReplaceChild(part.name(), CubeListBuilder.create().texOffs(left ? leg.leftU() : leg.rightU(), leg.texV())
-						.addBox(-half, 0.0F, -half, leg.width(), leg.length(), leg.width(), new CubeDeformation(grow)),
-					PartPose.offsetAndRotation(left ? 1.0F : -1.0F, 0.0F, 0.0F, -1.4137167F, left ? -0.31415927F : 0.31415927F,
-						left ? -0.07853982F : 0.07853982F));
-				continue;
-			}
 			CubeListBuilder cubes = CubeListBuilder.create();
 			for (RiderBoxes.Box box : part.boxes()) {
 				cubes.texOffs(box.texU(), box.texV()).addBox(box.x(), box.y(), box.z(), box.width(), box.height(),
 					box.depth(), new CubeDeformation(box.grow()));
 			}
-			seat.addOrReplaceChild(part.name(), cubes, PartPose.offset(part.pivotX(), part.pivotY(), part.pivotZ()));
+			PartPose pose = PartPose.offset(part.pivotX(), part.pivotY(), part.pivotZ());
+			if (part.name().endsWith("_leg")) {
+				// The legs of a rider, as a mob has them on a mount. They turn forward and a little out about the hips.
+				// The item model of a client without the mod cannot turn a box this way, so it has flat boxes.
+				boolean left = part.name().startsWith("left");
+				pose = PartPose.offsetAndRotation(part.pivotX(), part.pivotY(), part.pivotZ(), -1.4137167F,
+					left ? -0.31415927F : 0.31415927F, left ? -0.07853982F : 0.07853982F);
+			}
+			seat.addOrReplaceChild(part.name(), cubes, pose);
 		}
 		return LayerDefinition.create(mesh, RiderBoxes.TEXTURE_SIZE, RiderBoxes.TEXTURE_SIZE);
 	}
@@ -86,9 +75,6 @@ public class MangudaiRiderModel extends EntityModel<WolfRenderState> {
 		float pitch = (pose == null ? state.xRot : pose.lookPitch()) * DEGREES;
 		this.seat.yRot = yaw;
 		this.head.xRot = pitch;
-		for (ModelPart part : this.headParts) {
-			part.xRot = pitch;
-		}
 		if (pose == null) {
 			return;
 		}

@@ -71,15 +71,16 @@ public final class MangudaiJson {
 
 	/**
 	 * The item model of the rider of a kind for a client without the mod. It has the boxes of RiderBoxes in the frame of
-	 * the entity model, as the chest packs do. The legs have a fixed sitting pose. The outer layer is the second model of
-	 * the drowned.
+	 * the entity model, as the chest packs do. The limbs have a fixed pose. The outer layer is the second model of the
+	 * drowned. The client model draws both sides of each face, so each upright box has its inner faces too.
 	 */
 	public static JsonObject riderModel(MangudaiKind kind, boolean outer) {
 		java.util.List<BoxModel.Box> boxes = new java.util.ArrayList<>();
 		for (RiderBoxes.Part part : RiderBoxes.rigParts(kind, outer)) {
 			for (RiderBoxes.Box box : part.boxes()) {
 				boxes.add(new BoxModel.Box(box.texU(), box.texV(), part.pivotX() + box.x(), part.pivotY() + box.y(),
-					part.pivotZ() + box.z(), box.width(), box.height(), box.depth(), box.grow(), box.turned(), box.backface()));
+					part.pivotZ() + box.z(), box.width(), box.height(), box.depth(), box.grow(), box.turned(),
+					BoxModel.Box.BACK_ALL));
 			}
 		}
 		return BoxModel.model(riderTexture(kind, outer), RiderBoxes.TEXTURE_SIZE, RiderBoxes.TEXTURE_SIZE,

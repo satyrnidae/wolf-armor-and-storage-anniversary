@@ -16,6 +16,9 @@ public final class BoxModel {
 	/** A box of an entity model: texture offset, corner and size in model pixels. */
 	public record Box(int texU, int texV, float x, float y, float z, int width, int height, int depth, float grow,
 		boolean turned, String backface) {
+		/** The backface of a box that shows the inner side of its faces too. */
+		public static final String BACK_ALL = "all";
+
 		public Box(int texU, int texV, float x, float y, float z, int width, int height, int depth, float grow,
 			boolean turned) {
 			this(texU, texV, x, y, z, width, height, depth, grow, turned, "");
@@ -186,8 +189,8 @@ public final class BoxModel {
 	/**
 	 * The item model of some boxes of an entity model. An entity model draws both sides of a face, but an item model draws
 	 * the outer side only. A box with the backface "all" also gets the inner side of its faces. A clear part of the
-	 * texture then shows the inside of the box. A box with no depth and the backface "north" or "south" has the picture on
-	 * that face only. The other face gets a mirrored copy of it.
+	 * texture then shows the inside of the box, and a box with no depth shows each picture from both sides. A turned
+	 * box has outer faces only.
 	 */
 	public static JsonObject model(final String texture, final int textureWidth, final int textureHeight, final Box... boxes) {
 		JsonArray elements = new JsonArray();
@@ -197,14 +200,9 @@ public final class BoxModel {
 			float[] to = {box.x() + box.width() + g + 8.0F, box.y() + box.sizeY() + g + 8.0F,
 				box.z() + box.sizeZ() + g + 8.0F};
 			JsonObject faces = faces(box, textureWidth, textureHeight);
-			boolean flat = !box.turned() && box.depth() == 0;
-			if (flat && (box.backface().equals("north") || box.backface().equals("south"))) {
-				String back = box.backface().equals("north") ? "south" : "north";
-				faces.add(back, mirrored(faces.getAsJsonObject(box.backface()), false));
-			}
 			elements.add(obj("from", array(from[0], from[1], from[2]), "to", array(to[0], to[1], to[2]),
 				"faces", faces));
-			if (box.backface().equals("all") && !box.turned() && box.depth() > 0) {
+			if (box.backface().equals(Box.BACK_ALL) && !box.turned()) {
 				backElements(elements, from, to, faces);
 			}
 		}
@@ -231,7 +229,9 @@ public final class BoxModel {
 		String[][] pairs = {{"west", "east"}, {"east", "west"}, {"down", "up"}, {"up", "down"}, {"north", "south"},
 			{"south", "north"}};
 		int[] axes = {0, 0, 1, 1, 2, 2};
-		for (int i = 0; i < pairs.length; i++) {
+		// A box with no depth has the 2 faces along z only.
+		int first = from[2] == to[2] ? 4 : 0;
+		for (int i = first; i < pairs.length; i++) {
 			float[] flatFrom = from.clone();
 			float[] flatTo = to.clone();
 			float plane = i % 2 == 0 ? from[axes[i]] : to[axes[i]];

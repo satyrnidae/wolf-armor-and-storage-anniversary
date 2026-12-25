@@ -81,12 +81,12 @@ The projectile starts at the eyes of the rider, as for a skeleton, not at the mo
 eyes of the rider to the target. The rider uses the target of the wolf, and it shoots only if the target is in line of
 sight.
 
-| Source | Projectile | Ammo | Pose of the rider |
-|---|---|---|---|
-| bow | arrow | arrow in the off hand or plain chest | skeleton bow pose, draws and fires |
-| crossbow | arrow or firework rocket | ammo in the off hand or plain chest | skeleton crossbow pose, loads, fires |
-| spear | none, the rider thrusts | none | spear charge |
-| trident | thrown trident | the trident itself, returns at once | trident above the head, as Drowned |
+| Source   | Projectile               | Ammo                                 | Pose of the rider                    |
+|----------|--------------------------|--------------------------------------|--------------------------------------|
+| bow      | arrow                    | arrow in the off hand or plain chest | skeleton bow pose, draws and fires   |
+| crossbow | arrow or firework rocket | ammo in the off hand or plain chest  | skeleton crossbow pose, loads, fires |
+| spear    | none, the rider thrusts  | none                                 | spear charge                         |
+| trident  | thrown trident           | the trident itself, returns at once  | trident above the head, as Drowned   |
 
 - The off hand comes first. Then the first fitting stack of the plain chest comes. A copper chest or an ender chest is
   never a source. A bow skips a rocket in the off hand and reads the plain chest.
@@ -116,8 +116,8 @@ the design.
 ## The rider on a client with the mod
 
 - A render layer on the wolf draws a baby skeleton model with `mangudai/skeleton_baby.png`. The model is
-  `mangudai_enchant_model.jem` (OptiFine JEM, easier to parse; the `.bbmodel` holds the same boxes). Parts: head
-  with a hat box, body, 2 arms, 2 legs. The texture is 64 x 64.
+  `src/main/resources/models/mangudai_riders/baby_skeleton.bbmodel`. It is a standing humanoid with the groups head,
+  body, 2 arms and 2 legs. The game poses it. The texture is 64 x 64.
 - The rider sits on the back, behind the shoulders, and it turns its head and aims with the wolf.
 - The rider has a humanoid sitting pose: the body is upright, the legs point forward and bend at the hips, and
   the legs hang over the sides of the wolf. The legs do not animate.
@@ -130,9 +130,9 @@ the design.
 ## The rider on a client without the mod
 
 - The rider is an item display approximation. It uses a custom item model, as the chest pack does: a chest item with
-  `item_model` `wolfarmor:mangudai_rider`, `tooltip_display` hidden. Datagen writes the model with the boxes of the
-  bbmodel, and the texture is `entity/wolf/mangudai/skeleton_baby.png`, used directly through the item atlas.
-- The item model has the boxes of the JEM, with the legs fixed in the sitting pose.
+  `item_model` `wolfarmor:mangudai_rider`, `tooltip_display` hidden. Datagen writes the model with the boxes of
+  `RiderBoxes`, and the texture is `entity/wolf/mangudai/skeleton_baby.png`, used directly through the item atlas.
+- The item model has the arms and the legs fixed. The legs lie forward on the back of the wolf.
 - The rider can only swivel. The entity changes its yaw to the aim of the wolf. It has no arm animation.
 - The held item shows as a second item display in the hand place of the rider (bow, crossbow or trident), with
   `WolfPlacement` for the pose.
